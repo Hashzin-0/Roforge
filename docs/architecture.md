@@ -63,6 +63,9 @@ Pacote em skills/3d-item-creature-viewer. Especialista independente em visualiza
 ### UI Reverse Engineering
 Pacote em skills/ui-reverse-engineering. Especialista independente em reconstrução baseada em evidências a partir de screenshots, vídeos, mockups e referências: decomposição semântica, medições parent-relative, inferência explícita de hierarquia, mapeamento de propriedades Roblox, decisão nativo/imagem, proveniência de assets e comparação visual controlada. Não afirma recuperar o projeto original a partir de uma imagem, nem substitui Responsive UI Engineer, UI Motion Engine, Roblox UI Architecture, Anime Panels, 3D Interactive UI ou 3D Item & Creature Viewer. Inclui manifesto, referências oficiais/comunitárias, exemplos, checklist, fontes, scripts e evals.
 
+### Roblox UI Architecture
+Pacote em skills/roblox-ui-architecture. Especialista independente em arquitetura estrutural de sistemas de UI Roblox: organização por feature, módulos e contratos, camadas, navegação, componentes, ownership de estado, separação cliente/servidor, bootstrap, lifecycle, cleanup, seleção de framework e migração incremental. Ensina abordagens imperativas, componentizadas, declarativas e híbridas sem impor dependências. Não substitui UI Reverse Engineering, Responsive UI Engineer, UI Motion Engine, Game Inventory Architect, 3D Item & Creature Viewer ou 3D Interactive UI. Inclui referências oficiais e comunitárias, exemplos, checklist, fontes, changelog, scripts e evals.
+
 ### Anime UI Systems
 Pacote em skills/anime-ui-systems. Define o sistema visual e funcional de uma família de telas anime: screen map, navegação, tokens semânticos, componentes, estados, responsividade, auditoria de assets e fronteiras client/server. Não substitui Anime Panels na geometria de um painel individual nem 3D Interactive UI para renderização espacial. Inclui manifesto, referências, exemplos, checklist, fontes, changelog, scripts e evals.
 

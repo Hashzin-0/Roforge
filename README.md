@@ -16,6 +16,7 @@ O documento editado usa o mesmo schema versionado consumido pela validação e e
 - [Game Inventory Architect](skills/game-inventory-architect/SKILL.md): domínio de inventário, itens, coleções, criaturas, ovos, equipamentos, persistência, transações e segurança.
 - [3D Item & Creature Viewer](skills/3d-item-creature-viewer/SKILL.md): visualizadores 3D com ViewportFrame, WorldModel, câmera, animações, compatibilidade de rigs e desempenho.
 - [UI Reverse Engineering](skills/ui-reverse-engineering/SKILL.md): reconstrução de interfaces a partir de screenshots, vídeos e referências, com medições, inferência de hierarquia, decisão nativo/imagem e QA visual.
+- [Roblox UI Architecture](skills/roblox-ui-architecture/SKILL.md): arquitetura modular de sistemas de UI, camadas, navegação, componentes, estado, ciclo de vida e fronteiras cliente-servidor.
 - [Anime UI Systems](skills/anime-ui-systems/SKILL.md): sistemas completos de UI anime, screen map, tokens, componentes, HUD, navegação e telas responsivas.
 - [Anime Panels](skills/anime-panels/SKILL.md): painéis anime com headers inclinados, silhuetas geométricas e conteúdo editável em camadas.
 - [3D Interactive UI](skills/3d-interactive-ui/SKILL.md): interfaces espaciais/diegéticas, terminais, hologramas, SurfaceGui, BillboardGui e interação 3D.
