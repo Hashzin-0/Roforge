@@ -1,0 +1,57 @@
+openapi: 3.1.0
+info:
+  title: Roforge API
+  version: 0.1.0
+  description: API inicial para catálogo, validação e exportação de documentos de UI Roblox.
+servers:
+  - url: /api/v1
+paths:
+  /components:
+    get:
+      summary: Lista componentes do catálogo inicial
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: category
+          schema: { type: string }
+      responses:
+        "200": { description: Lista de componentes }
+  /components/{className}:
+    get:
+      summary: Consulta uma classe
+      parameters:
+        - in: path
+          name: className
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Componente encontrado }
+        "404": { description: Classe não encontrada }
+  /ui/validate:
+    post:
+      summary: Valida um documento UI schema 1.0
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: Documento válido }
+        "400": { description: Documento inválido }
+  /ui/export/luau:
+    post:
+      summary: Exporta um documento UI para Luau
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Código Luau
+          content:
+            text/plain:
+              schema: { type: string }
+        "400": { description: Documento inválido }
