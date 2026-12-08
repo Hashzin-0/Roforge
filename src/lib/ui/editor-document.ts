@@ -19,7 +19,11 @@ const enumDefaults: Record<string, string> = {
   ScaleType: "Stretch", FillDirection: "Vertical", HorizontalAlignment: "Center",
   SortOrder: "LayoutOrder", VerticalAlignment: "Top", StartCorner: "TopLeft",
   EasingDirection: "Out", EasingStyle: "Quad", ApplyShadowMode: "Shape",
-  AspectType: "FitWithinMaxSize", DominantAxis: "Width"
+  AspectType: "FitWithinMaxSize", DominantAxis: "Width",
+  SafeAreaCompatibility: "FullscreenExtension", ScreenInsets: "CoreUISafeInsets",
+  ZIndexBehavior: "Sibling", RollOffMode: "Inverse", ApplyStrokeMode: "Contextual",
+  BorderStrokePosition: "Center", LineJoinMode: "Round", StrokeSizingMode: "FixedSize",
+  UIFlexMode: "None", UIFlexAlignment: "None", ItemLineAlignment: "Automatic", TableMajorAxis: "RowMajor"
 };
 
 export function getRobloxPropertyDefault(
@@ -39,7 +43,10 @@ export function getRobloxPropertyDefault(
       Visible: true, Interactable: true, Active: false, ClipsDescendants: false,
       RichText: false, TextScaled: false, TextWrapped: false, AutoButtonColor: true,
       Modal: false, Selected: false, Enabled: true, ResetOnSpawn: true,
-      IgnoreGuiInset: false, Selectable: false, GamepadInputEnabled: true,
+      IgnoreGuiInset: false, ClipToDeviceSafeArea: true, TextEditable: true,
+      ClearTextOnFocus: true, MultiLine: false, ShowNativeInput: false,
+      Looped: false, Playing: false, Wraps: false, FillEmptySpaceColumns: false,
+      FillEmptySpaceRows: false, Selectable: false, GamepadInputEnabled: true,
       ScrollWheelInputEnabled: true, TouchInputEnabled: true, Animated: true,
       Circular: false, Inset: false, ShowBehindParent: true
     };
@@ -51,7 +58,9 @@ export function getRobloxPropertyDefault(
       MaxVisibleGraphemes: -1, LineHeight: 1, ScrollBarThickness: 12,
       Rotation: 0, LayoutOrder: 0, SelectionOrder: 0, FillDirectionMaxCells: 0,
       Thickness: 1, Transparency: 0, TweenTime: 1, Scale: 1,
-      MinTextSize: 1, MaxTextSize: 100, AspectRatio: 1
+      MinTextSize: 1, MaxTextSize: 100, AspectRatio: 1, DisplayOrder: 0,
+      Volume: 1, TimePosition: 0, RollOffMaxDistance: 10000, RollOffMinDistance: 1,
+      ImageTransparency: 0, GrowRatio: 0, ShrinkRatio: 1
     };
     return defaults[name] ?? 0;
   }
@@ -69,7 +78,7 @@ export function getRobloxPropertyDefault(
     return vector2(0, 0);
   }
   if (type === "UDim") {
-    if (name === "CornerRadius") return udim(0, 10);
+    if (name.endsWith("Radius")) return udim(0, 0);
     if (name === "Padding" || name.startsWith("Padding")) return udim(0, 8);
     return udim(0, 0);
   }
@@ -102,7 +111,13 @@ export function createDefaultDocument(): UiDocument {
       id: "screen-root",
       className: "ScreenGui",
       name: "ScreenGui",
-      properties: { Enabled: true, ResetOnSpawn: true, IgnoreGuiInset: false },
+      properties: {
+        Enabled: true, ResetOnSpawn: true, IgnoreGuiInset: false,
+        ClipToDeviceSafeArea: true, DisplayOrder: 0,
+        SafeAreaCompatibility: enumItem("SafeAreaCompatibility", "FullscreenExtension"),
+        ScreenInsets: enumItem("ScreenInsets", "CoreUISafeInsets"),
+        ZIndexBehavior: enumItem("ZIndexBehavior", "Sibling")
+      },
       children: []
     }
   };
@@ -152,7 +167,6 @@ export function createNodeForClass(className: string, id: string): UiNode {
     properties.CanvasSize = udim2(0, 0, 0, 500);
     properties.ScrollBarThickness = 8;
   }
-  if (className === "UICorner") properties.CornerRadius = udim(0, 10);
   if (className === "UIListLayout") {
     properties.FillDirection = enumItem("FillDirection", "Vertical");
     properties.HorizontalAlignment = enumItem("HorizontalAlignment", "Center");
@@ -184,6 +198,42 @@ export function createNodeForClass(className: string, id: string): UiNode {
     properties.ScrollWheelInputEnabled = true;
     properties.TouchInputEnabled = true;
     properties.TweenTime = 1;
+  }
+  if (className === "TextBox") {
+    properties.Text = "";
+    properties.ClearTextOnFocus = true;
+    properties.TextEditable = true;
+    properties.MultiLine = false;
+    properties.PlaceholderText = "";
+    properties.PlaceholderColor3 = color(0.65, 0.65, 0.65);
+  }
+  if (className === "ViewportFrame") {
+    properties.Ambient = color(0.78, 0.78, 0.78);
+    properties.ImageColor3 = color(1, 1, 1);
+    properties.ImageTransparency = 0;
+    properties.LightColor = color(0.55, 0.55, 0.55);
+  }
+  if (className === "VideoFrame") {
+    properties.Looped = false;
+    properties.Playing = false;
+    properties.RollOffMaxDistance = 10000;
+    properties.RollOffMinDistance = 1;
+    properties.RollOffMode = enumItem("RollOffMode", "Inverse");
+    properties.TimePosition = 0;
+    properties.Video = "";
+    properties.Volume = 1;
+  }
+  if (className === "UIFlexItem") {
+    properties.FlexMode = enumItem("UIFlexMode", "None");
+    properties.GrowRatio = 0;
+    properties.ItemLineAlignment = enumItem("ItemLineAlignment", "Automatic");
+    properties.ShrinkRatio = 1;
+  }
+  if (className === "UITableLayout") {
+    properties.FillEmptySpaceColumns = false;
+    properties.FillEmptySpaceRows = false;
+    properties.MajorAxis = enumItem("TableMajorAxis", "RowMajor");
+    properties.Padding = udim2(0, 0, 0, 0);
   }
   if (className === "UIShadow") {
     properties.BlurRadius = udim(0, 12);
@@ -245,6 +295,11 @@ export function cloneNodeWithFreshIds(node: UiNode, createId: () => string): UiN
     properties: { ...node.properties },
     children: node.children.map((child) => cloneNodeWithFreshIds(child, createId))
   };
+}
+
+export function addSibling(document: UiDocument, referenceId: string, sibling: UiNode): UiDocument {
+  const parentId = findParentId(document.root, referenceId);
+  return parentId ? addChild(document, parentId, sibling) : document;
 }
 
 export function findNode(node: UiNode, id: string): UiNode | undefined {
@@ -309,7 +364,16 @@ export function updateNodeProperty(
 ): UiDocument {
   const visit = (node: UiNode): UiNode => ({
     ...node,
-    properties: node.id === nodeId ? { ...node.properties, [propertyName]: value } : node.properties,
+    properties: node.id === nodeId
+      ? {
+          ...node.properties,
+          [propertyName]: value,
+          ...(node.className === "UICorner" && propertyName === "CornerRadius" ? {
+            TopLeftRadius: value, TopRightRadius: value, BottomRightRadius: value, BottomLeftRadius: value
+          } : {}),
+          ...(node.className === "UICorner" && propertyName === "TopLeftRadius" ? { CornerRadius: value } : {})
+        }
+      : node.properties,
     children: node.children.map(visit)
   });
   return { ...document, root: visit(document.root) };

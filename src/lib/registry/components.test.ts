@@ -44,3 +44,38 @@ describe("Roblox component property inheritance", () => {
     expect(getComponentProperties("UnknownGuiClass")).toEqual([]);
   });
 });
+
+
+describe("ScreenGui and native appearance metadata", () => {
+  it("exposes ScreenGui and inherited LayerCollector properties", () => {
+    const names = getComponentProperties("ScreenGui").map((property) => property.name);
+    for (const name of ["Enabled", "ResetOnSpawn", "ZIndexBehavior", "ClipToDeviceSafeArea", "DisplayOrder", "SafeAreaCompatibility", "ScreenInsets", "IgnoreGuiInset"]) expect(names).toContain(name);
+  });
+  it("exposes the four independent UICorner radii", () => {
+    expect(getComponentProperties("UICorner").map((property) => property.name)).toEqual(["BottomLeftRadius", "BottomRightRadius", "CornerRadius", "TopLeftRadius", "TopRightRadius"]);
+  });
+  it("registers common ScreenGui descendants", () => {
+    for (const className of ["TextBox", "ViewportFrame", "VideoFrame"]) expect(components.some((component) => component.className === className)).toBe(true);
+  });
+});
+
+
+describe("UIStroke documented property coverage", () => {
+  it("exposes border placement, join, sizing and enable controls", () => {
+    const names = getComponentProperties("UIStroke").map((property) => property.name);
+    for (const name of ["ApplyStrokeMode", "BorderOffset", "BorderStrokePosition", "Color", "Enabled", "LineJoinMode", "StrokeSizingMode", "Thickness", "Transparency", "ZIndex"]) expect(names).toContain(name);
+  });
+});
+
+
+describe("flex and table layout metadata", () => {
+  it("exposes flex controls on UIListLayout", () => {
+    const names = getComponentProperties("UIListLayout").map((property) => property.name);
+    for (const name of ["HorizontalFlex", "VerticalFlex", "ItemLineAlignment", "Wraps"]) expect(names).toContain(name);
+  });
+  it("registers UIFlexItem and UITableLayout", () => {
+    expect(getComponentProperties("UIFlexItem").map((property) => property.name)).toEqual(["FlexMode", "GrowRatio", "ItemLineAlignment", "ShrinkRatio"]);
+    const names = getComponentProperties("UITableLayout").map((property) => property.name);
+    for (const name of ["FillEmptySpaceColumns", "FillEmptySpaceRows", "MajorAxis", "Padding"]) expect(names).toContain(name);
+  });
+});

@@ -3,6 +3,7 @@ import { UiDocumentSchema } from "./schema";
 import { components, getComponentProperties } from "../registry/components";
 import {
   addChild,
+  addSibling,
   cloneNodeWithFreshIds,
   reorderNode,
   createDefaultDocument,
@@ -22,7 +23,7 @@ describe("editor document operations", () => {
   });
 
   it("creates nodes accepted by the shared Roblox document schema", () => {
-    for (const className of ["ScreenGui", "Frame", "TextLabel", "TextButton", "ImageLabel", "ImageButton", "ScrollingFrame", "UIListLayout", "UIGridLayout", "UIPageLayout", "UICorner", "UIStroke", "CanvasGroup", "UIShadow", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale"]) {
+    for (const className of ["ScreenGui", "Frame", "TextLabel", "TextButton", "TextBox", "ImageLabel", "ImageButton", "ViewportFrame", "VideoFrame", "ScrollingFrame", "UIFlexItem", "UITableLayout", "UIListLayout", "UIGridLayout", "UIPageLayout", "UICorner", "UIStroke", "CanvasGroup", "UIShadow", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale"]) {
       const root = createDefaultDocument();
       const node = className === "ScreenGui" ? root.root : createNodeForClass(className, "node-1");
       const candidate = className === "ScreenGui" ? root : addChild(root, root.root.id, node);
@@ -93,6 +94,14 @@ describe("editor document operations", () => {
     expect(findParentId(next.root, "frame-1")).toBe("screen-root");
   });
 
+  it("adds a duplicated node as a sibling of its source", () => {
+    const base = addChild(createDefaultDocument(), "screen-root", createNodeForClass("Frame", "source"));
+    const next = addSibling(base, "source", createNodeForClass("Frame", "duplicate"));
+    expect(next.root.children.map((node) => node.id)).toEqual(["source", "duplicate"]);
+    expect(findParentId(next.root, "duplicate")).toBe("screen-root");
+    expect(addSibling(base, "screen-root", createNodeForClass("Frame", "orphan"))).toBe(base);
+  });
+
   it("reorders siblings and rejects moving a node into its own descendant", () => {
     const base = createDefaultDocument();
     const first = createNodeForClass("Frame", "first");
@@ -119,5 +128,42 @@ describe("editor document operations", () => {
     expect(findNode(renamed.root, "frame-1")?.name).toBe("MainPanel");
     expect(removeNode(renamed, "screen-root").root.className).toBe("ScreenGui");
     expect(findNode(removeNode(renamed, "frame-1").root, "frame-1")).toBeUndefined();
+  });
+});
+
+
+describe("native ScreenGui and UICorner defaults", () => {
+  it("starts with documented safe-area and layer defaults", () => {
+    const screen = createDefaultDocument().root;
+    expect(screen.properties.ClipToDeviceSafeArea).toBe(true);
+    expect(screen.properties.DisplayOrder).toBe(0);
+    expect(screen.properties.ScreenInsets).toEqual({ type: "EnumItem", enumType: "ScreenInsets", value: "CoreUISafeInsets" });
+    expect(screen.properties.SafeAreaCompatibility).toEqual({ type: "EnumItem", enumType: "SafeAreaCompatibility", value: "FullscreenExtension" });
+    expect(screen.properties.ZIndexBehavior).toEqual({ type: "EnumItem", enumType: "ZIndexBehavior", value: "Sibling" });
+  });
+  it("does not add UICorner automatically and uses its native zero default", () => {
+    const frame = createNodeForClass("Frame", "plain-frame");
+    expect(frame.children.some((child) => child.className === "UICorner")).toBe(false);
+    expect(createNodeForClass("UICorner", "corner").properties.CornerRadius).toEqual({ type: "UDim", scale: 0, offset: 0 });
+  });
+});
+
+describe("UICorner shorthand editing", () => {
+  it("writes CornerRadius to all four independent corner values", () => {
+    const base = addChild(createDefaultDocument(), "screen-root", createNodeForClass("UICorner", "corner"));
+    const radius = { type: "UDim" as const, scale: 0, offset: 18 };
+    const next = updateNodeProperty(base, "corner", "CornerRadius", radius);
+    const corner = findNode(next.root, "corner")!;
+    for (const name of ["TopLeftRadius", "TopRightRadius", "BottomRightRadius", "BottomLeftRadius"]) expect(corner.properties[name]).toEqual(radius);
+  });
+});
+
+
+describe("UICorner shorthand alias", () => {
+  it("keeps CornerRadius synchronized with TopLeftRadius", () => {
+    const base = addChild(createDefaultDocument(), "screen-root", createNodeForClass("UICorner", "corner"));
+    const radius = { type: "UDim" as const, scale: 0.1, offset: 4 };
+    const next = updateNodeProperty(base, "corner", "TopLeftRadius", radius);
+    expect(findNode(next.root, "corner")?.properties.CornerRadius).toEqual(radius);
   });
 });
