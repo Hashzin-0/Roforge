@@ -10,6 +10,7 @@ Skills são pacotes versionados para tarefas especializadas no Roblox Studio. Ca
 | Responsive UI Engineer | Layout adaptativo, StyleQuery, breakpoints, safe areas, inputs, texto e validação multiplataforma | [Pacote](responsive-ui-engineer/) · [SKILL.md](responsive-ui-engineer/SKILL.md) |
 | Game Inventory Architect | Domínio de inventário, ownership, itens, coleções, criaturas, ovos, equipamentos, persistência, transações e segurança | [Pacote](game-inventory-architect/) · [SKILL.md](game-inventory-architect/SKILL.md) |
 | 3D Item & Creature Viewer | ViewportFrame, WorldModel, câmera orbital, inspeção de itens/criaturas, rigs, animações, materiais e performance | [Pacote](3d-item-creature-viewer/) · [SKILL.md](3d-item-creature-viewer/SKILL.md) |
+| UI Reverse Engineering | Reconstrução baseada em evidências a partir de screenshots/vídeos: medições, hierarquia, mapeamento de propriedades e QA visual | [Pacote](ui-reverse-engineering/) · [SKILL.md](ui-reverse-engineering/SKILL.md) |
 | Anime UI Systems | Sistema visual e funcional de múltiplas telas anime, tokens, componentes, navegação e responsividade | [Pacote](anime-ui-systems/) · [SKILL.md](anime-ui-systems/SKILL.md) |
 | Anime Panels | Construção detalhada de painéis com banners inclinados, silhuetas geométricas e conteúdo editável | [Pacote](anime-panels/) · [SKILL.md](anime-panels/SKILL.md) |
 | 3D Interactive UI | Interfaces diegéticas, terminais, hologramas, SurfaceGui, BillboardGui e ViewportFrame | [Pacote](3d-interactive-ui/) · [SKILL.md](3d-interactive-ui/SKILL.md) |
@@ -24,7 +25,7 @@ As seis Skills planejadas são especialidades independentes. Não devem ser fund
 5. UI Reverse Engineering — reconstrução técnica a partir de referências.
 6. Roblox UI Architecture — arquitetura estrutural e modular de sistemas de UI.
 
-As Skills existentes Anime UI Systems, Anime Panels e 3D Interactive UI permanecem adicionais e não substituem nenhuma das seis especialidades. Skills podem colaborar em uma tarefa multidisciplinar, mas cada uma mantém gatilhos, não-objetivos e critérios próprios.
+As Skills existentes Anime UI Systems, Anime Panels e 3D Interactive UI permanecem adicionais e não substituem nenhuma das seis especialidades. Skills podem colaborar em tarefa multidisciplinar, mas cada uma mantém gatilhos, não-objetivos e critérios próprios.
 
 ## Skills externas catalogadas
 
@@ -32,7 +33,7 @@ As Skills existentes Anime UI Systems, Anime Panels e 3D Interactive UI permanec
 |---|---|---|---|
 | RbxUiStudio | MarkRuiz00 | Skill geral de design Roblox UI e editor Figma-like com MCP/plugin | [Entrada catalogada](external/rbxui-studio/) · [Repositório original](https://github.com/MarkRuiz00/RbxUiStudio) |
 
-A entrada externa mantém origem, link para a skill original, commit de referência e créditos. O conteúdo upstream não foi copiado para o pacote local.
+A entrada externa mantém origem, link para a skill original, commit de referência e créditos. O conteúdo upstream não é copiado.
 
 ## Estrutura recomendada
 

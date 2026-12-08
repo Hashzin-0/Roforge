@@ -11,13 +11,14 @@ O documento editado usa o mesmo schema versionado consumido pela validação e e
 ## Biblioteca de Skills
 
 ### Skills próprias
-- [UI Motion Engine](skills/ui-motion-engine/SKILL.md): especialista em motion design, TweenService, easing, spring motion, microinterações, sequências, cancelamento, acessibilidade e desempenho.
+- [UI Motion Engine](skills/ui-motion-engine/SKILL.md): motion design, TweenService, easing, spring motion, microinterações, sequências, cancelamento, acessibilidade e desempenho.
 - [Responsive UI Engineer](skills/responsive-ui-engineer/SKILL.md): interfaces adaptativas, StyleQuery, breakpoints, layouts, safe areas, texto, input e testes por dispositivo.
 - [Game Inventory Architect](skills/game-inventory-architect/SKILL.md): domínio de inventário, itens, coleções, criaturas, ovos, equipamentos, persistência, transações e segurança.
-- [3D Item & Creature Viewer](skills/3d-item-creature-viewer/SKILL.md): visualizadores 3D de itens e criaturas com ViewportFrame, WorldModel, câmera, animações, compatibilidade de rigs e desempenho.
+- [3D Item & Creature Viewer](skills/3d-item-creature-viewer/SKILL.md): visualizadores 3D com ViewportFrame, WorldModel, câmera, animações, compatibilidade de rigs e desempenho.
+- [UI Reverse Engineering](skills/ui-reverse-engineering/SKILL.md): reconstrução de interfaces a partir de screenshots, vídeos e referências, com medições, inferência de hierarquia, decisão nativo/imagem e QA visual.
 - [Anime UI Systems](skills/anime-ui-systems/SKILL.md): sistemas completos de UI anime, screen map, tokens, componentes, HUD, navegação e telas responsivas.
 - [Anime Panels](skills/anime-panels/SKILL.md): painéis anime com headers inclinados, silhuetas geométricas e conteúdo editável em camadas.
-- [3D Interactive UI](skills/3d-interactive-ui/SKILL.md): interfaces espaciais/diegéticas, terminais, hologramas, SurfaceGui, BillboardGui, ViewportFrame e interação 3D.
+- [3D Interactive UI](skills/3d-interactive-ui/SKILL.md): interfaces espaciais/diegéticas, terminais, hologramas, SurfaceGui, BillboardGui e interação 3D.
 
 ### Skills externas catalogadas
 - [RbxUiStudio — entrada externa](skills/external/rbxui-studio/README.md), por MarkRuiz00. [Repositório original](https://github.com/MarkRuiz00/RbxUiStudio) · [Skill original](https://github.com/MarkRuiz00/RbxUiStudio/blob/main/SKILL.md). O conteúdo upstream é referenciado, não copiado.

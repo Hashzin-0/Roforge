@@ -16,7 +16,7 @@ Aplicação web full-stack com editor visual de documentos UI, catálogo de clas
 
 ## Documento de UI
 
-O documento é uma árvore de instâncias serializável. Cada nó tem identificador, classe, nome, propriedades e filhos. O schema 1.0 aceita valores primitivos e valores Roblox marcados por tipo: UDim, UDim2, Vector2, Color3, EnumItem, NumberSequence e ColorSequence. A validação compara tipos conhecidos com os metadados do catálogo, que permanece parcial.
+O documento é uma árvore de instâncias serializável. Cada nó tem identificador, classe, nome, propriedades e filhos. O schema 1.0 aceita valores primitivos e valores Roblox marcados por tipo: UDim, UDim2, Vector2, Color3, EnumItem, NumberSequence e ColorSequence. A validação compara tipos conhecidos com metadados do catálogo, que permanece parcial.
 
 ## Motor visual — estado atual
 
@@ -60,6 +60,9 @@ Pacote em skills/game-inventory-architect. Especialista independente em domínio
 ### 3D Item & Creature Viewer
 Pacote em skills/3d-item-creature-viewer. Especialista independente em visualizadores 3D dentro de UI: ViewportFrame/WorldModel, câmera com fit/orbit/zoom, rigs Humanoid/Motor6D/Bone, Animator/AnimationController, materiais/SurfaceAppearance, compatibilidade de assets, lifecycle, lazy loading e performance de coleções. Recebe um previewKey permitido; não controla ownership, persistência, hatch, trade ou equipamento de gameplay. Não substitui Game Inventory Architect nem 3D Interactive UI. Inclui pesquisa de bibliotecas/assets com licença e proveniência, exemplos, checklist, scripts e evals.
 
+### UI Reverse Engineering
+Pacote em skills/ui-reverse-engineering. Especialista independente em reconstrução baseada em evidências a partir de screenshots, vídeos, mockups e referências: decomposição semântica, medições parent-relative, inferência explícita de hierarquia, mapeamento de propriedades Roblox, decisão nativo/imagem, proveniência de assets e comparação visual controlada. Não afirma recuperar o projeto original a partir de uma imagem, nem substitui Responsive UI Engineer, UI Motion Engine, Roblox UI Architecture, Anime Panels, 3D Interactive UI ou 3D Item & Creature Viewer. Inclui manifesto, referências oficiais/comunitárias, exemplos, checklist, fontes, scripts e evals.
+
 ### Anime UI Systems
 Pacote em skills/anime-ui-systems. Define o sistema visual e funcional de uma família de telas anime: screen map, navegação, tokens semânticos, componentes, estados, responsividade, auditoria de assets e fronteiras client/server. Não substitui Anime Panels na geometria de um painel individual nem 3D Interactive UI para renderização espacial. Inclui manifesto, referências, exemplos, checklist, fontes, changelog, scripts e evals.
 
@@ -67,7 +70,7 @@ Pacote em skills/anime-ui-systems. Define o sistema visual e funcional de uma fa
 Pacote em skills/anime-panels. Produz painéis com header-banner independente, corpo geométrico via ImageLabel(s), conteúdo editável e camadas de profundidade. Inclui manifesto, referências, exemplos, checklist, fontes, changelog, scripts e evals.
 
 ### 3D Interactive UI
-Pacote em skills/3d-interactive-ui. Especialista em interfaces físicas/diegéticas no mundo: SurfaceGui fixo à face física como escolha preferencial para a maioria dos hubs/estações 3D; câmera Scriptable e avatar/movement lock como subsistemas separados; BillboardGui para elementos voltados à câmera. Não é o especialista para visualizadores de itens/criaturas em ViewportFrame; esse domínio pertence a 3D Item & Creature Viewer. Inclui input/hit-testing, lifecycle, performance e segurança client/server.
+Pacote em skills/3d-interactive-ui. Especialista em interfaces físicas/diegéticas no mundo: SurfaceGui fixo à face física como escolha preferencial para a maioria dos hubs/estações 3D; câmera Scriptable e avatar/movement lock como subsistemas separados; BillboardGui para elementos voltados à câmera. Não é o especialista para visualizadores de itens/criaturas em ViewportFrame; esse domínio pertence a 3D Item & Creature Viewer.
 
 ### RbxUiStudio — referência externa
 Catalogado em skills/external/rbxui-studio. Autor: MarkRuiz00. A entrada aponta para o repositório original, SKILL.md, LICENSE e commit de referência. O pacote upstream não é copiado. A licença MIT do repositório foi conferida; assets de terceiros permanecem sujeitos aos próprios termos.
