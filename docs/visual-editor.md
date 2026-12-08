@@ -1,0 +1,104 @@
+# Motor visual de construção de UI
+
+## Objetivo
+
+Construir interfaces Roblox por manipulação visual, adotando o fluxo de trabalho de um editor de design como o Figma: catálogo de elementos, canvas, camadas, seleção, inspector, histórico e exportação. A semelhança é de interação e organização. A fonte de verdade não é um desenho HTML livre: é um documento estruturado que representa instâncias e propriedades Roblox.
+
+## Fonte única de verdade
+
+O estado do editor é um `UiDocument` validável pelo `UiDocumentSchema` em `src/lib/ui/schema.ts`.
+
+Cada nó contém:
+- `id`: identificador estável dentro do documento;
+- `className`: classe oficial Roblox;
+- `name`: nome da instância;
+- `properties`: propriedades com valores primitivos ou valores Roblox tipados;
+- `children`: instâncias-filhas.
+
+O mesmo documento é utilizado pela árvore de camadas, canvas, inspector, validação e exportador Luau. Não manter um segundo modelo de UI independente para o preview.
+
+## Organização de código
+
+- `src/lib/ui/editor-document.ts`: criação de documentos/nós e operações imutáveis de árvore.
+- `src/lib/ui/schema.ts`: contrato e validação do documento.
+- `src/lib/ui/roblox-values.ts`: tipos serializáveis Roblox e validação de valores.
+- `src/lib/ui/luau-export.ts`: serialização do documento para código Luau.
+- `src/components/editor/visual-editor.tsx`: composição do editor, estado transitório, canvas, árvore, inspector, histórico e interações.
+- `src/app/globals.css`: layout e estilos do workspace.
+
+A camada de operações de documento não depende de React. Componentes de interface chamam essas operações e renderizam o resultado.
+
+## Primeiro incremento funcional
+
+1. **Artboard:** canvas de referência 960 × 540, com zoom visual, pan por espaço + arraste ou botão do meio, guias centrais e snapping em grade de 8 px.
+2. **Catálogo:** busca entre as classes atualmente registradas. Clique adiciona a instância ao contêiner selecionado; arrastar e soltar insere no ponto do canvas.
+3. **Camadas:** árvore recursiva do documento; seleção múltipla por Shift e reordenação de irmãos por arrastar e soltar. A seleção principal permanece sincronizada com o inspector.
+4. **Seleção:** clicar/pressionar uma instância no canvas seleciona o nó correspondente.
+5. **Transformação:** arrastar move por offsets de `UDim2`; alça no canto inferior direito altera largura e altura. Os valores de escala existentes são preservados.
+6. **Inspector:** edita nome, visibilidade, posição, tamanho, cores, transparência, texto e propriedades catalogadas compatíveis com os controles existentes.
+7. **Layout e modificadores:** `UIListLayout`, `UICorner`, `UIStroke`, `UIShadow`, `UIGradient` e `UIPadding` possuem pré-visualização aproximada; `CanvasGroup` aplica agrupamento, recorte e transparência; constraints e `UIScale` ficam representados como instâncias reais, com cobertura visual parcial. `UIGridLayout` entra no preview como CSS Grid aproximado. `UIPageLayout` mantém a estrutura e as propriedades no documento, mas o preview não executa navegação de páginas, animações ou input de toque/gamepad.
+8. **Histórico:** desfazer/refazer local para operações feitas durante a sessão; atalhos Ctrl/Cmd+Z e Ctrl/Cmd+Shift+Z.
+9. **Validação:** o status do documento vem do `UiDocumentSchema`; a exportação fica indisponível quando o schema rejeita o documento.
+10. **Exportação:** JSON preserva o documento; Luau usa o exportador existente. O código deve ser revisado e testado no Roblox Studio.
+
+## Convenções de coordenadas
+
+- O artboard usa dimensão de referência 960 × 540 CSS pixels.
+- Valores Roblox `UDim2` são preservados como pares `scale` e `offset`.
+- Arrastar altera os offsets de `Position`; redimensionar altera os offsets de `Size`. Os componentes de escala não são descartados.
+- Os campos do inspector expõem escala e offset separadamente.
+- O zoom altera a escala visual do artboard, não os valores persistidos no documento.
+- Em elementos gerenciados por `UIListLayout`, o preview posiciona os filhos no fluxo flexível; o preview ainda não reproduz integralmente o algoritmo de layout do Roblox Engine.
+
+## Limites conhecidos
+
+- O catálogo atual é parcial e seus metadados não cobrem todas as propriedades herdadas.
+- A renderização web é aproximada. Fontes, rich text, constraints, aspect ratio, automatic sizing, nine-slice, safe areas, input states, gamepad, animações e eventos Roblox não possuem paridade completa.
+- Valores de sequência e outros tipos avançados ainda não têm controles visuais dedicados no inspector.
+- O editor não executa scripts, eventos ou código Luau.
+- O documento e o histórico não são persistidos após recarregar a página.
+- Não há colaboração em tempo real nem páginas múltiplas. Seleções de irmãos podem ser movidas e redimensionadas em grupo; guias inteligentes alinham bordas e centros de irmãos diretos no artboard principal. O snapping pode ser desligado e configurado em 4, 8, 16 ou 32 px. Clipboard interno oferece copiar, recortar, colar e duplicar, gerando IDs novos para cada instância clonada.
+- O exportador gera código a partir do schema, mas a compatibilidade final precisa ser validada em Roblox Studio.
+
+## Próximos incrementos
+
+1. Expandir e verificar o registry: herança, propriedades herdadas, tipos, defaults, tags, permissões e enum members, sempre com proveniência.
+2. Refinar transformações de grupo, guias inteligentes para hierarquias aninhadas e clipboard entre documentos.
+3. Completar o renderizador com constraints, fontes, imagens e propriedades de layout Roblox.
+4. Adicionar abertura/importação e salvamento local de documentos com versionamento de schema.
+5. Planejar persistência remota, autenticação e colaboração apenas depois de definir contratos, autorização e modelo de dados.
+6. Validar documentos exportados no Roblox Studio com fixtures de referência.
+
+## Critérios de qualidade
+
+- Canvas, árvore, inspector e exportação sempre refletem o mesmo documento.
+- Toda edição mantém IDs e relações pai-filho consistentes.
+- Valores inválidos são sinalizados pela validação compartilhada.
+- Ações de árvore não removem o nó raiz.
+- Operações de documento são testáveis sem renderização React.
+- O preview não deve ser apresentado como implementação fiel do engine quando a classe ou propriedade não estiver coberta.
+- Respeitar teclado, foco, contraste, dispositivos móveis e `prefers-reduced-motion`.
+
+
+## Catálogo e propriedades herdadas
+
+O registry diferencia as classes concretas exibidas no catálogo dos grupos de propriedades herdadas. O primeiro conjunto de grupos cobre propriedades editáveis de `GuiObject`, `GuiButton`, texto e imagem. A função `getComponentProperties` compõe os metadados herdados com as propriedades específicas da classe, evitando manter cópias independentes para `Frame`, `TextLabel`, `TextButton`, `ImageLabel`, `ImageButton` e `ScrollingFrame`.
+
+O schema usa a mesma composição para validar propriedades herdadas. O inspetor também consulta essa lista, mantendo catálogo, edição e validação alinhados. A cobertura permanece deliberadamente parcial: propriedades somente leitura, tipos ainda não serializados pelo documento e membros completos de enums não são declarados como suportados.
+
+## Classes de UI adicionadas nesta etapa
+
+O catálogo inclui `CanvasGroup` (herda propriedades de `GuiObject`) e os modificadores `UIShadow`, `UIGradient`, `UIPadding`, `UIAspectRatioConstraint`, `UISizeConstraint`, `UITextSizeConstraint`, `UIScale`, `UIGridLayout` e `UIPageLayout`. As definições de `UIShadow` usam a referência oficial do Creator Hub, incluindo `BlurRadius`, `Mode`, `Offset`, `Spread`, `Inset` e `ShowBehindParent`.
+
+`CanvasGroup` sempre recorta descendentes fora dos próprios limites e consome memória de textura; tamanhos dinâmicos podem exigir recriação dessa textura e qualidade/memória dependem do nível de qualidade do cliente.
+
+A pré-visualização CSS de sombras, gradientes, grid e CanvasGroup é aproximada. A classe e as propriedades são serializadas como instâncias Roblox; o preview web não simula o pipeline de composição, memória de textura, limites de qualidade ou todas as regras do engine.
+
+## Transformação em grupo, alinhamento e clipboard
+
+- Arrastar um membro de uma seleção de irmãos move todos os selecionados, preservando os componentes Scale de `UDim2`.
+- O contorno de grupo envolve a seleção de irmãos diretos do `ScreenGui`; o handle no canto inferior direito redimensiona o grupo proporcionalmente a partir dos limites combinados. Para seleções em contêineres aninhados, o handle do nó primário continua disponível.
+- Guias inteligentes comparam bordas e centros dos nós selecionados aos irmãos não selecionados no contêiner raiz. A tolerância de alinhamento é de 6 px; por enquanto, o cálculo de guias inteligentes compara irmãos diretos do `ScreenGui` e desenha as linhas no artboard principal.
+- O snapping de grade é configurável em 4, 8, 16 ou 32 px, além de poder ser desativado.
+- Ctrl/Cmd+C, X, V e D copiam, recortam, colam e duplicam. A clonagem recursiva cria novos IDs em toda a subárvore. O clipboard é transitório e não sobrevive ao recarregamento.
+- Seleções de clipboard com nós em pais diferentes são reduzidas ao contexto do nó primário para evitar colar coordenadas de um contêiner em outro.

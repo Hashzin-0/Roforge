@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { UiDocumentSchema } from "./schema";
+import {
+  addChild,
+  cloneNodeWithFreshIds,
+  reorderNode,
+  createDefaultDocument,
+  createNodeForClass,
+  findNode,
+  findParentId,
+  removeNode,
+  renameNode,
+  updateNodeProperty
+} from "./editor-document";
+
+describe("editor document operations", () => {
+  it("creates a valid Roblox ScreenGui document", () => {
+    const document = createDefaultDocument();
+    expect(document.root.className).toBe("ScreenGui");
+    expect(document.root.children).toHaveLength(0);
+  });
+
+  it("creates nodes accepted by the shared Roblox document schema", () => {
+    for (const className of ["ScreenGui", "Frame", "TextLabel", "TextButton", "ImageLabel", "ImageButton", "ScrollingFrame", "UIListLayout", "UIGridLayout", "UIPageLayout", "UICorner", "UIStroke", "CanvasGroup", "UIShadow", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale"]) {
+      const root = createDefaultDocument();
+      const node = className === "ScreenGui" ? root.root : createNodeForClass(className, "node-1");
+      const candidate = className === "ScreenGui" ? root : addChild(root, root.root.id, node);
+      expect(UiDocumentSchema.safeParse(candidate).success, className).toBe(true);
+    }
+  });
+
+  it("clones a subtree with fresh IDs while preserving structure and properties", () => {
+    const root = createDefaultDocument();
+    const parent = createNodeForClass("Frame", "parent");
+    const child = createNodeForClass("TextLabel", "child");
+    const tree = addChild(addChild(root, "screen-root", parent), "parent", child);
+    const source = findNode(tree.root, "parent");
+    expect(source).toBeDefined();
+    let nextId = 0;
+    const clone = cloneNodeWithFreshIds(source!, () => `copy-${++nextId}`);
+    expect(clone.id).toBe("copy-1");
+    expect(clone.children[0].id).toBe("copy-2");
+    expect(clone.children[0].className).toBe("TextLabel");
+    expect(clone.properties.Position).toEqual(source?.properties.Position);
+  });
+
+  it("adds a catalog class as a real child node", () => {
+    const document = createDefaultDocument();
+    const frame = createNodeForClass("Frame", "frame-1");
+    const next = addChild(document, document.root.id, frame);
+    expect(findNode(next.root, "frame-1")?.className).toBe("Frame");
+    expect(findParentId(next.root, "frame-1")).toBe("screen-root");
+  });
+
+  it("reorders siblings and rejects moving a node into its own descendant", () => {
+    const base = createDefaultDocument();
+    const first = createNodeForClass("Frame", "first");
+    const second = createNodeForClass("Frame", "second");
+    const nested = createNodeForClass("Frame", "nested");
+    const withNodes = addChild(addChild(addChild(base, "screen-root", first), "screen-root", second), "first", nested);
+    const reordered = reorderNode(withNodes, "second", "screen-root", 0);
+    expect(reordered.root.children.map((node) => node.id)).toEqual(["second", "first"]);
+    expect(reorderNode(withNodes, "first", "nested", 0)).toBe(withNodes);
+    const movedToEnd = reorderNode(reordered, "second", "screen-root", 2);
+    expect(movedToEnd.root.children.map((node) => node.id)).toEqual(["first", "second"]);
+  });
+
+  it("updates a property without mutating the original document", () => {
+    const document = addChild(createDefaultDocument(), "screen-root", createNodeForClass("Frame", "frame-1"));
+    const next = updateNodeProperty(document, "frame-1", "Visible", false);
+    expect(findNode(document.root, "frame-1")?.properties.Visible).toBe(true);
+    expect(findNode(next.root, "frame-1")?.properties.Visible).toBe(false);
+  });
+
+  it("renames and removes a node while protecting the root", () => {
+    const document = addChild(createDefaultDocument(), "screen-root", createNodeForClass("Frame", "frame-1"));
+    const renamed = renameNode(document, "frame-1", "MainPanel");
+    expect(findNode(renamed.root, "frame-1")?.name).toBe("MainPanel");
+    expect(removeNode(renamed, "screen-root").root.className).toBe("ScreenGui");
+    expect(findNode(removeNode(renamed, "frame-1").root, "frame-1")).toBeUndefined();
+  });
+});

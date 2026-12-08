@@ -1,0 +1,187 @@
+openapi: 3.1.0
+info:
+  title: Roforge API
+  version: 0.1.0
+  description: API inicial para catálogo, validação e exportação de documentos de UI Roblox.
+servers:
+  - url: /api/v1
+paths:
+  /components:
+    get:
+      summary: Lista componentes do catálogo inicial
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: category
+          schema: { type: string }
+      responses:
+        "200": { description: Lista de componentes }
+  /components/{className}:
+    get:
+      summary: Consulta uma classe
+      parameters:
+        - in: path
+          name: className
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Componente encontrado }
+        "404": { description: Classe não encontrada }
+  /ui/validate:
+    post:
+      summary: Valida um documento UI schema 1.0 e os tipos das propriedades conhecidas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UiDocument"
+      responses:
+        "200": { description: Documento estruturalmente válido e tipos conhecidos compatíveis }
+        "400": { description: Documento inválido ou valor incompatível com a propriedade catalogada }
+  /ui/export/luau:
+    post:
+      summary: Exporta um documento UI para Luau
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UiDocument"
+      responses:
+        "200":
+          description: Código Luau
+          content:
+            text/plain:
+              schema: { type: string }
+        "400": { description: Documento inválido }
+components:
+  schemas:
+    UiDocument:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, name, root]
+      properties:
+        schemaVersion: { const: "1.0" }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        root: { $ref: "#/components/schemas/UiNode" }
+    UiNode:
+      type: object
+      additionalProperties: false
+      required: [id, className, name]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 100 }
+        className: { type: string, minLength: 1, maxLength: 80 }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        properties:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/RobloxPropertyValue"
+        children:
+          type: array
+          maxItems: 250
+          items: { $ref: "#/components/schemas/UiNode" }
+    RobloxPropertyValue:
+      oneOf:
+        - { type: string }
+        - { type: number }
+        - { type: boolean }
+        - { $ref: "#/components/schemas/UDim" }
+        - { $ref: "#/components/schemas/UDim2" }
+        - { $ref: "#/components/schemas/Vector2" }
+        - { $ref: "#/components/schemas/Color3" }
+        - { $ref: "#/components/schemas/EnumItem" }
+        - { $ref: "#/components/schemas/NumberSequence" }
+        - { $ref: "#/components/schemas/ColorSequence" }
+    UDim:
+      type: object
+      additionalProperties: false
+      required: [type, scale, offset]
+      properties:
+        type: { const: "UDim" }
+        scale: { type: number }
+        offset: { type: number }
+    UDim2:
+      type: object
+      additionalProperties: false
+      required: [type, x, y]
+      properties:
+        type: { const: "UDim2" }
+        x: { $ref: "#/components/schemas/UDimComponents" }
+        y: { $ref: "#/components/schemas/UDimComponents" }
+    UDimComponents:
+      type: object
+      additionalProperties: false
+      required: [scale, offset]
+      properties:
+        scale: { type: number }
+        offset: { type: number }
+    Vector2:
+      type: object
+      additionalProperties: false
+      required: [type, x, y]
+      properties:
+        type: { const: "Vector2" }
+        x: { type: number }
+        y: { type: number }
+    Color3:
+      type: object
+      additionalProperties: false
+      required: [type, r, g, b]
+      properties:
+        type: { const: "Color3" }
+        r: { type: number, minimum: 0, maximum: 1 }
+        g: { type: number, minimum: 0, maximum: 1 }
+        b: { type: number, minimum: 0, maximum: 1 }
+    EnumItem:
+      type: object
+      additionalProperties: false
+      required: [type, enumType, value]
+      properties:
+        type: { const: "EnumItem" }
+        enumType: { type: string, pattern: "^[A-Za-z_][A-Za-z0-9_]*$" }
+        value: { type: string, pattern: "^[A-Za-z_][A-Za-z0-9_]*$" }
+    NumberSequence:
+      type: object
+      additionalProperties: false
+      required: [type, keypoints]
+      properties:
+        type: { const: "NumberSequence" }
+        keypoints:
+          type: array
+          minItems: 2
+          maxItems: 20
+          items:
+            type: object
+            additionalProperties: false
+            required: [time, value]
+            properties:
+              time: { type: number, minimum: 0, maximum: 1 }
+              value: { type: number }
+              envelope: { type: number, minimum: 0, default: 0 }
+    ColorSequence:
+      type: object
+      additionalProperties: false
+      required: [type, keypoints]
+      properties:
+        type: { const: "ColorSequence" }
+        keypoints:
+          type: array
+          minItems: 2
+          maxItems: 20
+          items:
+            type: object
+            additionalProperties: false
+            required: [time, color]
+            properties:
+              time: { type: number, minimum: 0, maximum: 1 }
+              color:
+                type: object
+                additionalProperties: false
+                required: [r, g, b]
+                properties:
+                  r: { type: number, minimum: 0, maximum: 1 }
+                  g: { type: number, minimum: 0, maximum: 1 }
+                  b: { type: number, minimum: 0, maximum: 1 }

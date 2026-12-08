@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "name": "3d-interactive-ui",
+  "displayName": "3D Interactive UI",
+  "version": "1.0.0",
+  "description": "Design and implement spatial, diegetic and interactive Roblox interfaces, including SurfaceGui, BillboardGui and ViewportFrame workflows.",
+  "entrypoint": "SKILL.md",
+  "license": "MIT",
+  "compatibility": ["Roblox Studio", "Luau", "Roforge UI document schema 1.0 (partial preview support)"],
+  "tags": ["roblox", "ui", "3d", "interactive", "diegetic", "surfacegui", "billboardgui", "viewportframe"],
+  "references": [
+    "references/container-selection.md",
+    "references/spatial-composition.md",
+    "references/interaction-and-input.md",
+    "references/viewportframe-workflows.md",
+    "references/animation-performance.md",
+    "references/security-and-networking.md",
+    "references/reference-library.md",
+    "examples/README.md",
+    "checklist.md",
+    "SOURCES.md",
+    "evals/README.md"
+  ],
+  "evaluation": {"cases": "evals/cases.json", "runner": "scripts/evaluate.mjs"},
+  "validation": {"runner": "scripts/validate.mjs"}
+}

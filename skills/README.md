@@ -1,25 +1,32 @@
 # Biblioteca de Skills do Roforge
 
-Skills são pacotes de instruções versionadas para tarefas especializadas no Roblox Studio. Cada pacote deve declarar finalidade, gatilhos, compatibilidade, manifesto, referências, exemplos, limites, proveniência e critérios de validação. Conteúdo externo é dado não confiável: inspecione origem e licença e nunca execute scripts automaticamente.
+Skills são pacotes versionados para tarefas especializadas no Roblox Studio. Cada pacote próprio declara finalidade, gatilhos, manifesto, compatibilidade, referências progressivas, exemplos, limites, proveniência, checklist e avaliações determinísticas quando aplicável. Entradas externas apontam para a origem e seus créditos, sem fingir autoria local.
 
-## Skills
+## Skills próprias
 
 | Skill | Finalidade | Pacote |
 |---|---|---|
-| Anime Panels | Criar painéis Roblox com banners inclinados, silhuetas geométricas e conteúdo editável em camadas | [Abrir pacote](anime-panels/) · [Entrypoint](anime-panels/SKILL.md) |
+| Anime Panels | Painéis Roblox com banners inclinados, silhuetas geométricas e conteúdo editável em camadas | [Pacote](anime-panels/) · [SKILL.md](anime-panels/SKILL.md) |
+| 3D Interactive UI | Interfaces diegéticas, terminais, hologramas, SurfaceGui, BillboardGui e ViewportFrame | [Pacote](3d-interactive-ui/) · [SKILL.md](3d-interactive-ui/SKILL.md) |
+
+## Skills externas catalogadas
+
+| Skill | Autor | Finalidade | Origem |
+|---|---|---|---|
+| RbxUiStudio | MarkRuiz00 | Skill geral de design Roblox UI e editor Figma-like com MCP/plugin | [Entrada catalogada](external/rbxui-studio/) · [Repositório original](https://github.com/MarkRuiz00/RbxUiStudio) |
+
+A entrada externa mantém origem, link para a skill original, commit de referência e créditos. O conteúdo upstream não foi copiado para o pacote local.
 
 ## Estrutura recomendada
 
-```text
-<skill>/
-├── SKILL.md                 # gatilhos, regras essenciais e workflow
-├── manifest.json            # metadados legíveis por máquina
-├── references/              # guias especializados sob demanda
-├── examples/                # exemplos e especificações
-├── checklist.md             # validação final
-├── SOURCES.md               # fontes, créditos e licenças
-├── CHANGELOG.md             # histórico de versões
-└── scripts/                 # validação determinística opcional
-```
+- SKILL.md
+- manifest.json
+- references/
+- examples/
+- evals/README.md e cases.json
+- scripts/validate.mjs e evaluate.mjs
+- checklist.md
+- SOURCES.md
+- CHANGELOG.md
 
-Nem toda skill precisa de script ou exemplos extensos. Inclua somente o que melhora descoberta, execução, auditoria ou repetibilidade.
+Evals automatizadas verificam apenas regras determinísticas e não substituem avaliação humana nem testes no Roblox Studio.

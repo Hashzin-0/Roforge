@@ -1,0 +1,15 @@
+{
+  "skill": "3d-interactive-ui",
+  "positive": [
+    {"id":"surface-terminal","prompt":"Crie um terminal futurista no mundo com SurfaceGui e botões que o jogador possa clicar.","mustContain":["SurfaceGui","PlayerGui","Adornee","CanQuery","server"]},
+    {"id":"floating-marker","prompt":"Faça um BillboardGui acima do NPC com botão interativo que acompanhe a câmera.","mustContain":["BillboardGui","PlayerGui","Active","Adornee"]},
+    {"id":"pet-viewer","prompt":"Quero visualizar e girar meu pet 3D dentro do inventário usando ViewportFrame.","mustContain":["ViewportFrame","WorldModel","CurrentCamera","cleanup"]},
+    {"id":"hologram-console","prompt":"Construa um painel holográfico 3D diegético, com animações e interação multiplayer.","mustContain":["diegetic","interaction","server","performance"]}
+  ],
+  "negative": [
+    {"id":"flat-anime-panel","prompt":"Crie um popup 2D convencional com banner inclinado e corpo trapezoidal usando ImageLabels.","mustNotContainSkill":true},
+    {"id":"ordinary-hud","prompt":"Ajuste apenas a cor e o tamanho de um TextLabel no ScreenGui.","mustNotContainSkill":true},
+    {"id":"static-illustration","prompt":"Coloque uma imagem 2D decorativa de um robô no canto do HUD, sem modelo 3D nem interação.","mustNotContainSkill":true}
+  ],
+  "requiredConcepts":["SurfaceGui","BillboardGui","ViewportFrame","PlayerGui","Adornee","CanQuery","WorldModel","CurrentCamera","server","cleanup","mobile","gamepad"]
+}

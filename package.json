@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "validate:skills": "node skills/anime-panels/scripts/validate.mjs"
+    "validate:skills": "node skills/anime-panels/scripts/validate.mjs && node skills/3d-interactive-ui/scripts/validate.mjs",
+    "evaluate:skills": "node skills/anime-panels/scripts/evaluate.mjs && node skills/3d-interactive-ui/scripts/evaluate.mjs"
   },
   "dependencies": {
     "next": "15.5.29",

@@ -19,6 +19,7 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run validate:skills
+      - run: npm run evaluate:skills
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test

@@ -1,0 +1,258 @@
+import { components, getComponentProperties } from "@/lib/registry/components";
+import type { RobloxPropertyValue } from "./roblox-values";
+import type { UiDocument, UiNode } from "./schema";
+
+const color = (r: number, g: number, b: number): RobloxPropertyValue => ({ type: "Color3", r, g, b });
+const vector2 = (x: number, y: number): RobloxPropertyValue => ({ type: "Vector2", x, y });
+const udim = (scale: number, offset: number): RobloxPropertyValue => ({ type: "UDim", scale, offset });
+const udim2 = (xScale: number, xOffset: number, yScale: number, yOffset: number): RobloxPropertyValue => ({
+  type: "UDim2",
+  x: { scale: xScale, offset: xOffset },
+  y: { scale: yScale, offset: yOffset }
+});
+const enumItem = (enumType: string, value: string): RobloxPropertyValue => ({ type: "EnumItem", enumType, value });
+
+export function createDefaultDocument(): UiDocument {
+  return {
+    schemaVersion: "1.0",
+    name: "Untitled UI",
+    root: {
+      id: "screen-root",
+      className: "ScreenGui",
+      name: "ScreenGui",
+      properties: { Enabled: true, ResetOnSpawn: true, IgnoreGuiInset: false },
+      children: []
+    }
+  };
+}
+
+export function createNodeForClass(className: string, id: string): UiNode {
+  const component = components.find((item) => item.className === className);
+  if (!component) throw new Error(`Classe Roblox não encontrada no catálogo: ${className}`);
+
+  const properties: Record<string, RobloxPropertyValue> = {};
+  for (const property of getComponentProperties(className)) {
+    if (property.defaultValue !== undefined) properties[property.name] = property.defaultValue;
+  }
+
+  if (["Frame", "TextLabel", "TextButton", "ImageLabel", "ImageButton", "ScrollingFrame", "CanvasGroup"].includes(className)) {
+    properties.Position = udim2(0, 32, 0, 32);
+    properties.Size = udim2(0, className === "TextLabel" || className === "TextButton" ? 180 : 240, 0, className === "TextLabel" || className === "TextButton" ? 42 : 140);
+    properties.BackgroundColor3 = color(0.16, 0.2, 0.16);
+    properties.BackgroundTransparency = 0;
+    properties.Visible = true;
+  }
+
+  if (className === "CanvasGroup") {
+    properties.GroupColor3 = color(1, 1, 1);
+    properties.GroupTransparency = 0;
+    properties.ClipsDescendants = true;
+  }
+  if (className === "Frame") {
+    properties.AnchorPoint = vector2(0, 0);
+  }
+  if (className === "TextLabel" || className === "TextButton") {
+    properties.Text = className;
+    properties.TextColor3 = color(0.95, 0.96, 0.92);
+    properties.TextSize = 18;
+    properties.TextScaled = false;
+  }
+  if (className === "TextButton") properties.AutoButtonColor = true;
+  if (className === "ImageLabel" || className === "ImageButton") {
+    properties.Image = "";
+    properties.ImageColor3 = color(1, 1, 1);
+  }
+  if (className === "ScrollingFrame") {
+    properties.CanvasSize = udim2(0, 0, 0, 500);
+    properties.ScrollBarThickness = 8;
+  }
+  if (className === "UICorner") properties.CornerRadius = udim(0, 10);
+  if (className === "UIListLayout") {
+    properties.FillDirection = enumItem("FillDirection", "Vertical");
+    properties.HorizontalAlignment = enumItem("HorizontalAlignment", "Center");
+    properties.SortOrder = enumItem("SortOrder", "LayoutOrder");
+    properties.VerticalAlignment = enumItem("VerticalAlignment", "Top");
+    properties.Padding = udim(0, 8);
+  }
+  if (className === "UIGridLayout") {
+    properties.FillDirection = enumItem("FillDirection", "Horizontal");
+    properties.HorizontalAlignment = enumItem("HorizontalAlignment", "Center");
+    properties.SortOrder = enumItem("SortOrder", "LayoutOrder");
+    properties.VerticalAlignment = enumItem("VerticalAlignment", "Center");
+    properties.CellPadding = udim2(0, 8, 0, 8);
+    properties.CellSize = udim2(0, 100, 0, 100);
+    properties.FillDirectionMaxCells = 0;
+    properties.StartCorner = enumItem("StartCorner", "TopLeft");
+  }
+  if (className === "UIPageLayout") {
+    properties.FillDirection = enumItem("FillDirection", "Horizontal");
+    properties.HorizontalAlignment = enumItem("HorizontalAlignment", "Center");
+    properties.SortOrder = enumItem("SortOrder", "LayoutOrder");
+    properties.VerticalAlignment = enumItem("VerticalAlignment", "Center");
+    properties.Animated = true;
+    properties.Circular = false;
+    properties.EasingDirection = enumItem("EasingDirection", "Out");
+    properties.EasingStyle = enumItem("EasingStyle", "Back");
+    properties.GamepadInputEnabled = true;
+    properties.Padding = udim(0, 0);
+    properties.ScrollWheelInputEnabled = true;
+    properties.TouchInputEnabled = true;
+    properties.TweenTime = 1;
+  }
+  if (className === "UIShadow") {
+    properties.BlurRadius = udim(0, 12);
+    properties.Color = color(0, 0, 0);
+    properties.Enabled = true;
+    properties.Inset = false;
+    properties.Mode = enumItem("ApplyShadowMode", "Shape");
+    properties.Offset = udim2(0, 0, 0, 6);
+    properties.ShowBehindParent = true;
+    properties.Spread = udim2(0, 0, 0, 0);
+    properties.Transparency = 0.35;
+    properties.ZIndex = -1;
+  }
+  if (className === "UIGradient") {
+    properties.Color = { type: "ColorSequence", keypoints: [
+      { time: 0, color: { r: 0.35, g: 0.5, b: 0.28 } },
+      { time: 1, color: { r: 0.75, g: 0.88, b: 0.58 } }
+    ] };
+    properties.Enabled = true;
+    properties.Offset = vector2(0, 0);
+    properties.Rotation = 0;
+    properties.Transparency = { type: "NumberSequence", keypoints: [
+      { time: 0, value: 0, envelope: 0 }, { time: 1, value: 0, envelope: 0 }
+    ] };
+  }
+  if (className === "UIPadding") {
+    properties.PaddingTop = udim(0, 8);
+    properties.PaddingRight = udim(0, 8);
+    properties.PaddingBottom = udim(0, 8);
+    properties.PaddingLeft = udim(0, 8);
+  }
+  if (className === "UIAspectRatioConstraint") {
+    properties.AspectRatio = 1;
+    properties.AspectType = enumItem("AspectType", "FitWithinMaxSize");
+    properties.DominantAxis = enumItem("DominantAxis", "Width");
+  }
+  if (className === "UISizeConstraint") {
+    properties.MinSize = vector2(0, 0);
+    properties.MaxSize = vector2(10000, 10000);
+  }
+  if (className === "UITextSizeConstraint") {
+    properties.MinTextSize = 1;
+    properties.MaxTextSize = 100;
+  }
+  if (className === "UIScale") properties.Scale = 1;
+  if (className === "UIStroke") {
+    properties.Color = color(0.5, 0.75, 0.42);
+    properties.Thickness = 1;
+    properties.Transparency = 0;
+  }
+
+  return { id, className, name: className, properties, children: [] };
+}
+
+export function cloneNodeWithFreshIds(node: UiNode, createId: () => string): UiNode {
+  return {
+    ...node,
+    id: createId(),
+    properties: { ...node.properties },
+    children: node.children.map((child) => cloneNodeWithFreshIds(child, createId))
+  };
+}
+
+export function findNode(node: UiNode, id: string): UiNode | undefined {
+  if (node.id === id) return node;
+  for (const child of node.children) {
+    const found = findNode(child, id);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+export function findParentId(node: UiNode, childId: string): string | undefined {
+  for (const child of node.children) {
+    if (child.id === childId) return node.id;
+    const found = findParentId(child, childId);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+export function updateNode(
+  document: UiDocument,
+  nodeId: string,
+  update: (node: UiNode) => UiNode
+): UiDocument {
+  const visit = (node: UiNode): UiNode => ({
+    ...(node.id === nodeId ? update(node) : node),
+    children: node.children.map(visit)
+  });
+  return { ...document, root: visit(document.root) };
+}
+
+export function removeNode(document: UiDocument, nodeId: string): UiDocument {
+  if (document.root.id === nodeId) return document;
+  const visit = (node: UiNode): UiNode => ({
+    ...node,
+    children: node.children.filter((child) => child.id !== nodeId).map(visit)
+  });
+  return { ...document, root: visit(document.root) };
+}
+
+export function addChild(document: UiDocument, parentId: string, child: UiNode): UiDocument {
+  const visit = (node: UiNode): UiNode => ({
+    ...node,
+    children: node.id === parentId ? [...node.children, child] : node.children.map(visit)
+  });
+  return { ...document, root: visit(document.root) };
+}
+
+export function updateNodeProperty(
+  document: UiDocument,
+  nodeId: string,
+  propertyName: string,
+  value: RobloxPropertyValue
+): UiDocument {
+  const visit = (node: UiNode): UiNode => ({
+    ...node,
+    properties: node.id === nodeId ? { ...node.properties, [propertyName]: value } : node.properties,
+    children: node.children.map(visit)
+  });
+  return { ...document, root: visit(document.root) };
+}
+
+export function renameNode(document: UiDocument, nodeId: string, name: string): UiDocument {
+  const visit = (node: UiNode): UiNode => ({
+    ...node,
+    name: node.id === nodeId ? name : node.name,
+    children: node.children.map(visit)
+  });
+  return { ...document, root: visit(document.root) };
+}
+
+export function reorderNode(
+  document: UiDocument,
+  nodeId: string,
+  targetParentId: string,
+  targetIndex: number
+): UiDocument {
+  if (nodeId === document.root.id || nodeId === targetParentId) return document;
+  const moving = findNode(document.root, nodeId);
+  const target = findNode(document.root, targetParentId);
+  if (!moving || !target) return document;
+  const contains = (node: UiNode, id: string): boolean =>
+    node.id === id || node.children.some((child) => contains(child, id));
+  if (contains(moving, targetParentId)) return document;
+
+  const withoutMoving = removeNode(document, nodeId);
+  const sourceParentId = findParentId(document.root, nodeId);
+  const sourceSiblings = sourceParentId ? findNode(document.root, sourceParentId)?.children ?? [] : [];
+  const sourceIndex = sourceSiblings.findIndex((child) => child.id === nodeId);
+  const adjustedIndex = sourceParentId === targetParentId && sourceIndex >= 0 && sourceIndex < targetIndex ? targetIndex - 1 : targetIndex;
+  const boundedIndex = Math.max(0, Math.min(adjustedIndex, target.children.length));
+  const insert = (node: UiNode): UiNode => node.id === targetParentId
+    ? { ...node, children: [...node.children.slice(0, boundedIndex), moving, ...node.children.slice(boundedIndex)] }
+    : { ...node, children: node.children.map(insert) };
+  return { ...withoutMoving, root: insert(withoutMoving.root) };
+}
