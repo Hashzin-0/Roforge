@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
-  AlignLeft, ArrowDownToLine, ChevronDown, Code2, Copy,
+  AlignLeft, ArrowDownToLine, ChevronDown, ClipboardPaste, Code2, Copy, Scissors,
   FileJson, Frame, Hand, Image as ImageIcon, Layers3, MousePointer2,
   Plus, Redo2, Search, Settings2, Shapes, Trash2, Type, Undo2, X, ZoomIn, ZoomOut
 } from "lucide-react";
 import { components, getComponentProperties } from "@/lib/registry/components";
 import type { RobloxPropertyValue } from "@/lib/ui/roblox-values";
 import {
-  addChild, createDefaultDocument, createNodeForClass, findNode, findParentId,
+  addChild, cloneNodeWithFreshIds, createDefaultDocument, createNodeForClass, findNode, findParentId,
   removeNode, renameNode, reorderNode, updateNodeProperty
 } from "@/lib/ui/editor-document";
 import { exportLuau } from "@/lib/ui/luau-export";
@@ -17,13 +17,14 @@ import { UiDocumentSchema } from "@/lib/ui/schema";
 import type { UiDocument, UiNode } from "@/lib/ui/schema";
 
 type DragState = {
-  nodeId: string;
+  nodeIds: string[];
   mode: "move" | "resize";
   startX: number;
   startY: number;
   zoom: number;
   startDocument: UiDocument;
-  startValue: { x: { scale: number; offset: number }; y: { scale: number; offset: number } };
+  startNodes: Record<string, UiNode>;
+  bounds: { left: number; top: number; right: number; bottom: number };
 };
 
 const containerClasses = new Set(["ScreenGui", "Frame", "ScrollingFrame", "CanvasGroup"]);
@@ -82,6 +83,33 @@ function getUdim2(value: RobloxPropertyValue | undefined) {
   };
 }
 
+function getParentDimensions(document: UiDocument, nodeId: string): { width: number; height: number } {
+  const parentId = findParentId(document.root, nodeId);
+  if (!parentId) return { width: 960, height: 540 };
+  const parent = findNode(document.root, parentId);
+  if (!parent || parent.className === "ScreenGui") return { width: 960, height: 540 };
+  const parentDimensions = getParentDimensions(document, parent.id);
+  const size = getUdim2(parent.properties.Size);
+  return {
+    width: size.x.scale * parentDimensions.width + size.x.offset,
+    height: size.y.scale * parentDimensions.height + size.y.offset
+  };
+}
+
+function getNodeRect(document: UiDocument, node: UiNode) {
+  const parentDimensions = getParentDimensions(document, node.id);
+  const position = getUdim2(node.properties.Position);
+  const size = getUdim2(node.properties.Size);
+  const width = size.x.scale * parentDimensions.width + size.x.offset;
+  const height = size.y.scale * parentDimensions.height + size.y.offset;
+  const anchor = isTyped(node.properties.AnchorPoint, "Vector2") ? node.properties.AnchorPoint : { type: "Vector2" as const, x: 0, y: 0 };
+  const positionX = position.x.scale * parentDimensions.width + position.x.offset;
+  const positionY = position.y.scale * parentDimensions.height + position.y.offset;
+  const left = positionX - anchor.x * width;
+  const top = positionY - anchor.y * height;
+  return { left, top, right: left + width, bottom: top + height, parentDimensions };
+}
+
 function updateAxis(
   document: UiDocument,
   nodeId: string,
@@ -121,7 +149,7 @@ function alignment(value: string): "flex-start" | "center" | "flex-end" | "stret
 }
 
 function RenderNode({
-  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false
+  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true
 }: {
   node: UiNode;
   selectedId: string;
@@ -129,6 +157,7 @@ function RenderNode({
   onSelect: (id: string) => void;
   onPointerStart: (event: PointerEvent<HTMLElement>, node: UiNode, mode: "move" | "resize") => void;
   managedByLayout?: boolean;
+  showResizeHandle?: boolean;
 }) {
   if (["UIListLayout", "UIGridLayout", "UIPageLayout", "UICorner", "UIStroke", "UIShadow", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale"].includes(node.className)) return null;
   const isSelected = selectedIds.includes(node.id);
@@ -229,18 +258,18 @@ function RenderNode({
         : <div className="flex flex-col items-center gap-2 text-[11px] text-white/45"><ImageIcon size={22} />ImageLabel</div>) : null}
       {node.className === "ScrollingFrame" ? <div className="pointer-events-none absolute left-2 top-2 text-[10px] text-white/40">ScrollingFrame</div> : null}
       {node.children.map((child) => (
-        <RenderNode key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onPointerStart={onPointerStart} managedByLayout={Boolean(listLayout || gridLayout || pageLayout)} />
+        <RenderNode key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onPointerStart={onPointerStart} managedByLayout={Boolean(listLayout || gridLayout || pageLayout)} showResizeHandle={selectedIds.length === 1 || selectedId === child.id} />
       ))}
       {isSelected ? (
         <>
-          <span className="roforge-selection-tag">{node.name}</span>
-          <button
+          {selectedId === node.id && selectedIds.length === 1 ? <span className="roforge-selection-tag">{node.name}</span> : null}
+          {selectedId === node.id && showResizeHandle ? <button
             type="button"
             aria-label="Redimensionar elemento"
             className="roforge-resize-handle"
             onPointerDown={(event) => { event.stopPropagation(); onPointerStart(event, node, "resize"); }}
             onClick={(event) => event.stopPropagation()}
-          />
+          /> : null}
         </>
       ) : null}
     </div>
@@ -259,7 +288,12 @@ export default function VisualEditor() {
   const [zoom, setZoom] = useState(0.8);
   const [selectedIds, setSelectedIds] = useState<string[]>(["screen-root"]);
   const [snapEnabled, setSnapEnabled] = useState(true);
+  const [snapStep, setSnapStep] = useState(8);
   const [guidesEnabled, setGuidesEnabled] = useState(true);
+  const [dynamicGuideX, setDynamicGuideX] = useState<number | null>(null);
+  const [dynamicGuideY, setDynamicGuideY] = useState<number | null>(null);
+  const [hasClipboard, setHasClipboard] = useState(false);
+  const clipboardRef = useRef<UiNode[]>([]);
   const spacePressedRef = useRef(false);
   const panRef = useRef<{ pointerId: number; x: number; y: number; scrollLeft: number; scrollTop: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -276,6 +310,18 @@ export default function VisualEditor() {
     item.description.toLowerCase().includes(query.toLowerCase())
   ), [query]);
   const validation = useMemo(() => UiDocumentSchema.safeParse(document), [document]);
+  const rootGroupBounds = useMemo(() => {
+    const nodes = document.root.children.filter((node) => selectedIds.includes(node.id) && node.properties.Position && node.properties.Size);
+    if (nodes.length < 2) return null;
+    const rects = nodes.map((node) => getNodeRect(document, node));
+    return {
+      left: Math.min(...rects.map((rect) => rect.left)),
+      top: Math.min(...rects.map((rect) => rect.top)),
+      right: Math.max(...rects.map((rect) => rect.right)),
+      bottom: Math.max(...rects.map((rect) => rect.bottom)),
+      count: nodes.length
+    };
+  }, [document, selectedIds]);
   const exportContent = exportMode === "luau" ? exportLuau(document) : JSON.stringify(document, null, 2);
 
   const commit = (next: UiDocument) => {
@@ -310,11 +356,65 @@ export default function VisualEditor() {
   const addComponent = (className: string) => insertComponent(className);
 
   const deleteSelected = () => {
-    if (selectedId === document.root.id) return;
+    const ids = selectedIds.filter((id) => id !== document.root.id);
+    if (!ids.length) return;
     const parent = findParentId(document.root, selectedId) ?? document.root.id;
-    commit(removeNode(document, selectedId));
+    const topLevelIds = ids.filter((id) => !ids.some((otherId) => otherId !== id && findNode(document.root, otherId) && isDescendant(findNode(document.root, otherId)!, id)));
+    let next = document;
+    for (const id of topLevelIds) next = removeNode(next, id);
+    commit(next);
     setSelectedId(parent);
     setSelectedIds([parent]);
+  };
+
+  const isDescendant = (ancestor: UiNode, candidateId: string): boolean => ancestor.children.some((child) => child.id === candidateId || isDescendant(child, candidateId));
+
+  const getClipboardSelection = () => {
+    const requested = selectedIds.filter((id) => id !== document.root.id);
+    const topLevel = requested.filter((id) => !requested.some((otherId) => otherId !== id && findNode(document.root, otherId) && isDescendant(findNode(document.root, otherId)!, id)));
+    const primaryId = selectedId === document.root.id ? topLevel[0] : selectedId;
+    const primaryParent = primaryId ? findParentId(document.root, primaryId) : undefined;
+    const sameParent = topLevel.filter((id) => findParentId(document.root, id) === primaryParent);
+    return (sameParent.length ? sameParent : [selectedId]).map((id) => findNode(document.root, id)).filter((node): node is UiNode => Boolean(node));
+  };
+
+  const copySelected = (cut = false) => {
+    const nodes = getClipboardSelection();
+    if (!nodes.length || nodes.some((node) => node.id === document.root.id)) return;
+    clipboardRef.current = nodes;
+    setHasClipboard(true);
+    if (cut) {
+      let next = document;
+      for (const node of nodes) next = removeNode(next, node.id);
+      commit(next);
+      const parentId = findParentId(document.root, nodes[0].id) ?? document.root.id;
+      setSelectedId(parentId);
+      setSelectedIds([parentId]);
+    }
+  };
+
+  const pasteClipboard = () => {
+    if (!clipboardRef.current.length) return;
+    const target = selected && containerClasses.has(selected.className)
+      ? selected.id
+      : findParentId(document.root, selectedId) ?? document.root.id;
+    const createId = () => `node-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)}`;
+    const pasted = clipboardRef.current.map((source) => {
+      const clone = cloneNodeWithFreshIds(source, createId);
+      const position = getUdim2(clone.properties.Position);
+      if (clone.properties.Position) clone.properties.Position = {
+        type: "UDim2",
+        x: { ...position.x, offset: position.x.offset + 16 },
+        y: { ...position.y, offset: position.y.offset + 16 }
+      };
+      return clone;
+    });
+    let next = document;
+    for (const node of pasted) next = addChild(next, target, node);
+    commit(next);
+    setSelectedId(pasted[0].id);
+    setSelectedIds(pasted.map((node) => node.id));
+    setActiveLeftTab("layers");
   };
 
   const undo = () => {
@@ -342,11 +442,15 @@ export default function VisualEditor() {
       const target = event.target as HTMLElement | null;
       const editing = target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
       if (event.code === "Space" && !editing) { spacePressedRef.current = true; }
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && !editing) {
-        event.preventDefault();
-        if (event.shiftKey) redo(); else undo();
+      if ((event.ctrlKey || event.metaKey) && !editing) {
+        const key = event.key.toLowerCase();
+        if (key === "z") { event.preventDefault(); if (event.shiftKey) redo(); else undo(); }
+        else if (key === "c") { event.preventDefault(); copySelected(); }
+        else if (key === "x") { event.preventDefault(); copySelected(true); }
+        else if (key === "v") { event.preventDefault(); pasteClipboard(); }
+        else if (key === "d") { event.preventDefault(); copySelected(); pasteClipboard(); }
       }
-      if ((event.key === "Delete" || event.key === "Backspace") && !editing && selectedId !== document.root.id) {
+      if ((event.key === "Delete" || event.key === "Backspace") && !editing && selectedIds.some((id) => id !== document.root.id)) {
         event.preventDefault();
         deleteSelected();
       }
@@ -361,19 +465,35 @@ export default function VisualEditor() {
     if (node.id === document.root.id) return;
     event.preventDefault();
     event.stopPropagation();
-    const value = getUdim2(node.properties[mode === "move" ? "Position" : "Size"]);
+    const toggledOff = event.shiftKey && selectedIds.includes(node.id);
+    const requestedIds = event.shiftKey
+      ? (toggledOff ? [node.id] : [...selectedIds.filter((id) => id !== document.root.id), node.id])
+      : selectedIds.includes(node.id) ? selectedIds : [node.id];
+    const parentId = findParentId(document.root, node.id);
+    const siblings = parentId ? findNode(document.root, parentId)?.children ?? [] : [];
+    const groupIds = requestedIds.filter((id) => findParentId(document.root, id) === parentId && siblings.some((sibling) => sibling.id === id));
+    const movable = (groupIds.length ? groupIds : [node.id]).map((id) => findNode(document.root, id)).filter((item): item is UiNode => Boolean(item && item.properties.Position && item.properties.Size));
+    const startNodes = Object.fromEntries(movable.map((item) => [item.id, item]));
+    const rects = movable.map((item) => getNodeRect(document, item));
+    const bounds = {
+      left: Math.min(...rects.map((rect) => rect.left)),
+      top: Math.min(...rects.map((rect) => rect.top)),
+      right: Math.max(...rects.map((rect) => rect.right)),
+      bottom: Math.max(...rects.map((rect) => rect.bottom))
+    };
     dragRef.current = {
-      nodeId: node.id,
+      nodeIds: movable.map((item) => item.id),
       mode,
       startX: event.clientX,
       startY: event.clientY,
       zoom,
       startDocument: document,
-      startValue: value
+      startNodes,
+      bounds
     };
     event.currentTarget.setPointerCapture(event.pointerId);
     setSelectedId(node.id);
-    setSelectedIds((ids) => event.shiftKey ? (ids.includes(node.id) ? ids.filter((id) => id !== node.id) : [...ids, node.id]) : [node.id]);
+    setSelectedIds(toggledOff ? [node.id] : (event.shiftKey ? groupIds : movable.map((item) => item.id)));
   };
 
   const movePointer = (event: PointerEvent<HTMLDivElement>) => {
@@ -381,18 +501,92 @@ export default function VisualEditor() {
     if (!drag) return;
     let dx = (event.clientX - drag.startX) / drag.zoom;
     let dy = (event.clientY - drag.startY) / drag.zoom;
-    if (snapEnabled && drag.mode === "move") {
-      dx = Math.round((drag.startValue.x.offset + dx) / 8) * 8 - drag.startValue.x.offset;
-      dy = Math.round((drag.startValue.y.offset + dy) / 8) * 8 - drag.startValue.y.offset;
-    }
-    const property = drag.mode === "move" ? "Position" : "Size";
-    setDocument((current) => {
-      const base = drag.startValue;
-      return updateNodeProperty(current, drag.nodeId, property, {
-        type: "UDim2",
-        x: { ...base.x, offset: drag.mode === "move" ? base.x.offset + dx : Math.max(8, base.x.offset + dx) },
-        y: { ...base.y, offset: drag.mode === "move" ? base.y.offset + dy : Math.max(8, base.y.offset + dy) }
+    setDynamicGuideX(null);
+    setDynamicGuideY(null);
+
+    if (drag.mode === "move") {
+      if (snapEnabled && snapStep > 0) {
+        dx = Math.round((drag.bounds.left + dx) / snapStep) * snapStep - drag.bounds.left;
+        dy = Math.round((drag.bounds.top + dy) / snapStep) * snapStep - drag.bounds.top;
+      }
+
+      const firstNode = drag.startNodes[drag.nodeIds[0]];
+      const parentId = firstNode ? findParentId(drag.startDocument.root, firstNode.id) : undefined;
+      const parent = parentId ? findNode(drag.startDocument.root, parentId) : undefined;
+      if (guidesEnabled && parent && parent.id === drag.startDocument.root.id) {
+        const targets = parent.children.filter((item) => !drag.nodeIds.includes(item.id) && item.properties.Position && item.properties.Size);
+        const movingEdges = {
+          left: drag.bounds.left + dx, centerX: (drag.bounds.left + drag.bounds.right) / 2 + dx, right: drag.bounds.right + dx,
+          top: drag.bounds.top + dy, centerY: (drag.bounds.top + drag.bounds.bottom) / 2 + dy, bottom: drag.bounds.bottom + dy
+        };
+        const xTargets = targets.flatMap((item) => {
+          const rect = getNodeRect(drag.startDocument, item);
+          return [rect.left, rect.right, (rect.left + rect.right) / 2];
+        });
+        const yTargets = targets.flatMap((item) => {
+          const rect = getNodeRect(drag.startDocument, item);
+          return [rect.top, rect.bottom, (rect.top + rect.bottom) / 2];
+        });
+        const nearest = (edges: number[], candidates: number[]) => candidates
+          .flatMap((target) => edges.map((edge) => ({ target, delta: target - edge })))
+          .sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta))[0];
+        const xMatch = nearest([movingEdges.left, movingEdges.centerX, movingEdges.right], xTargets);
+        const yMatch = nearest([movingEdges.top, movingEdges.centerY, movingEdges.bottom], yTargets);
+        if (xMatch && Math.abs(xMatch.delta) <= 6) { dx += xMatch.delta; setDynamicGuideX(xMatch.target); }
+        if (yMatch && Math.abs(yMatch.delta) <= 6) { dy += yMatch.delta; setDynamicGuideY(yMatch.target); }
+      }
+
+      setDocument((current) => {
+        let next = current;
+        for (const id of drag.nodeIds) {
+          const base = getUdim2(drag.startNodes[id].properties.Position);
+          next = updateNodeProperty(next, id, "Position", {
+            type: "UDim2",
+            x: { ...base.x, offset: base.x.offset + dx },
+            y: { ...base.y, offset: base.y.offset + dy }
+          });
+        }
+        return next;
       });
+      return;
+    }
+
+    const width = Math.max(8, drag.bounds.right - drag.bounds.left);
+    const height = Math.max(8, drag.bounds.bottom - drag.bounds.top);
+    const scaleX = Math.max(8, width + dx) / width;
+    const scaleY = Math.max(8, height + dy) / height;
+    setDocument((current) => {
+      let next = current;
+      for (const id of drag.nodeIds) {
+        const base = drag.startNodes[id];
+        const position = getUdim2(base.properties.Position);
+        const size = getUdim2(base.properties.Size);
+        const parentDimensions = getParentDimensions(drag.startDocument, id);
+        const sizeX = size.x.scale * parentDimensions.width + size.x.offset;
+        const sizeY = size.y.scale * parentDimensions.height + size.y.offset;
+        const anchor = isTyped(base.properties.AnchorPoint, "Vector2") ? base.properties.AnchorPoint : { type: "Vector2" as const, x: 0, y: 0 };
+        const positionX = position.x.scale * parentDimensions.width + position.x.offset;
+        const positionY = position.y.scale * parentDimensions.height + position.y.offset;
+        const left = positionX - anchor.x * sizeX;
+        const top = positionY - anchor.y * sizeY;
+        const nextSizeX = Math.max(8, sizeX * scaleX);
+        const nextSizeY = Math.max(8, sizeY * scaleY);
+        const nextLeft = drag.bounds.left + (left - drag.bounds.left) * scaleX;
+        const nextTop = drag.bounds.top + (top - drag.bounds.top) * scaleY;
+        const nextPositionX = nextLeft + anchor.x * nextSizeX;
+        const nextPositionY = nextTop + anchor.y * nextSizeY;
+        next = updateNodeProperty(next, id, "Position", {
+          type: "UDim2",
+          x: { ...position.x, offset: nextPositionX - position.x.scale * parentDimensions.width },
+          y: { ...position.y, offset: nextPositionY - position.y.scale * parentDimensions.height }
+        });
+        next = updateNodeProperty(next, id, "Size", {
+          type: "UDim2",
+          x: { ...size.x, offset: nextSizeX - size.x.scale * parentDimensions.width },
+          y: { ...size.y, offset: nextSizeY - size.y.scale * parentDimensions.height }
+        });
+      }
+      return next;
     });
   };
 
@@ -402,6 +596,8 @@ export default function VisualEditor() {
     setPast((items) => [...items.slice(-49), drag.startDocument]);
     setFuture([]);
     dragRef.current = null;
+    setDynamicGuideX(null);
+    setDynamicGuideY(null);
   };
 
   const changeProperty = (property: string, value: RobloxPropertyValue) => {
@@ -429,9 +625,15 @@ export default function VisualEditor() {
           commit(reorderNode(document, movingId, targetParent, Math.max(0, index)));
         }}
         onClick={(event) => {
-          if (event.shiftKey) setSelectedIds((ids) => ids.includes(node.id) ? ids.filter((id) => id !== node.id) : [...ids, node.id]);
-          else setSelectedIds([node.id]);
-          setSelectedId(node.id);
+          if (event.shiftKey) {
+            const isSelected = selectedIds.includes(node.id);
+            const nextIds = isSelected ? selectedIds.filter((id) => id !== node.id) : [...selectedIds, node.id];
+            setSelectedIds(nextIds.length ? nextIds : [document.root.id]);
+            setSelectedId(isSelected ? (nextIds[nextIds.length - 1] ?? document.root.id) : node.id);
+          } else {
+            setSelectedIds([node.id]);
+            setSelectedId(node.id);
+          }
         }}
       >
         {node.children.length ? <ChevronDown size={12} /> : <span className="w-3" />}
@@ -510,8 +712,14 @@ export default function VisualEditor() {
           <span className="roforge-zoom-label">{Math.round(zoom * 100)}%</span>
           <button type="button" title="Aumentar zoom" onClick={() => setZoom((value) => Math.min(1.5, value + 0.1))}><ZoomIn size={16} /></button>
           <button type="button" title="Ajustar zoom" onClick={() => { setZoom(0.8); if (scrollRef.current) { scrollRef.current.scrollLeft = 0; scrollRef.current.scrollTop = 0; } }}><Hand size={15} /></button>
-          <button type="button" title="Ativar/desativar snapping de 8 px" className={snapEnabled ? "tool-active" : ""} onClick={() => setSnapEnabled((value) => !value)}>Snap</button>
-          <button type="button" title="Mostrar/ocultar guias centrais" className={guidesEnabled ? "tool-active" : ""} onClick={() => setGuidesEnabled((value) => !value)}>Guias</button>
+          <button type="button" title="Copiar seleção (Ctrl+C)" onClick={() => copySelected()}><Copy size={14} /></button>
+          <button type="button" title="Recortar seleção (Ctrl+X)" onClick={() => copySelected(true)}><Scissors size={14} /></button>
+          <button type="button" title="Colar (Ctrl+V)" onClick={pasteClipboard} disabled={!hasClipboard}><ClipboardPaste size={14} /></button>
+          <button type="button" title="Ativar/desativar snapping" className={snapEnabled ? "tool-active" : ""} onClick={() => setSnapEnabled((value) => !value)}>Snap</button>
+          <select aria-label="Espaçamento do snapping" title="Espaçamento do snapping" value={snapStep} onChange={(event) => setSnapStep(Number(event.target.value))} disabled={!snapEnabled}>
+            <option value={4}>4 px</option><option value={8}>8 px</option><option value={16}>16 px</option><option value={32}>32 px</option>
+          </select>
+          <button type="button" title="Mostrar/ocultar guias centrais e inteligentes" className={guidesEnabled ? "tool-active" : ""} onClick={() => setGuidesEnabled((value) => !value)}>Guias</button>
           <span className="roforge-divider" />
           <button type="button" className="roforge-export-button" disabled={!validation.success} onClick={() => { setExportMode("luau"); setExportOpen(true); }}><Code2 size={15} /> Exportar</button>
         </div>
@@ -539,7 +747,7 @@ export default function VisualEditor() {
           </> : <>
             <div className="roforge-panel-heading">Hierarquia <span>{flattenNodes(document.root).length}</span></div>
             <div className="roforge-tree">{renderTree(document.root)}</div>
-            <div className="roforge-panel-footer"><button type="button" onClick={deleteSelected} disabled={selectedId === document.root.id}><Trash2 size={13} /> Excluir selecionado</button></div>
+            <div className="roforge-panel-footer"><button type="button" onClick={deleteSelected} disabled={!selectedIds.some((id) => id !== document.root.id)}><Trash2 size={13} /> Excluir selecionado</button></div>
           </>}
         </aside>
 
@@ -582,14 +790,20 @@ export default function VisualEditor() {
                 }}
                 role="application"
                 tabIndex={0}
-                onKeyDown={(event) => { if (event.key === "Escape") setSelectedId(document.root.id); }}
+                onKeyDown={(event) => { if (event.key === "Escape") { setSelectedId(document.root.id); setSelectedIds([document.root.id]); setDynamicGuideX(null); setDynamicGuideY(null); } }}
                 aria-label="Canvas de edição da interface Roblox"
               >
                 <div className="roforge-artboard-label">SCREEN GUI · 960 × 540</div>
-                {guidesEnabled ? <div className="roforge-guide-x" /><div className="roforge-guide-y" /> : null}
+                {guidesEnabled ? <><div className="roforge-guide-x" /><div className="roforge-guide-y" /></> : null}
+                {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
+                {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
                 {document.root.children.map((node) => (
-                  <RenderNode key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={beginPointer} />
+                  <RenderNode key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={beginPointer} showResizeHandle={!rootGroupBounds} />
                 ))}
+                {rootGroupBounds ? <div className="roforge-group-selection" style={{ left: rootGroupBounds.left, top: rootGroupBounds.top, width: rootGroupBounds.right - rootGroupBounds.left, height: rootGroupBounds.bottom - rootGroupBounds.top }}>
+                  <span>{rootGroupBounds.count} selecionados</span>
+                  <button type="button" aria-label="Redimensionar grupo" className="roforge-resize-handle" onPointerDown={(event) => { const primary = findNode(document.root, selectedId); if (primary) beginPointer(event, primary, "resize"); }} onClick={(event) => event.stopPropagation()} />
+                </div> : null}
                 {!document.root.children.length ? (
                   <div className="roforge-empty-canvas"><div><Plus size={24} /><strong>Comece adicionando um elemento</strong><span>Escolha Frame, TextLabel, Button ou outro componente no painel esquerdo.</span></div></div>
                 ) : null}

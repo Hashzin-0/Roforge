@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { UiDocumentSchema } from "./schema";
 import {
   addChild,
+  cloneNodeWithFreshIds,
   reorderNode,
   createDefaultDocument,
   createNodeForClass,
@@ -26,6 +27,21 @@ describe("editor document operations", () => {
       const candidate = className === "ScreenGui" ? root : addChild(root, root.root.id, node);
       expect(UiDocumentSchema.safeParse(candidate).success, className).toBe(true);
     }
+  });
+
+  it("clones a subtree with fresh IDs while preserving structure and properties", () => {
+    const root = createDefaultDocument();
+    const parent = createNodeForClass("Frame", "parent");
+    const child = createNodeForClass("TextLabel", "child");
+    const tree = addChild(addChild(root, "screen-root", parent), "parent", child);
+    const source = findNode(tree.root, "parent");
+    expect(source).toBeDefined();
+    let nextId = 0;
+    const clone = cloneNodeWithFreshIds(source!, () => `copy-${++nextId}`);
+    expect(clone.id).toBe("copy-1");
+    expect(clone.children[0].id).toBe("copy-2");
+    expect(clone.children[0].className).toBe("TextLabel");
+    expect(clone.properties.Position).toEqual(source?.properties.Position);
   });
 
   it("adds a catalog class as a real child node", () => {

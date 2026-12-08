@@ -152,6 +152,15 @@ export function createNodeForClass(className: string, id: string): UiNode {
   return { id, className, name: className, properties, children: [] };
 }
 
+export function cloneNodeWithFreshIds(node: UiNode, createId: () => string): UiNode {
+  return {
+    ...node,
+    id: createId(),
+    properties: { ...node.properties },
+    children: node.children.map((child) => cloneNodeWithFreshIds(child, createId))
+  };
+}
+
 export function findNode(node: UiNode, id: string): UiNode | undefined {
   if (node.id === id) return node;
   for (const child of node.children) {

@@ -60,3 +60,6 @@ O limitador local em memória é apenas uma proteção básica para desenvolvime
 
 ## Licença
 MIT. Consulte `LICENSE`.
+
+
+O editor visual também oferece transformação proporcional de grupos, guias inteligentes de alinhamento, snapping configurável e clipboard interno com regeneração de IDs em subárvores clonadas.

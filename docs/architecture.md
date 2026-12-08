@@ -59,3 +59,7 @@ O registry mantém classes concretas separadas de grupos de propriedades herdada
 O registry inclui `CanvasGroup` e modificadores oficiais como `UIShadow`, `UIGradient`, `UIPadding`, `UIAspectRatioConstraint`, `UISizeConstraint`, `UITextSizeConstraint` e `UIScale`. O preview browser aplica aproximações CSS onde possível, sem alegar equivalência com o renderizador do Roblox Engine.
 
 O catálogo também cobre layouts `UIGridLayout` e `UIPageLayout`, que compartilham metadados de `UIGridStyleLayout`. `UIGridLayout` tem prévia CSS Grid aproximada; `UIPageLayout` é serializado e inspecionado, mas suas transições e entradas de navegação não são executadas no preview.
+
+## Transformações de grupo e clipboard
+
+O editor suporta movimento e redimensionamento proporcional de seleções de irmãos, guias inteligentes por bordas/centros no artboard raiz, snapping configurável e clipboard transitório com regeneração recursiva de IDs. A manipulação geométrica calcula limites efetivos com as dimensões do contêiner pai e respeita `AnchorPoint`; os componentes Scale de `UDim2` são preservados durante movimento e redimensionamento.

@@ -57,13 +57,13 @@ A camada de operações de documento não depende de React. Componentes de inter
 - Valores de sequência e outros tipos avançados ainda não têm controles visuais dedicados no inspector.
 - O editor não executa scripts, eventos ou código Luau.
 - O documento e o histórico não são persistidos após recarregar a página.
-- Não há colaboração em tempo real, páginas múltiplas ou clipboard interno. A seleção múltipla é visual e ainda não executa transformações em grupo; guias são centrais e snapping usa grade fixa de 8 px.
+- Não há colaboração em tempo real nem páginas múltiplas. Seleções de irmãos podem ser movidas e redimensionadas em grupo; guias inteligentes alinham bordas e centros de irmãos diretos no artboard principal. O snapping pode ser desligado e configurado em 4, 8, 16 ou 32 px. Clipboard interno oferece copiar, recortar, colar e duplicar, gerando IDs novos para cada instância clonada.
 - O exportador gera código a partir do schema, mas a compatibilidade final precisa ser validada em Roblox Studio.
 
 ## Próximos incrementos
 
 1. Expandir e verificar o registry: herança, propriedades herdadas, tipos, defaults, tags, permissões e enum members, sempre com proveniência.
-2. Implementar pan, guias, snapping, multi-seleção, reordenação de camadas por drag-and-drop e clipboard.
+2. Refinar transformações de grupo, guias inteligentes para hierarquias aninhadas e clipboard entre documentos.
 3. Completar o renderizador com constraints, fontes, imagens e propriedades de layout Roblox.
 4. Adicionar abertura/importação e salvamento local de documentos com versionamento de schema.
 5. Planejar persistência remota, autenticação e colaboração apenas depois de definir contratos, autorização e modelo de dados.
@@ -93,3 +93,12 @@ O catálogo inclui `CanvasGroup` (herda propriedades de `GuiObject`) e os modifi
 `CanvasGroup` sempre recorta descendentes fora dos próprios limites e consome memória de textura; tamanhos dinâmicos podem exigir recriação dessa textura e qualidade/memória dependem do nível de qualidade do cliente.
 
 A pré-visualização CSS de sombras, gradientes, grid e CanvasGroup é aproximada. A classe e as propriedades são serializadas como instâncias Roblox; o preview web não simula o pipeline de composição, memória de textura, limites de qualidade ou todas as regras do engine.
+
+## Transformação em grupo, alinhamento e clipboard
+
+- Arrastar um membro de uma seleção de irmãos move todos os selecionados, preservando os componentes Scale de `UDim2`.
+- O contorno de grupo envolve a seleção de irmãos diretos do `ScreenGui`; o handle no canto inferior direito redimensiona o grupo proporcionalmente a partir dos limites combinados. Para seleções em contêineres aninhados, o handle do nó primário continua disponível.
+- Guias inteligentes comparam bordas e centros dos nós selecionados aos irmãos não selecionados no contêiner raiz. A tolerância de alinhamento é de 6 px; por enquanto, o cálculo de guias inteligentes compara irmãos diretos do `ScreenGui` e desenha as linhas no artboard principal.
+- O snapping de grade é configurável em 4, 8, 16 ou 32 px, além de poder ser desativado.
+- Ctrl/Cmd+C, X, V e D copiam, recortam, colam e duplicam. A clonagem recursiva cria novos IDs em toda a subárvore. O clipboard é transitório e não sobrevive ao recarregamento.
+- Seleções de clipboard com nós em pais diferentes são reduzidas ao contexto do nó primário para evitar colar coordenadas de um contêiner em outro.
