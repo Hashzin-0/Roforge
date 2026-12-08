@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const configs=[
  {name:"anime-panels",corpusFiles:["SKILL.md","references/visual-language.md","references/roblox-implementation.md","references/panel-recipes.md","checklist.md","SOURCES.md"],trigger:/(anime|trapezoid|banner|geometric|halftone|angular|diagonal)/i},
- {name:"anime-ui-systems",corpusFiles:["SKILL.md","references/system-architecture.md","references/visual-language.md","references/roblox-implementation.md","references/asset-research.md","references/screen-patterns.md","checklist.md","SOURCES.md"],trigger:/(complete|entire|full|connected|system|redesign|screen map|design system|anime game ui)/i},
+ {name:"anime-ui-systems",corpusFiles:["SKILL.md","references/system-architecture.md","references/visual-language.md","references/roblox-implementation.md","references/asset-research.md","references/screen-patterns.md","checklist.md","SOURCES.md"],trigger:/(complete|entire|full|redesign|screen map|design system|anime game ui)/i},
  {name:"3d-interactive-ui",corpusFiles:["SKILL.md","references/container-selection.md","references/interaction-and-input.md","references/viewportframe-workflows.md","references/security-and-networking.md","references/animation-performance.md"],trigger:/(surfacegui|billboardgui|viewportframe|3d|hologram|holograf|diegetic|dieg[eé]tic|world[- ]space|terminal|floating ui|interface espacial|painel espacial|espaço do jogo)/i}
 ];
 const failures=[];
