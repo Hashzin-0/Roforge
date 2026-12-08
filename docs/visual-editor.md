@@ -121,3 +121,17 @@ O ZIP inclui `roforge-ui.lua`, `roforge-ui.json`, `assets-manifest.json`, PNGs t
 Quando `TextScaled` está ativo, o preview mede a área efetivamente disponível, calcula um tamanho de fonte que acomoda o conteúdo e observa redimensionamentos do elemento. Se houver um `UITextSizeConstraint` filho, `MinTextSize` e `MaxTextSize` limitam o intervalo. `AutomaticSize` permanece uma propriedade separada: ela redimensiona o objeto pelo conteúdo e não é simulada como TextScaled.
 
 A medição web é uma aproximação do layout tipográfico do Roblox Engine; fontes, RichText complexo e diferenças de métricas entre navegador e engine ainda exigem validação no Studio.
+
+
+### ScreenGui, modificadores e atalhos de hierarquia
+
+O catálogo ScreenGui inclui propriedades próprias e herdadas de LayerCollector, incluindo DisplayOrder, ClipToDeviceSafeArea, SafeAreaCompatibility, ScreenInsets e ZIndexBehavior. O catálogo de descendentes comuns inclui TextBox, ViewportFrame e VideoFrame. As quatro propriedades individuais de raio do UICorner são exibidas separadamente; elas estão em beta e exigem New UI Capabilities no Studio.
+
+UICorner não é aplicado automaticamente. Em um shape vetorial, seus raios arredondam os vértices da própria geometria; UIShadow é renderizado sobre o contorno do shape e incorporado ao PNG exportado, em vez de afetar o retângulo do ImageLabel. A conversão vetorial arredonda polígonos sem alças Bézier; paths com alças preservam a geometria original.
+
+- Ctrl+D: duplica os objetos selecionados como irmãos, mantendo o mesmo pai na hierarquia.
+- Ctrl+C / Ctrl+X: copia ou recorta.
+- Ctrl+V: cola os objetos copiados como filhos do objeto selecionado quando ele aceita GuiObjects; se não aceitar, usa o pai do objeto selecionado.
+
+
+O catálogo também contempla flex layouts recentes: `UIListLayout.HorizontalFlex`, `VerticalFlex`, `ItemLineAlignment` e `Wraps`, além de `UIFlexItem` e `UITableLayout` com suas propriedades específicas.

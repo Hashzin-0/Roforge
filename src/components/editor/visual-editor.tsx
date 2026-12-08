@@ -9,14 +9,14 @@ import {
 import { components, getComponentProperties } from "@/lib/registry/components";
 import type { RobloxPropertyValue } from "@/lib/ui/roblox-values";
 import {
-  addChild, cloneNodeWithFreshIds, createDefaultDocument, createNodeForClass, findNode, findParentId,
+  addChild, addSibling, cloneNodeWithFreshIds, createDefaultDocument, createNodeForClass, findNode, findParentId,
   getRobloxPropertyDefault, removeNode, renameNode, reorderNode, updateNodeProperty, updateNodeVectorShape
 } from "@/lib/ui/editor-document";
 import { exportLuau } from "@/lib/ui/luau-export";
 import { downloadRobloxPackage } from "@/lib/ui/vector-assets";
 import { ScaledText } from "./scaled-text";
 import { SequencePropertyEditor } from "./sequence-editor";
-import { buildVectorPath } from "@/lib/ui/vector-geometry";
+import { buildRoundedVectorPath } from "@/lib/ui/vector-geometry";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import type { UiDocument, UiNode, VectorShape } from "@/lib/ui/schema";
@@ -169,7 +169,18 @@ function RenderNode({
   const listLayout = node.children.find((child) => child.className === "UIListLayout");
   const gridLayout = node.children.find((child) => child.className === "UIGridLayout");
   const pageLayout = node.children.find((child) => child.className === "UIPageLayout");
-  const cornerRadius = corner ? getNumber(corner.properties.CornerRadius && isTyped(corner.properties.CornerRadius, "UDim") ? corner.properties.CornerRadius.offset : undefined, 8) : 0;
+  const cornerRadius = corner ? ["TopLeftRadius", "TopRightRadius", "BottomRightRadius", "BottomLeftRadius"].map((name) => {
+    const value = corner.properties[name] ?? corner.properties.CornerRadius;
+    return isTyped(value, "UDim") ? `calc(${value.scale * 100}% + ${value.offset}px)` : "0px";
+  }).join(" ") : undefined;
+  const radiusInVectorUnits = (name: string) => {
+    const value = corner?.properties[name] ?? corner?.properties.CornerRadius;
+    return isTyped(value, "UDim") ? value.scale * 1000 + value.offset * (1000 / 1024) : 0;
+  };
+  const vectorCornerRadii = {
+    topLeft: radiusInVectorUnits("TopLeftRadius"), topRight: radiusInVectorUnits("TopRightRadius"),
+    bottomRight: radiusInVectorUnits("BottomRightRadius"), bottomLeft: radiusInVectorUnits("BottomLeftRadius")
+  };
   const strokeWidth = stroke ? getNumber(stroke.properties.Thickness, 1) : 0;
   const strokeColor = stroke ? colorToHex(stroke.properties.Color) : "#8ebc70";
   const shadowCss = shadow.map((item) => {
@@ -191,10 +202,19 @@ function RenderNode({
     const amount = (time - previous.time) / (next.time - previous.time);
     return 1 - (previous.value + (next.value - previous.value) * amount);
   };
+  const vectorShadowCss = shadow.filter((item) => !getBoolean(item.properties.Inset)).map((item) => {
+    const offset = getUdim2(item.properties.Offset, "zero");
+    const blur = isTyped(item.properties.BlurRadius, "UDim") ? item.properties.BlurRadius.offset : 0;
+    const color = colorToHex(item.properties.Color);
+    const alpha = 1 - getNumber(item.properties.Transparency);
+    return `drop-shadow(${offset.x.offset}px ${offset.y.offset}px ${Math.max(0, blur)}px color-mix(in srgb, ${color} ${Math.round(alpha * 100)}%, transparent))`;
+  }).join(" ");
   const gradientCss = gradient && isTyped(gradient.properties.Color, "ColorSequence")
     ? `linear-gradient(${getNumber(gradient.properties.Rotation)}deg, ${gradient.properties.Color.keypoints.map((point) => `rgba(${Math.round(point.color.r * 255)}, ${Math.round(point.color.g * 255)}, ${Math.round(point.color.b * 255)}, ${gradientOpacityAt(point.time)}) ${Math.round(point.time * 100)}%`).join(", ")})`
     : undefined;
   const vectorGradientId = "roforge-vector-gradient-" + node.id.replace(/[^a-zA-Z0-9_-]/g, "");
+  const vectorClipId = "roforge-vector-clip-" + node.id.replace(/[^a-zA-Z0-9_-]/g, "");
+  const insetVectorShadows = shadow.filter((item) => getBoolean(item.properties.Inset));
   const udimCss = (value: RobloxPropertyValue | undefined) => isTyped(value, "UDim") ? `calc(${value.scale * 100}% + ${value.offset}px)` : "0px";
   const anchorX = isTyped(anchor, "Vector2") ? anchor.x : 0.5;
   const anchorY = isTyped(anchor, "Vector2") ? anchor.y : 0.5;
@@ -231,11 +251,13 @@ function RenderNode({
     backgroundColor: vectorShape ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
     backgroundImage: vectorShape ? undefined : gradientCss,
     opacity: node.className === "CanvasGroup" ? 1 - getNumber(node.properties.GroupTransparency) : 1,
-    boxShadow: shadowCss || (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none"),
+    boxShadow: vectorShape
+      ? (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none")
+      : shadowCss || (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none"),
     padding: padding ? `${udimCss(padding.properties.PaddingTop)} ${udimCss(padding.properties.PaddingRight)} ${udimCss(padding.properties.PaddingBottom)} ${udimCss(padding.properties.PaddingLeft)}` : undefined,
     aspectRatio: aspect ? getNumber(aspect.properties.AspectRatio, 1) : undefined,
     scale: scaleModifier ? getNumber(scaleModifier.properties.Scale, 1) : undefined,
-    borderRadius: cornerRadius,
+    borderRadius: vectorShape ? undefined : cornerRadius,
     border: vectorShape ? "none" : stroke ? `${strokeWidth}px solid color-mix(in srgb, ${strokeColor} ${Math.round((1 - getNumber(stroke.properties.Transparency)) * 100)}%, transparent)` : "1px solid rgba(255,255,255,.12)",
     color: colorToHex(node.properties.TextColor3),
     fontSize: `${getNumber(node.properties.TextSize, 16)}px`,
@@ -274,7 +296,22 @@ function RenderNode({
             ))}
           </linearGradient></defs>
         ) : null}
-        <path d={buildVectorPath(vectorShape)}
+        {insetVectorShadows.length && vectorShape.closed !== false ? (
+          <defs><clipPath id={vectorClipId}><path d={buildRoundedVectorPath(vectorShape, vectorCornerRadii)} /></clipPath></defs>
+        ) : null}
+        {vectorShape.closed !== false ? insetVectorShadows.map((item, index) => {
+          const offset = getUdim2(item.properties.Offset, "zero");
+          const spread = getUdim2(item.properties.Spread, "zero");
+          const blur = isTyped(item.properties.BlurRadius, "UDim") ? item.properties.BlurRadius.offset : 0;
+          const color = colorToHex(item.properties.Color);
+          return <path key={item.id || index} d={buildRoundedVectorPath(vectorShape, vectorCornerRadii)}
+            fill="none" stroke={color} strokeWidth={Math.max(2, spread.x.offset * 2, spread.y.offset * 2)}
+            strokeOpacity={1 - getNumber(item.properties.Transparency)}
+            transform={`translate(${offset.x.offset} ${offset.y.offset})`}
+            clipPath={`url(#${vectorClipId})`} style={{ filter: `blur(${Math.max(0, blur)}px)` }} />;
+        }) : null}
+        <path d={buildRoundedVectorPath(vectorShape, vectorCornerRadii)}
+          style={{ filter: vectorShadowCss || undefined }}
           fill={vectorShape.closed === false ? "none" : gradientCss ? "url(#" + vectorGradientId + ")" : vectorShape.fill}
           stroke={stroke ? strokeColor : vectorShape.stroke}
           strokeOpacity={stroke ? 1 - getNumber(stroke.properties.Transparency) : 1}
@@ -519,9 +556,10 @@ export default function VisualEditor() {
 
   const pasteClipboard = () => {
     if (!clipboardRef.current.length) return;
-    const target = selected && containerClasses.has(selected.className)
-      ? selected.id
-      : findParentId(document.root, selectedId) ?? document.root.id;
+    const selectedCanContain = selected && selected.className !== "ViewportFrame" &&
+      (containerClasses.has(selected.className) || ["Position", "Size", "AnchorPoint"].every((name) =>
+        getComponentProperties(selected.className).some((property) => property.name === name)));
+    const target = selectedCanContain ? selected!.id : findParentId(document.root, selectedId) ?? document.root.id;
     const createId = () => `node-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)}`;
     const pasted = clipboardRef.current.map((source) => {
       const clone = cloneNodeWithFreshIds(source, createId);
@@ -538,6 +576,32 @@ export default function VisualEditor() {
     commit(next);
     setSelectedId(pasted[0].id);
     setSelectedIds(pasted.map((node) => node.id));
+    setActiveLeftTab("layers");
+  };
+
+  const duplicateSelectedAsSibling = () => {
+    const nodes = getClipboardSelection();
+    if (selectedId === document.root.id || !nodes.length || nodes.some((node) => node.id === document.root.id)) return;
+    const parentId = findParentId(document.root, nodes[0].id);
+    if (!parentId || nodes.some((node) => findParentId(document.root, node.id) !== parentId)) return;
+    const createId = () => `node-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)}`;
+    const duplicated = nodes.map((source) => {
+      const clone = cloneNodeWithFreshIds(source, createId);
+      const position = getUdim2(clone.properties.Position, "position");
+      if (clone.properties.Position) clone.properties.Position = {
+        type: "UDim2",
+        x: { ...position.x, offset: position.x.offset + 16 },
+        y: { ...position.y, offset: position.y.offset + 16 }
+      };
+      return clone;
+    });
+    let next = document;
+    for (let index = 0; index < duplicated.length; index += 1) {
+      next = addSibling(next, nodes[index].id, duplicated[index]);
+    }
+    commit(next);
+    setSelectedId(duplicated[0].id);
+    setSelectedIds(duplicated.map((node) => node.id));
     setActiveLeftTab("layers");
   };
 
@@ -572,7 +636,7 @@ export default function VisualEditor() {
         else if (key === "c") { event.preventDefault(); copySelected(); }
         else if (key === "x") { event.preventDefault(); copySelected(true); }
         else if (key === "v") { event.preventDefault(); pasteClipboard(); }
-        else if (key === "d") { event.preventDefault(); copySelected(); pasteClipboard(); }
+        else if (key === "d") { event.preventDefault(); duplicateSelectedAsSibling(); }
       }
       if ((event.key === "Delete" || event.key === "Backspace") && !editing && selectedIds.some((id) => id !== document.root.id)) {
         event.preventDefault();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildVectorPath } from "./vector-geometry";
+import { buildRoundedVectorPath, buildVectorPath } from "./vector-geometry";
 import type { VectorShape } from "./schema";
 
 const baseShape: VectorShape = {
@@ -35,5 +35,16 @@ describe("vector geometry", () => {
       closed: false
     });
     expect(path).toContain("C 200 400 800 600 1000 1000");
+  });
+});
+
+
+describe("rounded vector geometry", () => {
+  it("rounds polygon vertices only when a UICorner radius is provided", () => {
+    const shape = { kind: "polygon" as const, points: [{ x: 0.1, y: 0.1 }, { x: 0.9, y: 0.1 }, { x: 0.9, y: 0.9 }, { x: 0.1, y: 0.9 }], fill: "#ffffff", stroke: "#000000", strokeWidth: 2, closed: true };
+    expect(buildRoundedVectorPath(shape, {})).toBe(buildVectorPath(shape));
+    const rounded = buildRoundedVectorPath(shape, { topLeft: 80, topRight: 80, bottomRight: 80, bottomLeft: 80 });
+    expect(rounded).toContain(" Q ");
+    expect(rounded).toContain(" Z");
   });
 });

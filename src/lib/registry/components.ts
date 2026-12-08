@@ -5,13 +5,16 @@ const uiBase = "https://create.roblox.com/docs/reference/engine/classes/";
 export const components: RobloxComponent[] = [
   {
     className: "ScreenGui",
+    inherits: ["LayerCollector"],
     category: "container",
     description: "Contêiner raiz de uma interface exibida na tela do jogador.",
     parentClasses: ["PlayerGui"],
     properties: [
-      { name: "Enabled", type: "boolean", description: "Ativa ou desativa a interface.", defaultValue: true },
-      { name: "ResetOnSpawn", type: "boolean", description: "Define se a interface é reiniciada no respawn.", defaultValue: true },
-      { name: "IgnoreGuiInset", type: "boolean", description: "Ignora o espaço reservado à interface superior.", defaultValue: false }
+      { name: "ClipToDeviceSafeArea", type: "boolean", description: "Recorta descendentes para respeitar a área segura do dispositivo.", defaultValue: true },
+      { name: "DisplayOrder", type: "number", description: "Ordem de renderização entre ScreenGuis." },
+      { name: "IgnoreGuiInset", type: "boolean", description: "Ignora a área reservada à interface principal do Roblox.", defaultValue: false },
+      { name: "SafeAreaCompatibility", type: "Enum.SafeAreaCompatibility", description: "Define transformações de compatibilidade para interfaces em tela cheia.", defaultValue: "FullscreenExtension" },
+      { name: "ScreenInsets", type: "Enum.ScreenInsets", description: "Define quais áreas seguras são respeitadas.", defaultValue: "CoreUISafeInsets" }
     ],
     events: [],
     sourceUrl: uiBase + "ScreenGui"
@@ -64,6 +67,24 @@ export const components: RobloxComponent[] = [
     sourceUrl: uiBase + "TextButton"
   },
   {
+    className: "TextBox",
+    inherits: ["GuiObject", "GuiText"],
+    category: "text",
+    description: "Campo de texto editável pelo jogador.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "ClearTextOnFocus", type: "boolean", description: "Limpa o conteúdo ao receber foco.", defaultValue: true },
+      { name: "MultiLine", type: "boolean", description: "Permite inserir múltiplas linhas.", defaultValue: false },
+      { name: "OpenTypeFeatures", type: "string", description: "Tags OpenType separadas por vírgula." },
+      { name: "PlaceholderColor3", type: "Color3", description: "Cor do texto de placeholder." },
+      { name: "PlaceholderText", type: "string", description: "Texto exibido quando o campo está vazio." },
+      { name: "ShowNativeInput", type: "boolean", description: "Usa o teclado nativo da plataforma.", defaultValue: false },
+      { name: "TextEditable", type: "boolean", description: "Permite editar o conteúdo por entrada do jogador.", defaultValue: true }
+    ],
+    events: ["Focused", "FocusLost", "ReturnPressedFromOnScreenKeyboard"],
+    sourceUrl: uiBase + "TextBox"
+  },
+  {
     className: "ImageLabel",
     inherits: ["GuiObject", "GuiImage"],
     category: "image",
@@ -92,6 +113,40 @@ export const components: RobloxComponent[] = [
     sourceUrl: uiBase + "ImageButton"
   },
   {
+    className: "ViewportFrame",
+    inherits: ["GuiObject"],
+    category: "image",
+    description: "Renderiza objetos 3D dentro dos limites de um GuiObject em uma interface 2D.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "Ambient", type: "Color3", description: "Cor ambiente aplicada ao conteúdo 3D." },
+      { name: "ImageColor3", type: "Color3", description: "Colorização da imagem renderizada." },
+      { name: "ImageTransparency", type: "number", description: "Transparência da imagem renderizada." },
+      { name: "LightColor", type: "Color3", description: "Cor da luz usada no viewport." }
+    ],
+    events: [],
+    sourceUrl: uiBase + "ViewportFrame"
+  },
+  {
+    className: "VideoFrame",
+    inherits: ["GuiObject"],
+    category: "image",
+    description: "Exibe vídeo enviado à plataforma dentro de um GuiObject.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "Looped", type: "boolean", description: "Repete o vídeo ao terminar.", defaultValue: false },
+      { name: "Playing", type: "boolean", description: "Indica ou define se o vídeo está em reprodução.", defaultValue: false },
+      { name: "RollOffMaxDistance", type: "number", description: "Distância máxima de audição para vídeo em SurfaceGui." },
+      { name: "RollOffMinDistance", type: "number", description: "Distância mínima de audição para vídeo em SurfaceGui." },
+      { name: "RollOffMode", type: "Enum.RollOffMode", description: "Modelo de atenuação de áudio." },
+      { name: "TimePosition", type: "number", description: "Posição atual da reprodução em segundos." },
+      { name: "Video", type: "string", description: "Asset ID do vídeo." },
+      { name: "Volume", type: "number", description: "Volume do áudio do vídeo." }
+    ],
+    events: ["DidLoop", "Ended", "Loaded", "Paused", "Played"],
+    sourceUrl: uiBase + "VideoFrame"
+  },
+  {
     className: "ScrollingFrame",
     inherits: ["GuiObject"],
     category: "container",
@@ -113,7 +168,11 @@ export const components: RobloxComponent[] = [
     parentClasses: ["GuiObject"],
     properties: [
       { name: "FillDirection", type: "Enum.FillDirection", description: "Direção de preenchimento." },
+      { name: "HorizontalFlex", type: "Enum.UIFlexAlignment", description: "Distribui o espaço horizontal livre entre os itens.", defaultValue: "None" },
+      { name: "ItemLineAlignment", type: "Enum.ItemLineAlignment", description: "Alinhamento transversal dos itens em layouts flex.", defaultValue: "Automatic" },
       { name: "Padding", type: "UDim", description: "Espaçamento entre elementos." },
+      { name: "VerticalFlex", type: "Enum.UIFlexAlignment", description: "Distribui o espaço vertical livre entre os itens.", defaultValue: "None" },
+      { name: "Wraps", type: "boolean", description: "Permite que os itens quebrem para a próxima linha.", defaultValue: false },
       { name: "HorizontalAlignment", type: "Enum.HorizontalAlignment", description: "Alinhamento horizontal." },
       { name: "VerticalAlignment", type: "Enum.VerticalAlignment", description: "Alinhamento vertical." }
     ],
@@ -121,11 +180,46 @@ export const components: RobloxComponent[] = [
     sourceUrl: uiBase + "UIListLayout"
   },
   {
+    className: "UIFlexItem",
+    category: "layout",
+    description: "Define crescimento, redução e alinhamento flex de um GuiObject em UIListLayout.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "FlexMode", type: "Enum.UIFlexMode", description: "Define como o item cresce ou encolhe.", defaultValue: "None" },
+      { name: "GrowRatio", type: "number", description: "Proporção de crescimento no modo Custom.", defaultValue: 0 },
+      { name: "ItemLineAlignment", type: "Enum.ItemLineAlignment", description: "Alinhamento transversal deste item.", defaultValue: "Automatic" },
+      { name: "ShrinkRatio", type: "number", description: "Proporção de redução no modo Custom.", defaultValue: 1 }
+    ],
+    events: [],
+    sourceUrl: uiBase + "UIFlexItem"
+  },
+  {
+    className: "UITableLayout",
+    inherits: ["UIGridStyleLayout"],
+    category: "layout",
+    description: "Organiza GuiObjects irmãos em linhas, colunas e células de tabela.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "FillEmptySpaceColumns", type: "boolean", description: "Distribui a largura disponível entre as colunas.", defaultValue: false },
+      { name: "FillEmptySpaceRows", type: "boolean", description: "Distribui a altura disponível entre as linhas.", defaultValue: false },
+      { name: "MajorAxis", type: "Enum.TableMajorAxis", description: "Define se os irmãos diretos representam linhas ou colunas.", defaultValue: "RowMajor" },
+      { name: "Padding", type: "UDim2", description: "Espaçamento entre células." }
+    ],
+    events: [],
+    sourceUrl: uiBase + "UITableLayout"
+  },
+  {
     className: "UICorner",
     category: "modifier",
     description: "Aplica arredondamento aos cantos de um GuiObject.",
     parentClasses: ["GuiObject"],
-    properties: [{ name: "CornerRadius", type: "UDim", description: "Raio dos cantos." }],
+    properties: [
+      { name: "BottomLeftRadius", type: "UDim", description: "Raio independente do canto inferior esquerdo. Requer New UI Capabilities no Studio." },
+      { name: "BottomRightRadius", type: "UDim", description: "Raio independente do canto inferior direito. Requer New UI Capabilities no Studio." },
+      { name: "CornerRadius", type: "UDim", description: "Atalho que define os quatro raios com o mesmo valor." },
+      { name: "TopLeftRadius", type: "UDim", description: "Raio independente do canto superior esquerdo. Requer New UI Capabilities no Studio." },
+      { name: "TopRightRadius", type: "UDim", description: "Raio independente do canto superior direito. Requer New UI Capabilities no Studio." }
+    ],
     events: [],
     sourceUrl: uiBase + "UICorner"
   },
@@ -135,9 +229,16 @@ export const components: RobloxComponent[] = [
     description: "Aplica contorno a um GuiObject.",
     parentClasses: ["GuiObject"],
     properties: [
+      { name: "ApplyStrokeMode", type: "Enum.ApplyStrokeMode", description: "Define se o contorno é aplicado à borda ou ao texto.", defaultValue: "Contextual" },
+      { name: "BorderOffset", type: "UDim", description: "Deslocamento adicional em relação à borda." },
+      { name: "BorderStrokePosition", type: "Enum.BorderStrokePosition", description: "Posiciona o contorno dentro, no centro ou fora da borda.", defaultValue: "Center" },
       { name: "Color", type: "Color3", description: "Cor do contorno." },
+      { name: "Enabled", type: "boolean", description: "Ativa ou desativa o contorno.", defaultValue: true },
+      { name: "LineJoinMode", type: "Enum.LineJoinMode", description: "Define o acabamento dos vértices: Round, Bevel ou Miter.", defaultValue: "Round" },
+      { name: "StrokeSizingMode", type: "Enum.StrokeSizingMode", description: "Define se Thickness usa pixels ou escala relativa.", defaultValue: "FixedSize" },
       { name: "Thickness", type: "number", description: "Espessura do contorno." },
-      { name: "Transparency", type: "number", description: "Transparência do contorno." }
+      { name: "Transparency", type: "number", description: "Transparência do contorno." },
+      { name: "ZIndex", type: "number", description: "Ordem de renderização entre UIStrokes.", defaultValue: 1 }
     ],
     events: [],
     sourceUrl: uiBase + "UIStroke"
@@ -214,8 +315,8 @@ export const components: RobloxComponent[] = [
   {
     className: "UIGradient",
     category: "modifier",
-    description: "Aplica gradiente de cor e transparência ao GuiObject pai.",
-    parentClasses: ["GuiObject"],
+    description: "Aplica gradiente de cor e transparência ao GuiObject, UIStroke ou UIShadow pai.",
+    parentClasses: ["GuiObject", "UIStroke", "UIShadow"],
     properties: [
       { name: "Color", type: "ColorSequence", description: "Sequência de cores do gradiente." },
       { name: "Enabled", type: "boolean", description: "Ativa o gradiente.", defaultValue: true },
@@ -297,6 +398,11 @@ export const components: RobloxComponent[] = [
  * represented by the current Roforge document schema.
  */
 const inheritedPropertyGroups: Record<string, RobloxComponent["properties"]> = {
+  LayerCollector: [
+    { name: "Enabled", type: "boolean", description: "Ativa ou desativa a renderização e entrada do contêiner.", defaultValue: true },
+    { name: "ResetOnSpawn", type: "boolean", description: "Define se o contêiner é recriado no respawn.", defaultValue: true },
+    { name: "ZIndexBehavior", type: "Enum.ZIndexBehavior", description: "Define se ZIndex é ordenado globalmente ou entre irmãos.", defaultValue: "Sibling" }
+  ],
   UIGridStyleLayout: [
     { name: "FillDirection", type: "Enum.FillDirection", description: "Direção de preenchimento." },
     { name: "HorizontalAlignment", type: "Enum.HorizontalAlignment", description: "Alinhamento horizontal." },

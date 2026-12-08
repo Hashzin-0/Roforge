@@ -78,7 +78,13 @@ function serializeNode(node: UiNode, variables: Map<string, string>, parent?: st
   }
 
   if (parent) lines.push(`${variable}.Parent = ${parent}`);
-  for (const child of node.children) {
+  const children = node.editorData?.vectorShape
+    ? node.children.filter((child) => child.className !== "UICorner" && child.className !== "UIShadow")
+    : node.children;
+  if (node.editorData?.vectorShape && node.children.some((child) => child.className === "UICorner" || child.className === "UIShadow")) {
+    lines.push(`-- UICorner/UIShadow baked into ${assetName}; do not attach them to the rectangular ImageLabel container.`);
+  }
+  for (const child of children) {
     lines.push(...serializeNode(child, variables, variable));
   }
   return lines;

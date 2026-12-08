@@ -1,5 +1,5 @@
-import type { UiDocument, UiNode, VectorShape } from "./schema";
-import { buildVectorPath } from "./vector-geometry";
+import type { UiDocument, UiNode } from "./schema";
+import { buildRoundedVectorPath } from "./vector-geometry";
 
 type ZipEntry = { name: string; data: Uint8Array };
 
@@ -7,13 +7,51 @@ function safeName(value: string): string {
   return value.normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "shape";
 }
 
-function shapeSvg(shape: VectorShape): string {
-  const fill = shape.closed === false ? "none" : shape.fill;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000"><path d="${buildVectorPath(shape)}" fill="${fill}" stroke="${shape.stroke}" stroke-width="${shape.strokeWidth * 10}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function readUdim(value: unknown): { scale: number; offset: number } {
+  if (!value || typeof value !== "object" || !("type" in value) || value.type !== "UDim") return { scale: 0, offset: 0 };
+  return value as unknown as { scale: number; offset: number };
 }
 
-async function rasterize(shape: VectorShape): Promise<Uint8Array> {
-  const svgBlob = new Blob([shapeSvg(shape)], { type: "image/svg+xml;charset=utf-8" });
+function readUdim2(value: unknown): { x: { scale: number; offset: number }; y: { scale: number; offset: number } } {
+  if (!value || typeof value !== "object" || !("type" in value) || value.type !== "UDim2") return {
+    x: { scale: 0, offset: 0 }, y: { scale: 0, offset: 0 }
+  };
+  return value as unknown as { x: { scale: number; offset: number }; y: { scale: number; offset: number } };
+}
+
+function shapeSvg(node: UiNode): string {
+  const shape = node.editorData!.vectorShape!;
+  const corner = node.children.find((child) => child.className === "UICorner");
+  const radius = (name: string) => {
+    const value = readUdim(corner?.properties[name] ?? corner?.properties.CornerRadius);
+    return value.scale * 1000 + value.offset * (1000 / 1024);
+  };
+  const d = buildRoundedVectorPath(shape, {
+    topLeft: radius("TopLeftRadius"), topRight: radius("TopRightRadius"),
+    bottomRight: radius("BottomRightRadius"), bottomLeft: radius("BottomLeftRadius")
+  });
+  const shadow = node.children.find((child) => child.className === "UIShadow" && child.properties.Enabled !== false);
+  const offset = readUdim2(shadow?.properties.Offset);
+  const spread = readUdim2(shadow?.properties.Spread);
+  const blur = readUdim(shadow?.properties.BlurRadius);
+  const shadowColor = shadow?.properties.Color && typeof shadow.properties.Color === "object" && "r" in shadow.properties.Color
+    ? shadow.properties.Color as { r: number; g: number; b: number } : { r: 0, g: 0, b: 0 };
+  const shadowAlpha = 1 - (typeof shadow?.properties.Transparency === "number" ? shadow.properties.Transparency : 0);
+  const spreadRadius = Math.max(spread.x.offset + spread.x.scale * 512, spread.y.offset + spread.y.scale * 512) / 2;
+  const blurRadius = Math.max(0, blur.offset + blur.scale * 512);
+  const dx = offset.x.offset + offset.x.scale * 1024;
+  const dy = offset.y.offset + offset.y.scale * 1024;
+  const rgb = `rgb(${Math.round(shadowColor.r * 255)},${Math.round(shadowColor.g * 255)},${Math.round(shadowColor.b * 255)})`;
+  const inset = shadow?.properties.Inset === true;
+  const shadowMarkup = shadow ? (inset
+    ? `<filter id="vector-shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="${blurRadius}" result="blur"/><feOffset in="blur" dx="${dx}" dy="${dy}" result="offsetBlur"/><feComposite in="SourceAlpha" in2="offsetBlur" operator="out" result="shadowAlpha"/><feFlood flood-color="${rgb}" flood-opacity="${shadowAlpha}" result="shadowColor"/><feComposite in="shadowColor" in2="shadowAlpha" operator="in" result="shadow"/><feComposite in="SourceGraphic" in2="shadow" operator="over"/></filter>`
+    : `<filter id="vector-shadow" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${spreadRadius}" result="spread"/><feGaussianBlur in="spread" stdDeviation="${blurRadius}" result="blur"/><feOffset in="blur" dx="${dx}" dy="${dy}" result="offsetBlur"/><feFlood flood-color="${rgb}" flood-opacity="${shadowAlpha}" result="color"/><feComposite in="color" in2="offsetBlur" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`) : "";
+  const fill = shape.closed === false ? "none" : shape.fill;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000"><defs>${shadowMarkup}</defs><path d="${d}" fill="${fill}" stroke="${shape.stroke}" stroke-width="${shape.strokeWidth * 10}" stroke-linecap="round" stroke-linejoin="round" ${shadow ? 'filter="url(#vector-shadow)"' : ""}/></svg>`;
+}
+
+async function rasterize(node: UiNode): Promise<Uint8Array> {
+  const svgBlob = new Blob([shapeSvg(node)], { type: "image/svg+xml;charset=utf-8" });
   const url = URL.createObjectURL(svgBlob);
   try {
     const image = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -109,14 +147,14 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
   const assets: Array<{ nodeId: string; nodeName: string; file: string; robloxClass: "ImageLabel"; property: "Image" }> = [];
   for (const node of vectorNodes) {
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}.png`;
-    entries.push({ name: file, data: await rasterize(node.editorData!.vectorShape!) });
+    entries.push({ name: file, data: await rasterize(node) });
     assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel", property: "Image" });
   }
   entries.push({
     name: "assets-manifest.json",
     data: new TextEncoder().encode(JSON.stringify({
       version: 1,
-      note: "O Roblox Studio gera o asset ID durante a importação. Associe o ID gerado à propriedade Image da instância indicada.",
+      note: "O Roblox Studio gera o asset ID durante a importação. Associe o ID gerado à propriedade Image da instância indicada. Em shapes vetoriais, UICorner e UIShadow são incorporados ao PNG e não devem ser anexados ao ImageLabel.",
       assets
     }, null, 2))
   });
@@ -130,6 +168,7 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
       "3. No Explorer, selecione a instância ImageLabel indicada em assets-manifest.json.",
       "4. Defina a propriedade Image com o asset URI gerado pelo Studio (rbxassetid://...).",
       "5. O arquivo Luau inclui comentários nos pontos que dependem desses assets.",
+      "6. UICorner e UIShadow de shapes vetoriais já estão incorporados ao PNG; não os adicione ao ImageLabel retangular.",
       "",
       "As imagens têm fundo transparente e foram rasterizadas a partir dos vetores editáveis do documento."
     ].join("\n"))
