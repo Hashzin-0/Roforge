@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { UiDocumentSchema } from "./schema";
 import {
   addChild,
+  reorderNode,
   createDefaultDocument,
   createNodeForClass,
   findNode,
@@ -19,7 +20,7 @@ describe("editor document operations", () => {
   });
 
   it("creates nodes accepted by the shared Roblox document schema", () => {
-    for (const className of ["ScreenGui", "Frame", "TextLabel", "TextButton", "ImageLabel", "ImageButton", "ScrollingFrame", "UIListLayout", "UICorner", "UIStroke"]) {
+    for (const className of ["ScreenGui", "Frame", "TextLabel", "TextButton", "ImageLabel", "ImageButton", "ScrollingFrame", "UIListLayout", "UIGridLayout", "UIPageLayout", "UICorner", "UIStroke", "CanvasGroup", "UIShadow", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale"]) {
       const root = createDefaultDocument();
       const node = className === "ScreenGui" ? root.root : createNodeForClass(className, "node-1");
       const candidate = className === "ScreenGui" ? root : addChild(root, root.root.id, node);
@@ -33,6 +34,19 @@ describe("editor document operations", () => {
     const next = addChild(document, document.root.id, frame);
     expect(findNode(next.root, "frame-1")?.className).toBe("Frame");
     expect(findParentId(next.root, "frame-1")).toBe("screen-root");
+  });
+
+  it("reorders siblings and rejects moving a node into its own descendant", () => {
+    const base = createDefaultDocument();
+    const first = createNodeForClass("Frame", "first");
+    const second = createNodeForClass("Frame", "second");
+    const nested = createNodeForClass("Frame", "nested");
+    const withNodes = addChild(addChild(addChild(base, "screen-root", first), "screen-root", second), "first", nested);
+    const reordered = reorderNode(withNodes, "second", "screen-root", 0);
+    expect(reordered.root.children.map((node) => node.id)).toEqual(["second", "first"]);
+    expect(reorderNode(withNodes, "first", "nested", 0)).toBe(withNodes);
+    const movedToEnd = reorderNode(reordered, "second", "screen-root", 2);
+    expect(movedToEnd.root.children.map((node) => node.id)).toEqual(["first", "second"]);
   });
 
   it("updates a property without mutating the original document", () => {

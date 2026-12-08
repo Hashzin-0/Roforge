@@ -107,6 +107,7 @@ export const components: RobloxComponent[] = [
   },
   {
     className: "UIListLayout",
+    inherits: ["UIGridStyleLayout"],
     category: "layout",
     description: "Organiza elementos filhos em uma lista horizontal ou vertical.",
     parentClasses: ["GuiObject"],
@@ -140,7 +141,153 @@ export const components: RobloxComponent[] = [
     ],
     events: [],
     sourceUrl: uiBase + "UIStroke"
-  }
+  },
+
+  {
+    className: "CanvasGroup",
+    inherits: ["GuiObject"],
+    category: "container",
+    description: "Agrupa descendentes em uma textura achatada com tint e transparência de grupo.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "GroupColor3", type: "Color3", description: "Colorização aplicada ao grupo." },
+      { name: "GroupTransparency", type: "number", description: "Transparência aplicada ao grupo.", defaultValue: 0 }
+    ],
+    events: [],
+    sourceUrl: uiBase + "CanvasGroup"
+  },
+  {
+    className: "UIGridLayout",
+    inherits: ["UIGridStyleLayout"],
+    category: "layout",
+    description: "Organiza irmãos em células uniformes de grade.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "CellPadding", type: "UDim2", description: "Espaçamento entre células." },
+      { name: "CellSize", type: "UDim2", description: "Dimensão das células." },
+      { name: "FillDirectionMaxCells", type: "number", description: "Máximo de células por linha ou coluna." },
+      { name: "StartCorner", type: "Enum.StartCorner", description: "Canto inicial da grade." }
+    ],
+    events: [],
+    sourceUrl: uiBase + "UIGridLayout"
+  },
+  {
+    className: "UIPageLayout",
+    inherits: ["UIGridStyleLayout"],
+    category: "layout",
+    description: "Organiza irmãos como páginas navegáveis por script ou input.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "Animated", type: "boolean", description: "Anima transições entre páginas.", defaultValue: true },
+      { name: "Circular", type: "boolean", description: "Permite navegação circular.", defaultValue: false },
+      { name: "EasingDirection", type: "Enum.EasingDirection", description: "Direção da curva de animação." },
+      { name: "EasingStyle", type: "Enum.EasingStyle", description: "Curva de animação." },
+      { name: "GamepadInputEnabled", type: "boolean", description: "Habilita navegação por gamepad.", defaultValue: true },
+      { name: "Padding", type: "UDim", description: "Espaçamento entre páginas." },
+      { name: "ScrollWheelInputEnabled", type: "boolean", description: "Habilita navegação pela roda do mouse.", defaultValue: true },
+      { name: "TouchInputEnabled", type: "boolean", description: "Habilita navegação por toque.", defaultValue: true },
+      { name: "TweenTime", type: "number", description: "Duração da transição em segundos.", defaultValue: 1 }
+    ],
+    events: ["PageEnter", "PageLeave", "Stopped"],
+    sourceUrl: uiBase + "UIPageLayout"
+  },
+  {
+    className: "UIShadow",
+    category: "modifier",
+    description: "Renderiza sombra nativa de forma ou texto no GuiObject pai.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "BlurRadius", type: "UDim", description: "Raio de desfoque relativo ao menor eixo." },
+      { name: "Color", type: "Color3", description: "Cor da sombra." },
+      { name: "Enabled", type: "boolean", description: "Ativa a sombra.", defaultValue: true },
+      { name: "Inset", type: "boolean", description: "Renderiza a sombra dentro do pai.", defaultValue: false },
+      { name: "Mode", type: "Enum.ApplyShadowMode", description: "Define sombra de forma ou texto." },
+      { name: "Offset", type: "UDim2", description: "Deslocamento relativo ao pai." },
+      { name: "ShowBehindParent", type: "boolean", description: "Controla a máscara da sombra atrás do pai.", defaultValue: true },
+      { name: "Spread", type: "UDim2", description: "Expansão relativa da sombra." },
+      { name: "Transparency", type: "number", description: "Transparência da sombra." },
+      { name: "ZIndex", type: "number", description: "Ordem entre sombras irmãs.", defaultValue: -1 }
+    ],
+    events: [],
+    sourceUrl: uiBase + "UIShadow"
+  },
+  {
+    className: "UIGradient",
+    category: "modifier",
+    description: "Aplica gradiente de cor e transparência ao GuiObject pai.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "Color", type: "ColorSequence", description: "Sequência de cores do gradiente." },
+      { name: "Enabled", type: "boolean", description: "Ativa o gradiente.", defaultValue: true },
+      { name: "Offset", type: "Vector2", description: "Deslocamento do gradiente." },
+      { name: "Rotation", type: "number", description: "Rotação em graus." },
+      { name: "Transparency", type: "NumberSequence", description: "Sequência de transparência." }
+    ],
+    events: [],
+    sourceUrl: uiBase + "UIGradient"
+  },
+  {
+    className: "UIPadding",
+    category: "modifier",
+    description: "Define o espaçamento interno dos descendentes do GuiObject pai.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "PaddingBottom", type: "UDim", description: "Espaçamento inferior." },
+      { name: "PaddingLeft", type: "UDim", description: "Espaçamento esquerdo." },
+      { name: "PaddingRight", type: "UDim", description: "Espaçamento direito." },
+      { name: "PaddingTop", type: "UDim", description: "Espaçamento superior." }
+    ],
+    events: [],
+    sourceUrl: uiBase + "UIPadding"
+  },
+  {
+    className: "UIAspectRatioConstraint",
+    category: "modifier",
+    description: "Mantém uma proporção entre largura e altura do GuiObject pai.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "AspectRatio", type: "number", description: "Relação entre largura e altura.", defaultValue: 1 },
+      { name: "AspectType", type: "Enum.AspectType", description: "Eixo usado para determinar a dimensão." },
+      { name: "DominantAxis", type: "Enum.DominantAxis", description: "Eixo dominante da restrição." }
+    ],
+    events: [],
+    sourceUrl: uiBase + "UIAspectRatioConstraint"
+  },
+  {
+    className: "UISizeConstraint",
+    category: "modifier",
+    description: "Limita as dimensões mínima e máxima do GuiObject pai.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "MinSize", type: "Vector2", description: "Dimensão mínima." },
+      { name: "MaxSize", type: "Vector2", description: "Dimensão máxima." }
+    ],
+    events: [],
+    sourceUrl: uiBase + "UISizeConstraint"
+  },
+  {
+    className: "UITextSizeConstraint",
+    category: "modifier",
+    description: "Limita o tamanho mínimo e máximo de texto do objeto pai.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "MinTextSize", type: "number", description: "Tamanho mínimo do texto." },
+      { name: "MaxTextSize", type: "number", description: "Tamanho máximo do texto." }
+    ],
+    events: [],
+    sourceUrl: uiBase + "UITextSizeConstraint"
+  },
+  {
+    className: "UIScale",
+    category: "modifier",
+    description: "Multiplica o tamanho visual do GuiObject pai.",
+    parentClasses: ["GuiObject"],
+    properties: [
+      { name: "Scale", type: "number", description: "Fator de escala.", defaultValue: 1 }
+    ],
+    events: [],
+    sourceUrl: uiBase + "UIScale"
+  },
 ];
 
 
@@ -150,6 +297,12 @@ export const components: RobloxComponent[] = [
  * represented by the current Roforge document schema.
  */
 const inheritedPropertyGroups: Record<string, RobloxComponent["properties"]> = {
+  UIGridStyleLayout: [
+    { name: "FillDirection", type: "Enum.FillDirection", description: "Direção de preenchimento." },
+    { name: "HorizontalAlignment", type: "Enum.HorizontalAlignment", description: "Alinhamento horizontal." },
+    { name: "SortOrder", type: "Enum.SortOrder", description: "Critério de ordenação dos irmãos." },
+    { name: "VerticalAlignment", type: "Enum.VerticalAlignment", description: "Alinhamento vertical." }
+  ],
   GuiObject: [
     { name: "Active", type: "boolean", description: "Define se o objeto captura entrada do usuário." },
     { name: "AnchorPoint", type: "Vector2", description: "Origem relativa usada para posicionar e dimensionar o objeto." },

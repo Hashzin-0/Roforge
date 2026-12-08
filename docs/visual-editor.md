@@ -30,13 +30,13 @@ A camada de operações de documento não depende de React. Componentes de inter
 
 ## Primeiro incremento funcional
 
-1. **Artboard:** canvas de referência 960 × 540, com zoom visual.
+1. **Artboard:** canvas de referência 960 × 540, com zoom visual, pan por espaço + arraste ou botão do meio, guias centrais e snapping em grade de 8 px.
 2. **Catálogo:** busca entre as classes atualmente registradas. Clique adiciona a instância ao contêiner selecionado; arrastar e soltar insere no ponto do canvas.
-3. **Camadas:** árvore recursiva do documento; selecionar uma camada seleciona a mesma instância no canvas e no inspector.
+3. **Camadas:** árvore recursiva do documento; seleção múltipla por Shift e reordenação de irmãos por arrastar e soltar. A seleção principal permanece sincronizada com o inspector.
 4. **Seleção:** clicar/pressionar uma instância no canvas seleciona o nó correspondente.
 5. **Transformação:** arrastar move por offsets de `UDim2`; alça no canto inferior direito altera largura e altura. Os valores de escala existentes são preservados.
 6. **Inspector:** edita nome, visibilidade, posição, tamanho, cores, transparência, texto e propriedades catalogadas compatíveis com os controles existentes.
-7. **Layout e modificadores:** `UIListLayout` aplica um layout flexível básico no preview; `UICorner` e `UIStroke` afetam a aparência do contêiner pai.
+7. **Layout e modificadores:** `UIListLayout`, `UICorner`, `UIStroke`, `UIShadow`, `UIGradient` e `UIPadding` possuem pré-visualização aproximada; `CanvasGroup` aplica agrupamento, recorte e transparência; constraints e `UIScale` ficam representados como instâncias reais, com cobertura visual parcial. `UIGridLayout` entra no preview como CSS Grid aproximado. `UIPageLayout` mantém a estrutura e as propriedades no documento, mas o preview não executa navegação de páginas, animações ou input de toque/gamepad.
 8. **Histórico:** desfazer/refazer local para operações feitas durante a sessão; atalhos Ctrl/Cmd+Z e Ctrl/Cmd+Shift+Z.
 9. **Validação:** o status do documento vem do `UiDocumentSchema`; a exportação fica indisponível quando o schema rejeita o documento.
 10. **Exportação:** JSON preserva o documento; Luau usa o exportador existente. O código deve ser revisado e testado no Roblox Studio.
@@ -57,7 +57,7 @@ A camada de operações de documento não depende de React. Componentes de inter
 - Valores de sequência e outros tipos avançados ainda não têm controles visuais dedicados no inspector.
 - O editor não executa scripts, eventos ou código Luau.
 - O documento e o histórico não são persistidos após recarregar a página.
-- Não há colaboração em tempo real, páginas múltiplas, clipboard interno, seleção múltipla, guias, snapping ou pan por espaço/mouse neste incremento.
+- Não há colaboração em tempo real, páginas múltiplas ou clipboard interno. A seleção múltipla é visual e ainda não executa transformações em grupo; guias são centrais e snapping usa grade fixa de 8 px.
 - O exportador gera código a partir do schema, mas a compatibilidade final precisa ser validada em Roblox Studio.
 
 ## Próximos incrementos
@@ -85,3 +85,11 @@ A camada de operações de documento não depende de React. Componentes de inter
 O registry diferencia as classes concretas exibidas no catálogo dos grupos de propriedades herdadas. O primeiro conjunto de grupos cobre propriedades editáveis de `GuiObject`, `GuiButton`, texto e imagem. A função `getComponentProperties` compõe os metadados herdados com as propriedades específicas da classe, evitando manter cópias independentes para `Frame`, `TextLabel`, `TextButton`, `ImageLabel`, `ImageButton` e `ScrollingFrame`.
 
 O schema usa a mesma composição para validar propriedades herdadas. O inspetor também consulta essa lista, mantendo catálogo, edição e validação alinhados. A cobertura permanece deliberadamente parcial: propriedades somente leitura, tipos ainda não serializados pelo documento e membros completos de enums não são declarados como suportados.
+
+## Classes de UI adicionadas nesta etapa
+
+O catálogo inclui `CanvasGroup` (herda propriedades de `GuiObject`) e os modificadores `UIShadow`, `UIGradient`, `UIPadding`, `UIAspectRatioConstraint`, `UISizeConstraint`, `UITextSizeConstraint`, `UIScale`, `UIGridLayout` e `UIPageLayout`. As definições de `UIShadow` usam a referência oficial do Creator Hub, incluindo `BlurRadius`, `Mode`, `Offset`, `Spread`, `Inset` e `ShowBehindParent`.
+
+`CanvasGroup` sempre recorta descendentes fora dos próprios limites e consome memória de textura; tamanhos dinâmicos podem exigir recriação dessa textura e qualidade/memória dependem do nível de qualidade do cliente.
+
+A pré-visualização CSS de sombras, gradientes, grid e CanvasGroup é aproximada. A classe e as propriedades são serializadas como instâncias Roblox; o preview web não simula o pipeline de composição, memória de textura, limites de qualidade ou todas as regras do engine.

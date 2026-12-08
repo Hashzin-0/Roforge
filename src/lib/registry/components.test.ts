@@ -30,6 +30,16 @@ describe("Roblox component property inheritance", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  it("registers CanvasGroup and native UI modifiers with documented properties", () => {
+    expect(getComponentProperties("CanvasGroup").map((property) => property.name)).toContain("GroupTransparency");
+    for (const className of ["UIShadow", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale", "UIGridLayout", "UIPageLayout"]) {
+      expect(components.some((component) => component.className === className)).toBe(true);
+    }
+    expect(getComponentProperties("UIShadow").map((property) => property.name)).toContain("BlurRadius");
+    expect(getComponentProperties("UIGridLayout").map((property) => property.name)).toContain("FillDirection");
+    expect(getComponentProperties("UIPageLayout").map((property) => property.name)).toContain("TweenTime");
+  });
+
   it("returns an empty list for an unknown class", () => {
     expect(getComponentProperties("UnknownGuiClass")).toEqual([]);
   });

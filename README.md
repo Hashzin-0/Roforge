@@ -9,8 +9,8 @@ O primeiro incremento do motor visual oferece:
 - Catálogo inicial de classes Roblox com inserção por clique ou arrastar para o canvas.
 - Árvore de camadas sincronizada com a seleção no canvas.
 - Inspector para nome, posição, dimensões e propriedades catalogadas.
-- Movimentação e redimensionamento por ponteiro.
-- Suporte inicial a `UIListLayout`, `UICorner` e `UIStroke` no preview.
+- Movimentação, redimensionamento, pan por espaço/botão do meio e zoom visual.\n- Seleção múltipla por Shift, reordenação de camadas por drag-and-drop, guias centrais e snapping em grade de 8 px.
+- Catálogo de `CanvasGroup`, `UIShadow`, `UIGradient`, `UIPadding`, constraints, `UIScale`, `UIGridLayout` e `UIPageLayout`, além de `UIListLayout`, `UICorner` e `UIStroke`.
 - Desfazer/refazer durante a sessão.
 - Exportação do documento estruturado em JSON e geração de código Luau.
 
@@ -18,7 +18,7 @@ O documento editado usa o mesmo schema versionado consumido pela validação e e
 
 ## Estado e limitações
 
-O editor ainda está em desenvolvimento. O catálogo é parcial. O documento e o histórico permanecem apenas na memória da sessão; ainda não há salvar/abrir na nuvem, autenticação, colaboração, clipboard, múltiplas telas, pan por espaço/mouse, snapping, guias ou seleção múltipla. Layouts, constraints, fontes, enums e propriedades avançadas ainda precisam de cobertura e testes no Roblox Studio.
+O editor ainda está em desenvolvimento. O catálogo é parcial. O documento e o histórico permanecem apenas na memória da sessão; ainda não há salvar/abrir na nuvem, autenticação, colaboração, clipboard, múltiplas telas ou transformações em grupo. O pan, snapping, guias centrais e seleção múltipla já possuem suporte inicial. Layouts, constraints, fontes, enums e propriedades avançadas ainda precisam de cobertura e testes no Roblox Studio.
 
 Consulte [a arquitetura do editor](docs/visual-editor.md) e [a arquitetura geral](docs/architecture.md).
 

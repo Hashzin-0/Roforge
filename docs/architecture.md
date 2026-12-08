@@ -27,7 +27,7 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 - O catálogo contém somente um subconjunto inicial de classes e metadados.
 - Layouts Roblox avançados, constraints, fontes, rich text, nine-slice, estados de interação, eventos e enums completos ainda não estão implementados no renderizador.
 - Não há salvar/abrir na nuvem, colaboração, versionamento de projeto, clipboard interno, múltiplas páginas/telas ou importação de arquivos.
-- O zoom é visual; pan por espaço/mouse, guias, snapping, multi-seleção, constraints e auto-layout avançado são etapas futuras.
+- O zoom e pan são visuais; o editor oferece pan por espaço/botão do meio, guias centrais, snapping fixo e seleção múltipla por Shift. Transformação em grupo e guias dinâmicas permanecem futuras.
 - O histórico atual existe apenas durante a sessão; recarregar a página reinicia o documento.
 - Exportação deve ser revisada e testada no Roblox Studio antes de uso em produção.
 
@@ -53,3 +53,9 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 ## Herança do registry Roblox
 
 O registry mantém classes concretas separadas de grupos de propriedades herdadas. `getComponentProperties` compõe metadados de `GuiObject`, `GuiButton`, texto e imagem com as propriedades específicas da classe. O schema, a criação de nós e o inspetor compartilham essa resolução para evitar divergência entre o que aparece no editor e o que é validado. A cobertura de propriedades permanece parcial e limitada aos tipos serializáveis implementados.
+
+## Catálogo adicional de componentes UI
+
+O registry inclui `CanvasGroup` e modificadores oficiais como `UIShadow`, `UIGradient`, `UIPadding`, `UIAspectRatioConstraint`, `UISizeConstraint`, `UITextSizeConstraint` e `UIScale`. O preview browser aplica aproximações CSS onde possível, sem alegar equivalência com o renderizador do Roblox Engine.
+
+O catálogo também cobre layouts `UIGridLayout` e `UIPageLayout`, que compartilham metadados de `UIGridStyleLayout`. `UIGridLayout` tem prévia CSS Grid aproximada; `UIPageLayout` é serializado e inspecionado, mas suas transições e entradas de navegação não são executadas no preview.
