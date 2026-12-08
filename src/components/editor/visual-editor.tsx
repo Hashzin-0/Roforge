@@ -10,9 +10,12 @@ import { components, getComponentProperties } from "@/lib/registry/components";
 import type { RobloxPropertyValue } from "@/lib/ui/roblox-values";
 import {
   addChild, cloneNodeWithFreshIds, createDefaultDocument, createNodeForClass, findNode, findParentId,
-  removeNode, renameNode, reorderNode, updateNodeProperty
+  getRobloxPropertyDefault, removeNode, renameNode, reorderNode, updateNodeProperty
 } from "@/lib/ui/editor-document";
 import { exportLuau } from "@/lib/ui/luau-export";
+import { downloadRobloxPackage } from "@/lib/ui/vector-assets";
+import { ScaledText } from "./scaled-text";
+import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import type { UiDocument, UiNode } from "@/lib/ui/schema";
 
@@ -35,21 +38,6 @@ const resizeHandles: ResizeHandle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w
 const colorDefault = { type: "Color3" as const, r: 0.2, g: 0.25, b: 0.2 };
 
 type TypedRobloxValue = Exclude<RobloxPropertyValue, string | number | boolean>;
-
-function defaultPropertyValue(type: string): RobloxPropertyValue {
-  if (type === "string") return "";
-  if (type === "number") return 0;
-  if (type === "boolean") return false;
-  if (type === "Color3") return { type: "Color3", r: 1, g: 1, b: 1 };
-  if (type === "UDim") return { type: "UDim", scale: 0, offset: 0 };
-  if (type === "UDim2") return { type: "UDim2", x: { scale: 0, offset: 0 }, y: { scale: 0, offset: 0 } };
-  if (type === "Vector2") return { type: "Vector2", x: 0, y: 0 };
-  if (type === "NumberSequence") return { type: "NumberSequence", keypoints: [{ time: 0, value: 0, envelope: 0 }, { time: 1, value: 0, envelope: 0 }] };
-  if (type === "ColorSequence") return { type: "ColorSequence", keypoints: [{ time: 0, color: { r: 1, g: 1, b: 1 } }, { time: 1, color: { r: 1, g: 1, b: 1 } }] };
-  const enumMatch = /^Enum\.([A-Za-z_][A-Za-z0-9_]*)$/.exec(type);
-  if (enumMatch) return { type: "EnumItem", enumType: enumMatch[1], value: "" };
-  return "";
-}
 
 function isTyped<T extends TypedRobloxValue["type"]>(value: RobloxPropertyValue | undefined, type: T): value is Extract<TypedRobloxValue, { type: T }> {
   return typeof value === "object" && value !== null && "type" in value && value.type === type;
@@ -202,6 +190,10 @@ function RenderNode({
   const layoutPadding = listLayout && isTyped(listLayout.properties.Padding, "UDim") ? listLayout.properties.Padding.offset : 8;
   const isText = node.className === "TextLabel" || node.className === "TextButton";
   const isImage = node.className === "ImageLabel" || node.className === "ImageButton";
+  const vectorShape = node.editorData?.vectorShape;
+  const textConstraint = node.children.find((child) => child.className === "UITextSizeConstraint");
+  const minTextSize = textConstraint ? getNumber(textConstraint.properties.MinTextSize, 1) : 1;
+  const maxTextSize = textConstraint ? getNumber(textConstraint.properties.MaxTextSize, 100) : 100;
   const style: CSSProperties = {
     position: managedByLayout ? "relative" : "absolute",
     left: managedByLayout ? 0 : dimension(position, "x") ?? "32px",
@@ -221,7 +213,7 @@ function RenderNode({
     gap: listLayout ? layoutPadding : 0,
     flexShrink: 0,
     overflow: node.className === "ScrollingFrame" ? "auto" : node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
-    backgroundColor: colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
+    backgroundColor: vectorShape ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
     backgroundImage: gradientCss,
     opacity: node.className === "CanvasGroup" ? 1 - getNumber(node.properties.GroupTransparency) : 1,
     boxShadow: shadowCss || (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none"),
@@ -229,7 +221,7 @@ function RenderNode({
     aspectRatio: aspect ? getNumber(aspect.properties.AspectRatio, 1) : undefined,
     scale: scaleModifier ? getNumber(scaleModifier.properties.Scale, 1) : undefined,
     borderRadius: cornerRadius,
-    border: stroke ? `${strokeWidth}px solid ${strokeColor}` : "1px solid rgba(255,255,255,.12)",
+    border: vectorShape ? "none" : stroke ? `${strokeWidth}px solid ${strokeColor}` : "1px solid rgba(255,255,255,.12)",
     color: colorToHex(node.properties.TextColor3),
     fontSize: `${getNumber(node.properties.TextSize, 16)}px`,
     fontWeight: node.className === "TextButton" ? 600 : 400,
@@ -254,8 +246,15 @@ function RenderNode({
       aria-label={`${node.name}, ${node.className}`}
       onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(node.id); } }}
     >
-      {isText ? text : null}
-      {isImage ? (validImageUrl
+      {isText ? (getBoolean(node.properties.TextScaled, false)
+        ? <ScaledText text={text} minTextSize={minTextSize} maxTextSize={maxTextSize}
+            wrapped={getBoolean(node.properties.TextWrapped, false)} weight={node.className === "TextButton" ? 600 : 400} />
+        : text) : null}
+      {vectorShape ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true">
+        <polygon points={vectorShape.points.map((point) => `${point.x * 1000},${point.y * 1000}`).join(" ")}
+          fill={vectorShape.fill} stroke={vectorShape.stroke} strokeWidth={vectorShape.strokeWidth * 10} strokeLinejoin="round" />
+      </svg> : null}
+      {isImage && !vectorShape ? (validImageUrl
         ? <img src={imageUrl} alt="" draggable={false} className="h-full w-full object-contain" />
         : <div className="flex flex-col items-center gap-2 text-[11px] text-white/45"><ImageIcon size={22} />ImageLabel</div>) : null}
       {node.className === "ScrollingFrame" ? <div className="pointer-events-none absolute left-2 top-2 text-[10px] text-white/40">ScrollingFrame</div> : null}
@@ -309,6 +308,7 @@ export default function VisualEditor() {
   const treeDragIdRef = useRef<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [exportMode, setExportMode] = useState<"luau" | "json">("luau");
+  const [vectorTool, setVectorTool] = useState<VectorShapeTool>("select");
   const [past, setPast] = useState<UiDocument[]>([]);
   const [future, setFuture] = useState<UiDocument[]>([]);
   const dragRef = useRef<DragState | null>(null);
@@ -379,6 +379,30 @@ export default function VisualEditor() {
   };
 
   const addComponent = (className: string) => insertComponent(className);
+
+  const createVectorShape = (shape: import("@/lib/ui/schema").VectorShape, bounds: { left: number; top: number; width: number; height: number }) => {
+    const id = `vector-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)}`;
+    const node = createNodeForClass("ImageLabel", id);
+    const vectorNode: UiNode = {
+      ...node,
+      name: "VectorShape",
+      editorData: { vectorShape: shape },
+      properties: {
+        ...node.properties,
+        AnchorPoint: { type: "Vector2", x: 0, y: 0 },
+        Position: { type: "UDim2", x: { scale: bounds.left / 960, offset: 0 }, y: { scale: bounds.top / 540, offset: 0 } },
+        Size: { type: "UDim2", x: { scale: bounds.width / 960, offset: 0 }, y: { scale: bounds.height / 540, offset: 0 } },
+        BackgroundTransparency: 1,
+        Image: "",
+        ImageColor3: { type: "Color3", r: 1, g: 1, b: 1 }
+      }
+    };
+    commit(addChild(document, document.root.id, vectorNode));
+    setSelectedId(id);
+    setSelectedIds([id]);
+    setActiveLeftTab("layers");
+    setVectorTool("select");
+  };
 
   const deleteSelected = () => {
     const ids = selectedIds.filter((id) => id !== document.root.id);
@@ -783,7 +807,7 @@ export default function VisualEditor() {
 
         <section className="roforge-canvas-area">
           <div className="roforge-canvas-toolbar">
-            <div><MousePointer2 size={14} /><span>Design</span><span className="roforge-canvas-separator">/</span><span className="text-white/45">ScreenGui</span></div>
+            <div><MousePointer2 size={14} /><span>Design</span><span className="roforge-canvas-separator">/</span><span className="text-white/45">ScreenGui</span><VectorShapeToolbar activeTool={vectorTool} onChange={setVectorTool} /></div>
             <div><span className="roforge-dimension-label">960 × 540</span><span className="roforge-canvas-separator">·</span><span className="roforge-canvas-hint">Centro para mover · 8 alças para redimensionar</span></div>
           </div>
           <div className="roforge-canvas-scroll" ref={scrollRef}>
@@ -830,6 +854,7 @@ export default function VisualEditor() {
                 {document.root.children.map((node) => (
                   <RenderNode key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={beginPointer} showResizeHandle={!rootGroupBounds} />
                 ))}
+                <VectorShapeOverlay activeTool={vectorTool} zoom={zoom} onCreate={createVectorShape} />
                 {rootGroupBounds ? <div className="roforge-group-selection" style={{ left: rootGroupBounds.left, top: rootGroupBounds.top, width: rootGroupBounds.right - rootGroupBounds.left, height: rootGroupBounds.bottom - rootGroupBounds.top }}>
                   <span>{rootGroupBounds.count} selecionados</span>
                   {resizeHandles.map((handle) => (
@@ -871,7 +896,7 @@ export default function VisualEditor() {
                 <p className="roforge-inspector-description">Propriedades da classe Roblox selecionada. Valores ainda não definidos podem ser configurados aqui.</p>
                 {getComponentProperties(activeComponent.className).map((property) => (
                   <PropertyRow key={property.name} label={property.name}>
-                    {renderPropertyEditor(property.name, selected.properties[property.name] ?? defaultPropertyValue(property.type))}
+                    {renderPropertyEditor(property.name, selected.properties[property.name] ?? getRobloxPropertyDefault(property, selected.className))}
                   </PropertyRow>
                 ))}
               </section>
@@ -891,6 +916,7 @@ export default function VisualEditor() {
             <pre>{exportContent}</pre>
             <footer>
               <button type="button" onClick={() => downloadFile(exportMode === "luau" ? "roforge-ui.lua" : "roforge-ui.json", exportContent, exportMode === "luau" ? "text/plain" : "application/json")}><ArrowDownToLine size={14} /> Baixar arquivo</button>
+              <button type="button" onClick={() => { void downloadRobloxPackage(document, exportLuau(document)); }}><ArrowDownToLine size={14} /> Pacote Roblox (.zip)</button>
               <button type="button" className="primary" onClick={() => { void navigator.clipboard?.writeText(exportContent); }}><Copy size={14} /> Copiar</button>
             </footer>
           </section>

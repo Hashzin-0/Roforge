@@ -4,7 +4,7 @@ Roforge é um projeto open source para construir interfaces Roblox a partir de u
 
 ## Editor visual
 
-O motor visual oferece canvas 960 × 540, catálogo inicial de classes Roblox, árvore de camadas, inspector, movimentação e redimensionamento, pan/zoom, seleção múltipla, transformação de grupos, guias inteligentes, snapping configurável, clipboard transitório, desfazer/refazer e exportação JSON/Luau.
+O motor visual oferece canvas 960 × 540, catálogo inicial de classes Roblox, árvore de camadas, inspector, movimentação e redimensionamento, pan/zoom, seleção múltipla, transformação de grupos, guias inteligentes, snapping configurável, clipboard transitório, desfazer/refazer, ferramentas vetoriais e exportação JSON/Luau/pacote ZIP com assets PNG transparentes.
 
 O documento editado usa o mesmo schema versionado consumido pela validação e exportação da API. O preview é uma representação web aproximada, não uma emulação do Roblox Engine nem garantia de paridade visual pixel a pixel.
 

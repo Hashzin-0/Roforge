@@ -102,3 +102,16 @@ A pré-visualização CSS de sombras, gradientes, grid e CanvasGroup é aproxima
 - O snapping de grade é configurável em 4, 8, 16 ou 32 px, além de poder ser desativado.
 - Ctrl/Cmd+C, X, V e D copiam, recortam, colam e duplicam. A clonagem recursiva cria novos IDs em toda a subárvore. O clipboard é transitório e não sobrevive ao recarregamento.
 - Seleções de clipboard com nós em pais diferentes são reduzidas ao contexto do nó primário para evitar colar coordenadas de um contêiner em outro.
+
+
+## Ferramentas vetoriais e assets Roblox
+
+O cabeçalho `Design / ScreenGui` inclui ferramentas de seleção, retângulo, elipse, triângulo, trapézio, polígono e laço/forma livre. As formas são armazenadas como geometria normalizada em `editorData.vectorShape`, preservando pontos editáveis sem inventar propriedades no objeto Roblox.
+
+No preview, a forma é desenhada em SVG dentro de um nó `ImageLabel`. No pacote Roblox, cada forma é rasterizada em PNG com transparência; o ZIP inclui `roforge-ui.lua`, `roforge-ui.json`, `assets-manifest.json` e instruções de importação. O Roblox Studio gera o asset ID ao importar os PNGs. O manifesto associa cada arquivo à instância `ImageLabel` e à propriedade `Image` que deve receber o URI gerado.
+
+## TextScaled no preview
+
+Quando `TextScaled` está ativo, o preview mede a área efetivamente disponível, calcula um tamanho de fonte que acomoda o conteúdo e observa redimensionamentos do elemento. Se houver um `UITextSizeConstraint` filho, `MinTextSize` e `MaxTextSize` limitam o intervalo. `AutomaticSize` permanece uma propriedade separada: ela redimensiona o objeto pelo conteúdo e não é simulada como TextScaled.
+
+A medição web é uma aproximação do layout tipográfico do Roblox Engine; fontes, RichText complexo e diferenças de métricas entre navegador e engine ainda exigem validação no Studio.

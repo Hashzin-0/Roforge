@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { UiDocumentSchema } from "./schema";
+import { getComponentProperties } from "../registry/components";
 import {
   addChild,
   cloneNodeWithFreshIds,
@@ -26,6 +27,14 @@ describe("editor document operations", () => {
       const node = className === "ScreenGui" ? root.root : createNodeForClass(className, "node-1");
       const candidate = className === "ScreenGui" ? root : addChild(root, root.root.id, node);
       expect(UiDocumentSchema.safeParse(candidate).success, className).toBe(true);
+      if (className !== "ScreenGui") {
+        const created = createNodeForClass(className, "node-1");
+        for (const property of getComponentProperties(className)) {
+          expect(created.properties[property.name], `${className}.${property.name}`).toBeDefined();
+          const value = created.properties[property.name];
+          if (typeof value === "object" && value.type === "EnumItem") expect(value.value).not.toBe("");
+        }
+      }
     }
   });
 

@@ -34,6 +34,35 @@ describe("UiDocumentSchema", () => {
     expect(UiDocumentSchema.safeParse(validDocument).success).toBe(true);
   });
 
+  it("preserves validated vector geometry as editor metadata and exports an asset instruction", () => {
+    const document = UiDocumentSchema.parse({
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          className: "ImageLabel",
+          name: "HeaderShape",
+          properties: { Image: "" },
+          editorData: {
+            vectorShape: {
+              kind: "polygon",
+              points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0.8, y: 1 }, { x: 0.2, y: 1 }],
+              fill: "#9fc875",
+              stroke: "#d8edc1",
+              strokeWidth: 2
+            }
+          }
+        }]
+      }
+    });
+    const output = exportLuau(document);
+    expect(document.root.children[0].editorData?.vectorShape?.points).toHaveLength(4);
+    expect(output).toContain("Import assets/HeaderShape-");
+    expect(output).toContain("rbxassetid://<generated asset id>");
+    expect(output).not.toContain("editorData");
+  });
+
   it("applies the default NumberSequence envelope to parsed output", () => {
     const parsed = UiDocumentSchema.parse({
       ...validDocument,
