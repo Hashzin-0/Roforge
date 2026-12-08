@@ -36,8 +36,11 @@ export function createNodeForClass(className: string, id: string): UiNode {
   }
 
   if (["Frame", "TextLabel", "TextButton", "ImageLabel", "ImageButton", "ScrollingFrame", "CanvasGroup"].includes(className)) {
-    properties.Position = udim2(0, 32, 0, 32);
-    properties.Size = udim2(0, className === "TextLabel" || className === "TextButton" ? 180 : 240, 0, className === "TextLabel" || className === "TextButton" ? 42 : 140);
+    properties.Position = udim2(0.5, 0, 0.5, 0);
+    properties.Size = className === "TextLabel" || className === "TextButton"
+      ? udim2(0.2, 0, 0.08, 0)
+      : udim2(0.25, 0, 0.25, 0);
+    properties.AnchorPoint = vector2(0.5, 0.5);
     properties.BackgroundColor3 = color(0.16, 0.2, 0.16);
     properties.BackgroundTransparency = 0;
     properties.Visible = true;

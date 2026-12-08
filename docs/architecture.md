@@ -102,3 +102,7 @@ O registry inclui CanvasGroup e modificadores como UIShadow, UIGradient, UIPaddi
 ## Transformações de grupo e clipboard
 
 O editor suporta movimento/redimensionamento proporcional de seleções de irmãos, guias inteligentes por bordas/centros no artboard raiz, snapping configurável e clipboard transitório com regeneração recursiva de IDs. A manipulação geométrica considera dimensões efetivas do pai, AnchorPoint e componentes Scale de UDim2.
+
+
+## Editor transforms e propriedades nativas
+O Inspector apresenta as propriedades conhecidas pelo registry da classe selecionada, incluindo campos ainda não definidos, que recebem um valor inicial editável ao serem configurados. A cobertura do registry continua parcial e deve ser ampliada com metadados oficiais antes de alegar paridade integral com o Roblox Studio. Novos GuiObjects começam com Position em (0.5, 0.5), Size em Scale (sem Offset) e AnchorPoint em (0.5, 0.5). O canvas usa oito alças direcionais para redimensionar e um ponto central para mover; transformações mantêm a geometria parent-relative e gravam Size em Scale.

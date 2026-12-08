@@ -16,9 +16,12 @@ import { exportLuau } from "@/lib/ui/luau-export";
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import type { UiDocument, UiNode } from "@/lib/ui/schema";
 
+type ResizeHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "center";
+
 type DragState = {
   nodeIds: string[];
   mode: "move" | "resize";
+  resizeHandle: ResizeHandle;
   startX: number;
   startY: number;
   zoom: number;
@@ -28,9 +31,25 @@ type DragState = {
 };
 
 const containerClasses = new Set(["ScreenGui", "Frame", "ScrollingFrame", "CanvasGroup"]);
+const resizeHandles: ResizeHandle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w", "center"];
 const colorDefault = { type: "Color3" as const, r: 0.2, g: 0.25, b: 0.2 };
 
 type TypedRobloxValue = Exclude<RobloxPropertyValue, string | number | boolean>;
+
+function defaultPropertyValue(type: string): RobloxPropertyValue {
+  if (type === "string") return "";
+  if (type === "number") return 0;
+  if (type === "boolean") return false;
+  if (type === "Color3") return { type: "Color3", r: 1, g: 1, b: 1 };
+  if (type === "UDim") return { type: "UDim", scale: 0, offset: 0 };
+  if (type === "UDim2") return { type: "UDim2", x: { scale: 0, offset: 0 }, y: { scale: 0, offset: 0 } };
+  if (type === "Vector2") return { type: "Vector2", x: 0, y: 0 };
+  if (type === "NumberSequence") return { type: "NumberSequence", keypoints: [{ time: 0, value: 0, envelope: 0 }, { time: 1, value: 0, envelope: 0 }] };
+  if (type === "ColorSequence") return { type: "ColorSequence", keypoints: [{ time: 0, color: { r: 1, g: 1, b: 1 } }, { time: 1, color: { r: 1, g: 1, b: 1 } }] };
+  const enumMatch = /^Enum\.([A-Za-z_][A-Za-z0-9_]*)$/.exec(type);
+  if (enumMatch) return { type: "EnumItem", enumType: enumMatch[1], value: "" };
+  return "";
+}
 
 function isTyped<T extends TypedRobloxValue["type"]>(value: RobloxPropertyValue | undefined, type: T): value is Extract<TypedRobloxValue, { type: T }> {
   return typeof value === "object" && value !== null && "type" in value && value.type === type;
@@ -110,23 +129,6 @@ function getNodeRect(document: UiDocument, node: UiNode) {
   return { left, top, right: left + width, bottom: top + height, parentDimensions };
 }
 
-function updateAxis(
-  document: UiDocument,
-  nodeId: string,
-  property: "Position" | "Size",
-  axis: "x" | "y",
-  field: "scale" | "offset",
-  nextValue: number
-): UiDocument {
-  const node = findNode(document.root, nodeId);
-  const current = getUdim2(node?.properties[property]);
-  return updateNodeProperty(document, nodeId, property, {
-    type: "UDim2",
-    x: axis === "x" ? { ...current.x, [field]: nextValue } : current.x,
-    y: axis === "y" ? { ...current.y, [field]: nextValue } : current.y
-  });
-}
-
 function flattenNodes(node: UiNode, depth = 0): Array<{ node: UiNode; depth: number }> {
   return [{ node, depth }, ...node.children.flatMap((child) => flattenNodes(child, depth + 1))];
 }
@@ -155,7 +157,7 @@ function RenderNode({
   selectedId: string;
   selectedIds: string[];
   onSelect: (id: string) => void;
-  onPointerStart: (event: PointerEvent<HTMLElement>, node: UiNode, mode: "move" | "resize") => void;
+  onPointerStart: (event: PointerEvent<HTMLElement>, node: UiNode, mode: "move" | "resize", handle?: ResizeHandle) => void;
   managedByLayout?: boolean;
   showResizeHandle?: boolean;
 }) {
@@ -263,13 +265,20 @@ function RenderNode({
       {isSelected ? (
         <>
           {selectedId === node.id && selectedIds.length === 1 ? <span className="roforge-selection-tag">{node.name}</span> : null}
-          {selectedId === node.id && showResizeHandle ? <button
-            type="button"
-            aria-label="Redimensionar elemento"
-            className="roforge-resize-handle"
-            onPointerDown={(event) => { event.stopPropagation(); onPointerStart(event, node, "resize"); }}
-            onClick={(event) => event.stopPropagation()}
-          /> : null}
+          {selectedId === node.id && showResizeHandle ? resizeHandles.map((handle) => (
+            <button
+              key={handle}
+              type="button"
+              aria-label={handle === "center" ? "Mover elemento" : `Redimensionar elemento: ${handle}`}
+              title={handle === "center" ? "Mover" : "Redimensionar"}
+              className={`roforge-transform-handle roforge-handle-${handle}`}
+              onPointerDown={(event) => {
+                event.stopPropagation();
+                onPointerStart(event, node, handle === "center" ? "move" : "resize", handle);
+              }}
+              onClick={(event) => event.stopPropagation()}
+            />
+          )) : null}
         </>
       ) : null}
     </div>
@@ -334,19 +343,35 @@ export default function VisualEditor() {
     if (className === "ScreenGui") return;
     const id = `node-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)}`;
     let node = createNodeForClass(className, id);
+    const target = selected && containerClasses.has(selected.className)
+      ? selected.id
+      : findParentId(document.root, selectedId) ?? document.root.id;
     if (point && node.properties.Position) {
+      const parent = findNode(document.root, target);
+      const parentRect = parent && parent.id !== document.root.id ? getNodeRect(document, parent) : { left: 0, top: 0 };
+      const parentDimensions = parent && parent.id !== document.root.id
+        ? (() => {
+            const dimensions = getParentDimensions(document, parent.id);
+            const parentSize = getUdim2(parent.properties.Size);
+            return {
+              width: parentSize.x.scale * dimensions.width + parentSize.x.offset,
+              height: parentSize.y.scale * dimensions.height + parentSize.y.offset
+            };
+          })()
+        : { width: 960, height: 540 };
       const position = getUdim2(node.properties.Position);
       node = {
         ...node,
         properties: {
           ...node.properties,
-          Position: { type: "UDim2", x: { ...position.x, offset: point.x }, y: { ...position.y, offset: point.y } }
+          Position: {
+            type: "UDim2",
+            x: { scale: parentDimensions.width ? (point.x - parentRect.left) / parentDimensions.width : position.x.scale, offset: 0 },
+            y: { scale: parentDimensions.height ? (point.y - parentRect.top) / parentDimensions.height : position.y.scale, offset: 0 }
+          }
         }
       };
     }
-    const target = selected && containerClasses.has(selected.className)
-      ? selected.id
-      : findParentId(document.root, selectedId) ?? document.root.id;
     commit(addChild(document, target, node));
     setSelectedId(id);
     setSelectedIds([id]);
@@ -461,7 +486,7 @@ export default function VisualEditor() {
     return () => { window.removeEventListener("keydown", onKeyDown); window.removeEventListener("keyup", onKeyUp); };
   });
 
-  const beginPointer = (event: PointerEvent<HTMLElement>, node: UiNode, mode: "move" | "resize") => {
+  const beginPointer = (event: PointerEvent<HTMLElement>, node: UiNode, mode: "move" | "resize", resizeHandle: ResizeHandle = "se") => {
     if (node.id === document.root.id) return;
     event.preventDefault();
     event.stopPropagation();
@@ -484,6 +509,7 @@ export default function VisualEditor() {
     dragRef.current = {
       nodeIds: movable.map((item) => item.id),
       mode,
+      resizeHandle,
       startX: event.clientX,
       startY: event.clientY,
       zoom,
@@ -540,10 +566,13 @@ export default function VisualEditor() {
         let next = current;
         for (const id of drag.nodeIds) {
           const base = getUdim2(drag.startNodes[id].properties.Position);
+          const parentDimensions = getParentDimensions(drag.startDocument, id);
+          const currentX = base.x.scale * parentDimensions.width + base.x.offset;
+          const currentY = base.y.scale * parentDimensions.height + base.y.offset;
           next = updateNodeProperty(next, id, "Position", {
             type: "UDim2",
-            x: { ...base.x, offset: base.x.offset + dx },
-            y: { ...base.y, offset: base.y.offset + dy }
+            x: { scale: parentDimensions.width ? (currentX + dx - base.x.offset) / parentDimensions.width : base.x.scale, offset: base.x.offset },
+            y: { scale: parentDimensions.height ? (currentY + dy - base.y.offset) / parentDimensions.height : base.y.scale, offset: base.y.offset }
           });
         }
         return next;
@@ -553,8 +582,17 @@ export default function VisualEditor() {
 
     const width = Math.max(8, drag.bounds.right - drag.bounds.left);
     const height = Math.max(8, drag.bounds.bottom - drag.bounds.top);
-    const scaleX = Math.max(8, width + dx) / width;
-    const scaleY = Math.max(8, height + dy) / height;
+    const handle = drag.resizeHandle;
+    const nextBounds = {
+      left: handle.includes("w") ? Math.min(drag.bounds.right - 8, drag.bounds.left + dx) : drag.bounds.left,
+      right: handle.includes("e") ? Math.max(drag.bounds.left + 8, drag.bounds.right + dx) : drag.bounds.right,
+      top: handle.includes("n") ? Math.min(drag.bounds.bottom - 8, drag.bounds.top + dy) : drag.bounds.top,
+      bottom: handle.includes("s") ? Math.max(drag.bounds.top + 8, drag.bounds.bottom + dy) : drag.bounds.bottom
+    };
+    const nextWidth = Math.max(8, nextBounds.right - nextBounds.left);
+    const nextHeight = Math.max(8, nextBounds.bottom - nextBounds.top);
+    const scaleX = nextWidth / width;
+    const scaleY = nextHeight / height;
     setDocument((current) => {
       let next = current;
       for (const id of drag.nodeIds) {
@@ -569,21 +607,21 @@ export default function VisualEditor() {
         const positionY = position.y.scale * parentDimensions.height + position.y.offset;
         const left = positionX - anchor.x * sizeX;
         const top = positionY - anchor.y * sizeY;
+        const nextLeft = nextBounds.left + (left - drag.bounds.left) * scaleX;
+        const nextTop = nextBounds.top + (top - drag.bounds.top) * scaleY;
         const nextSizeX = Math.max(8, sizeX * scaleX);
         const nextSizeY = Math.max(8, sizeY * scaleY);
-        const nextLeft = drag.bounds.left + (left - drag.bounds.left) * scaleX;
-        const nextTop = drag.bounds.top + (top - drag.bounds.top) * scaleY;
         const nextPositionX = nextLeft + anchor.x * nextSizeX;
         const nextPositionY = nextTop + anchor.y * nextSizeY;
         next = updateNodeProperty(next, id, "Position", {
           type: "UDim2",
-          x: { ...position.x, offset: nextPositionX - position.x.scale * parentDimensions.width },
-          y: { ...position.y, offset: nextPositionY - position.y.scale * parentDimensions.height }
+          x: { scale: parentDimensions.width ? (nextPositionX - position.x.offset) / parentDimensions.width : position.x.scale, offset: position.x.offset },
+          y: { scale: parentDimensions.height ? (nextPositionY - position.y.offset) / parentDimensions.height : position.y.scale, offset: position.y.offset }
         });
         next = updateNodeProperty(next, id, "Size", {
           type: "UDim2",
-          x: { ...size.x, offset: nextSizeX - size.x.scale * parentDimensions.width },
-          y: { ...size.y, offset: nextSizeY - size.y.scale * parentDimensions.height }
+          x: { scale: parentDimensions.width ? nextSizeX / parentDimensions.width : size.x.scale, offset: 0 },
+          y: { scale: parentDimensions.height ? nextSizeY / parentDimensions.height : size.y.scale, offset: 0 }
         });
       }
       return next;
@@ -686,14 +724,6 @@ export default function VisualEditor() {
     return <span className="text-[10px] text-white/35">Tipo avançado · edição estruturada pendente</span>;
   };
 
-  const changeUdim2 = (property: "Position" | "Size", axis: "x" | "y", field: "scale" | "offset", value: number) => {
-    if (!selected) return;
-    commit(updateAxis(document, selected.id, property, axis, field, value));
-  };
-
-  const layoutValue = getUdim2(selected?.properties.Position);
-  const sizeValue = getUdim2(selected?.properties.Size);
-
   return (
     <main className="roforge-editor">
       <header className="roforge-topbar">
@@ -754,7 +784,7 @@ export default function VisualEditor() {
         <section className="roforge-canvas-area">
           <div className="roforge-canvas-toolbar">
             <div><MousePointer2 size={14} /><span>Design</span><span className="roforge-canvas-separator">/</span><span className="text-white/45">ScreenGui</span></div>
-            <div><span className="roforge-dimension-label">960 × 540</span><span className="roforge-canvas-separator">·</span><span className="roforge-canvas-hint">Arraste para mover · canto para redimensionar</span></div>
+            <div><span className="roforge-dimension-label">960 × 540</span><span className="roforge-canvas-separator">·</span><span className="roforge-canvas-hint">Centro para mover · 8 alças para redimensionar</span></div>
           </div>
           <div className="roforge-canvas-scroll" ref={scrollRef}>
             <div className="roforge-artboard-wrap" style={{ width: 960 * zoom, height: 540 * zoom }}>
@@ -802,7 +832,16 @@ export default function VisualEditor() {
                 ))}
                 {rootGroupBounds ? <div className="roforge-group-selection" style={{ left: rootGroupBounds.left, top: rootGroupBounds.top, width: rootGroupBounds.right - rootGroupBounds.left, height: rootGroupBounds.bottom - rootGroupBounds.top }}>
                   <span>{rootGroupBounds.count} selecionados</span>
-                  <button type="button" aria-label="Redimensionar grupo" className="roforge-resize-handle" onPointerDown={(event) => { const primary = findNode(document.root, selectedId); if (primary) beginPointer(event, primary, "resize"); }} onClick={(event) => event.stopPropagation()} />
+                  {resizeHandles.map((handle) => (
+                    <button
+                      key={handle}
+                      type="button"
+                      aria-label={handle === "center" ? "Mover grupo" : `Redimensionar grupo: ${handle}`}
+                      className={`roforge-transform-handle roforge-handle-${handle}`}
+                      onPointerDown={(event) => { const primary = findNode(document.root, selectedId); if (primary) beginPointer(event, primary, handle === "center" ? "move" : "resize", handle); }}
+                      onClick={(event) => event.stopPropagation()}
+                    />
+                  ))}
                 </div> : null}
                 {!document.root.children.length ? (
                   <div className="roforge-empty-canvas"><div><Plus size={24} /><strong>Comece adicionando um elemento</strong><span>Escolha Frame, TextLabel, Button ou outro componente no painel esquerdo.</span></div></div>
@@ -826,52 +865,15 @@ export default function VisualEditor() {
               {selected.id !== document.root.id ? <PropertyRow label="Visível"><input type="checkbox" checked={getBoolean(selected.properties.Visible)} onChange={(event) => changeProperty("Visible", event.target.checked)} /></PropertyRow> : null}
             </section>
 
-            {selected.id !== document.root.id && selected.properties.Position ? (
-              <section className="roforge-inspector-section">
-                <div className="roforge-section-title">Posição</div>
-                <div className="roforge-xy-grid">
-                  <span>X scale</span><input type="number" step="any" value={layoutValue.x.scale} onChange={(event) => changeUdim2("Position", "x", "scale", Number(event.target.value))} />
-                  <span>X px</span><input type="number" value={layoutValue.x.offset} onChange={(event) => changeUdim2("Position", "x", "offset", Number(event.target.value))} />
-                  <span>Y scale</span><input type="number" step="any" value={layoutValue.y.scale} onChange={(event) => changeUdim2("Position", "y", "scale", Number(event.target.value))} />
-                  <span>Y px</span><input type="number" value={layoutValue.y.offset} onChange={(event) => changeUdim2("Position", "y", "offset", Number(event.target.value))} />
-                </div>
-                <div className="roforge-section-title mt-4">Dimensões</div>
-                <div className="roforge-xy-grid">
-                  <span>W scale</span><input type="number" step="any" value={sizeValue.x.scale} onChange={(event) => changeUdim2("Size", "x", "scale", Number(event.target.value))} />
-                  <span>W px</span><input type="number" value={sizeValue.x.offset} onChange={(event) => changeUdim2("Size", "x", "offset", Number(event.target.value))} />
-                  <span>H scale</span><input type="number" step="any" value={sizeValue.y.scale} onChange={(event) => changeUdim2("Size", "y", "scale", Number(event.target.value))} />
-                  <span>H px</span><input type="number" value={sizeValue.y.offset} onChange={(event) => changeUdim2("Size", "y", "offset", Number(event.target.value))} />
-                </div>
-              </section>
-            ) : null}
-
-            {selected.properties.BackgroundColor3 !== undefined ? (
-              <section className="roforge-inspector-section">
-                <div className="roforge-section-title">Aparência</div>
-                <PropertyRow label="Cor de fundo"><input type="color" value={colorToHex(selected.properties.BackgroundColor3)} onChange={(event) => changeProperty("BackgroundColor3", hexToColor(event.target.value))} /></PropertyRow>
-                <PropertyRow label="Transparência"><input type="range" min="0" max="1" step="0.01" value={getNumber(selected.properties.BackgroundTransparency)} onChange={(event) => changeProperty("BackgroundTransparency", Number(event.target.value))} /></PropertyRow>
-              </section>
-            ) : null}
-
-            {selected.properties.Text !== undefined ? (
-              <section className="roforge-inspector-section">
-                <div className="roforge-section-title">Texto</div>
-                <PropertyRow label="Conteúdo"><textarea rows={3} value={getText(selected.properties.Text)} onChange={(event) => changeProperty("Text", event.target.value)} /></PropertyRow>
-                {selected.properties.TextSize !== undefined ? <PropertyRow label="Tamanho"><input type="number" min="1" max="200" value={getNumber(selected.properties.TextSize, 18)} onChange={(event) => changeProperty("TextSize", Number(event.target.value))} /></PropertyRow> : null}
-                {selected.properties.TextColor3 !== undefined ? <PropertyRow label="Cor do texto"><input type="color" value={colorToHex(selected.properties.TextColor3)} onChange={(event) => changeProperty("TextColor3", hexToColor(event.target.value))} /></PropertyRow> : null}
-              </section>
-            ) : null}
-
             {activeComponent ? (
               <section className="roforge-inspector-section">
-                <div className="roforge-section-title">Propriedades Roblox</div>
-                <p className="roforge-inspector-description">{activeComponent.description}</p>
-                {getComponentProperties(activeComponent.className).filter((property) => !["Visible", "BackgroundColor3", "BackgroundTransparency", "Text", "TextSize", "TextColor3"].includes(property.name)).map((property) => {
-                  const value = selected.properties[property.name];
-                  if (value === undefined) return <div key={property.name} className="roforge-undefined-property"><span>{property.name}</span><small>{property.type} · não definida</small></div>;
-                  return <PropertyRow key={property.name} label={property.name}>{renderPropertyEditor(property.name, value)}</PropertyRow>;
-                })}
-                <a className="roforge-doc-link" href={activeComponent.sourceUrl} target="_blank" rel="noreferrer">Documentação oficial Roblox <ArrowDownToLine size={12} /></a>
+                <div className="roforge-section-title">Propriedades</div>
+                <p className="roforge-inspector-description">Propriedades da classe Roblox selecionada. Valores ainda não definidos podem ser configurados aqui.</p>
+                {getComponentProperties(activeComponent.className).map((property) => (
+                  <PropertyRow key={property.name} label={property.name}>
+                    {renderPropertyEditor(property.name, selected.properties[property.name] ?? defaultPropertyValue(property.type))}
+                  </PropertyRow>
+                ))}
               </section>
             ) : null}
           </> : <div className="roforge-empty">Selecione uma instância para editar suas propriedades.</div>}

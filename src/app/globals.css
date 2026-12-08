@@ -149,3 +149,28 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-group-selection { position: absolute; z-index: 1001; border: 1px solid #a7cf78; outline: 1px solid rgba(167,207,120,.22); pointer-events: none; }
 .roforge-group-selection > span { position: absolute; left: -1px; top: -22px; padding: 3px 6px; border-radius: 3px 3px 0 0; color: #172012; background: #a7cf78; font-size: 9px; line-height: 14px; white-space: nowrap; }
 .roforge-group-selection .roforge-resize-handle { pointer-events: auto; }
+
+/* Nine-point transform controls: eight resize edges/corners plus a movable center. */
+.roforge-transform-handle {
+  position: absolute;
+  z-index: 1002;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid #172012;
+  border-radius: 2px;
+  background: #b8e28b;
+  box-shadow: 0 0 0 1px rgba(167,207,120,.25);
+  touch-action: none;
+  pointer-events: auto;
+}
+.roforge-handle-nw { left: -5px; top: -5px; cursor: nwse-resize; }
+.roforge-handle-n { left: 50%; top: -5px; transform: translateX(-50%); cursor: ns-resize; }
+.roforge-handle-ne { right: -5px; top: -5px; cursor: nesw-resize; }
+.roforge-handle-e { right: -5px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.roforge-handle-se { right: -5px; bottom: -5px; cursor: nwse-resize; }
+.roforge-handle-s { left: 50%; bottom: -5px; transform: translateX(-50%); cursor: ns-resize; }
+.roforge-handle-sw { left: -5px; bottom: -5px; cursor: nesw-resize; }
+.roforge-handle-w { left: -5px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.roforge-handle-center { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 7px; height: 7px; border-radius: 50%; background: #e5f3d5; cursor: move; }
+.roforge-group-selection .roforge-transform-handle { pointer-events: auto; }

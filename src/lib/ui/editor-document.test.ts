@@ -29,6 +29,18 @@ describe("editor document operations", () => {
     }
   });
 
+  it("uses scale-based centered defaults for GUI objects", () => {
+    const frame = createNodeForClass("Frame", "frame-defaults");
+    expect(frame.properties.Position).toEqual({ type: "UDim2", x: { scale: 0.5, offset: 0 }, y: { scale: 0.5, offset: 0 } });
+    expect(frame.properties.Size).toEqual({ type: "UDim2", x: { scale: 0.25, offset: 0 }, y: { scale: 0.25, offset: 0 } });
+    expect(frame.properties.AnchorPoint).toEqual({ type: "Vector2", x: 0.5, y: 0.5 });
+
+    const label = createNodeForClass("TextLabel", "label-defaults");
+    expect(label.properties.Position).toEqual(frame.properties.Position);
+    expect(label.properties.AnchorPoint).toEqual(frame.properties.AnchorPoint);
+    expect(label.properties.Size).toEqual({ type: "UDim2", x: { scale: 0.2, offset: 0 }, y: { scale: 0.08, offset: 0 } });
+  });
+
   it("clones a subtree with fresh IDs while preserving structure and properties", () => {
     const root = createDefaultDocument();
     const parent = createNodeForClass("Frame", "parent");
