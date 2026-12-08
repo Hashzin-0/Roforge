@@ -8,9 +8,17 @@ export type UiNode = {
   children: UiNode[];
 };
 
+type UiNodeInput = {
+  id: string;
+  className: string;
+  name: string;
+  properties?: UiNode["properties"];
+  children?: UiNodeInput[];
+};
+
 const primitiveValue = z.union([z.string(), z.number(), z.boolean()]);
 
-export const UiNodeSchema: z.ZodType<UiNode> = z.lazy(() => z.object({
+export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy(() => z.object({
   id: z.string().min(1).max(100),
   className: z.string().min(1).max(80),
   name: z.string().min(1).max(100),
