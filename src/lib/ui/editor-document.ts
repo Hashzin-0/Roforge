@@ -1,6 +1,6 @@
 import { components, getComponentProperties } from "@/lib/registry/components";
 import type { RobloxPropertyValue } from "./roblox-values";
-import type { UiDocument, UiNode } from "./schema";
+import type { UiDocument, UiNode, VectorShape } from "./schema";
 
 const color = (r: number, g: number, b: number): RobloxPropertyValue => ({ type: "Color3", r, g, b });
 const vector2 = (x: number, y: number): RobloxPropertyValue => ({ type: "Vector2", x, y });
@@ -117,15 +117,19 @@ export function createNodeForClass(className: string, id: string): UiNode {
     properties[property.name] = getRobloxPropertyDefault(property, className);
   }
 
-  if (["Frame", "TextLabel", "TextButton", "ImageLabel", "ImageButton", "ScrollingFrame", "CanvasGroup"].includes(className)) {
+  const classProperties = getComponentProperties(className);
+  const hasProperty = (name: string) => classProperties.some((property) => property.name === name);
+  const isGuiObject = hasProperty("Position") && hasProperty("Size") && hasProperty("AnchorPoint");
+
+  if (isGuiObject) {
     properties.Position = udim2(0.5, 0, 0.5, 0);
-    properties.Size = className === "TextLabel" || className === "TextButton"
+    properties.Size = hasProperty("Text")
       ? udim2(0.2, 0, 0.08, 0)
       : udim2(0.25, 0, 0.25, 0);
     properties.AnchorPoint = vector2(0.5, 0.5);
-    properties.BackgroundColor3 = color(0.16, 0.2, 0.16);
-    properties.BackgroundTransparency = 0;
-    properties.Visible = true;
+    if (hasProperty("BackgroundColor3")) properties.BackgroundColor3 = color(0.16, 0.2, 0.16);
+    if (hasProperty("BackgroundTransparency")) properties.BackgroundTransparency = 0;
+    if (hasProperty("Visible")) properties.Visible = true;
   }
 
   if (className === "CanvasGroup") {
@@ -133,14 +137,14 @@ export function createNodeForClass(className: string, id: string): UiNode {
     properties.GroupTransparency = 0;
     properties.ClipsDescendants = true;
   }
-  if (className === "TextLabel" || className === "TextButton") {
+  if (hasProperty("Text")) {
     properties.Text = className;
     properties.TextColor3 = color(0.95, 0.96, 0.92);
     properties.TextSize = 14;
     properties.TextScaled = false;
   }
-  if (className === "TextButton") properties.AutoButtonColor = true;
-  if (className === "ImageLabel" || className === "ImageButton") {
+  if (hasProperty("AutoButtonColor")) properties.AutoButtonColor = true;
+  if (hasProperty("Image")) {
     properties.Image = "";
     properties.ImageColor3 = color(1, 1, 1);
   }
@@ -271,6 +275,13 @@ export function updateNode(
     children: node.children.map(visit)
   });
   return { ...document, root: visit(document.root) };
+}
+
+export function updateNodeVectorShape(document: UiDocument, nodeId: string, vectorShape: VectorShape): UiDocument {
+  return updateNode(document, nodeId, (node) => ({
+    ...node,
+    editorData: { ...node.editorData, vectorShape }
+  }));
 }
 
 export function removeNode(document: UiDocument, nodeId: string): UiDocument {

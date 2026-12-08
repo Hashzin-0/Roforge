@@ -2,16 +2,28 @@ import { z } from "zod";
 import { components, getComponentProperties } from "@/lib/registry/components";
 import { matchesRobloxPropertyType, RobloxPropertyValueSchema, type RobloxPropertyValue } from "./roblox-values";
 
+const VectorCoordinateSchema = z.object({
+  x: z.number().finite().min(0).max(1),
+  y: z.number().finite().min(0).max(1)
+}).strict();
+
+const VectorPointSchema = VectorCoordinateSchema.extend({
+  inHandle: VectorCoordinateSchema.optional(),
+  outHandle: VectorCoordinateSchema.optional()
+}).strict();
+
 const VectorShapeSchema = z.object({
-  kind: z.enum(["polygon", "freeform"]),
-  points: z.array(z.object({
-    x: z.number().finite().min(0).max(1),
-    y: z.number().finite().min(0).max(1)
-  }).strict()).min(3).max(512),
+  kind: z.enum(["polygon", "freeform", "path"]),
+  points: z.array(VectorPointSchema).min(2).max(512),
   fill: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   stroke: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  strokeWidth: z.number().finite().min(0).max(32)
-}).strict();
+  strokeWidth: z.number().finite().min(0).max(32),
+  closed: z.boolean().optional()
+}).strict().superRefine((shape, context) => {
+  if (shape.closed !== false && shape.points.length < 3) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ["points"], message: "Uma forma fechada precisa de pelo menos três vértices." });
+  }
+});
 
 export type VectorShape = z.infer<typeof VectorShapeSchema>;
 
@@ -55,7 +67,7 @@ export const UiDocumentSchema = z.object({
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: [...path, "id"],
-        message: `Identificador duplicado: ${node.id}`
+        message: "Identificador duplicado: " + node.id
       });
     }
     seen.add(node.id);
@@ -68,7 +80,7 @@ export const UiDocumentSchema = z.object({
           context.addIssue({
             code: z.ZodIssueCode.custom,
             path: [...path, "properties", propertyName],
-            message: `A propriedade ${propertyName} da classe ${node.className} exige o tipo ${definition.type}.`
+            message: "A propriedade " + propertyName + " da classe " + node.className + " exige o tipo " + definition.type + "."
           });
         }
       }

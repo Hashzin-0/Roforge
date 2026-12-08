@@ -1,4 +1,5 @@
 import type { UiDocument, UiNode, VectorShape } from "./schema";
+import { buildVectorPath } from "./vector-geometry";
 
 type ZipEntry = { name: string; data: Uint8Array };
 
@@ -7,8 +8,8 @@ function safeName(value: string): string {
 }
 
 function shapeSvg(shape: VectorShape): string {
-  const points = shape.points.map((point) => `${point.x * 1000},${point.y * 1000}`).join(" ");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000"><polygon points="${points}" fill="${shape.fill}" stroke="${shape.stroke}" stroke-width="${shape.strokeWidth * 10}" stroke-linejoin="round"/></svg>`;
+  const fill = shape.closed === false ? "none" : shape.fill;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000"><path d="${buildVectorPath(shape)}" fill="${fill}" stroke="${shape.stroke}" stroke-width="${shape.strokeWidth * 10}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 
 async function rasterize(shape: VectorShape): Promise<Uint8Array> {

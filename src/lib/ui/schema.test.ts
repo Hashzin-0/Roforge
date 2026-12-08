@@ -238,4 +238,53 @@ describe("inherited Roblox properties", () => {
     };
     expect(UiDocumentSchema.safeParse(invalid).success).toBe(false);
   });
+
+  it("accepts open vector paths with two vertices and curved handles", () => {
+    const pathDocument = {
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          editorData: {
+            vectorShape: {
+              kind: "path" as const,
+              points: [
+                { x: 0, y: 0, outHandle: { x: 0.25, y: 0.1 } },
+                { x: 1, y: 1, inHandle: { x: 0.75, y: 0.9 } }
+              ],
+              fill: "#ffffff",
+              stroke: "#000000",
+              strokeWidth: 2,
+              closed: false
+            }
+          }
+        }]
+      }
+    };
+    expect(UiDocumentSchema.safeParse(pathDocument).success).toBe(true);
+  });
+
+  it("requires at least three vertices for a closed vector shape", () => {
+    const invalidDocument = {
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          editorData: {
+            vectorShape: {
+              kind: "polygon" as const,
+              points: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
+              fill: "#ffffff",
+              stroke: "#000000",
+              strokeWidth: 2,
+              closed: true
+            }
+          }
+        }]
+      }
+    };
+    expect(UiDocumentSchema.safeParse(invalidDocument).success).toBe(false);
+  });
 });

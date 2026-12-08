@@ -10,14 +10,16 @@ import { components, getComponentProperties } from "@/lib/registry/components";
 import type { RobloxPropertyValue } from "@/lib/ui/roblox-values";
 import {
   addChild, cloneNodeWithFreshIds, createDefaultDocument, createNodeForClass, findNode, findParentId,
-  getRobloxPropertyDefault, removeNode, renameNode, reorderNode, updateNodeProperty
+  getRobloxPropertyDefault, removeNode, renameNode, reorderNode, updateNodeProperty, updateNodeVectorShape
 } from "@/lib/ui/editor-document";
 import { exportLuau } from "@/lib/ui/luau-export";
 import { downloadRobloxPackage } from "@/lib/ui/vector-assets";
 import { ScaledText } from "./scaled-text";
-import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeTool } from "./vector-shape-tools";
+import { SequencePropertyEditor } from "./sequence-editor";
+import { buildVectorPath } from "@/lib/ui/vector-geometry";
+import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
-import type { UiDocument, UiNode } from "@/lib/ui/schema";
+import type { UiDocument, UiNode, VectorShape } from "@/lib/ui/schema";
 
 type ResizeHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "center";
 
@@ -82,11 +84,13 @@ function getText(value: RobloxPropertyValue | undefined, fallback = ""): string 
   return typeof value === "string" ? value : fallback;
 }
 
-function getUdim2(value: RobloxPropertyValue | undefined) {
-  return isTyped(value, "UDim2") ? value : {
+function getUdim2(value: RobloxPropertyValue | undefined, fallback: "position" | "size" | "zero" = "size") {
+  if (isTyped(value, "UDim2")) return value;
+  const scale = fallback === "position" ? 0.5 : fallback === "size" ? 0.25 : 0;
+  return {
     type: "UDim2" as const,
-    x: { scale: 0, offset: 240 },
-    y: { scale: 0, offset: 140 }
+    x: { scale, offset: 0 },
+    y: { scale, offset: 0 }
   };
 }
 
@@ -96,7 +100,7 @@ function getParentDimensions(document: UiDocument, nodeId: string): { width: num
   const parent = findNode(document.root, parentId);
   if (!parent || parent.className === "ScreenGui") return { width: 960, height: 540 };
   const parentDimensions = getParentDimensions(document, parent.id);
-  const size = getUdim2(parent.properties.Size);
+  const size = getUdim2(parent.properties.Size, "size");
   return {
     width: size.x.scale * parentDimensions.width + size.x.offset,
     height: size.y.scale * parentDimensions.height + size.y.offset
@@ -105,11 +109,11 @@ function getParentDimensions(document: UiDocument, nodeId: string): { width: num
 
 function getNodeRect(document: UiDocument, node: UiNode) {
   const parentDimensions = getParentDimensions(document, node.id);
-  const position = getUdim2(node.properties.Position);
-  const size = getUdim2(node.properties.Size);
+  const position = getUdim2(node.properties.Position, "position");
+  const size = getUdim2(node.properties.Size, "size");
   const width = size.x.scale * parentDimensions.width + size.x.offset;
   const height = size.y.scale * parentDimensions.height + size.y.offset;
-  const anchor = isTyped(node.properties.AnchorPoint, "Vector2") ? node.properties.AnchorPoint : { type: "Vector2" as const, x: 0, y: 0 };
+  const anchor = isTyped(node.properties.AnchorPoint, "Vector2") ? node.properties.AnchorPoint : { type: "Vector2" as const, x: 0.5, y: 0.5 };
   const positionX = position.x.scale * parentDimensions.width + position.x.offset;
   const positionY = position.y.scale * parentDimensions.height + position.y.offset;
   const left = positionX - anchor.x * width;
@@ -169,20 +173,31 @@ function RenderNode({
   const strokeWidth = stroke ? getNumber(stroke.properties.Thickness, 1) : 0;
   const strokeColor = stroke ? colorToHex(stroke.properties.Color) : "#8ebc70";
   const shadowCss = shadow.map((item) => {
-    const offset = getUdim2(item.properties.Offset);
-    const spread = getUdim2(item.properties.Spread);
+    const offset = getUdim2(item.properties.Offset, "zero");
+    const spread = getUdim2(item.properties.Spread, "zero");
     const blur = isTyped(item.properties.BlurRadius, "UDim") ? item.properties.BlurRadius.offset : 0;
     const color = colorToHex(item.properties.Color);
     const alpha = 1 - getNumber(item.properties.Transparency);
     const inset = getBoolean(item.properties.Inset) ? " inset" : "";
     return `${offset.x.offset}px ${offset.y.offset}px ${Math.max(0, blur)}px ${Math.min(spread.x.offset, spread.y.offset)}px ${color}${inset}`.replace(color, `color-mix(in srgb, ${color} ${Math.round(alpha * 100)}%, transparent)`);
   }).join(", ");
+  const gradientOpacityAt = (time: number) => {
+    if (!gradient || !isTyped(gradient.properties.Transparency, "NumberSequence")) return 1;
+    const stops = gradient.properties.Transparency.keypoints;
+    const nextIndex = stops.findIndex((stop) => stop.time >= time);
+    if (nextIndex <= 0) return 1 - stops[0].value;
+    const previous = stops[nextIndex - 1];
+    const next = stops[nextIndex];
+    const amount = (time - previous.time) / (next.time - previous.time);
+    return 1 - (previous.value + (next.value - previous.value) * amount);
+  };
   const gradientCss = gradient && isTyped(gradient.properties.Color, "ColorSequence")
-    ? `linear-gradient(${getNumber(gradient.properties.Rotation)}deg, ${gradient.properties.Color.keypoints.map((point) => `rgb(${Math.round(point.color.r*255)} ${Math.round(point.color.g*255)} ${Math.round(point.color.b*255)}) ${Math.round(point.time*100)}%`).join(", ")})`
+    ? `linear-gradient(${getNumber(gradient.properties.Rotation)}deg, ${gradient.properties.Color.keypoints.map((point) => `rgba(${Math.round(point.color.r * 255)}, ${Math.round(point.color.g * 255)}, ${Math.round(point.color.b * 255)}, ${gradientOpacityAt(point.time)}) ${Math.round(point.time * 100)}%`).join(", ")})`
     : undefined;
+  const vectorGradientId = "roforge-vector-gradient-" + node.id.replace(/[^a-zA-Z0-9_-]/g, "");
   const udimCss = (value: RobloxPropertyValue | undefined) => isTyped(value, "UDim") ? `calc(${value.scale * 100}% + ${value.offset}px)` : "0px";
-  const anchorX = isTyped(anchor, "Vector2") ? anchor.x : 0;
-  const anchorY = isTyped(anchor, "Vector2") ? anchor.y : 0;
+  const anchorX = isTyped(anchor, "Vector2") ? anchor.x : 0.5;
+  const anchorY = isTyped(anchor, "Vector2") ? anchor.y : 0.5;
   const activeFlowLayout = listLayout ?? pageLayout;
   const layoutDirection = activeFlowLayout && isTyped(activeFlowLayout.properties.FillDirection, "EnumItem") && activeFlowLayout.properties.FillDirection.value === "Horizontal" ? "row" : "column";
   const horizontalAlignment = listLayout && isTyped(listLayout.properties.HorizontalAlignment, "EnumItem") ? listLayout.properties.HorizontalAlignment.value : "Center";
@@ -214,14 +229,14 @@ function RenderNode({
     flexShrink: 0,
     overflow: node.className === "ScrollingFrame" ? "auto" : node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
     backgroundColor: vectorShape ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
-    backgroundImage: gradientCss,
+    backgroundImage: vectorShape ? undefined : gradientCss,
     opacity: node.className === "CanvasGroup" ? 1 - getNumber(node.properties.GroupTransparency) : 1,
     boxShadow: shadowCss || (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none"),
     padding: padding ? `${udimCss(padding.properties.PaddingTop)} ${udimCss(padding.properties.PaddingRight)} ${udimCss(padding.properties.PaddingBottom)} ${udimCss(padding.properties.PaddingLeft)}` : undefined,
     aspectRatio: aspect ? getNumber(aspect.properties.AspectRatio, 1) : undefined,
     scale: scaleModifier ? getNumber(scaleModifier.properties.Scale, 1) : undefined,
     borderRadius: cornerRadius,
-    border: vectorShape ? "none" : stroke ? `${strokeWidth}px solid ${strokeColor}` : "1px solid rgba(255,255,255,.12)",
+    border: vectorShape ? "none" : stroke ? `${strokeWidth}px solid color-mix(in srgb, ${strokeColor} ${Math.round((1 - getNumber(stroke.properties.Transparency)) * 100)}%, transparent)` : "1px solid rgba(255,255,255,.12)",
     color: colorToHex(node.properties.TextColor3),
     fontSize: `${getNumber(node.properties.TextSize, 16)}px`,
     fontWeight: node.className === "TextButton" ? 600 : 400,
@@ -251,8 +266,20 @@ function RenderNode({
             wrapped={getBoolean(node.properties.TextWrapped, false)} weight={node.className === "TextButton" ? 600 : 400} />
         : text) : null}
       {vectorShape ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true">
-        <polygon points={vectorShape.points.map((point) => `${point.x * 1000},${point.y * 1000}`).join(" ")}
-          fill={vectorShape.fill} stroke={vectorShape.stroke} strokeWidth={vectorShape.strokeWidth * 10} strokeLinejoin="round" />
+        {gradient && isTyped(gradient.properties.Color, "ColorSequence") ? (
+          <defs><linearGradient id={vectorGradientId} gradientTransform={"rotate(" + getNumber(gradient.properties.Rotation) + " 500 500)"}>
+            {gradient.properties.Color.keypoints.map((point, index) => (
+              <stop key={index} offset={point.time} stopColor={"rgb(" + Math.round(point.color.r * 255) + " " + Math.round(point.color.g * 255) + " " + Math.round(point.color.b * 255) + ")"}
+                stopOpacity={gradientOpacityAt(point.time)} />
+            ))}
+          </linearGradient></defs>
+        ) : null}
+        <path d={buildVectorPath(vectorShape)}
+          fill={vectorShape.closed === false ? "none" : gradientCss ? "url(#" + vectorGradientId + ")" : vectorShape.fill}
+          stroke={stroke ? strokeColor : vectorShape.stroke}
+          strokeOpacity={stroke ? 1 - getNumber(stroke.properties.Transparency) : 1}
+          strokeWidth={(stroke ? strokeWidth : vectorShape.strokeWidth) * 10}
+          strokeLinejoin="round" strokeLinecap="round" />
       </svg> : null}
       {isImage && !vectorShape ? (validImageUrl
         ? <img src={imageUrl} alt="" draggable={false} className="h-full w-full object-contain" />
@@ -352,14 +379,14 @@ export default function VisualEditor() {
       const parentDimensions = parent && parent.id !== document.root.id
         ? (() => {
             const dimensions = getParentDimensions(document, parent.id);
-            const parentSize = getUdim2(parent.properties.Size);
+            const parentSize = getUdim2(parent.properties.Size, "size");
             return {
               width: parentSize.x.scale * dimensions.width + parentSize.x.offset,
               height: parentSize.y.scale * dimensions.height + parentSize.y.offset
             };
           })()
         : { width: 960, height: 540 };
-      const position = getUdim2(node.properties.Position);
+      const position = getUdim2(node.properties.Position, "position");
       node = {
         ...node,
         properties: {
@@ -380,8 +407,8 @@ export default function VisualEditor() {
 
   const addComponent = (className: string) => insertComponent(className);
 
-  const createVectorShape = (shape: import("@/lib/ui/schema").VectorShape, bounds: { left: number; top: number; width: number; height: number }) => {
-    const id = `vector-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)}`;
+  const createVectorShape = (shape: VectorShape, bounds: VectorShapeBounds) => {
+    const id = "vector-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36));
     const node = createNodeForClass("ImageLabel", id);
     const vectorNode: UiNode = {
       ...node,
@@ -389,8 +416,8 @@ export default function VisualEditor() {
       editorData: { vectorShape: shape },
       properties: {
         ...node.properties,
-        AnchorPoint: { type: "Vector2", x: 0, y: 0 },
-        Position: { type: "UDim2", x: { scale: bounds.left / 960, offset: 0 }, y: { scale: bounds.top / 540, offset: 0 } },
+        AnchorPoint: { type: "Vector2", x: 0.5, y: 0.5 },
+        Position: { type: "UDim2", x: { scale: (bounds.left + bounds.width / 2) / 960, offset: 0 }, y: { scale: (bounds.top + bounds.height / 2) / 540, offset: 0 } },
         Size: { type: "UDim2", x: { scale: bounds.width / 960, offset: 0 }, y: { scale: bounds.height / 540, offset: 0 } },
         BackgroundTransparency: 1,
         Image: "",
@@ -402,6 +429,54 @@ export default function VisualEditor() {
     setSelectedIds([id]);
     setActiveLeftTab("layers");
     setVectorTool("select");
+  };
+
+  const getModifierTarget = () => {
+    if (!selected) return undefined;
+    if (selected.properties.Position && selected.properties.Size) return selected;
+    const parentId = findParentId(document.root, selected.id);
+    const parent = parentId ? findNode(document.root, parentId) : undefined;
+    return parent?.properties.Position && parent.properties.Size ? parent : undefined;
+  };
+
+  const addModifier = (className: "UIGradient" | "UIStroke" | "UICorner" | "UIShadow") => {
+    const target = getModifierTarget();
+    if (!target) return;
+    if (className === "UIStroke" && target.editorData?.vectorShape) {
+      const nextShape = { ...target.editorData.vectorShape, stroke: "#8ebc70", strokeWidth: 2 };
+      commit(updateNodeVectorShape(document, target.id, nextShape));
+      setSelectedId(target.id);
+      setSelectedIds([target.id]);
+      return;
+    }
+    const existing = target.children.find((child) => child.className === className);
+    if (existing) {
+      setSelectedId(existing.id);
+      setSelectedIds([existing.id]);
+      return;
+    }
+    const modifierId = "modifier-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36));
+    const modifier = createNodeForClass(className, modifierId);
+    commit(addChild(document, target.id, modifier));
+    setSelectedId(modifierId);
+    setSelectedIds([modifierId]);
+    setActiveLeftTab("layers");
+  };
+
+  const vectorEditStartRef = useRef<UiDocument | null>(null);
+  const beginVectorEdit = () => {
+    if (!vectorEditStartRef.current) vectorEditStartRef.current = document;
+  };
+  const endVectorEdit = () => {
+    const initial = vectorEditStartRef.current;
+    if (!initial) return;
+    setPast((items) => [...items.slice(-49), initial]);
+    setFuture([]);
+    vectorEditStartRef.current = null;
+  };
+  const updateSelectedVectorShape = (shape: VectorShape) => {
+    if (!selected) return;
+    setDocument((current) => updateNodeVectorShape(current, selected.id, shape));
   };
 
   const deleteSelected = () => {
@@ -450,7 +525,7 @@ export default function VisualEditor() {
     const createId = () => `node-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)}`;
     const pasted = clipboardRef.current.map((source) => {
       const clone = cloneNodeWithFreshIds(source, createId);
-      const position = getUdim2(clone.properties.Position);
+      const position = getUdim2(clone.properties.Position, "position");
       if (clone.properties.Position) clone.properties.Position = {
         type: "UDim2",
         x: { ...position.x, offset: position.x.offset + 16 },
@@ -589,7 +664,7 @@ export default function VisualEditor() {
       setDocument((current) => {
         let next = current;
         for (const id of drag.nodeIds) {
-          const base = getUdim2(drag.startNodes[id].properties.Position);
+          const base = getUdim2(drag.startNodes[id].properties.Position, "position");
           const parentDimensions = getParentDimensions(drag.startDocument, id);
           const currentX = base.x.scale * parentDimensions.width + base.x.offset;
           const currentY = base.y.scale * parentDimensions.height + base.y.offset;
@@ -621,12 +696,12 @@ export default function VisualEditor() {
       let next = current;
       for (const id of drag.nodeIds) {
         const base = drag.startNodes[id];
-        const position = getUdim2(base.properties.Position);
-        const size = getUdim2(base.properties.Size);
+        const position = getUdim2(base.properties.Position, "position");
+        const size = getUdim2(base.properties.Size, "size");
         const parentDimensions = getParentDimensions(drag.startDocument, id);
         const sizeX = size.x.scale * parentDimensions.width + size.x.offset;
         const sizeY = size.y.scale * parentDimensions.height + size.y.offset;
-        const anchor = isTyped(base.properties.AnchorPoint, "Vector2") ? base.properties.AnchorPoint : { type: "Vector2" as const, x: 0, y: 0 };
+        const anchor = isTyped(base.properties.AnchorPoint, "Vector2") ? base.properties.AnchorPoint : { type: "Vector2" as const, x: 0.5, y: 0.5 };
         const positionX = position.x.scale * parentDimensions.width + position.x.offset;
         const positionY = position.y.scale * parentDimensions.height + position.y.offset;
         const left = positionX - anchor.x * sizeX;
@@ -745,8 +820,13 @@ export default function VisualEditor() {
         if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(event.target.value)) changeProperty(name, { ...value, value: event.target.value });
       }} />;
     }
+    if (value.type === "ColorSequence" || value.type === "NumberSequence") {
+      return <SequencePropertyEditor value={value} onChange={(next) => changeProperty(name, next)} />;
+    }
     return <span className="text-[10px] text-white/35">Tipo avançado · edição estruturada pendente</span>;
   };
+
+  const selectedVectorRect = selected?.editorData?.vectorShape ? getNodeRect(document, selected) : undefined;
 
   return (
     <main className="roforge-editor">
@@ -807,7 +887,7 @@ export default function VisualEditor() {
 
         <section className="roforge-canvas-area">
           <div className="roforge-canvas-toolbar">
-            <div><MousePointer2 size={14} /><span>Design</span><span className="roforge-canvas-separator">/</span><span className="text-white/45">ScreenGui</span><VectorShapeToolbar activeTool={vectorTool} onChange={setVectorTool} /></div>
+            <div><MousePointer2 size={14} /><span>Design</span><span className="roforge-canvas-separator">/</span><span className="text-white/45">ScreenGui</span><VectorShapeToolbar activeTool={vectorTool} onChange={setVectorTool} onAddModifier={addModifier} canAddModifier={Boolean(getModifierTarget())} /></div>
             <div><span className="roforge-dimension-label">960 × 540</span><span className="roforge-canvas-separator">·</span><span className="roforge-canvas-hint">Centro para mover · 8 alças para redimensionar</span></div>
           </div>
           <div className="roforge-canvas-scroll" ref={scrollRef}>
@@ -854,7 +934,14 @@ export default function VisualEditor() {
                 {document.root.children.map((node) => (
                   <RenderNode key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={beginPointer} showResizeHandle={!rootGroupBounds} />
                 ))}
-                <VectorShapeOverlay activeTool={vectorTool} zoom={zoom} onCreate={createVectorShape} />
+                <VectorShapeOverlay activeTool={vectorTool} zoom={zoom} onCreate={createVectorShape}
+                  selectedShape={selected?.editorData?.vectorShape}
+                  selectedBounds={selectedVectorRect ? {
+                    left: selectedVectorRect.left, top: selectedVectorRect.top,
+                    width: selectedVectorRect.right - selectedVectorRect.left,
+                    height: selectedVectorRect.bottom - selectedVectorRect.top
+                  } : undefined}
+                  onUpdateSelectedShape={updateSelectedVectorShape} onEditStart={beginVectorEdit} onEditEnd={endVectorEdit} />
                 {rootGroupBounds ? <div className="roforge-group-selection" style={{ left: rootGroupBounds.left, top: rootGroupBounds.top, width: rootGroupBounds.right - rootGroupBounds.left, height: rootGroupBounds.bottom - rootGroupBounds.top }}>
                   <span>{rootGroupBounds.count} selecionados</span>
                   {resizeHandles.map((handle) => (
@@ -889,6 +976,28 @@ export default function VisualEditor() {
               <PropertyRow label="Classe"><span className="roforge-class-value">{selected.className}</span></PropertyRow>
               {selected.id !== document.root.id ? <PropertyRow label="Visível"><input type="checkbox" checked={getBoolean(selected.properties.Visible)} onChange={(event) => changeProperty("Visible", event.target.checked)} /></PropertyRow> : null}
             </section>
+
+            {selected.editorData?.vectorShape ? (
+              <section className="roforge-inspector-section">
+                <div className="roforge-section-title">Estilo vetorial</div>
+                <PropertyRow label="Preenchimento">
+                  <input type="color" aria-label="Preenchimento vetorial" value={selected.editorData.vectorShape.fill}
+                    onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, fill: event.target.value }))} />
+                </PropertyRow>
+                <PropertyRow label="Contorno">
+                  <input type="color" aria-label="Cor do contorno vetorial" value={selected.editorData.vectorShape.stroke}
+                    onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, stroke: event.target.value }))} />
+                </PropertyRow>
+                <PropertyRow label="Espessura">
+                  <input type="number" min="0" max="32" step="0.5" value={selected.editorData.vectorShape.strokeWidth}
+                    onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, strokeWidth: Math.min(32, Math.max(0, Number(event.target.value))) }))} />
+                </PropertyRow>
+                <PropertyRow label="Fechar forma">
+                  <input type="checkbox" checked={selected.editorData.vectorShape.closed !== false}
+                    onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, closed: event.target.checked }))} />
+                </PropertyRow>
+              </section>
+            ) : null}
 
             {activeComponent ? (
               <section className="roforge-inspector-section">
