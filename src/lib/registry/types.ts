@@ -1,0 +1,18 @@
+export type RobloxProperty = {
+  name: string;
+  type: string;
+  description: string;
+  defaultValue?: string | number | boolean;
+};
+
+export type RobloxComponent = {
+  className: string;
+  category: "container" | "text" | "image" | "layout" | "modifier";
+  description: string;
+  parentClasses: string[];
+  properties: RobloxProperty[];
+  events: string[];
+  sourceUrl: string;
+};
+
+export type RegistryCategory = RobloxComponent["category"];
