@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const configs=[
  {name:"anime-panels",corpusFiles:["SKILL.md","references/visual-language.md","references/roblox-implementation.md","references/panel-recipes.md","checklist.md","SOURCES.md"],trigger:/(anime|trapezoid|banner|geometric|halftone|angular|diagonal)/i},
- {name:"3d-interactive-ui",corpusFiles:["SKILL.md","references/container-selection.md","references/interaction-and-input.md","references/viewportframe-workflows.md","references/security-and-networking.md","references/animation-performance.md"],trigger:/(surfacegui|billboardgui|viewportframe|3d|hologram|diegetic|world[- ]space|terminal|floating ui)/i}
+ {name:"3d-interactive-ui",corpusFiles:["SKILL.md","references/container-selection.md","references/interaction-and-input.md","references/viewportframe-workflows.md","references/security-and-networking.md","references/animation-performance.md"],trigger:/(surfacegui|billboardgui|viewportframe|3d|hologram|holograf|diegetic|dieg[eé]tic|world[- ]space|terminal|floating ui|interface espacial|painel espacial|espaço do jogo)/i}
 ];
 const failures=[];
 for(const config of configs){
