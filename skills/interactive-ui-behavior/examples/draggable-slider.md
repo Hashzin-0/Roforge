@@ -22,6 +22,8 @@
     local detector = handle:WaitForChild("UIDragDetector") :: UIDragDetector
 
     local value = 0.5
+    local connections: {RBXScriptConnection} = {}
+
     local function setValue(nextValue: number, commit: boolean)
         value = math.clamp(nextValue, 0, 1)
         handle.Position = UDim2.fromScale(value, 0.5)
@@ -31,17 +33,24 @@
         end
     end
 
-    detector.DragStart:Connect(function()
+    table.insert(connections, detector.DragStart:Connect(function()
         -- Set semantic dragging state.
-    end)
+    end))
 
-    detector.DragContinue:Connect(function()
+    table.insert(connections, detector.DragContinue:Connect(function()
         setValue(handle.Position.X.Scale, false)
-    end)
+    end))
 
-    detector.DragEnd:Connect(function()
+    table.insert(connections, detector.DragEnd:Connect(function()
         setValue(handle.Position.X.Scale, true)
-    end)
+    end))
+
+    table.insert(connections, slider.Destroying:Connect(function()
+        for _, connection in connections do
+            connection:Disconnect()
+        end
+        table.clear(connections)
+    end))
 
     setValue(value, false)
 
