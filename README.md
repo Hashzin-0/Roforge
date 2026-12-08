@@ -1,21 +1,36 @@
 # Roforge — Roblox UI Forge
 
-Roforge é uma plataforma open source para criar, catalogar, validar e compartilhar interfaces e Skills para Roblox Studio.
+Roforge é um projeto open source para construir interfaces Roblox a partir de uma árvore estruturada de instâncias, consultar o catálogo de classes do Roblox e exportar documentos para Luau.
 
-## Objetivos
+## Editor visual
+
+O primeiro incremento do motor visual oferece:
+- Canvas de edição com artboard de referência 960 × 540.
+- Catálogo inicial de classes Roblox com inserção por clique ou arrastar para o canvas.
+- Árvore de camadas sincronizada com a seleção no canvas.
+- Inspector para nome, posição, dimensões e propriedades catalogadas.
+- Movimentação e redimensionamento por ponteiro.
+- Suporte inicial a `UIListLayout`, `UICorner` e `UIStroke` no preview.
+- Desfazer/refazer durante a sessão.
+- Exportação do documento estruturado em JSON e geração de código Luau.
+
+O documento editado usa o mesmo schema versionado consumido pela validação e exportação da API. O preview é uma representação web aproximada das instâncias Roblox, não uma emulação do Roblox Engine nem garantia de paridade visual pixel a pixel.
+
+## Estado e limitações
+
+O editor ainda está em desenvolvimento. O catálogo é parcial. O documento e o histórico permanecem apenas na memória da sessão; ainda não há salvar/abrir na nuvem, autenticação, colaboração, clipboard, múltiplas telas, pan por espaço/mouse, snapping, guias ou seleção múltipla. Layouts, constraints, fontes, enums e propriedades avançadas ainda precisam de cobertura e testes no Roblox Studio.
+
+Consulte [a arquitetura do editor](docs/visual-editor.md) e [a arquitetura geral](docs/architecture.md).
+
+## Outros objetivos
 - Catálogo pesquisável de classes e componentes oficiais de UI do Roblox.
-- Editor visual baseado em uma árvore estruturada de instâncias, não em imagens.
-- Exportação inicial para scripts Luau.
 - API versionada para consulta, validação e geração de árvores de UI por ferramentas e LLMs.
 - Biblioteca de Skills com manifesto, versão, licença e proveniência.
 
-## Estado do projeto
-Esta é a fundação inicial. O editor ainda é um protótipo; o catálogo incluído é intencionalmente pequeno e deve ser ampliado e conferido com a documentação oficial do Roblox antes de ser tratado como referência completa.
-
-## Stack inicial
+## Stack
 - Next.js App Router + React + TypeScript
 - Zod para validação dos contratos
-- Tailwind CSS para a interface
+- Tailwind CSS e CSS modular da aplicação
 - Vitest para testes unitários
 
 ## Desenvolvimento
@@ -38,7 +53,7 @@ npm run build
 - `POST /api/v1/ui/validate` — valida uma árvore estruturada.
 - `POST /api/v1/ui/export/luau` — exporta uma árvore validada para Luau.
 
-A especificação OpenAPI será mantida em `docs/openapi.yaml`.
+A especificação OpenAPI é mantida em `docs/openapi.yaml`.
 
 ## Segurança e limites
 O limitador local em memória é apenas uma proteção básica para desenvolvimento e instância única. Em produção com múltiplas instâncias, deve ser substituído por armazenamento compartilhado e operações atômicas (por exemplo, Redis). Nenhum segredo deve ser versionado.
