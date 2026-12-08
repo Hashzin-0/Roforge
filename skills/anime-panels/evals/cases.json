@@ -7,7 +7,7 @@
   ],
   "negative": [
     {"id":"world-terminal","prompt":"Crie um terminal físico no mundo usando SurfaceGui e botões interativos.","mustNotContainSkill":true},
-    {"id":"plain-modal","prompt":"Crie um modal retangular simples com cor sólida, sem banner inclinado, sem textura pontilhada e sem geometria angular.","mustNotContainSkill":true}
+    {"id":"plain-modal","prompt":"Crie um modal simples com fundo sólido e cantos arredondados, sem elementos decorativos especiais.","mustNotContainSkill":true}
   ],
   "requiredConcepts":["banner","ImageLabel","TextLabel","editable","responsive","hitbox","license"]
 }
