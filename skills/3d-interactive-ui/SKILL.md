@@ -1,7 +1,7 @@
 ---
 name: 3d-interactive-ui
-version: 1.0.1
-description: Design, build and validate immersive interactive Roblox interfaces that live in 3D space or display 3D models, including fixed SurfaceGui screens, camera-facing BillboardGui, scripted camera presentation, character control, ViewportFrame previews and spatial menus.
+version: 1.0.2
+description: Design Roblox 3D hubs and spatial interfaces, preferring fixed-face SurfaceGui stations with Scriptable camera framing and separately managed avatar controls, plus camera-facing BillboardGui and ViewportFrame workflows.
 license: MIT
 compatibility:
   - Roblox Studio
@@ -28,6 +28,7 @@ references:
   - references/security-and-networking.md
   - references/reference-library.md
   - examples/README.md
+  - examples/hub-station.md
   - checklist.md
   - SOURCES.md
   - evals/README.md
@@ -37,53 +38,71 @@ references:
 
 ## Purpose
 
-Create interfaces that feel physically integrated into the Roblox experience or present real 3D content as part of a 2D interface. The deliverable is a working, editable Roblox instance hierarchy with deliberate spatial composition, input behavior, state transitions, responsive handling and documented client/server boundaries.
+Create interfaces that feel physically integrated into the Roblox experience or present real 3D content as part of a 2D interface. The deliverable is an editable Roblox instance hierarchy with deliberate spatial composition, input behavior, state transitions, responsive handling and documented client/server boundaries.
 
 This skill covers two distinct families:
 
-1. **Spatial / diegetic UI:** a fixed physical screen, camera-facing floating panel, hologram, world terminal, cockpit display, map table or interaction surface placed in the 3D world.
+1. **Spatial / diegetic UI:** physical interface stations, hubs, kiosks, terminals, cockpit displays, map tables, fixed panels and camera-facing floating UI.
 2. **3D content inside UI:** item previews, rotating characters, pet showcases, equipment inspection, summon/reveal stages and model viewers built with `ViewportFrame`.
 
 Do not confuse a 3D model displayed inside a `ViewportFrame` with a UI object physically placed in the world. They have different rendering, input, camera and performance constraints.
 
+## Default design direction for hubs
+
+For most interactive Roblox hubs and fixed 3D panels, **prefer a physical station with SurfaceGui**. Treat it as the default pattern when the player should interact with a screen mounted to a console, wall, desk, machine, cockpit or other 3D structure.
+
+A common hub composition is:
+
+- A 3D station with a dedicated screen-face Part and a SurfaceGui attached to that physical face.
+- A player avatar visible beside the station, posed toward the interface.
+- A client-side Scriptable camera framing both the screen and avatar from a deliberate fixed composition.
+- A separately managed movement lock while the hub interaction is active, so the avatar cannot walk/run away but can still play idle, gesture, reaction or interaction animations.
+- Server-validated requests for any game-critical action initiated by the interface.
+
+This is a **preferred default, not a universal restriction**. Use BillboardGui when the UI must always face each viewer's camera; use ScreenGui for ordinary screen-space HUD/menus; use ViewportFrame for 3D content displayed inside a 2D UI.
+
+The SurfaceGui does not lock the camera, stop movement or pose the avatar. Those are independent systems and must be implemented, tested and restored independently.
+
 ## Activation
 
 Activate for requests involving:
-- 3D UI, spatial UI, diegetic UI, holographic interface, floating 3D menu or world-space panel;
+- 3D UI, spatial UI, diegetic UI, 3D hubs, interface stations, holographic terminals or world-space panels;
 - fixed physical screens, terminals, computer monitors, cockpit dashboards, map tables, kiosks or panels attached to Parts;
+- camera presentation modes that frame a fixed SurfaceGui and an avatar beside it;
+- temporary player movement locks, avatar posing, idle/gesture animations or character orientation paired with a hub;
 - camera-facing BillboardGui labels, markers, contextual prompts or floating buttons;
-- SurfaceGui buttons, screens, switches or fixed controls;
-- ViewportFrame inventory, pet/item/character viewer, 3D preview, rotation, zoom, reveal or showcase;
-- scripted camera presentation, kiosk mode, temporary camera lock or avatar orientation/movement control paired with a world interface.
+- ViewportFrame inventory, pet/item/character viewer, 3D preview, rotation, zoom, reveal or showcase.
 
 Do not activate merely because a conventional ScreenGui contains a decorative 3D-looking illustration. For ordinary flat anime panels, use [Anime Panels](../anime-panels/SKILL.md). When a project needs both, combine them: Anime Panels governs graphic language; this skill governs spatial rendering, 3D content, camera behavior and input architecture.
 
 ## Non-negotiable principles
 
-1. **Choose the correct rendering container first.** Decide between ScreenGui, SurfaceGui, BillboardGui, ViewportFrame and physical 3D geometry based on where the content exists and how it should behave.
+1. **Prefer SurfaceGui for physical hub stations.** When the panel is mounted to a console and must preserve its physical front, use a fixed-face SurfaceGui unless a clear requirement contradicts it.
 2. **Keep fixed and camera-facing behavior distinct.** SurfaceGui follows a BasePart face and does not turn toward the viewer. BillboardGui remains anchored in the world but always faces the camera.
-3. **Do not assign camera/character control to a GUI container.** SurfaceGui does not lock the camera or freeze/rotate the avatar. Scriptable camera behavior, movement locking and character orientation are separate systems.
-4. **Specify the interaction path.** Every visible control needs an input route, an owner (client/server), feedback and a failure state.
-5. **Separate presentation from authority.** Client-side UI can preview and request actions; the server validates distance, permissions, ownership, cooldowns, costs and rewards.
-6. **Treat world-space scale as physical design.** Check viewing distance, angle, occlusion, readability, interaction reach and safe approach direction in the actual 3D scene.
-7. **Use a real 3D scene for 3D content.** A ViewportFrame needs an explicit camera and curated model scene; do not fake it with a static image when rotation or animation is required.
-8. **Keep controls accessible.** Mouse, touch, gamepad and keyboard behavior must be intentional. Never rely only on hover.
-9. **Bound animation and rendering work.** Avoid per-frame loops for static panels, uncontrolled cloned models, excessive transparent layers and unbounded connections.
-10. **Make lifecycle cleanup explicit.** Disconnect events, stop tracks, restore camera/input/character state, destroy temporary models and release references when panels close or targets disappear.
-11. **Preserve existing project architecture.** Inspect current modules, remotes, state/data flow, conventions and local rules before implementation.
-12. **Verify in Roblox Studio and a client session.** A browser preview or generated Luau is not proof of engine behavior.
+3. **Treat camera and avatar control as separate systems.** Scriptable camera behavior does not disable movement; SurfaceGui does neither. Use separate camera and character/input controllers.
+4. **Keep the avatar present and expressive.** A hub movement lock should prevent free locomotion without unnecessarily suppressing animation playback, idle, gestures or reactions.
+5. **Specify the interaction path.** Every visible control needs an input route, an owner (client/server), feedback and a failure state.
+6. **Separate presentation from authority.** Client-side UI can preview and request actions; the server validates distance, permissions, ownership, cooldowns, costs and rewards.
+7. **Treat world-space scale as physical design.** Check viewing distance, angle, occlusion, readability, interaction reach and safe approach direction in the actual 3D scene.
+8. **Use a real 3D scene for 3D content.** A ViewportFrame needs an explicit camera and curated model scene; do not fake it with a static image when rotation or animation is required.
+9. **Keep controls accessible.** Mouse, touch, gamepad and keyboard behavior must be intentional. Never rely only on hover.
+10. **Bound animation and rendering work.** Avoid per-frame loops for static panels, uncontrolled cloned models, excessive transparent layers and unbounded connections.
+11. **Make lifecycle cleanup explicit.** Disconnect events, stop tracks, restore camera/input/character state, destroy temporary models and release references when panels close or targets disappear.
+12. **Preserve existing project architecture.** Inspect current modules, remotes, state/data flow, conventions and local rules before implementation.
+13. **Verify in Roblox Studio and a client session.** A browser preview or generated Luau is not proof of engine behavior.
 
 ## Required workflow
 
 1. Classify purpose, primary action, rendering location, devices, input modes, player distance, multiplayer visibility, authority and UI states.
-2. Select the correct container using [container-selection.md](references/container-selection.md). Mixed designs may combine physical Parts, SurfaceGui, BillboardGui, ViewportFrame and ScreenGui.
-3. Decide independently whether the camera should remain player-controlled, become Scriptable, or transition to a cinematic composition; decide separately whether movement or avatar rotation must change. Follow [camera-and-character-control.md](references/camera-and-character-control.md).
-4. Define panel plane, physical frame, scale in studs, orientation, camera-facing behavior, viewing cone, interaction distance, lighting response, occlusion and content hierarchy. See [spatial-composition.md](references/spatial-composition.md).
-5. Build the instance hierarchy and input route. For interactive SurfaceGui/BillboardGui, follow PlayerGui/Adornee requirements and BasePart query/input settings. See [interaction-and-input.md](references/interaction-and-input.md).
-6. For ViewportFrame, create an isolated WorldModel where appropriate, clone only the necessary model, set CurrentCamera, frame the model, configure lighting and provide bounded rotation/zoom/animation. See [viewportframe-workflows.md](references/viewportframe-workflows.md).
-7. Use motion to communicate state, not as continuous decoration. Prefer TweenService for finite transitions and one managed update loop only when continuous motion is essential. See [animation-performance.md](references/animation-performance.md).
-8. Keep game-critical actions server-authoritative. Validate target, distance, permissions, ownership, cooldown, cost and request bounds. See [security-and-networking.md](references/security-and-networking.md).
-9. Run the checklist and evaluation cases. Test desktop and mobile; include gamepad and multiplayer when supported.
+2. For a physical hub station, start with a 3D console and SurfaceGui fixed to its screen face. Use [container-selection.md](references/container-selection.md) to justify exceptions.
+3. Define the camera composition independently: player-controlled or Scriptable, camera CFrame/Focus, framing of both station and avatar, transition and restoration.
+4. Define the avatar behavior independently: movement lock, desired facing, idle/gesture/reaction animations, state restoration and respawn handling. Do not anchor the character as a generic shortcut.
+5. Define panel plane, physical frame, scale in studs, orientation, viewing cone, interaction distance, lighting response, occlusion and content hierarchy. See [spatial-composition.md](references/spatial-composition.md).
+6. Build the instance hierarchy and input route. For interactive SurfaceGui/BillboardGui, follow PlayerGui/Adornee requirements and BasePart query/input settings. See [interaction-and-input.md](references/interaction-and-input.md).
+7. For ViewportFrame, create an isolated WorldModel where appropriate, clone only the necessary model, set CurrentCamera, frame the model, configure lighting and provide bounded rotation/zoom/animation.
+8. Use motion to communicate state, not as continuous decoration. Prefer TweenService for finite transitions and one managed update loop only when continuous motion is essential.
+9. Keep game-critical actions server-authoritative. Validate target, distance, permissions, ownership, cooldown, cost and request bounds.
+10. Run the checklist and evaluation cases. Test desktop and mobile; include gamepad and multiplayer when supported.
 
 ## Roforge-specific implementation notes
 
@@ -103,20 +122,24 @@ Do not activate merely because a conventional ScreenGui contains a decorative 3D
 - [Animation and performance](references/animation-performance.md)
 - [Security and networking](references/security-and-networking.md)
 - [Inspirations and official docs](references/reference-library.md)
-- [Examples](examples/README.md)
+- [Hub station example](examples/hub-station.md)
+- [Other examples](examples/README.md)
 - [QA checklist](checklist.md)
 - [Sources and credits](SOURCES.md)
 - [Evaluation suite](evals/README.md)
 
 ## Acceptance criteria
 
+- [ ] Physical hub panels default to SurfaceGui unless a documented requirement calls for another container.
 - [ ] SurfaceGui fixed-face behavior and BillboardGui camera-facing behavior are correctly selected.
-- [ ] Camera control and character movement/orientation are designed as independent systems.
+- [ ] Camera framing and character movement/orientation are independent systems.
+- [ ] Hub camera frames both the interface and avatar as specified.
+- [ ] Movement lock prevents locomotion while preserving required animation playback.
+- [ ] Camera, controls, avatar orientation and animation states are restored on exit/respawn/cancellation.
 - [ ] Hierarchy and script placement are documented.
 - [ ] Every control has a tested input route and visible state feedback.
 - [ ] Server-authoritative actions are validated on the server.
 - [ ] Scale, readability, camera angle, occlusion and interaction range are tested in 3D.
 - [ ] 3D previews have correct camera framing and cleanup.
-- [ ] Camera, movement, character orientation and event connections have explicit restoration lifecycles.
 - [ ] Performance and device behavior are checked.
 - [ ] Limitations and unverified behavior are reported honestly.

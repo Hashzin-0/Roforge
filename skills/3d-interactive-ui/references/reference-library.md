@@ -4,13 +4,9 @@ These references inform interaction architecture, spatial composition and 3D pre
 
 ## Official Roblox documentation
 - [UI overview](https://create.roblox.com/docs/ui) — on-screen vs in-experience UI.
-- [In-experience UI containers](https://create.roblox.com/docs/ui/in-experience-containers) — SurfaceGui is fixed to a BasePart face; BillboardGui always faces the camera.
+- [In-experience UI containers](https://create.roblox.com/docs/ui/in-experience-containers) — SurfaceGui and BillboardGui.
 - [SurfaceGui API](https://create.roblox.com/docs/reference/engine/classes/SurfaceGui).
 - [BillboardGui API](https://create.roblox.com/docs/reference/engine/classes/BillboardGui).
-- [Customize the camera](https://create.roblox.com/docs/workspace/camera) — local CurrentCamera, Scriptable mode, CFrame and Focus.
-- [CameraType enum](https://create.roblox.com/docs/reference/engine/enums/CameraType).
-- [Camera API](https://create.roblox.com/docs/reference/engine/classes/Camera).
-- [Humanoid API](https://create.roblox.com/docs/reference/engine/classes/Humanoid) — AutoRotate controls automatic facing, not movement lock.
 - [ViewportFrame guide](https://create.roblox.com/docs/ui/viewport-frames).
 - [ViewportFrame API](https://create.roblox.com/docs/reference/engine/classes/ViewportFrame).
 - [WorldModel API](https://create.roblox.com/docs/reference/engine/classes/WorldModel).

@@ -2,8 +2,10 @@
 
 ## Architecture
 - [ ] Container selected by spatial behavior, not appearance.
+- [ ] Physical hub stations default to fixed-face SurfaceGui unless a specific requirement justifies another container.
 - [ ] SurfaceGui is used for a fixed physical face; BillboardGui is used for a camera-facing floating interface.
 - [ ] Camera control, movement lock and character rotation are treated as independent systems.
+- [ ] Hub camera composition frames both station and avatar.
 - [ ] Hierarchy and script placement documented.
 - [ ] Existing project conventions, remotes and data services reused.
 - [ ] Client/server ownership documented.
@@ -17,13 +19,16 @@
 - [ ] MaxDistance, AlwaysOnTop, LightInfluence, Brightness and offsets intentional.
 - [ ] Text and controls remain readable.
 
-## Camera and character presentation
-- [ ] If required, camera uses a separate camera controller; GUI class is not expected to lock it.
-- [ ] Scriptable camera updates CFrame and Focus as required.
-- [ ] Movement input is separately managed when a kiosk mode immobilizes the player.
+## Hub camera and character presentation
+- [ ] Scriptable camera frames the station and avatar together.
+- [ ] Camera state is captured and restored rather than reset to assumed defaults.
+- [ ] Movement lock blocks walk/run/jump as intended.
+- [ ] Idle, gesture and reaction animations remain available while locomotion is locked.
 - [ ] Humanoid.AutoRotate is not mistaken for a movement lock.
 - [ ] Avatar facing is controlled independently if required.
-- [ ] Previous camera, movement and rotation state is restored on close, respawn, cancellation and target removal.
+- [ ] Multiple movement locks cannot release each other prematurely.
+- [ ] Camera, movement, orientation and animation state are restored on close, respawn, cancellation and target removal.
+- [ ] Character is not anchored as a generic shortcut.
 
 ## Interaction
 - [ ] SurfaceGui interactive input uses documented PlayerGui/Adornee setup.

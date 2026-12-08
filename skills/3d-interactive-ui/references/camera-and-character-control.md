@@ -1,74 +1,99 @@
-# Camera and character control are independent of UI containers
+# Hub camera, character control and presentation lifecycle
 
-This guide covers a frequent architectural mistake: treating a world-space GUI as if it also controlled the player's camera or avatar.
+A common 3D hub composition places a fixed SurfaceGui station on one side of the frame and the player's avatar beside it. The camera frames both. The avatar cannot freely walk/run while the hub is active, but can remain visible and play idle, gesture, reaction and interaction animations.
 
-## Responsibilities
+This behavior is a coordinated presentation mode, not a feature of SurfaceGui or CameraType alone.
+
+## Independent responsibilities
 
 | System | Owns |
 |---|---|
 | SurfaceGui | Drawing GuiObjects on a fixed BasePart face |
 | BillboardGui | Drawing GuiObjects at a world anchor while facing the camera |
-| ScreenGui | Drawing interface on the player's screen |
 | Camera controller | Camera position, orientation, field of view and scripted presentation |
-| Character controller | Player movement input and movement permissions |
-| Character orientation | Whether/how the avatar rotates, including Humanoid.AutoRotate or a custom orientation constraint |
+| Character movement controller | Permission to walk/run/jump and movement input |
+| Character presentation | Avatar facing, idle/gesture/reaction animation and pose |
+| Hub state controller | Enter/exit lifecycle and coordination of the systems above |
 
-These responsibilities can cooperate, but one does not implicitly perform the work of another.
+## Recommended hub sequence
 
-## Fixed-screen kiosk / cinematic terminal
+### Enter
 
-For a terminal that should feel like a physical control station:
+1. Validate that the hub station exists and the player is allowed to use it.
+2. Capture the previous camera state: CameraType, CameraSubject, CFrame, FieldOfView and any other properties the project changes.
+3. Capture the prior movement/controller state and Humanoid.AutoRotate. Do not assume their defaults.
+4. Resolve the station screen-face Part and avatar's current character/Humanoid.
+5. Enable the hub's movement lock through the existing player-control system. Block locomotion intentionally; do not anchor the character as a generic shortcut.
+6. Set the desired avatar facing/pose independently. Keep the Humanoid and Animator able to play the required idle and interaction animations.
+7. Set CurrentCamera.CameraType to Scriptable and tween or assign CFrame to a deliberate shot that frames both the SurfaceGui screen and avatar. Update Camera.Focus to a relevant point in the composition.
+8. Show the SurfaceGui interaction state and enable the station's input route.
 
-1. Create a 3D housing and a dedicated screen-face Part.
-2. Place a SurfaceGui on that face, or parent it to PlayerGui and set Adornee to the screen face.
-3. Set Face and orient the screen part so the physical front points toward the intended approach direction.
-4. If the player should enter a presentation mode, use a LocalScript camera controller to capture the current camera state and move the local CurrentCamera to a scripted composition.
-5. If the avatar should stop moving, separately disable the relevant player controls using the project's established controller pattern. Do not assume setting CameraType or using SurfaceGui disables movement.
-6. If the avatar should stop auto-turning, temporarily set Humanoid.AutoRotate to false. This is not a movement lock.
-7. If the avatar must face the terminal, apply a deliberate orientation action/constraint separately; do not rely on the GUI.
-8. On close, death, character respawn, target destruction or cancellation, restore the previous camera mode/subject/CFrame as appropriate, movement-control state and AutoRotate state. Avoid restoring hard-coded defaults when the previous values can be captured.
+### During interaction
+
+- The camera controller owns the scripted camera composition while the hub is active.
+- The character controller owns the movement lock; do not rely on camera state to block movement.
+- The avatar presentation controller may play idle, look-at-screen, gesture, confirm, deny or reaction animations.
+- The SurfaceGui remains physically fixed to its station face. It does not rotate toward the camera.
+- The client presents UI state and sends bounded action requests; the server validates gameplay-critical operations.
+- Avoid competing scripts writing CurrentCamera.CFrame or movement controls simultaneously. Use one owner/coordinator for the active hub mode.
+
+### Exit
+
+1. Close or disable the active panel and reject new UI requests for the closing session.
+2. Cancel camera tweens and hub-specific animation tracks; return the avatar to its normal animation/controller state.
+3. Release the movement lock and restore the previous movement permissions and AutoRotate state.
+4. Restore the captured camera mode/subject and relevant camera properties. Coordinate with other camera systems instead of overwriting their state.
+5. Disconnect hub-only events and invalidate late responses using a session token.
+
+Also handle character death/respawn, station destruction, player leaving, cancellation and unexpected script teardown. Restoration must be idempotent and must not unlock movement if another independent system still owns a movement lock.
 
 ## Scriptable camera
 
 A client can access `workspace.CurrentCamera`. For a fully scripted composition, set its CameraType to `Enum.CameraType.Scriptable` and control CFrame. When Scriptable, the default camera scripts no longer update CFrame. Update Camera.Focus appropriately while the scripted camera is active.
 
-Minimal illustrative pattern (adapt lifecycle and restoration to the project):
+Illustrative camera-only pattern:
 
 ```lua
 local camera = workspace.CurrentCamera
-local previousType = camera.CameraType
-local previousSubject = camera.CameraSubject
-local previousCFrame = camera.CFrame
+local previous = {
+    type = camera.CameraType,
+    subject = camera.CameraSubject,
+    cframe = camera.CFrame,
+    fieldOfView = camera.FieldOfView,
+}
 
 camera.CameraType = Enum.CameraType.Scriptable
-camera.CFrame = CFrame.lookAt(cameraPosition, terminalScreenPosition)
-camera.Focus = CFrame.new(terminalScreenPosition)
+camera.CFrame = CFrame.lookAt(cameraPosition, compositionTarget)
+camera.Focus = CFrame.new(compositionTarget)
 
--- When the presentation ends, restore the captured state.
-camera.CameraType = previousType
-if previousSubject then
-    camera.CameraSubject = previousSubject
-end
-camera.CFrame = previousCFrame
+-- Restore from the captured values when the hub exits.
+camera.CameraType = previous.type
+camera.CameraSubject = previous.subject
+camera.CFrame = previous.cframe
+camera.FieldOfView = previous.fieldOfView
 ```
 
-This is a camera-only illustration. It does not disable movement, turn the character or create the SurfaceGui. In production, handle CurrentCamera replacement, respawn, cancellation and focus updates; coordinate restoration with any other camera system instead of overwriting its state.
+This snippet only demonstrates camera ownership. It does not create a SurfaceGui, disable movement or orient the avatar. A production controller must also handle CurrentCamera replacement, respawn, cancellation, tween cleanup and Focus updates. Avoid competing camera scripts.
 
-## Character rotation vs movement lock
+## Movement lock vs character rotation
 
-- `Humanoid.AutoRotate = false`: stops automatic facing toward movement direction; does not immobilize the Humanoid.
-- Disabling movement: use the existing player-control system or a purpose-built movement lock with a clear owner and restoration path.
-- Facing the terminal: use a separate controlled rotation strategy; avoid anchoring the whole character as a shortcut unless the gameplay explicitly requires it and physics/network ownership consequences are understood.
-- Do not change global player controls for a purely local visual effect unless the interaction design requires it.
+- `Humanoid.AutoRotate = false` stops automatic facing toward movement direction; it does **not** immobilize the Humanoid.
+- A movement lock must be implemented through the game's existing controls/controller or a purpose-built lock service with explicit ownership and restoration.
+- Prefer a lock-token/ref-count approach if more than one system can disable movement. One panel closing must not release a lock still owned by another system.
+- Do not assume setting WalkSpeed to zero alone blocks every movement mode; consider jump, other control paths, custom controllers and external forces.
+- Avoid anchoring the whole character as a generic lock. It can disrupt physics, animation and network behavior.
+- The movement lock should suppress locomotion input while allowing Animator tracks for idle, gestures and hub reactions to play.
+- Facing the station is a separate orientation action; do not infer it from the SurfaceGui or camera.
 
 ## Acceptance tests
 
-- Walk around the terminal: SurfaceGui remains on its physical face and becomes oblique from side angles.
-- Move around an anchored BillboardGui: it keeps facing the camera.
-- Enter/exit kiosk mode: camera returns to its prior behavior.
-- If movement is locked, verify it is controlled by the character/input system, not by the GUI container.
-- If AutoRotate is disabled, verify the avatar can still move unless movement was separately disabled.
-- Respawn or destroy the terminal during the interaction: all camera, movement, orientation and event state is restored safely.
+- The camera frames both the SurfaceGui station and avatar at the intended composition.
+- The SurfaceGui remains fixed to its physical face; it does not rotate to face the camera.
+- The avatar cannot walk/run/jump while the hub lock is active, but can play required idle/gesture/reaction animations.
+- Closing the hub restores the prior camera and movement states.
+- Two overlapping movement locks do not unlock each other prematurely.
+- Respawn, death, target destruction, cancellation and player exit restore state and clean up connections/tweens.
+- A BillboardGui comparison remains camera-facing as the viewer moves.
 
 ## Official references
 

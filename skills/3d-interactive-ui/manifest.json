@@ -2,13 +2,47 @@
   "schemaVersion": "1.0",
   "name": "3d-interactive-ui",
   "displayName": "3D Interactive UI",
-  "version": "1.0.1",
-  "description": "Design spatial Roblox interfaces with fixed-face SurfaceGui, camera-facing BillboardGui, independent scripted camera and character control, and ViewportFrame workflows.",
+  "version": "1.0.2",
+  "description": "Design Roblox 3D hubs with fixed-face SurfaceGui stations, Scriptable camera framing, independently managed avatar movement and presentation, plus camera-facing BillboardGui and ViewportFrame workflows.",
   "entrypoint": "SKILL.md",
   "license": "MIT",
-  "compatibility": ["Roblox Studio", "Luau", "Roforge UI document schema 1.0 (partial preview support)"],
-  "tags": ["roblox", "ui", "3d", "interactive", "diegetic", "surfacegui", "billboardgui", "viewportframe", "camera-control"],
-  "references": ["references/container-selection.md","references/spatial-composition.md","references/interaction-and-input.md","references/camera-and-character-control.md","references/viewportframe-workflows.md","references/animation-performance.md","references/security-and-networking.md","references/reference-library.md","examples/README.md","checklist.md","SOURCES.md","evals/README.md"],
-  "evaluation": {"cases": "evals/cases.json", "runner": "../../scripts/skills/evaluate.mjs"},
-  "validation": {"runner": "../../scripts/skills/validate.mjs"}
+  "compatibility": [
+    "Roblox Studio",
+    "Luau",
+    "Roforge UI document schema 1.0 (partial preview support)"
+  ],
+  "tags": [
+    "roblox",
+    "ui",
+    "3d",
+    "interactive",
+    "diegetic",
+    "surfacegui",
+    "billboardgui",
+    "viewportframe",
+    "camera-control",
+    "hub"
+  ],
+  "references": [
+    "references/container-selection.md",
+    "references/spatial-composition.md",
+    "references/interaction-and-input.md",
+    "references/camera-and-character-control.md",
+    "references/viewportframe-workflows.md",
+    "references/animation-performance.md",
+    "references/security-and-networking.md",
+    "references/reference-library.md",
+    "examples/README.md",
+    "examples/hub-station.md",
+    "checklist.md",
+    "SOURCES.md",
+    "evals/README.md"
+  ],
+  "evaluation": {
+    "cases": "evals/cases.json",
+    "runner": "../../scripts/skills/evaluate.mjs"
+  },
+  "validation": {
+    "runner": "../../scripts/skills/validate.mjs"
+  }
 }

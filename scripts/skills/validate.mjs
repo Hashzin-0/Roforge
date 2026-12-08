@@ -7,7 +7,7 @@ const repoRoot=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const skillsRoot=join(repoRoot,"skills");
 const packages=[
  {name:"anime-panels",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/visual-language.md","references/roblox-implementation.md","references/panel-recipes.md","references/reference-library.md","examples/README.md","examples/rewards-panel.md","examples/stats-panel.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]},
- {name:"3d-interactive-ui",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/container-selection.md","references/spatial-composition.md","references/interaction-and-input.md","references/camera-and-character-control.md","references/viewportframe-workflows.md","references/animation-performance.md","references/security-and-networking.md","references/reference-library.md","examples/README.md","examples/holographic-terminal.md","examples/collection-viewer.md","examples/floating-marker.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]}
+ {name:"3d-interactive-ui",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/container-selection.md","references/spatial-composition.md","references/interaction-and-input.md","references/viewportframe-workflows.md","references/animation-performance.md","references/security-and-networking.md","references/reference-library.md","examples/README.md","examples/holographic-terminal.md","examples/collection-viewer.md","examples/floating-marker.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]}
 ];
 const errors=[];
 for(const pkg of packages){

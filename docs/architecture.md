@@ -46,7 +46,7 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 Pacote em skills/anime-panels. Produz painéis com header-banner independente, corpo geométrico via ImageLabel(s), conteúdo editável e camadas de profundidade. Inclui manifesto, referências, exemplos, checklist, fontes, changelog, scripts e evals.
 
 ### 3D Interactive UI
-Pacote em skills/3d-interactive-ui. Diferencia SurfaceGui (face física fixa) de BillboardGui (UI sempre voltada para a câmera), e trata CameraType Scriptable, bloqueio de movimento e orientação do avatar como sistemas independentes. Também documenta ViewportFrame/WorldModel, input/hit-testing, performance, lifecycle e segurança client/server. Inclui exemplos de terminal, visualizador 3D e marcador flutuante, além de scripts e evals.
+Pacote em skills/3d-interactive-ui. Define SurfaceGui fixo à face física como escolha preferencial para a maioria dos hubs/estações 3D; a câmera Scriptable enquadra o painel e o avatar, enquanto um controlador independente bloqueia walk/run/jump sem impedir idle, gestos e reações. Diferencia BillboardGui (sempre voltado à câmera) e documenta ViewportFrame/WorldModel, input/hit-testing, performance, lifecycle e segurança client/server. Inclui exemplo de hub com estação e avatar, além de exemplos de terminal, visualizador 3D e marcador flutuante, manifesto, scripts e evals.
 
 ### RbxUiStudio — referência externa
 Catalogado em skills/external/rbxui-studio. Autor: MarkRuiz00. A entrada aponta para o repositório original, SKILL.md, LICENSE e commit de referência. O pacote upstream não é copiado. A licença MIT do repositório foi conferida; assets de terceiros permanecem sujeitos aos próprios termos.

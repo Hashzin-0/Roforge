@@ -5,10 +5,16 @@ Choose the container by the spatial contract: where the UI is anchored, which wa
 | Technology | Spatial anchor | Orientation relative to camera | Intended use |
 |---|---|---|---|
 | ScreenGui | Player's screen | Fixed to screen | HUD, menus, modal details |
-| SurfaceGui | A selected face of a BasePart / Adornee | **Fixed to that face**; does not turn to follow the camera | Physical screens, control panels, cockpit consoles, kiosks and world maps |
+| SurfaceGui | A selected face of a BasePart / Adornee | **Fixed to that face**; does not turn to follow the camera | Default for physical hub stations, terminals, cockpit consoles, kiosks, control panels and world maps |
 | BillboardGui | Position of a BasePart / Attachment / Adornee | **Always faces the camera** as the viewer changes angle | Nameplates, health bars, floating markers, labels and camera-facing floating menus |
 | ViewportFrame | Inside a 2D GuiObject | Uses its own Camera | Rotating item/character/pet preview |
 | Physical 3D geometry | Workspace | Depends on scene transform | Buttons, levers, knobs and tactile controls |
+
+## Preferred default: SurfaceGui for physical hubs
+
+When a hub is designed around a physical 3D station, begin with a console model and a dedicated screen-face Part. Attach the interface to that face with SurfaceGui. Keep the screen plane fixed to the console; the player and camera are framed around the station.
+
+This is the recommended default for most fixed 3D panels and hubs in this skill. It is not a claim that SurfaceGui is always the correct choice: if the UI must rotate toward every viewer, select BillboardGui instead.
 
 ## The essential distinction: SurfaceGui vs BillboardGui
 
@@ -16,7 +22,7 @@ Choose the container by the spatial contract: where the UI is anchored, which wa
 
 A SurfaceGui projects GuiObjects onto one face of a BasePart, selected by `Face`. Its plane follows the part's transform. If the player walks around the object or looks from an oblique angle, the UI does **not** rotate to face the player. It can become angled, narrow in perspective, partially occluded or invisible from the back, depending on the part and occlusion settings.
 
-Use it when the screen is physically part of the world: a terminal, computer monitor, cockpit display, wall-mounted control board, machine panel or map table. It is the right choice when the design should preserve a stable physical front.
+Use it when the screen is physically part of the world: a terminal, computer monitor, cockpit display, kiosk, map table or machine panel. It is the preferred hub choice when the design should preserve a stable physical front.
 
 ### BillboardGui — camera-facing surface
 
@@ -33,21 +39,23 @@ Neither SurfaceGui nor BillboardGui locks the player's camera or freezes/turns t
 - `Humanoid.AutoRotate = false` disables automatic turning toward the movement direction; **it does not freeze movement**. If the character must be immobilized, handle movement input or character control separately and restore the previous state on exit.
 - If needed, rotate the character independently using a deliberate, bounded character-orientation system. Do not assume the SurfaceGui performs this.
 
-A common kiosk/cinematic pattern is therefore: fixed SurfaceGui on the terminal + client camera controller + optional character movement/rotation controller. The SurfaceGui provides the physical screen; scripts provide the presentation mode.
+A common kiosk/hub pattern is therefore: fixed SurfaceGui on the station + client camera controller framing the screen and avatar + optional movement lock and avatar-pose controller. The SurfaceGui provides the physical screen; scripts provide the presentation mode.
 
 ## Decision tree
 
 1. Is the UI physically attached to a panel face and should stay aligned with it? Use SurfaceGui.
-2. Must the UI remain facing the player's camera while anchored to a world point? Use BillboardGui.
-3. Must the camera move to a predetermined composition or become temporarily locked? Add a separate camera controller; do not choose a GUI container to solve this.
-4. Must the character stop moving or face the console? Add separate character/input control, with explicit restoration.
-5. Is the UI a menu on the player's screen? Use ScreenGui.
-6. Is the player inspecting a 3D object inside inventory/shop? Use ViewportFrame.
-7. Does interaction require physical depth, collision or tactile controls? Use Parts/Attachments with raycast, ProximityPrompt or an appropriate interaction component.
+2. Is this a physical hub/terminal and the user expects a fixed screen beside their avatar? Prefer SurfaceGui and compose the camera around it.
+3. Must the UI remain facing the player's camera while anchored to a world point? Use BillboardGui.
+4. Must the camera move to a predetermined composition or become temporarily locked? Add a separate camera controller; do not choose a GUI container to solve this.
+5. Must the character stop moving or face the console? Add separate character/input control, with explicit restoration.
+6. Is the UI a menu on the player's screen? Use ScreenGui.
+7. Is the player inspecting a 3D object inside inventory/shop? Use ViewportFrame.
+8. Does interaction require physical depth, collision or tactile controls? Use Parts/Attachments with raycast, ProximityPrompt or an appropriate interaction component.
 
 ## Hybrid patterns
 
 - **Physical kiosk:** terminal model + SurfaceGui fixed to screen face + ProximityPrompt + optional ScreenGui detail modal.
+- **Hub station with avatar:** physical station + SurfaceGui + Scriptable camera framing screen and avatar + separate movement lock + idle/gesture animation.
 - **Kiosk presentation mode:** physical terminal + SurfaceGui + scripted camera framing + optional separately controlled avatar movement/rotation.
 - **Floating contextual menu:** Attachment + BillboardGui + distance/visibility rules.
 - **Floating objective marker:** Attachment + BillboardGui; camera-facing label remains legible as player circles the target.
