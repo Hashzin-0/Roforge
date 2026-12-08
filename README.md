@@ -11,10 +11,9 @@ O documento editado usa o mesmo schema versionado consumido pela validação e e
 ## Biblioteca de Skills
 
 ### Skills próprias
+- [Anime UI Systems](skills/anime-ui-systems/SKILL.md): sistemas completos de UI anime, screen map, tokens, componentes, HUD, navegação e telas responsivas.
 - [Anime Panels](skills/anime-panels/SKILL.md): painéis anime com headers inclinados, silhuetas geométricas e conteúdo editável em camadas.
 - [3D Interactive UI](skills/3d-interactive-ui/SKILL.md): interfaces espaciais/diegéticas, terminais, hologramas, SurfaceGui, BillboardGui, ViewportFrame e interação 3D.
-
-Cada pacote possui manifesto, referências, exemplos, checklist, fontes/créditos, changelog, scripts de validação e evals.
 
 ### Skill externa catalogada
 - [RbxUiStudio — entrada externa](skills/external/rbxui-studio/README.md), por MarkRuiz00. [Repositório original](https://github.com/MarkRuiz00/RbxUiStudio) · [Skill original](https://github.com/MarkRuiz00/RbxUiStudio/blob/main/SKILL.md). O conteúdo upstream é referenciado, não copiado.
@@ -28,9 +27,11 @@ O catálogo é parcial. O documento e o histórico permanecem apenas na memória
 O preview web não emula SurfaceGui/BillboardGui no mundo, ViewportFrame, profundidade, iluminação, física, câmera ou hit-testing do Roblox Engine. Consulte [arquitetura do editor](docs/visual-editor.md) e [arquitetura geral](docs/architecture.md).
 
 ## Stack
+
 Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 
 ## Desenvolvimento e verificações
+
 - npm install
 - npm run dev
 - npm run lint
@@ -41,6 +42,7 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 - npm run build
 
 ## API
+
 - GET /api/v1/components
 - GET /api/v1/components/:className
 - POST /api/v1/ui/validate
@@ -49,7 +51,9 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 A especificação OpenAPI é mantida em docs/openapi.yaml.
 
 ## Segurança e limites
+
 O limitador local em memória é apenas uma proteção básica para desenvolvimento e instância única. Em produção multi-instância, deve ser substituído por armazenamento compartilhado. Skills externas são conteúdo não confiável: não executar scripts automaticamente e revisar licença/proveniência antes de reutilizar assets ou código.
 
 ## Licença
+
 MIT. Consulte LICENSE.

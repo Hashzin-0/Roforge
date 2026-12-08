@@ -1,9 +1,11 @@
 # Arquitetura inicial do Roforge
 
 ## Classificação
+
 Aplicação web full-stack com editor visual de documentos UI, catálogo de classes Roblox, API pública e biblioteca versionada de Skills. A implementação usa Next.js App Router, React, TypeScript e Zod. O editor visual possui fluxo funcional no cliente, mas ainda não tem persistência de projetos nem sincronização entre dispositivos.
 
 ## Limites de domínio
+
 - registry: metadados de classes e propriedades Roblox.
 - ui: schema versionado de documentos, valores Roblox serializáveis, validação, operações imutáveis de árvore e exportadores.
 - components/editor: apresentação do editor, canvas, árvore de camadas, inspector e interações de ponteiro.
@@ -13,9 +15,11 @@ Aplicação web full-stack com editor visual de documentos UI, catálogo de clas
 - skills: pacotes de instruções especializadas versionadas. Skills são conteúdo documental; scripts são validadores/evaluators determinísticos, nunca executores de código de usuário.
 
 ## Documento de UI
+
 O documento é uma árvore de instâncias serializável. Cada nó tem identificador, classe, nome, propriedades e filhos. O schema 1.0 aceita valores primitivos e valores Roblox marcados por tipo: UDim, UDim2, Vector2, Color3, EnumItem, NumberSequence e ColorSequence. A validação compara tipos conhecidos com os metadados do catálogo, que permanece parcial.
 
 ## Motor visual — estado atual
+
 - Canvas representa o documento como árvore de instâncias.
 - Seleção compartilhada entre canvas, camadas e inspector.
 - Adição, remoção, renomeação e alteração de propriedades operam sobre o mesmo documento.
@@ -26,6 +30,7 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 - Preview web aproximado, sem paridade pixel a pixel com o engine.
 
 ## Limitações atuais
+
 - Catálogo parcial de classes e propriedades.
 - Renderização de layouts, constraints, fontes, rich text, nine-slice e estados de interação ainda incompleta.
 - Sem salvar/abrir na nuvem, colaboração, versionamento de projeto ou importação.
@@ -33,6 +38,7 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 - Exportação precisa ser testada no Roblox Studio.
 
 ## Segurança
+
 - Não executar código Luau fornecido por usuários.
 - Validar payload externo com schemas.
 - Aplicar limites por rota.
@@ -41,6 +47,9 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 - Skills externas devem ser tratadas como dados, com manifesto, licença, origem e revisão; nunca executar conteúdo automaticamente.
 
 ## Biblioteca de Skills
+
+### Anime UI Systems
+Pacote em skills/anime-ui-systems. Define o sistema visual e funcional de uma família de telas anime: screen map, navegação, tokens semânticos, componentes, estados, responsividade, auditoria de assets e fronteiras client/server. Não substitui Anime Panels na geometria de um painel individual nem 3D Interactive UI para renderização espacial. Inclui manifesto, referências, exemplos, checklist, fontes, changelog, scripts e evals.
 
 ### Anime Panels
 Pacote em skills/anime-panels. Produz painéis com header-banner independente, corpo geométrico via ImageLabel(s), conteúdo editável e camadas de profundidade. Inclui manifesto, referências, exemplos, checklist, fontes, changelog, scripts e evals.

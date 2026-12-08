@@ -7,6 +7,7 @@ const repoRoot=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const skillsRoot=join(repoRoot,"skills");
 const packages=[
  {name:"anime-panels",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/visual-language.md","references/roblox-implementation.md","references/panel-recipes.md","references/reference-library.md","examples/README.md","examples/rewards-panel.md","examples/stats-panel.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]},
+ {name:"anime-ui-systems",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/system-architecture.md","references/visual-language.md","references/roblox-implementation.md","references/asset-research.md","references/screen-patterns.md","examples/README.md","examples/adventure-hud.md","examples/collection-system.md","examples/shop-progression-suite.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]},
  {name:"3d-interactive-ui",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/container-selection.md","references/spatial-composition.md","references/interaction-and-input.md","references/viewportframe-workflows.md","references/animation-performance.md","references/security-and-networking.md","references/reference-library.md","examples/README.md","examples/holographic-terminal.md","examples/collection-viewer.md","examples/floating-marker.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]}
 ];
 const errors=[];
@@ -21,7 +22,7 @@ for(const pkg of packages){
   for(const k of ["schemaVersion","name","displayName","version","description","entrypoint","license","compatibility","tags","references","evaluation","validation"])if(!(k in manifest))errors.push(pkg.name+": manifest missing "+k);
   if(manifest.name!==pkg.name)errors.push(pkg.name+": manifest name mismatch");
   for(const p of [manifest.entrypoint,...(manifest.references??[]),manifest.evaluation?.cases,manifest.evaluation?.runner,manifest.validation?.runner]){
-   if(!p)continue;try{await readFile(resolve(root,p));}catch{errors.push(pkg.name+": manifest path missing "+p);}
+   if(!p)continue;try{await readFile(resolve(root,p),"utf8");}catch{errors.push(pkg.name+": manifest path missing "+p);}
   }
  }
  if(skill&&(!skill.startsWith("---\n")||!new RegExp("^name:\\s*"+pkg.name+"\\s*$","m").test(skill)))errors.push(pkg.name+": SKILL.md frontmatter mismatch");
@@ -37,7 +38,7 @@ for(const pkg of packages){
      if(!target||/^[a-z]+:\/\//i.test(target)||target.startsWith("mailto:"))continue;
      const resolved=resolve(dir,target);
      if(!resolved.startsWith(skillsRoot)){errors.push(pkg.name+": link escapes skills catalog "+path+" -> "+target);continue;}
-     try{await readFile(resolved);}catch{errors.push(pkg.name+": broken link "+path+" -> "+target);}
+     try{await readFile(resolved,"utf8");}catch{errors.push(pkg.name+": broken link "+path+" -> "+target);}
     }
    }
   }
