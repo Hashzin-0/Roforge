@@ -48,3 +48,8 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 6. Adicionar persistência, autenticação e biblioteca de Skills após definir modelo de dados e permissões.
 7. Trocar rate limiter em memória por backend compartilhado antes de escalar.
 8. Publicar OpenAPI e SDK/MCP após estabilizar contratos.
+
+
+## Herança do registry Roblox
+
+O registry mantém classes concretas separadas de grupos de propriedades herdadas. `getComponentProperties` compõe metadados de `GuiObject`, `GuiButton`, texto e imagem com as propriedades específicas da classe. O schema, a criação de nós e o inspetor compartilham essa resolução para evitar divergência entre o que aparece no editor e o que é validado. A cobertura de propriedades permanece parcial e limitada aos tipos serializáveis implementados.

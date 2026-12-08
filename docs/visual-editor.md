@@ -78,3 +78,10 @@ A camada de operações de documento não depende de React. Componentes de inter
 - Operações de documento são testáveis sem renderização React.
 - O preview não deve ser apresentado como implementação fiel do engine quando a classe ou propriedade não estiver coberta.
 - Respeitar teclado, foco, contraste, dispositivos móveis e `prefers-reduced-motion`.
+
+
+## Catálogo e propriedades herdadas
+
+O registry diferencia as classes concretas exibidas no catálogo dos grupos de propriedades herdadas. O primeiro conjunto de grupos cobre propriedades editáveis de `GuiObject`, `GuiButton`, texto e imagem. A função `getComponentProperties` compõe os metadados herdados com as propriedades específicas da classe, evitando manter cópias independentes para `Frame`, `TextLabel`, `TextButton`, `ImageLabel`, `ImageButton` e `ScrollingFrame`.
+
+O schema usa a mesma composição para validar propriedades herdadas. O inspetor também consulta essa lista, mantendo catálogo, edição e validação alinhados. A cobertura permanece deliberadamente parcial: propriedades somente leitura, tipos ainda não serializados pelo documento e membros completos de enums não são declarados como suportados.

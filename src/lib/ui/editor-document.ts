@@ -1,4 +1,4 @@
-import { components } from "@/lib/registry/components";
+import { components, getComponentProperties } from "@/lib/registry/components";
 import type { RobloxPropertyValue } from "./roblox-values";
 import type { UiDocument, UiNode } from "./schema";
 
@@ -31,7 +31,7 @@ export function createNodeForClass(className: string, id: string): UiNode {
   if (!component) throw new Error(`Classe Roblox não encontrada no catálogo: ${className}`);
 
   const properties: Record<string, RobloxPropertyValue> = {};
-  for (const property of component.properties) {
+  for (const property of getComponentProperties(className)) {
     if (property.defaultValue !== undefined) properties[property.name] = property.defaultValue;
   }
 

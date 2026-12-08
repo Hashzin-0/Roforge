@@ -178,3 +178,35 @@ describe("exportLuau", () => {
     expect(exportLuau(parsed)).toContain("return _1_root");
   });
 });
+
+
+describe("inherited Roblox properties", () => {
+  it("validates GuiObject properties inherited by Frame", () => {
+    const invalid = {
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          properties: { ...validDocument.root.children[0].properties, Rotation: "ninety" }
+        }]
+      }
+    };
+    expect(UiDocumentSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it("validates GuiButton properties inherited by TextButton", () => {
+    const invalid = {
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          className: "TextButton",
+          properties: { AutoButtonColor: "yes" }
+        }]
+      }
+    };
+    expect(UiDocumentSchema.safeParse(invalid).success).toBe(false);
+  });
+});

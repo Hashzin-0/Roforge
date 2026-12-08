@@ -10,6 +10,7 @@ export type RobloxComponent = {
   category: "container" | "text" | "image" | "layout" | "modifier";
   description: string;
   parentClasses: string[];
+  inherits?: string[];
   properties: RobloxProperty[];
   events: string[];
   sourceUrl: string;

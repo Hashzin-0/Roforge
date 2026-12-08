@@ -6,7 +6,7 @@ import {
   FileJson, Frame, Hand, Image as ImageIcon, Layers3, MousePointer2,
   Plus, Redo2, Search, Settings2, Shapes, Trash2, Type, Undo2, X, ZoomIn, ZoomOut
 } from "lucide-react";
-import { components } from "@/lib/registry/components";
+import { components, getComponentProperties } from "@/lib/registry/components";
 import type { RobloxPropertyValue } from "@/lib/ui/roblox-values";
 import {
   addChild, createDefaultDocument, createNodeForClass, findNode, findParentId,
@@ -566,7 +566,7 @@ export default function VisualEditor() {
               <section className="roforge-inspector-section">
                 <div className="roforge-section-title">Propriedades Roblox</div>
                 <p className="roforge-inspector-description">{activeComponent.description}</p>
-                {activeComponent.properties.filter((property) => !["Visible", "BackgroundColor3", "BackgroundTransparency", "Text", "TextSize", "TextColor3"].includes(property.name)).map((property) => {
+                {getComponentProperties(activeComponent.className).filter((property) => !["Visible", "BackgroundColor3", "BackgroundTransparency", "Text", "TextSize", "TextColor3"].includes(property.name)).map((property) => {
                   const value = selected.properties[property.name];
                   if (value === undefined) return <div key={property.name} className="roforge-undefined-property"><span>{property.name}</span><small>{property.type} · não definida</small></div>;
                   return <PropertyRow key={property.name} label={property.name}>{renderPropertyEditor(property.name, value)}</PropertyRow>;

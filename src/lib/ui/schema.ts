@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { components } from "@/lib/registry/components";
+import { components, getComponentProperties } from "@/lib/registry/components";
 import { matchesRobloxPropertyType, RobloxPropertyValueSchema, type RobloxPropertyValue } from "./roblox-values";
 
 export type UiNode = {
@@ -47,7 +47,7 @@ export const UiDocumentSchema = z.object({
     const component = componentByClass.get(node.className.toLowerCase());
     if (component) {
       for (const [propertyName, value] of Object.entries(node.properties)) {
-        const definition = component.properties.find((property) => property.name === propertyName);
+        const definition = getComponentProperties(component.className).find((property) => property.name === propertyName);
         if (definition && !matchesRobloxPropertyType(definition.type, value)) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
