@@ -61,7 +61,13 @@ function createVariableMap(root: UiNode): Map<string, string> {
 
 function serializeNode(node: UiNode, variables: Map<string, string>, parent?: string): string[] {
   const variable = variables.get(node.id)!;
+  const assetName = node.editorData?.vectorShape
+    ? `${node.name.normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "shape"}-${node.id.normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "shape"}.png`
+    : undefined;
   const lines = [
+    ...(assetName ? [
+      `-- Import assets/${assetName} in Roblox Studio; then assign ${variable}.Image = "rbxassetid://<generated asset id>".`
+    ] : []),
     `local ${variable} = Instance.new("${escapeLuau(node.className)}")`,
     `${variable}.Name = "${escapeLuau(node.name)}"`
   ];

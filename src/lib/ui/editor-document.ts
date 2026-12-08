@@ -12,6 +12,88 @@ const udim2 = (xScale: number, xOffset: number, yScale: number, yOffset: number)
 });
 const enumItem = (enumType: string, value: string): RobloxPropertyValue => ({ type: "EnumItem", enumType, value });
 
+const enumDefaults: Record<string, string> = {
+  AutomaticSize: "None", BorderMode: "Outline", SizeConstraint: "RelativeXY",
+  ButtonStyle: "Custom", Font: "Legacy", TextDirection: "Auto", TextTruncate: "None",
+  TextXAlignment: "Center", TextYAlignment: "Center", ResamplerMode: "Default",
+  ScaleType: "Stretch", FillDirection: "Vertical", HorizontalAlignment: "Center",
+  SortOrder: "LayoutOrder", VerticalAlignment: "Top", StartCorner: "TopLeft",
+  EasingDirection: "Out", EasingStyle: "Quad", ApplyShadowMode: "Shape",
+  AspectType: "FitWithinMaxSize", DominantAxis: "Width"
+};
+
+export function getRobloxPropertyDefault(
+  property: { name: string; type: string; defaultValue?: string | number | boolean },
+  className?: string
+): RobloxPropertyValue {
+  const { name, type, defaultValue } = property;
+  const enumMatch = /^Enum\.([A-Za-z_][A-Za-z0-9_]*)$/.exec(type);
+  if (enumMatch) {
+    const value = typeof defaultValue === "string" ? defaultValue : enumDefaults[name] ?? "None";
+    return enumItem(enumMatch[1], value);
+  }
+  if (defaultValue !== undefined) return defaultValue;
+  if (type === "string") return "";
+  if (type === "boolean") {
+    const defaults: Record<string, boolean> = {
+      Visible: true, Interactable: true, Active: false, ClipsDescendants: false,
+      RichText: false, TextScaled: false, TextWrapped: false, AutoButtonColor: true,
+      Modal: false, Selected: false, Enabled: true, ResetOnSpawn: true,
+      IgnoreGuiInset: false, Selectable: false, GamepadInputEnabled: true,
+      ScrollWheelInputEnabled: true, TouchInputEnabled: true, Animated: true,
+      Circular: false, Inset: false, ShowBehindParent: true
+    };
+    return defaults[name] ?? false;
+  }
+  if (type === "number") {
+    const defaults: Record<string, number> = {
+      TextSize: 14, BorderSizePixel: 1, ZIndex: 1, TextStrokeTransparency: 1,
+      MaxVisibleGraphemes: -1, LineHeight: 1, ScrollBarThickness: 12,
+      Rotation: 0, LayoutOrder: 0, SelectionOrder: 0, FillDirectionMaxCells: 0,
+      Thickness: 1, Transparency: 0, TweenTime: 1, Scale: 1,
+      MinTextSize: 1, MaxTextSize: 100, AspectRatio: 1
+    };
+    return defaults[name] ?? 0;
+  }
+  if (type === "Color3") {
+    const white = { type: "Color3" as const, r: 1, g: 1, b: 1 };
+    if (name === "BackgroundColor3") return color(0.16, 0.2, 0.16);
+    if (name === "BorderColor3") return color(27 / 255, 42 / 255, 53 / 255);
+    if (name === "TextColor3" || name === "ImageColor3" || name === "GroupColor3") return white;
+    if (name === "Color" && className === "UIShadow") return color(0, 0, 0);
+    return white;
+  }
+  if (type === "Vector2") {
+    if (name === "AnchorPoint") return vector2(0.5, 0.5);
+    if (name === "MaxSize") return vector2(10000, 10000);
+    return vector2(0, 0);
+  }
+  if (type === "UDim") {
+    if (name === "CornerRadius") return udim(0, 10);
+    if (name === "Padding" || name.startsWith("Padding")) return udim(0, 8);
+    return udim(0, 0);
+  }
+  if (type === "UDim2") {
+    if (name === "Position") return udim2(0.5, 0, 0.5, 0);
+    if (name === "Size") return className === "TextLabel" || className === "TextButton"
+      ? udim2(0.2, 0, 0.08, 0) : udim2(0.25, 0, 0.25, 0);
+    if (name === "TileSize") return udim2(1, 0, 1, 0);
+    if (name === "CanvasSize") return udim2(0, 0, 0, 500);
+    if (name === "CellPadding") return udim2(0, 8, 0, 8);
+    if (name === "CellSize") return udim2(0, 100, 0, 100);
+    return udim2(0, 0, 0, 0);
+  }
+  if (type === "NumberSequence") return {
+    type: "NumberSequence",
+    keypoints: [{ time: 0, value: 0, envelope: 0 }, { time: 1, value: 0, envelope: 0 }]
+  };
+  if (type === "ColorSequence") return {
+    type: "ColorSequence",
+    keypoints: [{ time: 0, color: { r: 1, g: 1, b: 1 } }, { time: 1, color: { r: 1, g: 1, b: 1 } }]
+  };
+  return "";
+}
+
 export function createDefaultDocument(): UiDocument {
   return {
     schemaVersion: "1.0",
@@ -32,7 +114,7 @@ export function createNodeForClass(className: string, id: string): UiNode {
 
   const properties: Record<string, RobloxPropertyValue> = {};
   for (const property of getComponentProperties(className)) {
-    if (property.defaultValue !== undefined) properties[property.name] = property.defaultValue;
+    properties[property.name] = getRobloxPropertyDefault(property, className);
   }
 
   if (["Frame", "TextLabel", "TextButton", "ImageLabel", "ImageButton", "ScrollingFrame", "CanvasGroup"].includes(className)) {
@@ -51,13 +133,10 @@ export function createNodeForClass(className: string, id: string): UiNode {
     properties.GroupTransparency = 0;
     properties.ClipsDescendants = true;
   }
-  if (className === "Frame") {
-    properties.AnchorPoint = vector2(0, 0);
-  }
   if (className === "TextLabel" || className === "TextButton") {
     properties.Text = className;
     properties.TextColor3 = color(0.95, 0.96, 0.92);
-    properties.TextSize = 18;
+    properties.TextSize = 14;
     properties.TextScaled = false;
   }
   if (className === "TextButton") properties.AutoButtonColor = true;

@@ -16,7 +16,7 @@ Aplicação web full-stack com editor visual de documentos UI, catálogo de clas
 
 ## Documento de UI
 
-O documento é uma árvore de instâncias serializável. Cada nó tem identificador, classe, nome, propriedades e filhos. O schema 1.0 aceita valores primitivos e valores Roblox marcados por tipo: UDim, UDim2, Vector2, Color3, EnumItem, NumberSequence e ColorSequence. A validação compara tipos conhecidos com metadados do catálogo, que permanece parcial.
+O documento é uma árvore de instâncias serializável. Cada nó tem identificador, classe, nome, propriedades, filhos e metadados de edição opcionais para geometria vetorial, sem introduzir propriedades fictícias no Roblox. O schema 1.0 aceita valores primitivos e valores Roblox marcados por tipo: UDim, UDim2, Vector2, Color3, EnumItem, NumberSequence e ColorSequence. A validação compara tipos conhecidos com metadados do catálogo, que permanece parcial.
 
 ## Motor visual — estado atual
 
@@ -106,3 +106,7 @@ O editor suporta movimento/redimensionamento proporcional de seleções de irmã
 
 ## Editor transforms e propriedades nativas
 O Inspector apresenta as propriedades conhecidas pelo registry da classe selecionada, incluindo campos ainda não definidos, que recebem um valor inicial editável ao serem configurados. A cobertura do registry continua parcial e deve ser ampliada com metadados oficiais antes de alegar paridade integral com o Roblox Studio. Novos GuiObjects começam com Position em (0.5, 0.5), Size em Scale (sem Offset) e AnchorPoint em (0.5, 0.5). O canvas usa oito alças direcionais para redimensionar e um ponto central para mover; transformações mantêm a geometria parent-relative e gravam Size em Scale.
+
+
+## Ferramentas vetoriais e preview de texto
+O editor mantém geometrias de formas no metadado `editorData.vectorShape` e as representa por instâncias `ImageLabel`. O pacote exportado rasteriza essas formas em PNG transparente e inclui um manifesto para associar cada arquivo à instância correspondente. O importador do Roblox Studio gera o asset ID; a exportação documenta onde aplicar o URI na propriedade `Image`.

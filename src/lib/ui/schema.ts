@@ -2,12 +2,26 @@ import { z } from "zod";
 import { components, getComponentProperties } from "@/lib/registry/components";
 import { matchesRobloxPropertyType, RobloxPropertyValueSchema, type RobloxPropertyValue } from "./roblox-values";
 
+const VectorShapeSchema = z.object({
+  kind: z.enum(["polygon", "freeform"]),
+  points: z.array(z.object({
+    x: z.number().finite().min(0).max(1),
+    y: z.number().finite().min(0).max(1)
+  }).strict()).min(3).max(512),
+  fill: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  stroke: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  strokeWidth: z.number().finite().min(0).max(32)
+}).strict();
+
+export type VectorShape = z.infer<typeof VectorShapeSchema>;
+
 export type UiNode = {
   id: string;
   className: string;
   name: string;
   properties: Record<string, RobloxPropertyValue>;
   children: UiNode[];
+  editorData?: { vectorShape?: VectorShape };
 };
 
 type UiNodeInput = {
@@ -16,6 +30,7 @@ type UiNodeInput = {
   name: string;
   properties?: Record<string, z.input<typeof RobloxPropertyValueSchema>>;
   children?: UiNodeInput[];
+  editorData?: { vectorShape?: z.input<typeof VectorShapeSchema> };
 };
 
 export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy(() => z.object({
@@ -23,7 +38,8 @@ export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy
   className: z.string().min(1).max(80),
   name: z.string().min(1).max(100),
   properties: z.record(z.string(), RobloxPropertyValueSchema).default({}),
-  children: z.array(UiNodeSchema).max(250).default([])
+  children: z.array(UiNodeSchema).max(250).default([]),
+  editorData: z.object({ vectorShape: VectorShapeSchema.optional() }).strict().optional()
 }).strict());
 
 export const UiDocumentSchema = z.object({
