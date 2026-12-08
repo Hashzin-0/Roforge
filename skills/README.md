@@ -6,17 +6,22 @@ Skills são pacotes versionados para tarefas especializadas no Roblox Studio. Ca
 
 | Skill | Responsabilidade | Pacote |
 |---|---|---|
+| UI Motion Engine | Motion design e engenharia de animação: tweens, easing, spring, microinterações, sequências, cancelamento, acessibilidade e performance | [Pacote](ui-motion-engine/) · [SKILL.md](ui-motion-engine/SKILL.md) |
 | Anime UI Systems | Sistema visual e funcional de múltiplas telas anime, tokens, componentes, navegação e responsividade | [Pacote](anime-ui-systems/) · [SKILL.md](anime-ui-systems/SKILL.md) |
 | Anime Panels | Construção detalhada de painéis com banners inclinados, silhuetas geométricas e conteúdo editável | [Pacote](anime-panels/) · [SKILL.md](anime-panels/SKILL.md) |
 | 3D Interactive UI | Interfaces diegéticas, terminais, hologramas, SurfaceGui, BillboardGui e ViewportFrame | [Pacote](3d-interactive-ui/) · [SKILL.md](3d-interactive-ui/SKILL.md) |
 
-### Limites entre skills visuais
+## Fronteiras de especialização
 
-- Anime UI Systems define a identidade e a arquitetura de uma família de telas.
-- Anime Panels implementa a geometria e as camadas de um painel individual.
-- 3D Interactive UI resolve renderização espacial, câmera, input 3D e conteúdo 3D em ViewportFrame.
+As seis Skills planejadas são especialidades independentes. Não devem ser fundidas em uma skill genérica:
+1. UI Motion Engine — movimento e transições.
+2. Responsive UI Engineer — adaptação de layout e interação por viewport/dispositivo.
+3. Game Inventory Architect — domínio e fluxos de inventário/coleção/equipamento.
+4. 3D Item & Creature Viewer — visualização e inspeção de modelos 3D.
+5. UI Reverse Engineering — reconstrução técnica a partir de referências.
+6. Roblox UI Architecture — arquitetura estrutural e modular de sistemas de UI.
 
-As skills podem ser combinadas quando uma tarefa atravessa esses domínios, sem duplicar responsabilidades.
+As Skills existentes Anime UI Systems, Anime Panels e 3D Interactive UI permanecem adicionais e não substituem nenhuma das seis especialidades. Skills podem colaborar em uma tarefa multidisciplinar, mas cada uma mantém gatilhos, não-objetivos e critérios próprios.
 
 ## Skills externas catalogadas
 

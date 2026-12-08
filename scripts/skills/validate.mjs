@@ -3,12 +3,13 @@ import { readFile, readdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const repoRoot=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
-const skillsRoot=join(repoRoot,"skills");
-const packages=[
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const skillsRoot = join(repoRoot, "skills");
+const packages = [
  {name:"anime-panels",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/visual-language.md","references/roblox-implementation.md","references/panel-recipes.md","references/reference-library.md","examples/README.md","examples/rewards-panel.md","examples/stats-panel.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]},
  {name:"anime-ui-systems",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/system-architecture.md","references/visual-language.md","references/roblox-implementation.md","references/asset-research.md","references/screen-patterns.md","examples/README.md","examples/adventure-hud.md","examples/collection-system.md","examples/shop-progression-suite.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]},
- {name:"3d-interactive-ui",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/container-selection.md","references/spatial-composition.md","references/interaction-and-input.md","references/viewportframe-workflows.md","references/animation-performance.md","references/security-and-networking.md","references/reference-library.md","examples/README.md","examples/holographic-terminal.md","examples/collection-viewer.md","examples/floating-marker.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]}
+ {name:"3d-interactive-ui",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/container-selection.md","references/spatial-composition.md","references/interaction-and-input.md","references/viewportframe-workflows.md","references/animation-performance.md","references/security-and-networking.md","references/reference-library.md","examples/README.md","examples/holographic-terminal.md","examples/collection-viewer.md","examples/floating-marker.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]},
+ {name:"ui-motion-engine",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/motion-principles.md","references/tweenservice-deep-dive.md","references/spring-motion.md","references/orchestration-lifecycle.md","references/accessibility-performance.md","references/studio-workflow-assets.md","examples/README.md","examples/microinteractions.md","examples/menu-transition.md","examples/reward-reveal-sequence.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]}
 ];
 const errors=[];
 for(const pkg of packages){

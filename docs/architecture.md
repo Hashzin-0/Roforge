@@ -48,6 +48,9 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 
 ## Biblioteca de Skills
 
+### UI Motion Engine
+Pacote em skills/ui-motion-engine. Especialista independente em motion design e engenharia de movimento para Roblox UI: TweenService, easing, spring motion, microinterações, sequências, cancelamento, lifecycle, acessibilidade e performance. Não substitui Responsive UI Engineer, Game Inventory Architect, 3D Item & Creature Viewer, UI Reverse Engineering ou Roblox UI Architecture. Inclui manifesto, referências, exemplos, checklist, fontes, changelog, scripts e evals.
+
 ### Anime UI Systems
 Pacote em skills/anime-ui-systems. Define o sistema visual e funcional de uma família de telas anime: screen map, navegação, tokens semânticos, componentes, estados, responsividade, auditoria de assets e fronteiras client/server. Não substitui Anime Panels na geometria de um painel individual nem 3D Interactive UI para renderização espacial. Inclui manifesto, referências, exemplos, checklist, fontes, changelog, scripts e evals.
 
@@ -61,13 +64,17 @@ Pacote em skills/3d-interactive-ui. Define SurfaceGui fixo à face física como 
 Catalogado em skills/external/rbxui-studio. Autor: MarkRuiz00. A entrada aponta para o repositório original, SKILL.md, LICENSE e commit de referência. O pacote upstream não é copiado. A licença MIT do repositório foi conferida; assets de terceiros permanecem sujeitos aos próprios termos.
 
 ## Evals e validação de Skills
+
 Cada skill própria possui cases positivos e negativos para verificar precisão de ativação e presença de conceitos essenciais. Os scripts são heurísticas determinísticas e não simulam julgamento de um modelo. npm run validate:skills verifica manifesto, estrutura e links locais; npm run evaluate:skills executa as fixtures. Nenhum desses comandos substitui revisão humana, testes no Studio ou validação visual em cliente Roblox.
 
 ## Herança do registry Roblox
+
 O registry mantém classes concretas separadas de grupos de propriedades herdadas. getComponentProperties compõe metadados herdados com propriedades específicas. O schema, a criação de nós e o inspetor compartilham essa resolução. A cobertura permanece parcial.
 
 ## Catálogo adicional de componentes UI
+
 O registry inclui CanvasGroup e modificadores como UIShadow, UIGradient, UIPadding, UIAspectRatioConstraint, UISizeConstraint, UITextSizeConstraint e UIScale. O preview browser aplica aproximações CSS onde possível, sem alegar equivalência com o Roblox Engine.
 
 ## Transformações de grupo e clipboard
+
 O editor suporta movimento/redimensionamento proporcional de seleções de irmãos, guias inteligentes por bordas/centros no artboard raiz, snapping configurável e clipboard transitório com regeneração recursiva de IDs. A manipulação geométrica considera dimensões efetivas do pai, AnchorPoint e componentes Scale de UDim2.
