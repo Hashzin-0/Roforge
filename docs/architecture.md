@@ -49,7 +49,7 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 ## Biblioteca de Skills
 
 ### UI Motion Engine
-Pacote em skills/ui-motion-engine. Especialista independente em motion design e engenharia de movimento para Roblox UI: TweenService, easing, spring motion, microinterações, sequências, cancelamento, lifecycle, acessibilidade e performance. Não substitui Responsive UI Engineer, Game Inventory Architect, 3D Item & Creature Viewer, UI Reverse Engineering ou Roblox UI Architecture. Inclui manifesto, referências, exemplos, checklist, fontes, changelog, scripts e evals.
+Pacote em skills/ui-motion-engine. Especialista independente em motion design e engenharia de movimento para Roblox UI: TweenService, easing, spring motion, microinterações, sequências, cancelamento, lifecycle, acessibilidade e performance. Não substitui Responsive UI Engineer, Game Inventory Architect, 3D Item & Creature Viewer, UI Reverse Engineering ou Roblox UI Architecture. Inclui manifesto, referências, exemplos, checklist, fontes, scripts e evals.
 
 ### Responsive UI Engineer
 Pacote em skills/responsive-ui-engineer. Especialista independente em layout adaptativo, StyleQuery/StyleSheet, UDim2, constraints, AutomaticSize, flex/list/grid, safe areas, PreferredInput, PreferredTextSize, acessibilidade e matriz de testes por dispositivo. Não substitui UI Motion Engine, Game Inventory Architect, 3D Item & Creature Viewer, UI Reverse Engineering ou Roblox UI Architecture. Inclui manifesto, referências, exemplos, checklist, fontes, scripts e evals.
@@ -64,7 +64,7 @@ Pacote em skills/3d-item-creature-viewer. Especialista independente em visualiza
 Pacote em skills/ui-reverse-engineering. Especialista independente em reconstrução baseada em evidências a partir de screenshots, vídeos, mockups e referências: decomposição semântica, medições parent-relative, inferência explícita de hierarquia, mapeamento de propriedades Roblox, decisão nativo/imagem, proveniência de assets e comparação visual controlada. Não afirma recuperar o projeto original a partir de uma imagem, nem substitui Responsive UI Engineer, UI Motion Engine, Roblox UI Architecture, Anime Panels, 3D Interactive UI ou 3D Item & Creature Viewer. Inclui manifesto, referências oficiais/comunitárias, exemplos, checklist, fontes, scripts e evals.
 
 ### Roblox UI Architecture
-Pacote em skills/roblox-ui-architecture. Especialista independente em arquitetura estrutural de sistemas de UI Roblox: organização por feature, módulos e contratos, camadas, navegação, componentes, ownership de estado, separação cliente/servidor, bootstrap, lifecycle, cleanup, seleção de framework e migração incremental. Ensina abordagens imperativas, componentizadas, declarativas e híbridas sem impor dependências. Não substitui UI Reverse Engineering, Responsive UI Engineer, UI Motion Engine, Game Inventory Architect, 3D Item & Creature Viewer ou 3D Interactive UI. Inclui referências oficiais e comunitárias, exemplos, checklist, fontes, changelog, scripts e evals.
+Pacote em skills/roblox-ui-architecture. Especialista independente em arquitetura estrutural de sistemas de UI Roblox: organização por feature, módulos e contratos, camadas, navegação, componentes, ownership de estado, separação cliente/servidor, bootstrap, lifecycle, cleanup, seleção de framework e migração incremental. Não substitui UI Reverse Engineering, Responsive UI Engineer, UI Motion Engine, Game Inventory Architect, 3D Item & Creature Viewer ou 3D Interactive UI. Inclui referências oficiais e comunitárias, exemplos, checklist, fontes, changelog, scripts e evals.
 
 ### Interactive UI Behavior
 Pacote em skills/interactive-ui-behavior. Especialista independente no comportamento funcional de controles Roblox: contratos de ativação, GuiButton.Activated/SecondaryActivated, Input Action System, foco e seleção com GuiService, UIDragDetector, sliders/gestos, estados assíncronos, concorrência, cancelamento, cleanup e feedback. Não substitui UI Motion Engine (animação), Responsive UI Engineer (composição adaptativa), Roblox UI Architecture (estrutura de módulos), Game Inventory Architect (domínio de itens), nem as especialidades de loja/economia, quests, gacha ou UI espacial. Usa primitivas nativas primeiro, sem exigir framework de terceiros; inclui referências oficiais, exemplos, checklist, fontes, scripts e evals.
@@ -80,6 +80,9 @@ Pacote em skills/3d-interactive-ui. Especialista em interfaces físicas/diegéti
 
 ### RbxUiStudio — referência externa
 Catalogado em skills/external/rbxui-studio. Autor: MarkRuiz00. A entrada aponta para o repositório original, SKILL.md, LICENSE e commit de referência. O pacote upstream não é copiado. A licença MIT do repositório foi conferida; assets de terceiros permanecem sujeitos aos próprios termos.
+
+### LihFolk Vault V2 — referências externas
+Catalogado em skills/external/lihfolk-v2. Autor: LihFolk. A entrada registra quatro Skills diretamente relacionadas a UI/UX (lihfolk-ui, lihfolk-figma, roblox-ui-builder e quality-score), uma Skill adjacente (lihfolk-systems) e os três agentes upstream (lihfolk-lookup, council-chair e council-member). Os agentes são gerais, não especialistas exclusivos de UI/UX. Os arquivos upstream não são copiados nem executados; o catálogo mantém links imutáveis para o commit consultado e documenta a divergência entre LICENSE.md (CC BY 4.0) e README.md (pedido de não reempacotamento). O status permanece referência-only até esclarecimento do mantenedor.
 
 ## Evals e validação de Skills
 

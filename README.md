@@ -24,6 +24,7 @@ O documento editado usa o mesmo schema versionado consumido pela validação e e
 
 ### Skills externas catalogadas
 - [RbxUiStudio — entrada externa](skills/external/rbxui-studio/README.md), por MarkRuiz00. [Repositório original](https://github.com/MarkRuiz00/RbxUiStudio) · [Skill original](https://github.com/MarkRuiz00/RbxUiStudio/blob/main/SKILL.md). O conteúdo upstream é referenciado, não copiado.
+- [LihFolk Vault V2 — catálogo externo](skills/external/lihfolk-v2/README.md), por LihFolk. Inclui quatro Skills diretamente relacionadas a UI/UX, uma Skill adjacente e os três agentes disponíveis, todos por links imutáveis para o commit de referência. Nenhum conteúdo upstream é copiado. A entrada documenta a divergência entre o LICENSE e o README upstream.
 
 Consulte o [índice da biblioteca](skills/README.md).
 
