@@ -12,21 +12,23 @@ Skills são pacotes versionados para tarefas especializadas no Roblox Studio. Ca
 | 3D Item & Creature Viewer | ViewportFrame, WorldModel, câmera orbital, inspeção de itens/criaturas, rigs, animações, materiais e performance | [Pacote](3d-item-creature-viewer/) · [SKILL.md](3d-item-creature-viewer/SKILL.md) |
 | UI Reverse Engineering | Reconstrução baseada em evidências a partir de screenshots/vídeos: medições, hierarquia, mapeamento de propriedades e QA visual | [Pacote](ui-reverse-engineering/) · [SKILL.md](ui-reverse-engineering/SKILL.md) |
 | Roblox UI Architecture | Arquitetura modular, camadas, navegação, componentes, estado, lifecycle, bootstrap e fronteira cliente-servidor | [Pacote](roblox-ui-architecture/) · [SKILL.md](roblox-ui-architecture/SKILL.md) |
+| Interactive UI Behavior | Comportamento de controles, ativação multiplataforma, estados, foco, gestos, feedback assíncrono e ciclo de vida | [Pacote](interactive-ui-behavior/) · [SKILL.md](interactive-ui-behavior/SKILL.md) |
 | Anime UI Systems | Sistema visual e funcional de múltiplas telas anime, tokens, componentes, navegação e responsividade | [Pacote](anime-ui-systems/) · [SKILL.md](anime-ui-systems/SKILL.md) |
 | Anime Panels | Construção detalhada de painéis com banners inclinados, silhuetas geométricas e conteúdo editável | [Pacote](anime-panels/) · [SKILL.md](anime-panels/SKILL.md) |
-| 3D Interactive UI | Interfaces diegéticas, terminais, hologramas, SurfaceGui, BillboardGui e ViewportFrame | [Pacote](3d-interactive-ui/) · [SKILL.md](3d-interactive-ui/SKILL.md) |
+| 3D Interactive UI | Interfaces espaciais/diegéticas, SurfaceGui, BillboardGui, terminais físicos, câmera e interação no mundo | [Pacote](3d-interactive-ui/) · [SKILL.md](3d-interactive-ui/SKILL.md) |
 
 ## Fronteiras de especialização
 
-As seis Skills especializadas são especialidades independentes. Não devem ser fundidas em uma skill genérica:
+As Skills especializadas são especialidades independentes. Não devem ser fundidas em uma skill genérica:
 1. UI Motion Engine — movimento e transições.
 2. Responsive UI Engineer — adaptação de layout e interação por viewport/dispositivo.
 3. Game Inventory Architect — domínio e fluxos de inventário/coleção/equipamento.
 4. 3D Item & Creature Viewer — visualização e inspeção de modelos 3D.
 5. UI Reverse Engineering — reconstrução técnica a partir de referências.
 6. [Roblox UI Architecture](roblox-ui-architecture/SKILL.md) — arquitetura estrutural e modular de sistemas de UI.
+7. [Interactive UI Behavior](interactive-ui-behavior/SKILL.md) — lógica de interação, input, estados, foco, gestos e feedback dos controles.
 
-As Skills existentes Anime UI Systems, Anime Panels e 3D Interactive UI permanecem adicionais e não substituem nenhuma das seis especialidades. Skills podem colaborar em tarefa multidisciplinar, mas cada uma mantém gatilhos, não-objetivos e critérios próprios.
+As Skills existentes Anime UI Systems, Anime Panels e 3D Interactive UI permanecem adicionais e não substituem as especialidades numeradas. Skills podem colaborar em tarefa multidisciplinar, mas cada uma mantém gatilhos, não-objetivos e critérios próprios.
 
 ## Skills externas catalogadas
 
