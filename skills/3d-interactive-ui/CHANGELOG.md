@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.0.0 — 2026-12-08
-- Initial release.
-- Added container selection, spatial composition, input, ViewportFrame, performance, security and networking guides.
-- Added three implementation examples, source library, checklist and deterministic evals.
+## 1.0.1
+- Clarified the strict distinction between fixed-face SurfaceGui and camera-facing BillboardGui.
+- Added a dedicated guide for scripted camera presentation and independent character movement/orientation control.
+- Added kiosk camera/character acceptance tests and updated examples, sources and QA checklist.
+
+## 1.0.0
+- Initial release of the 3D Interactive UI skill package.

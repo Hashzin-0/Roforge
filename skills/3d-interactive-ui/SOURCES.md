@@ -5,6 +5,10 @@
 - In-experience containers: https://create.roblox.com/docs/ui/in-experience-containers
 - SurfaceGui: https://create.roblox.com/docs/reference/engine/classes/SurfaceGui
 - BillboardGui: https://create.roblox.com/docs/reference/engine/classes/BillboardGui
+- Camera customization: https://create.roblox.com/docs/workspace/camera
+- CameraType enum: https://create.roblox.com/docs/reference/engine/enums/CameraType
+- Camera API: https://create.roblox.com/docs/reference/engine/classes/Camera
+- Humanoid / AutoRotate: https://create.roblox.com/docs/reference/engine/classes/Humanoid
 - ViewportFrame guide: https://create.roblox.com/docs/ui/viewport-frames
 - ViewportFrame API: https://create.roblox.com/docs/reference/engine/classes/ViewportFrame
 - WorldModel: https://create.roblox.com/docs/reference/engine/classes/WorldModel

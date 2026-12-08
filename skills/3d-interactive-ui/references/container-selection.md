@@ -1,37 +1,83 @@
 # Rendering container selection
 
-Choose the container by the spatial contract, not by appearance.
+Choose the container by the spatial contract: where the UI is anchored, which way its plane faces, and whether the interface should rotate with the viewer.
 
-| Container | Where it renders | Camera behavior | Best use | Important limits |
-|---|---|---|---|---|
-| ScreenGui | Player's screen | Follows screen | HUD, menus, modal details | Not physically embedded in world |
-| SurfaceGui | Face of a BasePart | Fixed to part face | Terminals, cockpit panels, world maps | Interactive setup has PlayerGui/Adornee and CanQuery requirements |
-| BillboardGui | 3D position | Always faces camera | Nameplates, markers, contextual labels | Size scale components represent studs; input requires PlayerGui setup |
-| ViewportFrame | Inside a 2D GuiObject | Uses its own Camera | Rotating item/character/pet preview | Not a world-space screen; rendering has feature limitations |
-| Physical 3D geometry | Workspace | Depends on scene/camera | Buttons, levers, knobs | Requires 3D hit testing and interaction logic |
+| Technology | Spatial anchor | Orientation relative to camera | Intended use |
+|---|---|---|---|
+| ScreenGui | Player's screen | Fixed to screen | HUD, menus, modal details |
+| SurfaceGui | A selected face of a BasePart / Adornee | **Fixed to that face**; does not turn to follow the camera | Physical screens, control panels, cockpit consoles, kiosks and world maps |
+| BillboardGui | Position of a BasePart / Attachment / Adornee | **Always faces the camera** as the viewer changes angle | Nameplates, health bars, floating markers, labels and camera-facing floating menus |
+| ViewportFrame | Inside a 2D GuiObject | Uses its own Camera | Rotating item/character/pet preview |
+| Physical 3D geometry | Workspace | Depends on scene transform | Buttons, levers, knobs and tactile controls |
+
+## The essential distinction: SurfaceGui vs BillboardGui
+
+### SurfaceGui — fixed surface
+
+A SurfaceGui projects GuiObjects onto one face of a BasePart, selected by `Face`. Its plane follows the part's transform. If the player walks around the object or looks from an oblique angle, the UI does **not** rotate to face the player. It can become angled, narrow in perspective, partially occluded or invisible from the back, depending on the part and occlusion settings.
+
+Use it when the screen is physically part of the world: a terminal, computer monitor, cockpit display, wall-mounted control board, machine panel or map table. It is the right choice when the design should preserve a stable physical front.
+
+### BillboardGui — camera-facing surface
+
+A BillboardGui is anchored at a world position or Adornee, but its UI always faces the viewing camera. As the player changes position or viewing angle, the UI turns to remain front-facing. This is the intended behavior for floating nameplates, health bars, objective markers, NPC labels and menus that must remain readable from different directions.
+
+It is not a fixed physical screen. Use it only when camera-facing behavior is intentional.
+
+## Camera lock and character control are separate systems
+
+Neither SurfaceGui nor BillboardGui locks the player's camera or freezes/turns the character. These are independent gameplay controls:
+
+- Use the local `Workspace.CurrentCamera` and `CameraType = Enum.CameraType.Scriptable` when the experience needs a scripted, fixed or cinematic camera. Set `CFrame` deliberately and maintain `Focus` as required.
+- Manage character movement separately through the game's existing input/controller architecture.
+- `Humanoid.AutoRotate = false` disables automatic turning toward the movement direction; **it does not freeze movement**. If the character must be immobilized, handle movement input or character control separately and restore the previous state on exit.
+- If needed, rotate the character independently using a deliberate, bounded character-orientation system. Do not assume the SurfaceGui performs this.
+
+A common kiosk/cinematic pattern is therefore: fixed SurfaceGui on the terminal + client camera controller + optional character movement/rotation controller. The SurfaceGui provides the physical screen; scripts provide the presentation mode.
 
 ## Decision tree
-1. UI attached to a world object: SurfaceGui for a fixed face, physical geometry for tactile controls.
-2. UI floating at a world position and always facing camera: BillboardGui.
-3. Inspect a 3D object inside inventory/shop: ViewportFrame.
-4. Complex modal opened from a world interaction: ScreenGui, optionally paired with the world terminal.
-5. Interaction requires depth/collision/moving controls: Parts/Attachments with raycast or ProximityPrompt.
+
+1. Is the UI physically attached to a panel face and should stay aligned with it? Use SurfaceGui.
+2. Must the UI remain facing the player's camera while anchored to a world point? Use BillboardGui.
+3. Must the camera move to a predetermined composition or become temporarily locked? Add a separate camera controller; do not choose a GUI container to solve this.
+4. Must the character stop moving or face the console? Add separate character/input control, with explicit restoration.
+5. Is the UI a menu on the player's screen? Use ScreenGui.
+6. Is the player inspecting a 3D object inside inventory/shop? Use ViewportFrame.
+7. Does interaction require physical depth, collision or tactile controls? Use Parts/Attachments with raycast, ProximityPrompt or an appropriate interaction component.
 
 ## Hybrid patterns
-- Diegetic terminal: physical casing + SurfaceGui + ProximityPrompt + ScreenGui detail modal.
-- Holographic panel: anchored geometry + BillboardGui or SurfaceGui + restrained particles/Beam/Highlight.
-- Floating objective marker: Attachment + BillboardGui + distance/visibility rules.
-- 3D inventory viewer: ScreenGui card + ViewportFrame + isolated WorldModel + Camera.
+
+- **Physical kiosk:** terminal model + SurfaceGui fixed to screen face + ProximityPrompt + optional ScreenGui detail modal.
+- **Kiosk presentation mode:** physical terminal + SurfaceGui + scripted camera framing + optional separately controlled avatar movement/rotation.
+- **Floating contextual menu:** Attachment + BillboardGui + distance/visibility rules.
+- **Floating objective marker:** Attachment + BillboardGui; camera-facing label remains legible as player circles the target.
+- **3D inventory viewer:** ScreenGui card + ViewportFrame + isolated WorldModel + dedicated Camera.
+- **Anime hologram:** anchored geometry + choose SurfaceGui for a fixed projection plane or BillboardGui for a camera-facing holographic plate. Do not label the two behaviors interchangeable.
+
+## Input and rendering notes
+
+- Interactive SurfaceGui and BillboardGui buttons generally need the GuiObject container under PlayerGui (often cloned from StarterGui) with Adornee targeting the world object.
+- For interactive SurfaceGui, the target BasePart's CanQuery must be true.
+- For clickable BillboardGui descendants, set Active on the BillboardGui and the button as required by the API.
+- AlwaysOnTop controls occlusion; it does not change whether a BillboardGui faces the camera or whether a SurfaceGui follows its part face.
+- BillboardGui scale components represent studs, not the same screen-scale semantics as ScreenGui.
+- SurfaceGui Face determines which side of the part receives the UI.
 
 ## Do not confuse
+
+- BillboardGui camera-facing orientation is automatic; it is not a manually rotated SurfaceGui.
+- SurfaceGui fixed orientation is relative to the selected part face, not a camera lock.
+- CameraType Scriptable controls camera behavior; it does not select or orient the GUI container.
+- Humanoid.AutoRotate affects automatic character rotation, not movement lock.
 - ViewportFrame does not place its model in Workspace.
-- BillboardGui is not a SurfaceGui manually rotated toward camera.
 - SurfaceGui is not automatically interactive merely because it is parented to a Workspace Part.
-- Physical Parts with ClickDetectors/ProximityPrompts are not interchangeable with GuiButtons.
 
 ## Official references
-- [Roblox UI overview](https://create.roblox.com/docs/ui)
+
 - [In-experience UI containers](https://create.roblox.com/docs/ui/in-experience-containers)
 - [SurfaceGui API](https://create.roblox.com/docs/reference/engine/classes/SurfaceGui)
 - [BillboardGui API](https://create.roblox.com/docs/reference/engine/classes/BillboardGui)
+- [Customize the camera](https://create.roblox.com/docs/workspace/camera)
+- [CameraType enum](https://create.roblox.com/docs/reference/engine/enums/CameraType)
+- [Humanoid API — AutoRotate](https://create.roblox.com/docs/reference/engine/classes/Humanoid)
 - [ViewportFrame API](https://create.roblox.com/docs/reference/engine/classes/ViewportFrame)

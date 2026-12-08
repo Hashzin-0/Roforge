@@ -2,6 +2,8 @@
 
 ## Architecture
 - [ ] Container selected by spatial behavior, not appearance.
+- [ ] SurfaceGui is used for a fixed physical face; BillboardGui is used for a camera-facing floating interface.
+- [ ] Camera control, movement lock and character rotation are treated as independent systems.
 - [ ] Hierarchy and script placement documented.
 - [ ] Existing project conventions, remotes and data services reused.
 - [ ] Client/server ownership documented.
@@ -9,9 +11,19 @@
 ## Spatial behavior
 - [ ] Panel scale tested in studs and at expected distances.
 - [ ] Front face, orientation, pivot and approach direction are correct.
+- [ ] SurfaceGui remains aligned with its part face at oblique camera angles.
+- [ ] BillboardGui turns toward the camera while staying at its world anchor.
 - [ ] Oblique camera angles and occlusion tested.
 - [ ] MaxDistance, AlwaysOnTop, LightInfluence, Brightness and offsets intentional.
 - [ ] Text and controls remain readable.
+
+## Camera and character presentation
+- [ ] If required, camera uses a separate camera controller; GUI class is not expected to lock it.
+- [ ] Scriptable camera updates CFrame and Focus as required.
+- [ ] Movement input is separately managed when a kiosk mode immobilizes the player.
+- [ ] Humanoid.AutoRotate is not mistaken for a movement lock.
+- [ ] Avatar facing is controlled independently if required.
+- [ ] Previous camera, movement and rotation state is restored on close, respawn, cancellation and target removal.
 
 ## Interaction
 - [ ] SurfaceGui interactive input uses documented PlayerGui/Adornee setup.

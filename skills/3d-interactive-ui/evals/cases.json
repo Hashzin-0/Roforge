@@ -1,8 +1,10 @@
 {
   "skill": "3d-interactive-ui",
   "positive": [
-    {"id":"surface-terminal","prompt":"Crie um terminal futurista no mundo com SurfaceGui e botões que o jogador possa clicar.","mustContain":["SurfaceGui","PlayerGui","Adornee","CanQuery","server"]},
-    {"id":"floating-marker","prompt":"Faça um BillboardGui acima do NPC com botão interativo que acompanhe a câmera.","mustContain":["BillboardGui","PlayerGui","Active","Adornee"]},
+    {"id":"surface-terminal","prompt":"Crie um terminal físico com SurfaceGui fixo à face do monitor; quando eu olhar de lado, a tela deve continuar presa ao painel.","mustContain":["SurfaceGui","fixed","Face","CanQuery"]},
+    {"id":"billboard-marker","prompt":"Faça um BillboardGui acima do NPC que sempre fique de frente para a câmera quando eu andar ao redor dele.","mustContain":["BillboardGui","camera","Adornee","Active"]},
+    {"id":"kiosk-camera","prompt":"Ao interagir com o terminal SurfaceGui, trave a câmera numa posição cinematográfica e impeça o personagem de andar até fechar.","mustContain":["Scriptable","CameraType","movement","restore","SurfaceGui"]},
+    {"id":"avatar-facing","prompt":"Ao abrir o painel, faça o avatar virar para o terminal sem confundir isso com travar a câmera.","mustContain":["AutoRotate","character","camera-and-character-control"]},
     {"id":"pet-viewer","prompt":"Quero visualizar e girar meu pet tridimensional dentro do inventário usando ViewportFrame.","mustContain":["ViewportFrame","WorldModel","CurrentCamera","cleanup"]},
     {"id":"hologram-console","prompt":"Construa um painel holográfico diegético no espaço do jogo, com animações e interação multiplayer.","mustContain":["diegetic","interaction","server","performance"]}
   ],
@@ -11,5 +13,5 @@
     {"id":"ordinary-hud","prompt":"Ajuste apenas a cor e o tamanho de um TextLabel no ScreenGui.","mustNotContainSkill":true},
     {"id":"static-illustration","prompt":"Coloque um ícone estático de robô no canto do HUD, sem rotação, sem interação e sem visualizador.","mustNotContainSkill":true}
   ],
-  "requiredConcepts":["SurfaceGui","BillboardGui","ViewportFrame","PlayerGui","Adornee","CanQuery","WorldModel","CurrentCamera","server","cleanup","mobile","gamepad"]
+  "requiredConcepts":["SurfaceGui","BillboardGui","ViewportFrame","PlayerGui","Adornee","CanQuery","WorldModel","CurrentCamera","Scriptable","CameraType","AutoRotate","fixed","camera-facing","movement","restore","mobile","gamepad"]
 }
