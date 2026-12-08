@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "validate:skills": "node skills/anime-panels/scripts/validate.mjs"
   },
   "dependencies": {
     "next": "15.5.29",

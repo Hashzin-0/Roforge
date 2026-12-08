@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "name": "anime-panels",
+  "version": "2.0.0",
+  "displayName": "Anime Panels",
+  "description": "Design and implement anime-inspired Roblox panels with slanted title banners, angular silhouettes, layered ImageLabels and editable responsive content.",
+  "entrypoint": "SKILL.md",
+  "license": "MIT",
+  "compatibility": ["Roblox Studio", "Luau", "Roforge UI document schema 1.0 (partial preview support)"],
+  "tags": ["roblox", "ui", "anime", "hud", "geometric-panels", "image-label"],
+  "references": [
+    "references/visual-language.md",
+    "references/roblox-implementation.md",
+    "references/panel-recipes.md",
+    "references/reference-library.md",
+    "checklist.md",
+    "SOURCES.md"
+  ],
+  "provenance": {
+    "primaryStructuralReference": "https://github.com/MarkRuiz00/RbxUiStudio",
+    "primaryAuthor": "MarkRuiz00",
+    "primaryLicense": "MIT",
+    "externalAssetsBundled": false
+  }
+}

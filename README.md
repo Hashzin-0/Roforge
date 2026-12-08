@@ -20,9 +20,16 @@ O documento editado usa o mesmo schema versionado consumido pela validação e e
 
 ## Biblioteca de Skills
 
-A primeira skill é **[Anime Panels](skills/anime-panels/SKILL.md)**, especializada em painéis de interface com estética anime: banners de título inclinados, corpos trapezoidais/assimétricos, placas sobrepostas e composição de `ImageLabel`, `Frame` e textos editáveis.
+A primeira skill é **[Anime Panels](skills/anime-panels/SKILL.md)**, especializada em painéis Roblox com banners inclinados e corpos geométricos em camadas.
 
-Consulte o [índice da biblioteca](skills/README.md) para conhecer as skills disponíveis.
+O pacote da skill inclui:
+- `SKILL.md` com gatilhos, princípios obrigatórios e workflow;
+- `manifest.json` para metadados e descoberta;
+- guias em `references/` para linguagem visual, implementação Roblox, receitas e fontes;
+- especificações em `examples/`;
+- checklist de QA, fontes/créditos, changelog e script de validação.
+
+Consulte o [índice da biblioteca](skills/README.md). A estrutura da skill foi inspirada no projeto [RbxUiStudio](https://github.com/MarkRuiz00/RbxUiStudio), com atribuição MIT preservada em [SOURCES.md](skills/anime-panels/SOURCES.md). Nenhum asset de terceiros foi copiado para o repositório.
 
 ## Estado e limitações
 
@@ -52,6 +59,7 @@ npm run dev
 npm run lint
 npm run typecheck
 npm run test
+npm run validate:skills
 npm run build
 ```
 

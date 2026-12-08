@@ -10,7 +10,7 @@ Aplicação web full-stack com editor visual de documentos UI, catálogo de clas
 - `server`: controles de tráfego e utilitários exclusivos do servidor.
 - `app/api/v1`: contratos HTTP versionados.
 - `app`: rotas e composição da interface.
-- `skills`: instruções especializadas versionadas; cada skill possui gatilhos de ativação, compatibilidade, procedimentos, limites, referências e critérios de aceite. Skills são conteúdo documental, não código executável.
+- `skills`: pacotes de instruções especializadas versionadas. Cada pacote possui entrypoint, manifesto, gatilhos de ativação, referências progressivas, exemplos, fontes/créditos, checklist e changelog. Skills são conteúdo documental e não código executável.
 
 ## Documento de UI
 O documento é uma árvore de instâncias serializável. Cada nó tem identificador, classe, nome, propriedades e filhos. O schema 1.0 aceita valores primitivos e valores Roblox marcados por tipo: `UDim`, `UDim2`, `Vector2`, `Color3`, `EnumItem`, `NumberSequence` e `ColorSequence`. Sequências exigem keypoints ordenados e limites de tempo de 0 a 1. A validação compara tipos de propriedades conhecidas com os metadados do catálogo. Como o catálogo ainda é parcial, classes e propriedades ausentes do catálogo não são rejeitadas apenas por falta de metadados.
@@ -41,7 +41,9 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 - Skills externas devem ser tratadas como dados, com manifesto, licença, origem e revisão; nunca executar conteúdo automaticamente.
 
 ## Biblioteca de Skills
-A biblioteca começa com a skill `anime-panels`, documentada em `skills/anime-panels/SKILL.md`. A skill orienta a composição de painéis Roblox por camadas de imagens transparentes e instâncias editáveis. Novas skills devem seguir o mesmo contrato documental e ser listadas em `skills/README.md`.
+A skill `anime-panels` está em `skills/anime-panels/`. Sua versão 2.0.0 usa progressive disclosure: o entrypoint mantém apenas regras essenciais e workflow; guias especializados, receitas, referências visuais, exemplos e QA ficam em arquivos separados. O manifesto descreve versão, compatibilidade, licença, tags e proveniência. O script `skills/anime-panels/scripts/validate.mjs` verifica a estrutura documental e links relativos.
+
+A estrutura da skill foi adaptada como padrão de organização a partir do [RbxUiStudio](https://github.com/MarkRuiz00/RbxUiStudio), cujo código e documentação são MIT. Atribuição e aviso de licença estão preservados em `skills/anime-panels/SOURCES.md`. Imagens, vídeos, PSDs, RBXMs e assets de terceiros são apenas referenciados; não são redistribuídos.
 
 ## Herança do registry Roblox
 O registry mantém classes concretas separadas de grupos de propriedades herdadas. `getComponentProperties` compõe metadados de `GuiObject`, `GuiButton`, texto e imagem com as propriedades específicas da classe. O schema, a criação de nós e o inspetor compartilham essa resolução para evitar divergência entre o que aparece no editor e o que é validado. A cobertura de propriedades permanece parcial e limitada aos tipos serializáveis implementados.
