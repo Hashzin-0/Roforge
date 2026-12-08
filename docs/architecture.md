@@ -54,6 +54,9 @@ Pacote em skills/ui-motion-engine. Especialista independente em motion design e 
 ### Responsive UI Engineer
 Pacote em skills/responsive-ui-engineer. Especialista independente em layout adaptativo, StyleQuery/StyleSheet, UDim2, constraints, AutomaticSize, flex/list/grid, safe areas, PreferredInput, PreferredTextSize, acessibilidade e matriz de testes por dispositivo. Não substitui UI Motion Engine, Game Inventory Architect, 3D Item & Creature Viewer, UI Reverse Engineering ou Roblox UI Architecture. Inclui manifesto, referências, exemplos, checklist, fontes, scripts e evals.
 
+### Game Inventory Architect
+Pacote em skills/game-inventory-architect. Especialista independente em domínio de inventário server-authoritative: definições versus instâncias possuídas, IDs estáveis, stacking/capacidade, containers, equipamento, coleções de criaturas/ovos, persistência/session ownership, DataStore budgets, migrações, idempotência, transações, segurança de remotes e contratos de UI. Não substitui UI Motion Engine, Responsive UI Engineer, 3D Item & Creature Viewer, UI Reverse Engineering ou Roblox UI Architecture. Inclui referências oficiais, avaliação de bibliotecas/assets e licenças, exemplos, checklist, scripts e evals.
+
 ### Anime UI Systems
 Pacote em skills/anime-ui-systems. Define o sistema visual e funcional de uma família de telas anime: screen map, navegação, tokens semânticos, componentes, estados, responsividade, auditoria de assets e fronteiras client/server. Não substitui Anime Panels na geometria de um painel individual nem 3D Interactive UI para renderização espacial. Inclui manifesto, referências, exemplos, checklist, fontes, changelog, scripts e evals.
 
