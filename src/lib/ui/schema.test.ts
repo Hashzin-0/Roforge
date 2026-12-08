@@ -34,6 +34,32 @@ describe("UiDocumentSchema", () => {
     expect(UiDocumentSchema.safeParse(validDocument).success).toBe(true);
   });
 
+  it("applies the default NumberSequence envelope to parsed output", () => {
+    const parsed = UiDocumentSchema.parse({
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          properties: {
+            Opacity: {
+              type: "NumberSequence",
+              keypoints: [{ time: 0, value: 0 }, { time: 1, value: 1 }]
+            }
+          }
+        }]
+      }
+    });
+
+    expect(parsed.root.children[0].properties.Opacity).toEqual({
+      type: "NumberSequence",
+      keypoints: [
+        { time: 0, value: 0, envelope: 0 },
+        { time: 1, value: 1, envelope: 0 }
+      ]
+    });
+  });
+
   it("rejects unknown document fields", () => {
     expect(UiDocumentSchema.safeParse({ ...validDocument, injected: true }).success).toBe(false);
   });

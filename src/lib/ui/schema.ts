@@ -14,7 +14,7 @@ type UiNodeInput = {
   id: string;
   className: string;
   name: string;
-  properties?: Record<string, RobloxPropertyValue>;
+  properties?: Record<string, z.input<typeof RobloxPropertyValueSchema>>;
   children?: UiNodeInput[];
 };
 
