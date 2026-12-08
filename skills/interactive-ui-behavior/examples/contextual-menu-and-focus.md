@@ -12,6 +12,7 @@ When a modal menu opens, move focus into it, activate the menu input context and
 
     local isOpen = false
     local previousSelection: GuiObject? = nil
+    local connections: {RBXScriptConnection} = {}
 
     local function openMenu()
         if isOpen then
@@ -39,7 +40,13 @@ When a modal menu opens, move focus into it, activate the menu input context and
         previousSelection = nil
     end
 
-    opener.Activated:Connect(openMenu)
-    closeButton.Activated:Connect(closeMenu)
+    table.insert(connections, opener.Activated:Connect(openMenu))
+    table.insert(connections, closeButton.Activated:Connect(closeMenu))
+    table.insert(connections, screen.Destroying:Connect(function()
+        for _, connection in connections do
+            connection:Disconnect()
+        end
+        table.clear(connections)
+    end))
 
 For nested modal stacks, focus and context ownership belong to the existing navigation/layer manager. Do not create a second app-wide modal manager inside an individual control script.
