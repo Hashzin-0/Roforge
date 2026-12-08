@@ -57,6 +57,9 @@ Pacote em skills/responsive-ui-engineer. Especialista independente em layout ada
 ### Game Inventory Architect
 Pacote em skills/game-inventory-architect. Especialista independente em domínio de inventário server-authoritative: definições versus instâncias possuídas, IDs estáveis, stacking/capacidade, containers, equipamento, coleções de criaturas/ovos, persistência/session ownership, DataStore budgets, migrações, idempotência, transações, segurança de remotes e contratos de UI. Não substitui UI Motion Engine, Responsive UI Engineer, 3D Item & Creature Viewer, UI Reverse Engineering ou Roblox UI Architecture. Inclui referências oficiais, avaliação de bibliotecas/assets e licenças, exemplos, checklist, scripts e evals.
 
+### 3D Item & Creature Viewer
+Pacote em skills/3d-item-creature-viewer. Especialista independente em visualizadores 3D dentro de UI: ViewportFrame/WorldModel, câmera com fit/orbit/zoom, rigs Humanoid/Motor6D/Bone, Animator/AnimationController, materiais/SurfaceAppearance, compatibilidade de assets, lifecycle, lazy loading e performance de coleções. Recebe um previewKey permitido; não controla ownership, persistência, hatch, trade ou equipamento de gameplay. Não substitui Game Inventory Architect nem 3D Interactive UI. Inclui pesquisa de bibliotecas/assets com licença e proveniência, exemplos, checklist, scripts e evals.
+
 ### Anime UI Systems
 Pacote em skills/anime-ui-systems. Define o sistema visual e funcional de uma família de telas anime: screen map, navegação, tokens semânticos, componentes, estados, responsividade, auditoria de assets e fronteiras client/server. Não substitui Anime Panels na geometria de um painel individual nem 3D Interactive UI para renderização espacial. Inclui manifesto, referências, exemplos, checklist, fontes, changelog, scripts e evals.
 
@@ -64,7 +67,7 @@ Pacote em skills/anime-ui-systems. Define o sistema visual e funcional de uma fa
 Pacote em skills/anime-panels. Produz painéis com header-banner independente, corpo geométrico via ImageLabel(s), conteúdo editável e camadas de profundidade. Inclui manifesto, referências, exemplos, checklist, fontes, changelog, scripts e evals.
 
 ### 3D Interactive UI
-Pacote em skills/3d-interactive-ui. Define SurfaceGui fixo à face física como escolha preferencial para a maioria dos hubs/estações 3D; a câmera Scriptable enquadra o painel e o avatar, enquanto um controlador independente bloqueia walk/run/jump sem impedir idle, gestos e reações. Diferencia BillboardGui (sempre voltado à câmera) e documenta ViewportFrame/WorldModel, input/hit-testing, performance, lifecycle e segurança client/server. Inclui exemplo de hub com estação e avatar, além de exemplos de terminal, visualizador 3D e marcador flutuante, manifesto, scripts e evals.
+Pacote em skills/3d-interactive-ui. Especialista em interfaces físicas/diegéticas no mundo: SurfaceGui fixo à face física como escolha preferencial para a maioria dos hubs/estações 3D; câmera Scriptable e avatar/movement lock como subsistemas separados; BillboardGui para elementos voltados à câmera. Não é o especialista para visualizadores de itens/criaturas em ViewportFrame; esse domínio pertence a 3D Item & Creature Viewer. Inclui input/hit-testing, lifecycle, performance e segurança client/server.
 
 ### RbxUiStudio — referência externa
 Catalogado em skills/external/rbxui-studio. Autor: MarkRuiz00. A entrada aponta para o repositório original, SKILL.md, LICENSE e commit de referência. O pacote upstream não é copiado. A licença MIT do repositório foi conferida; assets de terceiros permanecem sujeitos aos próprios termos.

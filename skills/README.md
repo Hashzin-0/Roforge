@@ -9,6 +9,7 @@ Skills são pacotes versionados para tarefas especializadas no Roblox Studio. Ca
 | UI Motion Engine | Motion design e engenharia de animação: tweens, easing, spring, microinterações, sequências, cancelamento, acessibilidade e performance | [Pacote](ui-motion-engine/) · [SKILL.md](ui-motion-engine/SKILL.md) |
 | Responsive UI Engineer | Layout adaptativo, StyleQuery, breakpoints, safe areas, inputs, texto e validação multiplataforma | [Pacote](responsive-ui-engineer/) · [SKILL.md](responsive-ui-engineer/SKILL.md) |
 | Game Inventory Architect | Domínio de inventário, ownership, itens, coleções, criaturas, ovos, equipamentos, persistência, transações e segurança | [Pacote](game-inventory-architect/) · [SKILL.md](game-inventory-architect/SKILL.md) |
+| 3D Item & Creature Viewer | ViewportFrame, WorldModel, câmera orbital, inspeção de itens/criaturas, rigs, animações, materiais e performance | [Pacote](3d-item-creature-viewer/) · [SKILL.md](3d-item-creature-viewer/SKILL.md) |
 | Anime UI Systems | Sistema visual e funcional de múltiplas telas anime, tokens, componentes, navegação e responsividade | [Pacote](anime-ui-systems/) · [SKILL.md](anime-ui-systems/SKILL.md) |
 | Anime Panels | Construção detalhada de painéis com banners inclinados, silhuetas geométricas e conteúdo editável | [Pacote](anime-panels/) · [SKILL.md](anime-panels/SKILL.md) |
 | 3D Interactive UI | Interfaces diegéticas, terminais, hologramas, SurfaceGui, BillboardGui e ViewportFrame | [Pacote](3d-interactive-ui/) · [SKILL.md](3d-interactive-ui/SKILL.md) |

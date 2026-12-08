@@ -14,3 +14,7 @@
 
 ## 1.0.0
 - Initial release of the 3D Interactive UI skill package.
+
+## 1.0.3 — 2026-12-08
+- Narrowed this specialist to physical/diegetic world-space UI.
+- Moved ViewportFrame item and creature viewer implementation to the dedicated 3D Item & Creature Viewer skill.

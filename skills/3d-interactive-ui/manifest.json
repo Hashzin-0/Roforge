@@ -2,8 +2,8 @@
   "schemaVersion": "1.0",
   "name": "3d-interactive-ui",
   "displayName": "3D Interactive UI",
-  "version": "1.0.2",
-  "description": "Design Roblox 3D hubs with fixed-face SurfaceGui stations, Scriptable camera framing, independently managed avatar movement and presentation, plus camera-facing BillboardGui and ViewportFrame workflows.",
+  "version": "1.0.3",
+  "description": "Design Roblox physical and diegetic 3D interfaces with fixed-face SurfaceGui stations, Scriptable camera framing, independent avatar controls, camera-facing BillboardGui and secure world-space interaction. ViewportFrame item/creature viewers are handled by the dedicated 3D Item & Creature Viewer skill.",
   "entrypoint": "SKILL.md",
   "license": "MIT",
   "compatibility": [
@@ -19,7 +19,6 @@
     "diegetic",
     "surfacegui",
     "billboardgui",
-    "viewportframe",
     "camera-control",
     "hub"
   ],

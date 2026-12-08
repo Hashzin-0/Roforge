@@ -54,13 +54,13 @@
       ]
     },
     {
-      "id": "pet-viewer",
-      "prompt": "Quero visualizar e girar meu pet tridimensional dentro do inventário usando ViewportFrame.",
+      "id": "physical-display",
+      "prompt": "Crie uma estação de inspeção física com SurfaceGui preso à face do console e câmera fixa no espaço do jogo.",
       "mustContain": [
-        "ViewportFrame",
-        "WorldModel",
-        "CurrentCamera",
-        "cleanup"
+        "SurfaceGui",
+        "fixed",
+        "camera",
+        "CanQuery"
       ]
     },
     {
@@ -89,17 +89,19 @@
       "id": "static-illustration",
       "prompt": "Coloque um ícone estático de robô no canto do HUD, sem rotação, sem interação e sem visualizador.",
       "mustNotContainSkill": true
+    },
+    {
+      "id": "viewport-model-viewer",
+      "prompt": "Create a 3D creature model viewer inside a ViewportFrame with orbit camera and idle animation.",
+      "mustNotContainSkill": true
     }
   ],
   "requiredConcepts": [
     "SurfaceGui",
     "BillboardGui",
-    "ViewportFrame",
     "PlayerGui",
     "Adornee",
     "CanQuery",
-    "WorldModel",
-    "CurrentCamera",
     "Scriptable",
     "CameraType",
     "AutoRotate",

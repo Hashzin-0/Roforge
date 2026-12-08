@@ -1,6 +1,6 @@
 ---
 name: 3d-interactive-ui
-version: 1.0.2
+version: 1.0.3
 description: Design Roblox 3D hubs and spatial interfaces, preferring fixed-face SurfaceGui stations with Scriptable camera framing and separately managed avatar controls, plus camera-facing BillboardGui and ViewportFrame workflows.
 license: MIT
 compatibility:
@@ -15,7 +15,6 @@ tags:
   - diegetic-ui
   - surfacegui
   - billboardgui
-  - viewportframe
   - camera-control
 entrypoint: SKILL.md
 references:
@@ -38,14 +37,9 @@ references:
 
 ## Purpose
 
-Create interfaces that feel physically integrated into the Roblox experience or present real 3D content as part of a 2D interface. The deliverable is an editable Roblox instance hierarchy with deliberate spatial composition, input behavior, state transitions, responsive handling and documented client/server boundaries.
+Create interfaces that feel physically integrated into the Roblox experience. The deliverable is an editable Roblox instance hierarchy with deliberate spatial composition, input behavior, state transitions, responsive handling and documented client/server boundaries.
 
-This skill covers two distinct families:
-
-1. **Spatial / diegetic UI:** physical interface stations, hubs, kiosks, terminals, cockpit displays, map tables, fixed panels and camera-facing floating UI.
-2. **3D content inside UI:** item previews, rotating characters, pet showcases, equipment inspection, summon/reveal stages and model viewers built with `ViewportFrame`.
-
-Do not confuse a 3D model displayed inside a `ViewportFrame` with a UI object physically placed in the world. They have different rendering, input, camera and performance constraints.
+This skill covers spatial/diegetic UI only: physical interface stations, hubs, kiosks, terminals, cockpit displays, map tables, fixed panels and camera-facing floating UI. A model viewer inside a 2D interface is a separate responsibility: use [3D Item & Creature Viewer](../3d-item-creature-viewer/SKILL.md) for ViewportFrame, WorldModel, orbit, model framing and rig animation.
 
 ## Default design direction for hubs
 
@@ -71,7 +65,7 @@ Activate for requests involving:
 - camera presentation modes that frame a fixed SurfaceGui and an avatar beside it;
 - temporary player movement locks, avatar posing, idle/gesture animations or character orientation paired with a hub;
 - camera-facing BillboardGui labels, markers, contextual prompts or floating buttons;
-- ViewportFrame inventory, pet/item/character viewer, 3D preview, rotation, zoom, reveal or showcase.
+- Use of SurfaceGui/BillboardGui for world-space UI; not ordinary item/creature preview.
 
 Do not activate merely because a conventional ScreenGui contains a decorative 3D-looking illustration. For ordinary flat anime panels, use [Anime Panels](../anime-panels/SKILL.md). When a project needs both, combine them: Anime Panels governs graphic language; this skill governs spatial rendering, 3D content, camera behavior and input architecture.
 
@@ -84,7 +78,7 @@ Do not activate merely because a conventional ScreenGui contains a decorative 3D
 5. **Specify the interaction path.** Every visible control needs an input route, an owner (client/server), feedback and a failure state.
 6. **Separate presentation from authority.** Client-side UI can preview and request actions; the server validates distance, permissions, ownership, cooldowns, costs and rewards.
 7. **Treat world-space scale as physical design.** Check viewing distance, angle, occlusion, readability, interaction reach and safe approach direction in the actual 3D scene.
-8. **Use a real 3D scene for 3D content.** A ViewportFrame needs an explicit camera and curated model scene; do not fake it with a static image when rotation or animation is required.
+8. **Keep the 3D model-viewer boundary explicit.** Do not implement item/creature ViewportFrame viewers here; hand that work to 3D Item & Creature Viewer.
 9. **Keep controls accessible.** Mouse, touch, gamepad and keyboard behavior must be intentional. Never rely only on hover.
 10. **Bound animation and rendering work.** Avoid per-frame loops for static panels, uncontrolled cloned models, excessive transparent layers and unbounded connections.
 11. **Make lifecycle cleanup explicit.** Disconnect events, stop tracks, restore camera/input/character state, destroy temporary models and release references when panels close or targets disappear.
@@ -99,7 +93,7 @@ Do not activate merely because a conventional ScreenGui contains a decorative 3D
 4. Define the avatar behavior independently: movement lock, desired facing, idle/gesture/reaction animations, state restoration and respawn handling. Do not anchor the character as a generic shortcut.
 5. Define panel plane, physical frame, scale in studs, orientation, viewing cone, interaction distance, lighting response, occlusion and content hierarchy. See [spatial-composition.md](references/spatial-composition.md).
 6. Build the instance hierarchy and input route. For interactive SurfaceGui/BillboardGui, follow PlayerGui/Adornee requirements and BasePart query/input settings. See [interaction-and-input.md](references/interaction-and-input.md).
-7. For ViewportFrame, create an isolated WorldModel where appropriate, clone only the necessary model, set CurrentCamera, frame the model, configure lighting and provide bounded rotation/zoom/animation.
+7. If the physical interface needs a small 3D model inspection surface, define the handoff contract and delegate its ViewportFrame scene, camera, rig and animation lifecycle to 3D Item & Creature Viewer.
 8. Use motion to communicate state, not as continuous decoration. Prefer TweenService for finite transitions and one managed update loop only when continuous motion is essential.
 9. Keep game-critical actions server-authoritative. Validate target, distance, permissions, ownership, cooldown, cost and request bounds.
 10. Run the checklist and evaluation cases. Test desktop and mobile; include gamepad and multiplayer when supported.
@@ -108,7 +102,7 @@ Do not activate merely because a conventional ScreenGui contains a decorative 3D
 
 - Use the existing versioned UI document and registry; do not introduce a parallel document schema.
 - The current Roforge registry, schema and browser preview are partial. Check exact class/property support before representing a feature as editor-supported.
-- A ViewportFrame's 3D content is not equivalent to ordinary nested GuiObjects; the preview renderer may not emulate it.
+- ViewportFrame model rendering and rig inspection belong to 3D Item & Creature Viewer; do not claim the Roforge browser preview emulates it.
 - Do not claim the editor preview reproduces Roblox world-space depth, occlusion, lighting, physics, camera behavior, input hit-testing or engine rendering.
 - Exported Luau must be reviewed and tested in Roblox Studio. Never execute untrusted uploaded scripts as part of design or validation.
 
@@ -118,7 +112,8 @@ Do not activate merely because a conventional ScreenGui contains a decorative 3D
 - [Spatial composition](references/spatial-composition.md)
 - [Interaction and lifecycle](references/interaction-and-input.md)
 - [Camera and character control](references/camera-and-character-control.md)
-- [ViewportFrame workflow](references/viewportframe-workflows.md)
+- [ViewportFrame boundary and handoff](references/viewportframe-workflows.md)
+- [3D Item & Creature Viewer](../3d-item-creature-viewer/SKILL.md)
 - [Animation and performance](references/animation-performance.md)
 - [Security and networking](references/security-and-networking.md)
 - [Inspirations and official docs](references/reference-library.md)
