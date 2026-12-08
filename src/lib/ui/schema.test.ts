@@ -14,14 +14,23 @@ const validDocument = {
       id: "mainFrame",
       className: "Frame",
       name: "Main",
-      properties: { Visible: true, BackgroundTransparency: 0.2 },
+      properties: {
+        Visible: true,
+        BackgroundTransparency: 0.2,
+        Size: {
+          type: "UDim2" as const,
+          x: { scale: 0.5, offset: 0 },
+          y: { scale: 0.25, offset: 12 }
+        },
+        BackgroundColor3: { type: "Color3" as const, r: 0.2, g: 0.4, b: 0.8 }
+      },
       children: []
     }]
   }
 };
 
 describe("UiDocumentSchema", () => {
-  it("accepts a valid version 1.0 document", () => {
+  it("accepts primitive and typed Roblox values", () => {
     expect(UiDocumentSchema.safeParse(validDocument).success).toBe(true);
   });
 
@@ -47,16 +56,83 @@ describe("UiDocumentSchema", () => {
     };
     expect(UiDocumentSchema.safeParse(invalid).success).toBe(false);
   });
+
+  it("rejects a known class property with an incompatible value type", () => {
+    const invalid = {
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          properties: { ...validDocument.root.children[0].properties, Size: "large" }
+        }]
+      }
+    };
+    expect(UiDocumentSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it("rejects Color3 components outside the 0-1 range", () => {
+    const invalid = {
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          properties: {
+            ...validDocument.root.children[0].properties,
+            BackgroundColor3: { type: "Color3", r: 255, g: 0, b: 0 }
+          }
+        }]
+      }
+    };
+    expect(UiDocumentSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it("rejects NumberSequence keypoints that do not span 0 to 1", () => {
+    const invalid = {
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          properties: {
+            Opacity: {
+              type: "NumberSequence",
+              keypoints: [{ time: 0.2, value: 0 }, { time: 1, value: 1 }]
+            }
+          }
+        }]
+      }
+    };
+    expect(UiDocumentSchema.safeParse(invalid).success).toBe(false);
+  });
 });
 
 describe("exportLuau", () => {
-  it("creates instances and preserves parent-child relationships", () => {
+  it("creates instances, preserves parent-child relationships and serializes typed values", () => {
     const parsed = UiDocumentSchema.parse(validDocument);
     const output = exportLuau(parsed);
     expect(output).toContain('Instance.new("ScreenGui")');
     expect(output).toContain('Instance.new("Frame")');
     expect(output).toContain("mainFrame.Parent = screen");
+    expect(output).toContain("mainFrame.Size = UDim2.new(0.5, 0, 0.25, 12)");
+    expect(output).toContain("mainFrame.BackgroundColor3 = Color3.new(0.2, 0.4, 0.8)");
     expect(output).toContain("return screen");
+  });
+
+  it("serializes EnumItem values as Enum expressions", () => {
+    const parsed = UiDocumentSchema.parse({
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          className: "ImageLabel",
+          properties: { ScaleType: { type: "EnumItem", enumType: "ScaleType", value: "Fit" } }
+        }]
+      }
+    });
+    expect(exportLuau(parsed)).toContain("mainFrame.ScaleType = Enum.ScaleType.Fit");
   });
 
   it("escapes strings before writing Luau literals", () => {
