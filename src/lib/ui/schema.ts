@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { components } from "@/lib/registry/components";
+import { matchesRobloxPropertyType, RobloxPropertyValueSchema, type RobloxPropertyValue } from "./roblox-values";
 
 export type UiNode = {
   id: string;
   className: string;
   name: string;
-  properties: Record<string, string | number | boolean>;
+  properties: Record<string, RobloxPropertyValue>;
   children: UiNode[];
 };
 
@@ -12,17 +14,15 @@ type UiNodeInput = {
   id: string;
   className: string;
   name: string;
-  properties?: UiNode["properties"];
+  properties?: Record<string, RobloxPropertyValue>;
   children?: UiNodeInput[];
 };
-
-const primitiveValue = z.union([z.string(), z.number(), z.boolean()]);
 
 export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy(() => z.object({
   id: z.string().min(1).max(100),
   className: z.string().min(1).max(80),
   name: z.string().min(1).max(100),
-  properties: z.record(z.string(), primitiveValue).default({}),
+  properties: z.record(z.string(), RobloxPropertyValueSchema).default({}),
   children: z.array(UiNodeSchema).max(250).default([])
 }).strict());
 
@@ -32,6 +32,8 @@ export const UiDocumentSchema = z.object({
   root: UiNodeSchema
 }).strict().superRefine((document, context) => {
   const seen = new Set<string>();
+  const componentByClass = new Map(components.map((component) => [component.className.toLowerCase(), component]));
+
   const visit = (node: UiNode, path: (string | number)[]) => {
     if (seen.has(node.id)) {
       context.addIssue({
@@ -41,8 +43,24 @@ export const UiDocumentSchema = z.object({
       });
     }
     seen.add(node.id);
+
+    const component = componentByClass.get(node.className.toLowerCase());
+    if (component) {
+      for (const [propertyName, value] of Object.entries(node.properties)) {
+        const definition = component.properties.find((property) => property.name === propertyName);
+        if (definition && !matchesRobloxPropertyType(definition.type, value)) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [...path, "properties", propertyName],
+            message: `A propriedade ${propertyName} da classe ${node.className} exige o tipo ${definition.type}.`
+          });
+        }
+      }
+    }
+
     node.children.forEach((child, index) => visit(child, [...path, "children", index]));
   };
+
   visit(document.root, ["root"]);
 });
 
