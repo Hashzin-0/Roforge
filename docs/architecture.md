@@ -22,6 +22,7 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 
 - Canvas representa o documento como árvore de instâncias.
 - Seleção compartilhada entre canvas, camadas e inspector.
+- Ferramentas vetoriais com presets geométricos, paths abertos/fechados, curvas Bézier e edição de vértices.
 - Adição, remoção, renomeação e alteração de propriedades operam sobre o mesmo documento.
 - Movimentação e redimensionamento por ponteiro.
 - Histórico local de desfazer/refazer.
@@ -110,3 +111,7 @@ O Inspector apresenta as propriedades conhecidas pelo registry da classe selecio
 
 ## Ferramentas vetoriais e preview de texto
 O editor mantém geometrias de formas no metadado `editorData.vectorShape` e as representa por instâncias `ImageLabel`. O pacote exportado rasteriza essas formas em PNG transparente e inclui um manifesto para associar cada arquivo à instância correspondente. O importador do Roblox Studio gera o asset ID; a exportação documenta onde aplicar o URI na propriedade `Image`.
+
+## Vetores e modificadores visuais
+
+As formas do editor são metadados vetoriais anexados a um `ImageLabel`; não criam uma classe poligonal inexistente no Roblox. O documento mantém vértices e alças Bézier, enquanto o pacote de exportação gera PNGs transparentes. Modificadores como UIGradient, UIStroke, UICorner e UIShadow são nós Roblox filhos de GuiObjects quando a semântica do elemento permite.

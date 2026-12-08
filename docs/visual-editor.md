@@ -104,11 +104,17 @@ A pré-visualização CSS de sombras, gradientes, grid e CanvasGroup é aproxima
 - Seleções de clipboard com nós em pais diferentes são reduzidas ao contexto do nó primário para evitar colar coordenadas de um contêiner em outro.
 
 
-## Ferramentas vetoriais e assets Roblox
+## Ferramentas vetoriais, edição de nós e estilos Roblox
 
-O cabeçalho `Design / ScreenGui` inclui ferramentas de seleção, retângulo, elipse, triângulo, trapézio, polígono e laço/forma livre. As formas são armazenadas como geometria normalizada em `editorData.vectorShape`, preservando pontos editáveis sem inventar propriedades no objeto Roblox.
+O cabeçalho `Design / ScreenGui` reúne seleção, edição de vértices, retângulo, elipse, triângulo, trapézio, paralelogramo, quadrado inclinado, pentágono, hexágono, octógono, estrela, seta, chevron, reta vetorial, desenho livre e caneta vetorial. O desenho livre mantém uma prévia em linha aberta durante o gesto, sem preencher ou fechar o traço antes de concluir.
 
-No preview, a forma é desenhada em SVG dentro de um nó `ImageLabel`. No pacote Roblox, cada forma é rasterizada em PNG com transparência; o ZIP inclui `roforge-ui.lua`, `roforge-ui.json`, `assets-manifest.json` e instruções de importação. O Roblox Studio gera o asset ID ao importar os PNGs. O manifesto associa cada arquivo à instância `ImageLabel` e à propriedade `Image` que deve receber o URI gerado.
+A caneta cria caminhos por cliques sucessivos. Clicar no primeiro vértice fecha a forma; arrastar ao posicionar um vértice cria alças Bézier; Enter finaliza um caminho aberto e Escape cancela. O modo de edição mostra vértices independentes, alças de curva e pontos intermediários para inserir novos vértices nas arestas. Clique com o botão direito em um vértice para removê-lo, respeitando o mínimo de pontos da forma.
+
+A geometria é mantida em `editorData.vectorShape`, incluindo pontos, alças, estado aberto/fechado, preenchimento e contorno. O preview usa SVG. Na exportação, caminhos são rasterizados em PNG transparente e associados a instâncias `ImageLabel`; o Roblox Studio gera o asset ID na importação.
+
+A barra também permite adicionar modificadores Roblox reais ao GuiObject selecionado: `UIGradient`, `UIStroke`, `UICorner` e `UIShadow`. O Inspetor edita os keypoints de `ColorSequence` e `NumberSequence` do gradiente, além das propriedades de contorno, cantos e sombra. Em formas vetoriais, o contorno é parte da geometria e é rasterizado junto ao PNG, pois um Frame/ImageLabel nativo continua retangular.
+
+O ZIP inclui `roforge-ui.lua`, `roforge-ui.json`, `assets-manifest.json`, PNGs transparentes e instruções de importação.
 
 ## TextScaled no preview
 

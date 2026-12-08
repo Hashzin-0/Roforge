@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { UiDocumentSchema } from "./schema";
-import { getComponentProperties } from "../registry/components";
+import { components, getComponentProperties } from "../registry/components";
 import {
   addChild,
   cloneNodeWithFreshIds,
@@ -63,6 +63,26 @@ describe("editor document operations", () => {
     expect(clone.children[0].id).toBe("copy-2");
     expect(clone.children[0].className).toBe("TextLabel");
     expect(clone.properties.Position).toEqual(source?.properties.Position);
+  });
+
+  it("initializes every registered GuiObject with centered Scale geometry", () => {
+    const guiClasses = components.filter((component) => {
+      const properties = getComponentProperties(component.className);
+      return ["Position", "Size", "AnchorPoint"].every((name) => properties.some((property) => property.name === name));
+    });
+    expect(guiClasses.length).toBeGreaterThan(0);
+    for (const component of guiClasses) {
+      const node = createNodeForClass(component.className, "default-" + component.className);
+      const position = node.properties.Position;
+      const size = node.properties.Size;
+      const anchor = node.properties.AnchorPoint;
+      expect(position).toMatchObject({ type: "UDim2", x: { scale: 0.5, offset: 0 }, y: { scale: 0.5, offset: 0 } });
+      expect(size).toMatchObject({ type: "UDim2", x: { scale: expect.any(Number), offset: 0 }, y: { scale: expect.any(Number), offset: 0 } });
+      if (!size || typeof size !== "object" || size.type !== "UDim2") throw new Error("Size não foi criada como UDim2 para " + component.className);
+      expect(size.x.scale).toBeGreaterThan(0);
+      expect(size.y.scale).toBeGreaterThan(0);
+      expect(anchor).toEqual({ type: "Vector2", x: 0.5, y: 0.5 });
+    }
   });
 
   it("adds a catalog class as a real child node", () => {
