@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+import { readFile, readdir } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repoRoot=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
+const skillsRoot=join(repoRoot,"skills");
+const packages=[
+ {name:"anime-panels",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/visual-language.md","references/roblox-implementation.md","references/panel-recipes.md","references/reference-library.md","examples/README.md","examples/rewards-panel.md","examples/stats-panel.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]},
+ {name:"3d-interactive-ui",required:["SKILL.md","manifest.json","CHANGELOG.md","SOURCES.md","checklist.md","references/container-selection.md","references/spatial-composition.md","references/interaction-and-input.md","references/viewportframe-workflows.md","references/animation-performance.md","references/security-and-networking.md","references/reference-library.md","examples/README.md","examples/holographic-terminal.md","examples/collection-viewer.md","examples/floating-marker.md","evals/README.md","evals/cases.json","scripts/validate.mjs","scripts/evaluate.mjs"]}
+];
+const errors=[];
+for(const pkg of packages){
+ const root=join(skillsRoot,pkg.name);
+ for(const p of pkg.required){try{await readFile(join(root,p),"utf8");}catch{errors.push(pkg.name+": missing "+p);}}
+ let manifest,cases,skill;
+ try{manifest=JSON.parse(await readFile(join(root,"manifest.json"),"utf8"));}catch{errors.push(pkg.name+": invalid manifest JSON");}
+ try{cases=JSON.parse(await readFile(join(root,"evals/cases.json"),"utf8"));}catch{errors.push(pkg.name+": invalid eval cases JSON");}
+ try{skill=await readFile(join(root,"SKILL.md"),"utf8");}catch{}
+ if(manifest){
+  for(const k of ["schemaVersion","name","displayName","version","description","entrypoint","license","compatibility","tags","references","evaluation","validation"])if(!(k in manifest))errors.push(pkg.name+": manifest missing "+k);
+  if(manifest.name!==pkg.name)errors.push(pkg.name+": manifest name mismatch");
+  for(const p of [manifest.entrypoint,...(manifest.references??[]),manifest.evaluation?.cases,manifest.evaluation?.runner,manifest.validation?.runner]){
+   if(!p)continue;try{await readFile(resolve(root,p));}catch{errors.push(pkg.name+": manifest path missing "+p);}
+  }
+ }
+ if(skill&&(!skill.startsWith("---\n")||!new RegExp("^name:\\s*"+pkg.name+"\\s*$","m").test(skill)))errors.push(pkg.name+": SKILL.md frontmatter mismatch");
+ if(cases&&(!Array.isArray(cases.positive)||!Array.isArray(cases.negative)||!cases.positive.length||!cases.negative.length))errors.push(pkg.name+": evals require positive and negative cases");
+ async function walk(dir){
+  for(const entry of await readdir(dir,{withFileTypes:true})){
+   const path=join(dir,entry.name);
+   if(entry.isDirectory())await walk(path);
+   else if(entry.name.endsWith(".md")){
+    const body=await readFile(path,"utf8");
+    for(const match of body.matchAll(/\]\(([^)]+)\)/g)){
+     const target=match[1].split("#")[0];
+     if(!target||/^[a-z]+:\/\//i.test(target)||target.startsWith("mailto:"))continue;
+     const resolved=resolve(dir,target);
+     if(!resolved.startsWith(skillsRoot)){errors.push(pkg.name+": link escapes skills catalog "+path+" -> "+target);continue;}
+     try{await readFile(resolved);}catch{errors.push(pkg.name+": broken link "+path+" -> "+target);}
+    }
+   }
+  }
+ }
+ await walk(root);
+}
+const externalRoot=join(skillsRoot,"external/rbxui-studio");
+try{
+ const manifest=JSON.parse(await readFile(join(externalRoot,"manifest.json"),"utf8"));
+ if(manifest.sourceType!=="external"||manifest.upstream?.author!=="MarkRuiz00"||manifest.upstream?.license!=="MIT")errors.push("RbxUiStudio external manifest attribution/source fields invalid");
+ for(const p of [manifest.entrypoint,...(manifest.references??[])])await readFile(join(externalRoot,p),"utf8");
+}catch{errors.push("RbxUiStudio external catalog entry invalid or incomplete");}
+if(errors.length){console.error(errors.map(x=>"- "+x).join("\n"));process.exitCode=1;}else console.log("Skill catalog validation passed (skill scripts were inspected as files, not executed).");

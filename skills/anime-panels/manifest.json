@@ -9,6 +9,6 @@
   "compatibility":["Roblox Studio","Luau","Roforge UI document schema 1.0 (partial preview support)"],
   "tags":["roblox","ui","anime","hud","geometric-panels","image-label"],
   "references":["references/visual-language.md","references/roblox-implementation.md","references/panel-recipes.md","references/reference-library.md","checklist.md","SOURCES.md","evals/README.md","evals/cases.json"],
-  "evaluation":{"cases":"evals/cases.json","runner":"scripts/evaluate.mjs"},
-  "validation":{"runner":"scripts/validate.mjs"}
+  "evaluation":{"cases":"evals/cases.json","runner":"../../scripts/skills/evaluate.mjs"},
+  "validation":{"runner":"../../scripts/skills/validate.mjs"}
 }
