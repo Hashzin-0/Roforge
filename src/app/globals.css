@@ -321,3 +321,18 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-motion-action button { font-size: 10px; color: #bfe0aa; border: 1px solid #465d3b; border-radius: 4px; padding: 4px 8px; }
 .roforge-motion-panel .roforge-image-import { justify-content: center; }
 @media (max-width: 720px) { .roforge-add-child { min-width: 57px; max-width: 68px; } .roforge-motion-panel { padding: 8px; } }
+
+/* Comandos de instalação documentados no catálogo */
+.catalog-install-section{max-width:1050px;margin:0 auto;padding:28px 0 4px}
+.catalog-install-section h2{font-size:22px;margin:8px 0 7px;color:#e0e8d7}
+.catalog-install-section>p{font-size:11px;line-height:1.7;color:#9aa892;margin:0 0 16px}
+.catalog-install-grid{display:grid;gap:10px}
+.catalog-install-card{min-width:0;padding:15px;border:1px solid #35422f;border-radius:6px;background:#171d14}
+.catalog-install-card-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.catalog-install-card-header strong{display:block;color:#dce9d1;font-size:12px;margin-bottom:5px}
+.catalog-install-card-header small{display:block;color:#a3b59a;font-size:10px}
+.catalog-install-copy{display:inline-flex;align-items:center;gap:6px;padding:9px 11px;border:1px solid #637e4e;border-radius:5px;background:#283923;color:#ddf1ca;font-size:11px;cursor:pointer}
+.catalog-install-copy:hover{background:#34492c}
+.catalog-install-copy:focus-visible{outline:2px solid #b2d78f;outline-offset:2px}
+.catalog-install-code{display:block;max-width:100%;overflow-x:auto;white-space:pre;margin:12px 0;color:#d0e6be;background:#0e130c;border:1px solid #35422d;border-radius:5px;padding:13px;font-size:11px;line-height:1.75}
+.catalog-install-source{display:inline-block;color:#b9d89b;font-size:10px;text-decoration:underline;text-underline-offset:3px}
