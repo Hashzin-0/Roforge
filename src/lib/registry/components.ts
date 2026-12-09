@@ -303,7 +303,7 @@ export const components: RobloxComponent[] = [
       { name: "Color", type: "Color3", description: "Cor da sombra." },
       { name: "Enabled", type: "boolean", description: "Ativa a sombra.", defaultValue: true },
       { name: "Inset", type: "boolean", description: "Renderiza a sombra dentro do pai.", defaultValue: false },
-      { name: "Mode", type: "Enum.ApplyShadowMode", description: "Define sombra de forma ou texto." },
+      { name: "Mode", type: "Enum.ApplyShadowMode", description: "Define sombra de forma ou texto.", defaultValue: "Shape" },
       { name: "Offset", type: "UDim2", description: "Deslocamento relativo ao pai." },
       { name: "ShowBehindParent", type: "boolean", description: "Controla a máscara da sombra atrás do pai.", defaultValue: true },
       { name: "Spread", type: "UDim2", description: "Expansão relativa da sombra." },
