@@ -90,18 +90,19 @@ export function Editor3DViewport({
 }) {
   const [orbit, setOrbit] = useState({ x: -14, y: -22 });
   const [zoom, setZoom] = useState(0.72);
-  const gesture = useRef<{ id: number; x: number; y: number; start: { x: number; y: number }; kind: "orbit" | "move" } | null>(null);
+  const [focus, setFocus] = useState(() => ({ ...config.position }));
+  const gesture = useRef<{ id: number; x: number; y: number; start: { x: number; y: number; z: number }; kind: "orbit" | "move" | "moveZ" } | null>(null);
   const dims = surfaceDimensions(config);
   const units = 55;
   const width = dims.studsWidth * units;
   const height = dims.studsHeight * units;
   const depth = config.size.z * units;
   const panelSize = { width: dims.width, height: dims.height };
-  const onDown = (event: ReactPointerEvent<HTMLDivElement>, kind: "orbit" | "move") => {
+  const onDown = (event: ReactPointerEvent<HTMLDivElement>, kind: "orbit" | "move" | "moveZ") => {
     if (event.button !== 0 && event.pointerType !== "touch") return;
     gesture.current = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
-      start: kind === "orbit" ? { ...orbit } : { x: config.position.x, y: config.position.y },
+      start: kind === "orbit" ? { ...orbit, z: 0 } : { ...config.position },
       kind
     };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -115,6 +116,9 @@ export function Editor3DViewport({
     const dy = event.clientY - current.y;
     if (current.kind === "orbit") {
       setOrbit({ x: Math.min(80, Math.max(-80, current.start.x - dy * 0.35)), y: current.start.y + dx * 0.35 });
+    } else if (current.kind === "moveZ") {
+      onMove({ ...config.position,
+        z: Math.round(Math.min(512, Math.max(-512, current.start.z + dy / (units * zoom))) * 4) / 4 });
     } else {
       onMove({
         ...config.position,
@@ -126,12 +130,20 @@ export function Editor3DViewport({
   const done = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (gesture.current?.id === event.pointerId) gesture.current = null;
   };
-  const partTransform = "translate3d(" + config.position.x * units + "px, " + -config.position.y * units +
-    "px, " + config.position.z * units + "px) rotateZ(" + config.rotation.z +
+  const partTransform = "translate3d(" + (config.position.x - focus.x) * units + "px, " + -(config.position.y - focus.y) * units +
+    "px, " + -(config.position.z - focus.z) * units + "px) rotateZ(" + config.rotation.z +
     "deg) rotateY(" + config.rotation.y + "deg) rotateX(" + config.rotation.x + "deg)";
   const surfaceTransform = faceTransform(config, units);
   const baseWidth = config.size.x * units;
   const baseHeight = config.size.y * units;
+  const faces = [
+    { id: "front", width: baseWidth, height: baseHeight, transform: "translateZ(" + depth / 2 + "px)" },
+    { id: "back", width: baseWidth, height: baseHeight, transform: "rotateY(180deg) translateZ(" + depth / 2 + "px)" },
+    { id: "right", width: depth, height: baseHeight, transform: "rotateY(90deg) translateZ(" + baseWidth / 2 + "px)" },
+    { id: "left", width: depth, height: baseHeight, transform: "rotateY(-90deg) translateZ(" + baseWidth / 2 + "px)" },
+    { id: "top", width: baseWidth, height: depth, transform: "rotateX(90deg) translateZ(" + baseHeight / 2 + "px)" },
+    { id: "bottom", width: baseWidth, height: depth, transform: "rotateX(-90deg) translateZ(" + baseHeight / 2 + "px)" }
+  ];
   return <div className="roforge-3d-scene" role="application" aria-label="Viewport espacial Editor3D: arraste o fundo para orbitar e use o gizmo para mover a Part"
     onPointerDown={(event) => { if (event.target === event.currentTarget) onDown(event, "orbit"); }}
     onPointerMove={onMovePointer} onPointerUp={done} onPointerCancel={done}
@@ -139,13 +151,14 @@ export function Editor3DViewport({
     <div className="roforge-3d-background" onPointerDown={(event) => onDown(event, "orbit")} />
     <div className="roforge-3d-axis" aria-hidden="true"><span>X</span><span>Y</span><span>Z</span></div>
     <div className="roforge-3d-scene-controls">
-      <button type="button" onClick={() => { setOrbit({ x: -14, y: -22 }); setZoom(0.72); }}>Centralizar câmera</button>
+      <button type="button" onClick={() => { setOrbit({ x: -14, y: -22 }); setZoom(0.72); setFocus({ ...config.position }); }}>Centralizar câmera</button>
       <span>Zoom: {Math.round(zoom * 100)}%</span>
     </div>
     <div className="roforge-3d-camera" style={{ transform: "rotateX(" + orbit.x + "deg) rotateY(" + orbit.y + "deg) scale(" + zoom + ")" }}>
       <div className="roforge-3d-object" style={{ transform: partTransform }}>
-        <div className="roforge-3d-part" style={{ width: baseWidth, height: baseHeight, marginLeft: -baseWidth / 2, marginTop: -baseHeight / 2,
-          opacity: 1 - config.transparency, transform: "translateZ(" + -depth / 2 + "px)" }} />
+        {faces.map((face) => <div key={face.id} className="roforge-3d-part" style={{ width: face.width, height: face.height,
+          marginLeft: -face.width / 2, marginTop: -face.height / 2,
+          opacity: 1 - config.transparency, transform: face.transform }} />)}
         <div className="roforge-3d-surface-plane" style={{ width, height, marginLeft: -width / 2, marginTop: -height / 2, transform: surfaceTransform }}>
           <div className="roforge-3d-surface-content" style={{ width: panelSize.width, height: panelSize.height, transform: "scale(" + width / panelSize.width + ", " + height / panelSize.height + ")" }}>
             {children}
@@ -160,6 +173,15 @@ export function Editor3DViewport({
             if (event.key === "ArrowUp") onMove({ ...config.position, y: config.position.y + delta });
             if (event.key === "ArrowDown") onMove({ ...config.position, y: config.position.y - delta });
           }}>✥</div>
+        <div className="roforge-3d-move-z" role="button" tabIndex={0} aria-label="Mover Part no eixo Z"
+          onPointerDown={(event) => onDown(event, "moveZ")}
+          onKeyDown={(event) => {
+            if (event.key === "PageUp" || event.key === "PageDown") {
+              event.preventDefault();
+              const delta = event.shiftKey ? 1 : 0.25;
+              onMove({ ...config.position, z: Math.min(512, Math.max(-512, config.position.z + (event.key === "PageUp" ? delta : -delta))) });
+            }
+          }}>Z</div>
       </div>
     </div>
     <div className="roforge-3d-status">Workspace / {config.partName} / SurfaceGui · {config.face} · {dims.width}×{dims.height}</div>

@@ -443,3 +443,5 @@ button:disabled { cursor: not-allowed; opacity: .35; }
   .roforge-3d-split .roforge-3d-preview-shell { min-height:260px; }
   .roforge-3d-editor { padding:9px; }
 }
+
+.roforge-3d-move-z { position:absolute; top:10px; left:35px; width:30px; height:30px; display:grid; place-items:center; border:2px solid #80a5e2; border-radius:50%; background:#27456ecc; color:#e8f1ff; font-size:13px; font-weight:bold; cursor:ns-resize; pointer-events:auto; touch-action:none; }
