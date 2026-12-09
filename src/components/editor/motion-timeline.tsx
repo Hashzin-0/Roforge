@@ -18,7 +18,7 @@ export function MotionTimeline({ action, onChange, onPreview, onResetPreview, pr
   const [selectedKeyframe, setSelectedKeyframe] = useState(0);
   const points = action.keyframes ?? [{ time: 0, value: sourceValue }, { time: 1, value: action.value }];
   const selected = points[Math.min(selectedKeyframe, points.length - 1)];
-  const transparency = ["BackgroundTransparency", "TextTransparency", "ImageTransparency", "StrokeTransparency"].includes(action.property);
+  const transparency = ["BackgroundTransparency", "TextTransparency", "ImageTransparency", "StrokeTransparency", "Opacity"].includes(action.property);
   const minimum = transparency || action.property === "Scale" || action.property === "StrokeThickness" ? 0 : -360;
   const maximum = transparency ? 1 : action.property === "Scale" ? 10 : action.property === "StrokeThickness" ? 32 : 360;
   const isKeyframes = !action.mode || action.mode === "keyframes";
