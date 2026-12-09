@@ -190,7 +190,7 @@ export function insertGameUiPreset(document: UiDocument, parentId: string, prese
   const remap = new Map<string, string>();
   const clone = (current: UiNode): UiNode => {
     let newId: string | undefined;
-    for (let attempt = 0; attempt < 20; attempt++) {
+    for (let attempt = 0; attempt < 1000; attempt++) {
       const candidate = createId();
       if (/^[a-zA-Z0-9_-]{1,100}$/.test(candidate) && !used.has(candidate)) { newId = candidate; break; }
     }

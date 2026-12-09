@@ -303,10 +303,10 @@ export const UiDocumentSchema = z.object({
   document.interactions?.forEach((action, index) => {
     const source = nodesById.get(action.nodeId);
     const target = nodesById.get(action.targetId);
-    if (!source || !componentByClass.get(source.className.toLowerCase())?.inherits.includes("GuiButton")) {
+    if (!source || !componentByClass.get(source.className.toLowerCase())?.inherits?.includes("GuiButton")) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["interactions", index, "nodeId"], message: "A interação deve partir de um GuiButton existente." });
     }
-    if (!target || !componentByClass.get(target.className.toLowerCase())?.inherits.includes(action.kind === "setText" ? "GuiText" : "GuiObject")) {
+    if (!target || !componentByClass.get(target.className.toLowerCase())?.inherits?.includes(action.kind === "setText" ? "GuiText" : "GuiObject")) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["interactions", index, "targetId"], message: "Destino da interação incompatível com a ação." });
     }
   });
