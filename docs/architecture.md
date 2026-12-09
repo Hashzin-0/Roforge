@@ -132,3 +132,10 @@ O schema do documento aceita metadados `editorData.uploadedImage` com nome, MIME
 - `/catalogo/api` e `/catalogo/api/[slug]`: endpoints próprios documentados em `docs/openapi.yaml` e referências externas.
 
 O módulo `src/lib/catalog.ts` agrega os manifestos das Skills e as referências externas, preservando a proveniência por recurso. A origem possui três valores: `own` (própria), `external` (externa) e `partner` (parceiro). A coleção Luks está classificada como parceira; RbxUiStudio e LihFolk permanecem referências externas. A entrada Roblox Open Cloud é documentação externa, não uma integração ativa do Roforge.
+
+
+## Instalador e conversor de capacidades — Kardec
+
+O domínio `capabilities` fica separado de UI, registry e utilitários de servidor. `src/lib/capabilities/platforms.ts` contém os adaptadores documentados, detecção baseada em evidências e resolução de destino; `converter.ts` concentra validação de pacote, triagem estática, transformação de frontmatter e plano não destrutivo. As rotas versionadas em `src/app/api/v1/capabilities` validam entradas com Zod e aplicam limites usando o rate limiter existente.
+
+A API prepara arquivos e planos; não possui acesso ao filesystem local da IDE. A instalação efetiva cabe à LLM/IDE local, após aprovação explícita, backup e verificação de conflitos. Skills têm adaptadores para Codex, Claude Code, VS Code/Copilot, Gemini CLI e OpenCode; agentes são limitados a Claude Code e VS Code/Copilot, com entrada Markdown autocontida. Plugins e MCPs ainda não têm adaptador de instalação genérico. A auditoria estática é heurística e não equivale a certificação de segurança.

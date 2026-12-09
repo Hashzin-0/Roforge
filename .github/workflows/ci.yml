@@ -20,6 +20,8 @@ jobs:
       - run: npm install
       - run: npm run validate:skills
       - run: npm run evaluate:skills
+      - run: npm run validate:kardec
+      - run: npm run evaluate:kardec
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test

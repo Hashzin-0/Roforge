@@ -1,0 +1,109 @@
+openapi: 3.1.0
+info:
+  title: Roforge Capability Installer API
+  version: 1.0.0
+  description: Platform detection, read-only audit, Skill/agent conversion and non-destructive local install planning.
+servers:
+  - url: /api/v1/capabilities
+paths:
+  /platforms:
+    get:
+      summary: List verified platform adapters
+      responses:
+        "200": { description: Supported platforms, artifacts, native paths and official documentation URLs }
+  /detect:
+    post:
+      summary: Detect platform from explicit environment evidence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [evidence]
+              properties:
+                evidence:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        "200": { description: Detected platform, confidence and candidate list }
+        "400": { description: Invalid input }
+  /audit:
+    post:
+      summary: Perform read-only static triage on package files
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Package" }
+      responses:
+        "200": { description: Static findings and limitations }
+        "400": { description: Invalid package }
+  /convert:
+    post:
+      summary: Convert Skill or supported custom agent metadata for a native host
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Package"
+                - type: object
+                  required: [name, description, artifactType, targetPlatform, scope]
+                  properties:
+                    name: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", maxLength: 64 }
+                    description: { type: string, minLength: 1, maxLength: 1024 }
+                    artifactType: { type: string, enum: [skill, agent, plugin] }
+                    targetPlatform: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
+                    scope: { type: string, enum: [project, user] }
+                    approveReviewFindings: { type: boolean, default: false }
+                    approveMetadataLoss: { type: boolean, default: false }
+      responses:
+        "200": { description: Converted files, audit and native destination }
+        "400": { description: Invalid input or unsupported adapter }
+        "409": { description: Explicit approval required for suspicious findings or metadata loss }
+        "422": { description: Package blocked by critical static indicators }
+  /install-plan:
+    post:
+      summary: Re-audit exact files and prepare a non-destructive local install plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Package"
+                - type: object
+                  required: [name, artifactType, targetPlatform, scope]
+                  properties:
+                    name: { type: string }
+                    artifactType: { type: string, enum: [skill, agent, plugin] }
+                    targetPlatform: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
+                    scope: { type: string, enum: [project, user] }
+                    approveReviewFindings: { type: boolean, default: false }
+      responses:
+        "200": { description: Plan requiring local agent approval; no filesystem writes are performed by the API }
+        "400": { description: Invalid input or unsupported adapter }
+        "409": { description: Explicit approval required for suspicious findings }
+        "422": { description: Package blocked by critical static indicators }
+components:
+  schemas:
+    Package:
+      type: object
+      required: [files]
+      properties:
+        files:
+          type: array
+          minItems: 1
+          maxItems: 80
+          items:
+            type: object
+            additionalProperties: false
+            required: [path, content]
+            properties:
+              path: { type: string, minLength: 1, maxLength: 300 }
+              content: { type: string, maxLength: 250000 }

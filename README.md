@@ -24,6 +24,7 @@ As entradas identificam a origem como **próprias**, **externas** ou **parceiros
 ## Biblioteca de Skills
 
 ### Skills próprias
+- [Kardec — Skill & Agent Installer](skills/kardec-installer/SKILL.md): detecta IDEs, audita pacotes, converte metadados nativos e prepara planos de instalação reversíveis.
 - [UI Motion Engine](skills/ui-motion-engine/SKILL.md): motion design, TweenService, easing, spring motion, microinterações, sequências, cancelamento, acessibilidade e desempenho.
 - [Responsive UI Engineer](skills/responsive-ui-engineer/SKILL.md): interfaces adaptativas, StyleQuery, breakpoints, layouts, safe areas, texto, input e testes por dispositivo.
 - [Game Inventory Architect](skills/game-inventory-architect/SKILL.md): domínio de inventário, itens, coleções, criaturas, ovos, equipamentos, persistência, transações e segurança.
@@ -62,6 +63,8 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 - npm run test
 - npm run validate:skills
 - npm run evaluate:skills
+- npm run validate:kardec
+- npm run evaluate:kardec
 - npm run build
 
 ## API
@@ -70,8 +73,13 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 - GET /api/v1/components/:className
 - POST /api/v1/ui/validate
 - POST /api/v1/ui/export/luau
+- GET /api/v1/capabilities/platforms
+- POST /api/v1/capabilities/detect
+- POST /api/v1/capabilities/audit
+- POST /api/v1/capabilities/convert
+- POST /api/v1/capabilities/install-plan
 
-A especificação OpenAPI é mantida em docs/openapi.yaml.
+A especificação OpenAPI principal é mantida em docs/openapi.yaml; os novos endpoints estão em docs/capabilities-openapi.yaml. Consulte docs/capability-installer.md.
 
 ## Segurança e limites
 

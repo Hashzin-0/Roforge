@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "validate:skills": "node scripts/skills/validate.mjs",
-    "evaluate:skills": "node scripts/skills/evaluate.mjs"
+    "evaluate:skills": "node scripts/skills/evaluate.mjs",
+    "validate:kardec": "node skills/kardec-installer/scripts/validate.mjs",
+    "evaluate:kardec": "node skills/kardec-installer/scripts/evaluate.mjs"
   },
   "dependencies": {
     "next": "15.5.29",

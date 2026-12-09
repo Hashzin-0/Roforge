@@ -6,6 +6,7 @@ Skills são pacotes versionados para tarefas especializadas no Roblox Studio. Ca
 
 | Skill | Responsabilidade | Pacote |
 |---|---|---|
+| Kardec — Skill & Agent Installer | Detecção de IDE, auditoria estática, conversão de metadados nativos e planejamento de instalação | [Pacote](kardec-installer/) · [SKILL.md](kardec-installer/SKILL.md) |
 | UI Motion Engine | Motion design e engenharia de animação: tweens, easing, spring, microinterações, sequências, cancelamento, acessibilidade e performance | [Pacote](ui-motion-engine/) · [SKILL.md](ui-motion-engine/SKILL.md) |
 | Responsive UI Engineer | Layout adaptativo, StyleQuery, breakpoints, safe areas, inputs, texto e validação multiplataforma | [Pacote](responsive-ui-engineer/) · [SKILL.md](responsive-ui-engineer/SKILL.md) |
 | Game Inventory Architect | Domínio de inventário, ownership, itens, coleções, criaturas, ovos, equipamentos, persistência, transações e segurança | [Pacote](game-inventory-architect/) · [SKILL.md](game-inventory-architect/SKILL.md) |
@@ -60,3 +61,7 @@ Crédito: **Luks (@lksaura)** — [perfil no Discord](https://discord.com/users/
 - CHANGELOG.md
 
 Evals automatizadas verificam apenas regras determinísticas e não substituem avaliação humana nem testes no Roblox Studio.
+
+## Kardec — instalador e conversor
+
+Kardec é a Skill oficial do projeto para localizar, auditar, converter e instalar capacidades de IA. A API oferece adaptadores verificados para Skills em Codex, Claude Code, VS Code/GitHub Copilot, Gemini CLI e OpenCode; agentes em Claude Code e VS Code. Plugins e MCPs permanecem sem instalação automática genérica nesta versão. Consulte [o pacote Kardec](kardec-installer/) e [a documentação da API](../docs/capability-installer.md).
