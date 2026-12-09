@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 function measureLines(context: CanvasRenderingContext2D, text: string, width: number, wrapped: boolean): { count: number; maxWidth: number } {
   if (!wrapped) return { count: 1, maxWidth: context.measureText(text).width };
@@ -24,12 +24,13 @@ function measureLines(context: CanvasRenderingContext2D, text: string, width: nu
   return { count: Math.max(1, count), maxWidth };
 }
 
-export function ScaledText({ text, minTextSize = 1, maxTextSize = 100, wrapped = false, weight = 400 }: {
+export function ScaledText({ text, minTextSize = 1, maxTextSize = 100, wrapped = false, weight = 400, children }: {
   text: string;
   minTextSize?: number;
   maxTextSize?: number;
   wrapped?: boolean;
   weight?: number;
+  children?: ReactNode;
 }) {
   const elementRef = useRef<HTMLSpanElement | null>(null);
   const [fontSize, setFontSize] = useState(Math.max(1, maxTextSize));
@@ -64,5 +65,5 @@ export function ScaledText({ text, minTextSize = 1, maxTextSize = 100, wrapped =
   return <span ref={elementRef} style={{
     display: "block", width: "100%", height: "100%", fontSize, lineHeight: 1.2,
     whiteSpace: wrapped ? "normal" : "nowrap", overflow: "hidden", overflowWrap: wrapped ? "anywhere" : "normal"
-  }}>{text}</span>;
+  }}>{children ?? text}</span>;
 }

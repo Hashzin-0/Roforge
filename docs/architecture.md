@@ -41,6 +41,18 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 
 **Referências primárias:** [UICorner](https://create.roblox.com/docs/reference/engine/classes/UICorner), [UIStroke](https://create.roblox.com/docs/reference/engine/classes/UIStroke), [Appearance Modifiers](https://create.roblox.com/docs/ui/appearance-modifiers).
 
+## Fidelidade nativa e limites de renderização
+
+O Roforge mantém dois caminhos complementares para o mesmo documento de instâncias:
+
+- **Roblox Studio:** exportação RBXMX de instâncias Roblox reais, com seus tipos e enums. Em modo estático, o pacote inclui `StudioPlugin/RoforgeParityAudit.plugin` (plugin local opcional) e `ReplicatedStorage/RoforgeUI/Modules/StudioParityConfig`, permitindo conferir *no Roblox Studio* a hierarquia, parentalidade e os valores das propriedades importadas sem execução automática de código do usuário. O auditor é somente leitura e não envia informações pela rede. Ele **não mede pixels** nem substitui um teste visual.
+- **Prévia web:** simulação no navegador de propriedades suportadas, como dimensões e restrições, UIStroke/UICorner, spritesheets, ImageColor3, SliceCenter/SliceScale, TextWrapped, MaxVisibleGraphemes, um subconjunto de RichText, tipos e distribuição de UIGradient, CanvasSize/CanvasPosition e eixos de ScrollingFrame, StartCorner/CellSize/CellPadding de UIGridLayout, flex de UIListLayout, navegação simples de UIPageLayout.
+- **Limite técnico documentado:** o renderizador de GUI do Roblox Studio não está disponível como biblioteca de browser. CSS/SVG, fontes, processamento de imagens e layout não são o mesmo motor. Uma promessa de *paridade pixel a pixel completa* sem comparação com o Roblox Studio é tecnicamente insustentável. UIGradient nos textos/imagens, font rasterization, clipping complexo, layouts avançados, ViewportFrame e VideoFrame exigem testes visuais no motor nativo.
+
+**Para auditar:** importe `RoforgePackage.rbxmx` no Studio, distribua `ReplicatedStorage` e o painel `StarterGui` nos serviços indicados, instale o Script `StudioPlugin/RoforgeParityAudit.plugin` como Local Plugin e clique em `Audit Native UI`. Revise o Output; divergências são detalhadas por node ID e propriedade. Essa rotina valida contratos nativos; para fidelidade de pixels, compare capturas do Studio e da prévia web sob mesma resolução, tema, fonte e assets.
+
+Fontes: [API GuiObject](https://create.roblox.com/docs/reference/engine/classes/GuiObject), [UI appearance modifiers](https://create.roblox.com/docs/ui/appearance-modifiers), [UI grid-table layouts](https://create.roblox.com/docs/ui/grid-table-layouts), [ScrollingFrame](https://create.roblox.com/docs/reference/engine/classes/ScrollingFrame).
+
 ## Limitações atuais
 
 - Catálogo parcial de classes e propriedades.

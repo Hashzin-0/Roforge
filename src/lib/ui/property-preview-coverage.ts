@@ -17,16 +17,17 @@ const imageAppearance = new Set(["Image", "ImageTransparency", "ScaleType", "Res
 const classAppearance = new Map<string, Set<string>>([
   ["UICorner", new Set(["CornerRadius", "TopLeftRadius", "TopRightRadius", "BottomRightRadius", "BottomLeftRadius"])],
   ["UIStroke", new Set(["ApplyStrokeMode", "BorderOffset", "BorderStrokePosition", "Color", "Enabled", "LineJoinMode", "StrokeSizingMode", "Thickness", "Transparency", "ZIndex"])],
-  ["UIGradient", new Set(["Color", "Enabled", "Rotation", "Transparency"])],
+  ["UIGradient", new Set(["Color", "Enabled", "Offset", "Rotation", "Scale", "TileMode", "Transparency", "Type"])],
   ["UIShadow", new Set(["Color", "BlurRadius", "Offset", "Spread", "Inset", "Enabled", "Transparency"])],
   ["UIScale", new Set(["Scale"])],
   ["UIPadding", new Set(["PaddingTop", "PaddingRight", "PaddingBottom", "PaddingLeft"])],
   ["UISizeConstraint", new Set(["MinSize", "MaxSize"])],
   ["UIAspectRatioConstraint", new Set(["AspectRatio"])],
   ["UITextSizeConstraint", new Set(["MinTextSize", "MaxTextSize"])],
-  ["UIListLayout", new Set(["FillDirection", "HorizontalAlignment", "VerticalAlignment", "Padding", "SortOrder", "Wraps"])],
-  ["UIGridLayout", new Set(["CellPadding", "CellSize", "FillDirection", "FillDirectionMaxCells", "SortOrder", "HorizontalAlignment", "VerticalAlignment"])],
-  ["UIPageLayout", new Set(["FillDirection", "SortOrder", "HorizontalAlignment", "VerticalAlignment"])],
+  ["UIListLayout", new Set(["FillDirection", "HorizontalAlignment", "VerticalAlignment", "HorizontalFlex", "VerticalFlex", "ItemLineAlignment", "Padding", "SortOrder", "Wraps"])],
+  ["UIGridLayout", new Set(["CellPadding", "CellSize", "FillDirection", "FillDirectionMaxCells", "StartCorner", "SortOrder", "HorizontalAlignment", "VerticalAlignment"])],
+  ["UIPageLayout", new Set(["FillDirection", "Circular", "SortOrder", "HorizontalAlignment", "VerticalAlignment"])],
+  ["UIFlexItem", new Set(["FlexMode", "GrowRatio", "ShrinkRatio", "ItemLineAlignment"])],
   ["UITableLayout", new Set(["FillDirection", "SortOrder"])]
 ]);
 const textClasses = new Set(["TextLabel", "TextButton", "TextBox"]);
@@ -39,5 +40,6 @@ export function browserPreviewSupports(className: string, propertyName: string):
   if (textClasses.has(className) && textAppearance.has(propertyName)) return true;
   if (imageClasses.has(className) && imageAppearance.has(propertyName)) return true;
   if (className === "CanvasGroup" && ["GroupColor3", "GroupTransparency"].includes(propertyName)) return true;
+  if (className === "ScrollingFrame" && ["CanvasSize", "AutomaticCanvasSize", "CanvasPosition", "ScrollingDirection", "ScrollingEnabled", "ScrollBarImageColor3", "ScrollBarImageTransparency", "ScrollBarThickness"].includes(propertyName)) return true;
   return false;
 }

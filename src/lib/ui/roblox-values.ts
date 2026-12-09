@@ -9,6 +9,12 @@ const UDimComponentsSchema = z.object({
   offset: finiteNumber
 }).strict();
 
+const RectSchema = z.object({
+  type: z.literal("Rect"),
+  min: z.object({ x: finiteNumber, y: finiteNumber }).strict(),
+  max: z.object({ x: finiteNumber, y: finiteNumber }).strict()
+}).strict();
+
 const Color3Schema = z.object({
   type: z.literal("Color3"),
   r: normalizedComponent,
@@ -83,7 +89,8 @@ const TypedRobloxValueSchema = z.discriminatedUnion("type", [
     value: z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/)
   }).strict(),
   NumberSequenceSchema,
-  ColorSequenceSchema
+  ColorSequenceSchema,
+  RectSchema
 ]);
 
 export const RobloxPropertyValueSchema = z.union([
@@ -109,6 +116,7 @@ export function matchesRobloxPropertyType(
     case "UDim":
     case "UDim2":
     case "Vector2":
+    case "Rect":
     case "Color3":
     case "NumberSequence":
     case "ColorSequence":

@@ -12,7 +12,7 @@ function escapeLuau(value: string): string {
   return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n").replace(/\r/g, "\\r");
 }
 
-function serializeValue(value: RobloxPropertyValue): string {
+export function serializeValue(value: RobloxPropertyValue): string {
   if (typeof value === "string") return `"${escapeLuau(value)}"`;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
 
@@ -23,6 +23,8 @@ function serializeValue(value: RobloxPropertyValue): string {
       return `UDim2.new(${value.x.scale}, ${value.x.offset}, ${value.y.scale}, ${value.y.offset})`;
     case "Vector2":
       return `Vector2.new(${value.x}, ${value.y})`;
+    case "Rect":
+      return `Rect.new(${value.min.x}, ${value.min.y}, ${value.max.x}, ${value.max.y})`;
     case "Color3":
       return `Color3.new(${value.r}, ${value.g}, ${value.b})`;
     case "EnumItem":

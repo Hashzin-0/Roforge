@@ -5,6 +5,12 @@
 const enumTokens: Readonly<Record<string, Readonly<Record<string, number>>>> = {
   "NormalId": { "Right": 0, "Top": 1, "Back": 2, "Left": 3, "Bottom": 4, "Front": 5 },
   "SurfaceGuiSizingMode": { "FixedSize": 0, "PixelsPerStud": 1 },
+  "ScrollingDirection": { "X": 1, "Y": 2, "XY": 4 },
+  "VerticalScrollBarPosition": { "Right": 0, "Left": 1 },
+  "ElasticBehavior": { "WhenScrollable": 0, "Always": 1, "Never": 2 },
+  "ScrollBarInset": { "None": 0, "ScrollBar": 1, "Always": 2 },
+  "GradientType": { "Linear": 0, "Radial": 1, "Conical": 2, "Elliptical": 3 },
+  "GradientTileMode": { "Clamp": 0, "Repeat": 1, "Mirror": 2 },
   "ApplyShadowMode": {
     "Shape": 0,
     "Text": 1

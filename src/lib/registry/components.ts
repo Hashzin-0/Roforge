@@ -156,7 +156,19 @@ export const components: RobloxComponent[] = [
     properties: [
       { name: "CanvasSize", type: "UDim2", description: "Área total rolável." },
       { name: "AutomaticCanvasSize", type: "Enum.AutomaticSize", description: "Dimensionamento automático do canvas." },
-      { name: "ScrollBarThickness", type: "number", description: "Espessura da barra de rolagem." }
+      { name: "CanvasPosition", type: "Vector2", description: "Deslocamento atual de rolagem no canvas." },
+      { name: "ElasticBehavior", type: "Enum.ElasticBehavior", description: "Configura overscroll elástico em touch.", defaultValue: "WhenScrollable" },
+      { name: "HorizontalScrollBarInset", type: "Enum.ScrollBarInset", description: "Reserva espaço interno para barra horizontal.", defaultValue: "None" },
+      { name: "VerticalScrollBarInset", type: "Enum.ScrollBarInset", description: "Reserva espaço interno para barra vertical.", defaultValue: "None" },
+      { name: "VerticalScrollBarPosition", type: "Enum.VerticalScrollBarPosition", description: "Posição da barra vertical.", defaultValue: "Right" },
+      { name: "ScrollingDirection", type: "Enum.ScrollingDirection", description: "Eixos nos quais a rolagem é permitida.", defaultValue: "XY" },
+      { name: "ScrollingEnabled", type: "boolean", description: "Ativa a rolagem e suas barras.", defaultValue: true },
+      { name: "ScrollBarThickness", type: "number", description: "Espessura da barra de rolagem." },
+      { name: "ScrollBarImageColor3", type: "Color3", description: "Cor nativa dos segmentos da barra de rolagem." },
+      { name: "ScrollBarImageTransparency", type: "number", description: "Transparência nativa dos segmentos da barra de rolagem." },
+      { name: "TopImage", type: "string", description: "ID do asset de extremidade inicial da barra." },
+      { name: "MidImage", type: "string", description: "ID do asset central da barra." },
+      { name: "BottomImage", type: "string", description: "ID do asset de extremidade final da barra." }
     ],
     events: [],
     sourceUrl: uiBase + "ScrollingFrame"
@@ -323,7 +335,10 @@ export const components: RobloxComponent[] = [
       { name: "Enabled", type: "boolean", description: "Ativa o gradiente.", defaultValue: true },
       { name: "Offset", type: "Vector2", description: "Deslocamento do gradiente." },
       { name: "Rotation", type: "number", description: "Rotação em graus." },
-      { name: "Transparency", type: "NumberSequence", description: "Sequência de transparência." }
+      { name: "Scale", type: "number", description: "Escala do campo do gradiente.", defaultValue: 1 },
+      { name: "TileMode", type: "Enum.GradientTileMode", description: "Extensão dos gradientes: Clamp, Repeat ou Mirror.", defaultValue: "Clamp" },
+      { name: "Transparency", type: "NumberSequence", description: "Sequência de transparência." },
+      { name: "Type", type: "Enum.GradientType", description: "Geometria do gradiente: Linear, Radial, Conical ou Elliptical.", defaultValue: "Linear" }
     ],
     events: [],
     sourceUrl: uiBase + "UIGradient"
@@ -460,6 +475,8 @@ const inheritedPropertyGroups: Record<string, RobloxComponent["properties"]> = {
     { name: "ImageColor3", type: "Color3", description: "Colorização aplicada à imagem." },
     { name: "ImageRectOffset", type: "Vector2", description: "Deslocamento da região exibida de uma spritesheet." },
     { name: "ImageRectSize", type: "Vector2", description: "Dimensão da região exibida de uma spritesheet." },
+    { name: "SliceCenter", type: "Rect", description: "Retângulo de corte que preserva os cantos da imagem em nove fatias." },
+    { name: "SliceScale", type: "number", description: "Escala das bordas preservadas pelo modo Slice.", defaultValue: 1 },
     { name: "ImageTransparency", type: "number", description: "Transparência da imagem." },
     { name: "ResampleMode", type: "Enum.ResamplerMode", description: "Modo de reamostragem da imagem." },
     { name: "ScaleType", type: "Enum.ScaleType", description: "Modo de ajuste da imagem ao retângulo." },

@@ -29,9 +29,13 @@ describe("Roblox property and enum contracts", () => {
     expect(browserPreviewSupports("UICorner", "BottomRightRadius")).toBe(true);
     expect(browserPreviewSupports("Frame", "BorderMode")).toBe(true);
     expect(browserPreviewSupports("ImageLabel", "ResampleMode")).toBe(true);
-    expect(browserPreviewSupports("UIGradient", "Offset")).toBe(false);
-    expect(browserPreviewSupports("UIGridLayout", "StartCorner")).toBe(false);
-    expect(browserPreviewSupports("ScrollingFrame", "AutomaticCanvasSize")).toBe(false);
+    expect(browserPreviewSupports("UIGradient", "Offset")).toBe(true);
+    expect(browserPreviewSupports("UIGradient", "Type")).toBe(true);
+    expect(browserPreviewSupports("UIGridLayout", "StartCorner")).toBe(true);
+    expect(browserPreviewSupports("UIListLayout", "HorizontalFlex")).toBe(true);
+    expect(browserPreviewSupports("UIFlexItem", "GrowRatio")).toBe(true);
+    expect(browserPreviewSupports("ScrollingFrame", "AutomaticCanvasSize")).toBe(true);
+    expect(browserPreviewSupports("ScrollingFrame", "ScrollingDirection")).toBe(true);
     expect(browserPreviewSupports("Frame", "Interactable")).toBe(false);
   });
 

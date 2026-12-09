@@ -10,6 +10,7 @@ import type { RobloxPropertyValue } from "./roblox-values";
 import { exportLuau } from "./luau-export";
 import { robloxEnumToken } from "./roblox-enums";
 import { studioProperties } from "./roblox-appearance";
+import { studioParityConfig, studioParityPluginSource } from "./studio-parity-source";
 import { components } from "@/lib/registry/components";
 import { UiDocumentSchema } from "./schema";
 
@@ -50,6 +51,8 @@ function propertyXml(name: string, value: RobloxPropertyValue): string {
         "</XO><YS>" + value.y.scale + "</YS><YO>" + Math.round(value.y.offset) + "</YO>");
     case "Vector2":
       return xmlValue("Vector2", name, "<X>" + value.x + "</X><Y>" + value.y + "</Y>");
+    case "Rect":
+      return xmlValue("Rect2D", name, "<min><X>" + value.min.x + "</X><Y>" + value.min.y + "</Y></min><max><X>" + value.max.x + "</X><Y>" + value.max.y + "</Y></max>");
     case "Color3":
       return xmlValue("Color3", name, "<R>" + value.r + "</R><G>" + value.g + "</G><B>" + value.b + "</B>");
     case "NumberSequence":
@@ -419,7 +422,8 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     moduleScript("EnumProperties", propertyController),
     ...(spatial && mode === "static" ? [moduleScript("SurfaceController", surfaceControllerSource)] : []),
     moduleScript("EnumConfig", enumPatches(document.root, Boolean(spatial))),
-    moduleScript("RuntimeSupport", runtimeSupport)
+    moduleScript("RuntimeSupport", runtimeSupport),
+    ...(mode === "static" ? [moduleScript("StudioParityConfig", studioParityConfig(document.root))] : [])
   ];
   if (mode === "scripted") modules.push(moduleScript("PanelFactory", builderSource));
   const client = clientSource(mode, document.root.name, spatial);
@@ -441,6 +445,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     responsiveRules: document.responsive?.length ?? 0,
     motionActions: document.motion?.length ?? 0,
     uiInteractions: document.interactions?.length ?? 0,
+    nativeParityAudit: mode === "static" ? "O pacote StudioPlugin/RoforgeParityAudit.plugin audita os valores nativos no Roblox Studio. Instale-o como Local Plugin, abra a aba Roforge Studio Parity e clique Audit Native UI. Não mede equivalência de pixels." : undefined,
     warnings, nodes: all.map((node) => ({ id: node.id, name: node.name, className: node.className,
       ...(node.editorData?.vectorShape ? { vectorShape: node.editorData.vectorShape } : {}),
       ...(node.editorData?.uploadedImage ? { imageFileName: node.editorData.uploadedImage.fileName } : {}) }))
@@ -448,7 +453,10 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
   const packageRoot = folder("RoforgePackage", [
     ...(workspacePart ? [folder("Workspace", [workspacePart])] : []),
     ...(starterGui ? [folder("StarterGui", [starterGui])] : []),
-    ...(studioPlugin ? [folder("StudioPlugin", [{ className: "Script", name: "RoforgeStudioSync.plugin", source: studioPlugin }])] : []),
+    ...(mode === "static" ? [folder("StudioPlugin", [
+      { className: "Script", name: "RoforgeParityAudit.plugin", source: studioParityPluginSource },
+      ...(studioPlugin ? [{ className: "Script", name: "RoforgeStudioSync.plugin", source: studioPlugin }] : [])
+    ])] : []),
     ...(server ? [folder("ServerScriptService", [{ className: "Script", name: "RoforgeSurface.server", source: server }])] : []),
     folder("ReplicatedStorage", [
       folder("RoforgeUI", [folder("Panels", panels), folder("Modules", modules)])
@@ -463,6 +471,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     ...(mode === "static" ? [{ path: (spatial ? "StarterGui/" : "ReplicatedStorage/RoforgeUI/Panels/") + safePathSegment(document.root.name) + ".rbxmx", className: "ScreenGui" as const, destination: spatial ? "StarterGui" : "ReplicatedStorage", content: standalonePanel }] : []),
     ...(workspacePart ? [{ path: "Workspace/" + safePathSegment(spatial!.partName) + ".rbxmx", className: "Part" as const, destination: "Workspace", content: xmlHeader + itemXml(workspacePart, { next: 1 }) + "</roblox>" }] : []),
     ...(studioPlugin ? [{ path: "StudioPlugin/RoforgeStudioSync.plugin", className: "Script" as const, destination: "Local Plugin (install manually)", source: studioPlugin }] : []),
+    ...(mode === "static" ? [{ path: "StudioPlugin/RoforgeParityAudit.plugin", className: "Script" as const, destination: "Local Plugin (install manually)", source: studioParityPluginSource }] : []),
     ...(server ? [{ path: "ServerScriptService/RoforgeSurface.server", className: "Script" as const, destination: "ServerScriptService", source: server }] : []),
     ...modules.map((module) => ({ path: "ReplicatedStorage/RoforgeUI/Modules/" + module.name, className: "ModuleScript" as const, destination: "ReplicatedStorage", source: module.source })),
     { path: "StarterPlayerScripts/RoforgeUI.client", className: "LocalScript", destination: "StarterPlayer/StarterPlayerScripts", source: client },
