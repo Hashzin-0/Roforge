@@ -160,3 +160,10 @@ O catálogo também contempla flex layouts recentes: `UIListLayout.HorizontalFle
 - Typography Studio: Font, TextSize, LineHeight, TextScaled, TextWrapped, RichText e alinhamento por enums Roblox; a pré-visualização web usa fontes substitutas e não garante equivalência exata com a renderização no Studio.
 - Texture Studio: para imagens, controle nativo ScaleType=Tile, TileSize, colorização e transparência; para contêineres, adicione um ImageLabel de sobreposição (o campo Image usa asset Roblox). A visualização de rbxassetid:// depende do Studio e pode aparecer como placeholder no navegador.
 - Persistência: tokens e definições de componentes vivem no mesmo UiDocument (schemaVersion=1.0, propriedades opcionais tokens e componentDefinitions); as instâncias mantêm editorData.componentRef e editorData.tokenBindings, validados por Zod. A hierarquia exportada continua formada exclusivamente por instâncias Roblox e mantém compatibilidade com os modos RBXMX estático e scriptado. Biblioteca e tokens são metadados do editor, não serviços adicionais do Roblox.
+
+
+### Portabilidade e composição aninhada
+
+A biblioteca de componentes e tokens pode ser exportada e importada em formato `RoforgeComponentLibrary.json`. A importação valida o conteúdo por schema Zod, remapeia IDs conflitantes de tokens/componentes e não executa nenhum script recebido. Os componentes importados ficam disponíveis para instanciar em outros documentos.
+
+As guias inteligentes e a moldura de seleção múltipla respeitam a origem acumulada de contêineres aninhados; operações de alinhamento continuam restritas a elementos irmãos.

@@ -179,6 +179,7 @@ export const UiDocumentSchema = z.object({
       let count = 0;
       const traverse = (node: UiNode) => {
         count++;
+        uploadedImageCharacters += node.editorData?.uploadedImage?.dataUrl.length ?? 0;
         if (!componentByClass.has(node.className.toLowerCase())) context.addIssue({
           code: z.ZodIssueCode.custom, path: ["componentDefinitions", index, "variants", variantIndex, "root"], message: "Classe não permitida no componente."
         });
@@ -207,6 +208,10 @@ export const UiDocumentSchema = z.object({
     node.children.forEach((child, index) => checkBindings(child, [...path, "children", index]));
   };
   checkBindings(document.root, ["root"]);
+  document.componentDefinitions?.forEach((definition, index) => {
+    definition.variants.forEach((variant, variantIndex) =>
+      checkBindings(variant.root, ["componentDefinitions", index, "variants", variantIndex, "root"]));
+  });
   const nodesById = new Map<string, UiNode>();
   const collect = (node: UiNode) => { nodesById.set(node.id, node); node.children.forEach(collect); };
   collect(document.root);

@@ -6,6 +6,7 @@ import { addChild, createNodeForClass, findNode, findParentId, getRobloxProperty
 import { alignNodes, distributeNodes, type Alignment } from "@/lib/ui/composition";
 import { bindDesignToken, createDesignToken, deleteDesignToken, unbindDesignToken, updateDesignToken } from "@/lib/ui/design-tokens";
 import { createReusableComponent, detachComponent, instantiateComponent, saveComponentVariant, switchComponentVariant, updateComponentVariantFromInstance } from "@/lib/ui/component-library";
+import { exportPortableLibrary, importPortableLibrary } from "@/lib/ui/library-transfer";
 import { matchesRobloxPropertyType, type RobloxPropertyValue } from "@/lib/ui/roblox-values";
 import type { UiDocument, UiNode } from "@/lib/ui/schema";
 
@@ -157,6 +158,36 @@ export function CompositionStudio({ document, selected, selectedIds, commit, sel
         </div>
         <button type="button" className="roforge-composition-link" onClick={() => apply(detachComponent(document, selected.id), "Instância desvinculada.")}>Desvincular instância</button>
       </> : null}
+      <div className="roforge-composition-inline">
+        <button type="button" onClick={() => {
+          const blob = new Blob([exportPortableLibrary(document)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const anchor = window.document.createElement("a");
+          anchor.href = url;
+          anchor.download = "RoforgeComponentLibrary.json";
+          anchor.click();
+          URL.revokeObjectURL(url);
+          setFeedback("Biblioteca exportada em JSON.");
+        }}>Exportar biblioteca</button>
+        <label className="roforge-composition-link">Importar biblioteca
+          <input className="sr-only" type="file" accept=".json,application/json" aria-label="Importar biblioteca JSON"
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              if (!file.name.toLowerCase().endsWith(".json") || file.size > 36 * 1024 * 1024) {
+                setFeedback("Use um arquivo .json de até 36 MB.");
+                return;
+              }
+              try {
+                const incoming: unknown = JSON.parse(await file.text());
+                apply(importPortableLibrary(document, incoming, createId), "Biblioteca validada e importada.");
+              } catch (error) {
+                setFeedback(error instanceof Error ? error.message : "Falha ao importar a biblioteca.");
+              }
+            }} />
+        </label>
+      </div>
       {targetLibrary && targetVariant ? <>
         <div className="roforge-composition-inline">
           <select aria-label="Componente da biblioteca" value={targetLibrary.id} onChange={(event) => { setLibraryId(event.target.value); setLibraryVariantId(""); }}>

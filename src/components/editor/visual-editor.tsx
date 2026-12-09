@@ -158,6 +158,32 @@ function getNodeRect(document: UiDocument, node: UiNode) {
   return { left, top, right: left + width, bottom: top + height, parentDimensions };
 }
 
+function getCanvasParentOrigin(document: UiDocument, nodeId: string): { left: number; top: number } {
+  let parentId = findParentId(document.root, nodeId);
+  let left = 0;
+  let top = 0;
+  while (parentId && parentId !== document.root.id) {
+    const parent = findNode(document.root, parentId);
+    if (!parent) break;
+    const parentRect = getNodeRect(document, parent);
+    left += parentRect.left;
+    top += parentRect.top;
+    parentId = findParentId(document.root, parentId);
+  }
+  return { left, top };
+}
+
+function getNodeCanvasRect(document: UiDocument, node: UiNode) {
+  const rect = getNodeRect(document, node);
+  const origin = getCanvasParentOrigin(document, node.id);
+  return {
+    left: rect.left + origin.left,
+    top: rect.top + origin.top,
+    right: rect.right + origin.left,
+    bottom: rect.bottom + origin.top
+  };
+}
+
 function flattenNodes(node: UiNode, depth = 0): Array<{ node: UiNode; depth: number }> {
   return [{ node, depth }, ...node.children.flatMap((child) => flattenNodes(child, depth + 1))];
 }
@@ -378,7 +404,7 @@ function RenderNode({
         : <div className="flex flex-col items-center gap-2 text-[11px] text-white/45"><ImageIcon size={22} />ImageLabel</div>) : null}
       {node.className === "ScrollingFrame" ? <div className="pointer-events-none absolute left-2 top-2 text-[10px] text-white/40">ScrollingFrame</div> : null}
       {node.children.map((child) => (
-        <RenderNode key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onPointerStart={onPointerStart} managedByLayout={Boolean(listLayout || gridLayout || pageLayout)} showResizeHandle={selectedIds.length === 1 || selectedId === child.id} />
+        <RenderNode key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onPointerStart={onPointerStart} managedByLayout={Boolean(listLayout || gridLayout || pageLayout)} showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
       ))}
       {isSelected ? (
         <>
@@ -543,9 +569,11 @@ export default function VisualEditor() {
   ), [query]);
   const validation = useMemo(() => UiDocumentSchema.safeParse(document), [document]);
   const rootGroupBounds = useMemo(() => {
-    const nodes = document.root.children.filter((node) => selectedIds.includes(node.id) && node.properties.Position && node.properties.Size);
-    if (nodes.length < 2) return null;
-    const rects = nodes.map((node) => getNodeRect(document, node));
+    const nodes = selectedIds.filter((id) => id !== document.root.id)
+      .map((id) => findNode(document.root, id))
+      .filter((node): node is UiNode => Boolean(node && node.properties.Position && node.properties.Size));
+    if (nodes.length < 2 || new Set(nodes.map((node) => findParentId(document.root, node.id))).size !== 1) return null;
+    const rects = nodes.map((node) => getNodeCanvasRect(document, node));
     return {
       left: Math.min(...rects.map((rect) => rect.left)),
       top: Math.min(...rects.map((rect) => rect.top)),
@@ -981,7 +1009,7 @@ export default function VisualEditor() {
       const firstNode = drag.startNodes[drag.nodeIds[0]];
       const parentId = firstNode ? findParentId(drag.startDocument.root, firstNode.id) : undefined;
       const parent = parentId ? findNode(drag.startDocument.root, parentId) : undefined;
-      if (guidesEnabled && parent && parent.id === drag.startDocument.root.id) {
+      if (guidesEnabled && parent) {
         const targets = parent.children.filter((item) => !drag.nodeIds.includes(item.id) && item.properties.Position && item.properties.Size);
         const movingEdges = {
           left: drag.bounds.left + dx, centerX: (drag.bounds.left + drag.bounds.right) / 2 + dx, right: drag.bounds.right + dx,
@@ -1000,8 +1028,9 @@ export default function VisualEditor() {
           .sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta))[0];
         const xMatch = nearest([movingEdges.left, movingEdges.centerX, movingEdges.right], xTargets);
         const yMatch = nearest([movingEdges.top, movingEdges.centerY, movingEdges.bottom], yTargets);
-        if (xMatch && Math.abs(xMatch.delta) <= 6) { dx += xMatch.delta; setDynamicGuideX(xMatch.target); }
-        if (yMatch && Math.abs(yMatch.delta) <= 6) { dy += yMatch.delta; setDynamicGuideY(yMatch.target); }
+        const origin = firstNode ? getCanvasParentOrigin(drag.startDocument, firstNode.id) : { left: 0, top: 0 };
+        if (xMatch && Math.abs(xMatch.delta) <= 6) { dx += xMatch.delta; setDynamicGuideX(xMatch.target + origin.left); }
+        if (yMatch && Math.abs(yMatch.delta) <= 6) { dy += yMatch.delta; setDynamicGuideY(yMatch.target + origin.top); }
       }
 
       setDocument((current) => {
