@@ -16,7 +16,8 @@ import {
 } from "@/lib/ui/editor-document";
 import { exportRbxmx } from "@/lib/ui/rbxmx-export";
 import { remapMotionActions } from "@/lib/ui/motion-clipboard";
-import { motionPreviewOverrides } from "@/lib/ui/motion-engine";
+import { motionPreviewOverrides, motionSourceValue, type MotionPreviewValue } from "@/lib/ui/motion-engine";
+import { MOTION_PRESETS, createPresetAction } from "@/lib/ui/motion-presets";
 import { DEVICE_PRESETS, responsiveOverrides, previewNode } from "@/lib/ui/responsive-engine";
 import { MotionTimeline } from "./motion-timeline";
 import { ResponsiveStudio } from "./responsive-studio";
@@ -90,6 +91,51 @@ function readImageDataUrl(file: File): Promise<string> {
     reader.onerror = () => reject(new Error("Falha ao ler a imagem selecionada."));
     reader.readAsDataURL(file);
   });
+}
+
+
+/** Inspect magic bytes instead of trusting file extensions or browser-supplied MIME types.
+ * Animated/modern browser formats are decoded into a safe, static PNG for Studio. */
+async function prepareUploadedImage(file: File): Promise<UploadedImageAsset> {
+  if (!file.size || file.size > 8 * 1024 * 1024) throw new Error("A imagem deve ter entre 1 byte e 8 MB.");
+  const bytes = new Uint8Array(await file.slice(0, 32).arrayBuffer());
+  const text = String.fromCharCode(...bytes);
+  const isPng = bytes.length >= 8 && [137, 80, 78, 71, 13, 10, 26, 10].every((item, index) => bytes[index] === item);
+  const isJpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+  const isWebp = text.startsWith("RIFF") && text.slice(8, 12) === "WEBP";
+  const isGif = text.startsWith("GIF87a") || text.startsWith("GIF89a");
+  const isAvif = text.slice(4, 8) === "ftyp" && ["avif", "avis"].includes(text.slice(8, 12));
+  if (!isPng && !isJpeg && !isWebp && !isGif && !isAvif) {
+    throw new Error("Formato não reconhecido. Selecione PNG, JPEG, WebP, GIF ou AVIF.");
+  }
+  const prefix = file.name.replace(/\.[^.]+$/, "").replace(/[\\/\x00-\x1f]/g, "_").slice(0, 235) || "Image";
+  if (isPng || isJpeg) {
+    const encoded = await readImageDataUrl(file);
+    const base64 = encoded.slice(encoded.indexOf(",") + 1);
+    const mimeType = isPng ? "image/png" : "image/jpeg";
+    return { fileName: prefix + (isPng ? ".png" : ".jpg"), mimeType, dataUrl: "data:" + mimeType + ";base64," + base64 };
+  }
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error("O navegador não conseguiu decodificar a imagem. Converta-a para PNG e tente novamente.");
+  }
+  try {
+    if (!bitmap.width || !bitmap.height || bitmap.width > 16384 || bitmap.height > 16384) throw new Error("Dimensões de imagem inválidas.");
+    const scale = Math.min(1, 4096 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Não foi possível criar a prévia da imagem.");
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/png");
+    if (dataUrl.length > 11_185_000) throw new Error("O PNG convertido ultrapassou 8 MB. Reduza a resolução.");
+    return { fileName: prefix + ".png", mimeType: "image/png", dataUrl };
+  } finally {
+    bitmap.close();
+  }
 }
 
 const resizeHandles: ResizeHandle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w", "center"];
@@ -225,7 +271,7 @@ function alignment(value: string): "flex-start" | "center" | "flex-end" | "stret
 }
 
 function RenderNode({
-  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides, gamePreviewEnabled = false, onActivate, layoutStyle
+  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides, onMotionPointer, gamePreviewEnabled = false, onActivate, layoutStyle
 }: {
   node: UiNode;
   selectedId: string;
@@ -235,7 +281,8 @@ function RenderNode({
   managedByLayout?: boolean;
   layoutStyle?: CSSProperties;
   showResizeHandle?: boolean;
-  motionOverrides?: Map<string, { [key: string]: number }>;
+  motionOverrides?: Map<string, MotionPreviewValue>;
+  onMotionPointer?: (x: number, y: number) => void;
   gamePreviewEnabled?: boolean;
   onActivate?: (nodeId: string) => void;
 }) {
@@ -392,7 +439,9 @@ function RenderNode({
     minHeight: minSize?.y,
     maxWidth: maxSize?.x ?? (aspect ? dimension(size, "x") : undefined),
     maxHeight: maxSize?.y ?? (aspect ? dimension(size, "y") : undefined),
-    transform: managedByLayout ? "none" : `translate(${-anchorX * 100}%, ${-anchorY * 100}%)`,
+    transform: (managedByLayout ? "" : `translate(${-anchorX * 100}%, ${-anchorY * 100}%)`) +
+      (motionOverride && (motionOverride.PositionX !== undefined || motionOverride.PositionY !== undefined)
+        ? ` translate(${motionOverride.PositionX ?? 0}px, ${motionOverride.PositionY ?? 0}px)` : ""),
     display: getBoolean(node.properties.Visible) ? (isScrolling ? "block" : gridLayout || tableLayout ? "grid" : "flex") : "none",
     flexDirection: layoutDirection,
     flexWrap: listLayout && getBoolean(listLayout.properties.Wraps, false) ? "wrap" : "nowrap",
@@ -413,13 +462,13 @@ function RenderNode({
     scrollbarWidth: isScrolling && scrollThickness===0 ? "none" : undefined,
     backgroundColor: vectorShape ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
     backgroundImage: vectorShape ? undefined : gradientFillCss,
-    opacity: node.className === "CanvasGroup" ? 1 - getNumber(node.properties.GroupTransparency) : 1,
+    opacity: motionOverride?.Opacity ?? (node.className === "CanvasGroup" ? 1 - getNumber(node.properties.GroupTransparency) : 1),
     boxShadow: vectorShape
       ? (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none")
       : shadowCss || (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none"),
     padding: padding ? `${udimCss(padding.properties.PaddingTop, "y")} ${udimCss(padding.properties.PaddingRight, "x")} ${udimCss(padding.properties.PaddingBottom, "y")} ${udimCss(padding.properties.PaddingLeft, "x")}` : undefined,
     aspectRatio: aspect ? aspectValue : undefined,
-    scale: scaleModifier ? getNumber(scaleModifier.properties.Scale, 1) : undefined,
+    scale: motionOverride?.Scale ?? (scaleModifier ? getNumber(scaleModifier.properties.Scale, 1) : undefined),
     borderRadius: vectorShape ? undefined : cornerRadius,
     border: "none",
     color: colorToHex(isPlaceholder ? node.properties.PlaceholderColor3 : node.properties.TextColor3),
@@ -465,7 +514,7 @@ function RenderNode({
         const pos=gridPositions[layoutGuiChildren.indexOf(child)];
         return pos ? {position:"absolute",left:pos.left,top:pos.top,width:pos.width,height:pos.height,transform:"none"} : undefined;
       })() : undefined}
-      showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
+      showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} onMotionPointer={onMotionPointer} />
   ));
 
   return (
@@ -473,7 +522,16 @@ function RenderNode({
       ref={nodeRef}
       data-node-id={node.id}
       className={`roforge-canvas-node ${isScrolling ? "roforge-scrolling-frame" : ""} ${isSelected ? "is-selected" : ""}`}
-      style={{ ...style, ...layoutStyle, ...(isScrolling ? { "--roforge-scrollbar-size": scrollThickness+"px", "--roforge-scrollbar-color": scrollColor } as CSSProperties : {}) }}
+      style={{ ...style, ...layoutStyle, ...(motionOverride?.StrokeThickness !== undefined || motionOverride?.StrokeTransparency !== undefined ? {
+        boxShadow: `0 0 0 ${Math.max(0, motionOverride.StrokeThickness ?? 1)}px ${colorCss(stroke?.properties.Color, motionOverride.StrokeTransparency ?? getNumber(stroke?.properties.Transparency))}`
+      } : {}), ...(isScrolling ? { "--roforge-scrollbar-size": scrollThickness+"px", "--roforge-scrollbar-color": scrollColor } as CSSProperties : {}) }}
+      onMouseMove={(event) => {
+        if (onMotionPointer && motionOverride && (motionOverride.PositionX !== undefined || motionOverride.PositionY !== undefined || motionOverride.Rotation !== undefined || motionOverride.Scale !== undefined)) {
+          const rect = event.currentTarget.getBoundingClientRect();
+          onMotionPointer(event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2);
+        }
+      }}
+      onMouseLeave={() => { if (motionOverride) onMotionPointer?.(0, 0); }}
       onPointerDown={(event) => {
         if (gamePreviewEnabled) { event.stopPropagation(); return; }
         if (!event.shiftKey && !selectedIds.includes(node.id)) onSelect(node.id);
@@ -494,6 +552,13 @@ function RenderNode({
         else onSelect(node.id);
       }}
     >
+      {motionOverride?.ShineProgress !== undefined ? <div aria-hidden="true" style={{
+        position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none",
+        borderRadius: cornerRadius, zIndex: 2
+      }}><div style={{
+        position: "absolute", inset: 0, transform: `translateX(${(-1.5 + 3 * motionOverride.ShineProgress) * 100}%)`,
+        background: `linear-gradient(${motionOverride.ShineAngle ?? 35}deg, transparent ${(0.5 - (motionOverride.ShineWidth ?? 0.18) / 2) * 100}%, rgba(255,255,255,${motionOverride.ShineOpacity ?? 0.7}) 50%, transparent ${(0.5 + (motionOverride.ShineWidth ?? 0.18) / 2) * 100}%)`
+      }} /></div> : null}
       {isText ? <span className="roforge-text-layer" style={{
         display: "flex", width: "100%", height: "100%",
         justifyContent: alignment(textXAlignment), alignItems: alignment(textYAlignment),
@@ -540,7 +605,7 @@ function RenderNode({
           strokeLinejoin={corner ? "round" : (isTyped(stroke?.properties.LineJoinMode, "EnumItem") ? stroke.properties.LineJoinMode.value.toLowerCase() as "round" | "bevel" | "miter" : "round")} strokeLinecap="round" />
       </svg> : null}
       {isImage && !vectorShape ? (validImageUrl
-        ? <RobloxPreviewImage source={imageSource} width={realSize.width} height={realSize.height}
+        ? <RobloxPreviewImage key={imageSource} source={imageSource} width={realSize.width} height={realSize.height}
             scaleType={imageScaleMode} rectOffset={node.properties.ImageRectOffset}
             rectSize={node.properties.ImageRectSize} sliceCenter={node.properties.SliceCenter}
             sliceScale={getNumber(node.properties.SliceScale, 1)}
@@ -742,6 +807,8 @@ export default function VisualEditor() {
   const [gameUiError, setGameUiError] = useState<string | null>(null);
   const [devicePreset, setDevicePreset] = useState("desktop");
   const [motionProgress, setMotionProgress] = useState(0);
+  const [motionPointer, setMotionPointer] = useState({ x: 0, y: 0 });
+  const motionPointerGoalRef = useRef({ x: 0, y: 0 });
   const [motionDraft, setMotionDraft] = useState<UiMotionAction | null>(null);
   const [motionPreviewIndex, setMotionPreviewIndex] = useState<number | null>(null);
   const motionAnimationRef = useRef<number | null>(null);
@@ -797,7 +864,7 @@ export default function VisualEditor() {
     overlayUiInteractions(previewNode(document.root, responsivePreview), gamePreviewPatches),
     [document.root, responsivePreview, gamePreviewPatches]);
   const motionOverrides = useMemo(() => motionPreviewIndex === null ? undefined :
-    motionPreviewOverrides({ ...document, motion: motionDraft ? [motionDraft] : document.motion }, motionProgress, motionDraft ? 0 : motionPreviewIndex), [document, motionDraft, motionPreviewIndex, motionProgress]);
+    motionPreviewOverrides({ ...document, motion: motionDraft ? [motionDraft] : document.motion }, motionProgress, motionDraft ? 0 : motionPreviewIndex, motionPointer), [document, motionDraft, motionPreviewIndex, motionProgress, motionPointer]);
   const previewDocument = useMemo(() => ({ ...document, root: renderedRoot }), [document, renderedRoot]);
   const rootGroupBounds = useMemo(() => {
     const nodes = selectedIds.filter((id) => id !== document.root.id)
@@ -834,16 +901,29 @@ export default function VisualEditor() {
     };
     setMotionDraft(action);
     setMotionProgress(0);
+    setMotionPointer({ x: 0, y: 0 });
+    motionPointerGoalRef.current = { x: 0, y: 0 };
     setMotionPreviewIndex(motionEditIndex ?? 0);
     let startedAt: number | null = null;
+    let lastFrameAt: number | null = null;
+    let cursor = { x: 0, y: 0 };
     const frame = (now: number) => {
       if (startedAt === null) startedAt = now;
+      const dt = lastFrameAt === null ? 1 / 60 : Math.min(0.1, (now - lastFrameAt) / 1000);
+      lastFrameAt = now;
+      if (action.mode === "pointer") {
+        const speed = action.settings?.speed ?? 0.45;
+        const blend = 1 - Math.exp(-Math.max(dt, 0) * (2 + speed * 18));
+        cursor = { x: cursor.x + (motionPointerGoalRef.current.x - cursor.x) * blend,
+          y: cursor.y + (motionPointerGoalRef.current.y - cursor.y) * blend };
+        setMotionPointer(cursor);
+      }
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const elapsed = now - startedAt - (action.delay ?? 0) * 1000;
       const progress = reduced ? 1 : action.duration <= 0 ? (elapsed >= 0 ? 1 : 0)
-        : Math.max(0, Math.min(1, elapsed / (action.duration * 1000)));
+        : action.repeat ? Math.max(0, elapsed / (action.duration * 1000)) % 1 : Math.max(0, Math.min(1, elapsed / (action.duration * 1000)));
       setMotionProgress(progress);
-      if (progress < 1) motionAnimationRef.current = requestAnimationFrame(frame);
+      if (!reduced && (action.repeat || progress < 1)) motionAnimationRef.current = requestAnimationFrame(frame);
       else motionAnimationRef.current = null;
     };
     motionAnimationRef.current = requestAnimationFrame(frame);
@@ -862,12 +942,7 @@ export default function VisualEditor() {
 
   const saveMotionAction = () => {
     if (!selected) return;
-    const isButton = ["TextButton", "ImageButton"].includes(selected.className);
-    if (motionTrigger === "Activated" && !isButton) {
-      setMotionError("Activated só funciona em TextButton e ImageButton.");
-      return;
-    }
-    if (!selected.properties.Size && !isButton && selected.className !== "ScreenGui") {
+    if (!selected.properties.Size && selected.className !== "ScreenGui") {
       setMotionError("Selecione um GuiObject para criar uma interação.");
       return;
     }
@@ -886,7 +961,9 @@ export default function VisualEditor() {
       volume: motionVolume,
       ...(motionDraft ? {
         keyframes: motionDraft.keyframes,
-        easing: motionDraft.easing, direction: motionDraft.direction, delay: motionDraft.delay
+        easing: motionDraft.easing, direction: motionDraft.direction, delay: motionDraft.delay,
+        mode: motionDraft.mode, preset: motionDraft.preset, repeat: motionDraft.repeat,
+        settings: motionDraft.settings
       } : {})
     };
     const existing = document.motion ?? [];
@@ -926,8 +1003,8 @@ export default function VisualEditor() {
     const exactParent = exactParentId ? findNode(document.root, exactParentId) : undefined;
     const target = exactParentId
       ? exactParent && canContainNodeClass(exactParent, className) ? exactParentId : undefined
-      : findInsertionParentId(document, selectedId, [className]);
-    if (!target) return;
+      : (findInsertionParentId(document, selectedId, [className]) ?? (uploadedImage ? document.root.id : undefined));
+    if (!target) { if (uploadedImage) setImageImportError("Não foi encontrado um contêiner compatível para a imagem."); return; }
     const id = `node-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)}`;
     let node = createNodeForClass(className, id);
     if (uploadedImage) {
@@ -968,7 +1045,12 @@ export default function VisualEditor() {
         }
       };
     }
-    commit(addChild(document, target, node));
+    const next = addChild(document, target, node);
+    if (uploadedImage) {
+      const checked = UiDocumentSchema.safeParse(next);
+      if (!checked.success) { setImageImportError(checked.error.issues[0]?.message ?? "Imagem inválida."); return; }
+      commit(checked.data);
+    } else commit(next);
     setSelectedId(id);
     setSelectedIds([id]);
     setActiveLeftTab("layers");
@@ -997,16 +1079,8 @@ export default function VisualEditor() {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (!["image/png", "image/jpeg"].includes(file.type)) {
-      setImageImportError("Use um arquivo PNG ou JPEG.");
-      return;
-    }
-    if (file.size > 8 * 1024 * 1024) {
-      setImageImportError("A imagem deve ter no máximo 8 MB.");
-      return;
-    }
     try {
-      const asset: UploadedImageAsset = { fileName: file.name.slice(0, 255), mimeType: file.type as UploadedImageAsset["mimeType"], dataUrl: await readImageDataUrl(file) };
+      const asset = await prepareUploadedImage(file);
       const existingImageCharacters = flattenNodes(document.root).reduce((total, entry) => total + (entry.node.editorData?.uploadedImage?.dataUrl.length ?? 0), 0);
       const replacedImageCharacters = imageImportMode === "selected" ? selected?.editorData?.uploadedImage?.dataUrl.length ?? 0 : 0;
       if (existingImageCharacters - replacedImageCharacters + asset.dataUrl.length > 32 * 1024 * 1024) {
@@ -1015,7 +1089,9 @@ export default function VisualEditor() {
       }
       setImageImportError(null);
       if (imageImportMode === "selected" && selected && ["ImageLabel", "ImageButton"].includes(selected.className)) {
-        commit(updateNodeUploadedImage(document, selected.id, asset));
+        const next = UiDocumentSchema.safeParse(updateNodeUploadedImage(document, selected.id, asset));
+        if (!next.success) throw new Error(next.error.issues[0]?.message ?? "Imagem inválida.");
+        commit(next.data);
         setSelectedId(selected.id);
         setSelectedIds([selected.id]);
       } else {
@@ -1665,7 +1741,7 @@ export default function VisualEditor() {
         </div>
       </header>
 
-      <input ref={imageInputRef} type="file" accept="image/png,image/jpeg" className="sr-only" onChange={handleImageUpload} />
+      <input ref={imageInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,.png,.jpg,.jpeg,.webp,.gif,.avif" className="sr-only" onChange={handleImageUpload} />
       <div className="roforge-workspace">
         <aside className="roforge-left-panel">
           <div className="roforge-panel-tabs">
@@ -1718,11 +1794,27 @@ export default function VisualEditor() {
             : <div className="roforge-motion-panel">
               <div className="roforge-panel-heading">Motion e áudio <span>{document.motion?.length ?? 0}</span></div>
               <p className="roforge-inspector-description">Escolha um elemento no canvas ou nas Camadas e configure sua interação. O resultado é exportado no pacote .rbxmx.</p>
+              <label>Preset
+                <select aria-label="Preset de animação" value={motionDraft?.preset ?? ""} onChange={(event) => {
+                  if (!selected || !event.target.value) { setMotionDraft(null); return; }
+                  const preset = createPresetAction(selected.id, event.target.value);
+                  setMotionDraft(preset); setMotionTrigger(preset.trigger); setMotionProperty(preset.property);
+                  setMotionValue(preset.value); setMotionDuration(preset.duration);
+                }}>
+                  <option value="">Personalizado</option>
+                  {(["Cursor", "Luz", "Contínuo", "Entrada", "Saída", "Interação"] as const).map((category) => <optgroup key={category} label={category}>
+                    {MOTION_PRESETS.filter((preset) => preset.category === category).map((preset) =>
+                      <option value={preset.id} key={preset.id}>{preset.label}</option>)}
+                  </optgroup>)}
+                </select>
+              </label>
               <label>Gatilho
-                <select value={motionTrigger} onChange={(event) => setMotionTrigger(event.target.value as UiMotionAction["trigger"])}>
-                  <option value="Activated">Activated (botões)</option>
+                <select value={motionTrigger} onChange={(event) => { const trigger = event.target.value as UiMotionAction["trigger"]; setMotionTrigger(trigger); setMotionDraft((current) => current ? { ...current, trigger } : null); }}>
+                  <option value="Activated">Activated (clique/toque)</option>
                   <option value="MouseEnter">MouseEnter</option>
                   <option value="MouseLeave">MouseLeave</option>
+                  <option value="Auto">Auto (ao abrir)</option>
+                  <option value="PointerMove">PointerMove (cursor/touch)</option>
                 </select>
               </label>
               <label>Propriedade animada
@@ -1736,6 +1828,12 @@ export default function VisualEditor() {
                   <option value="ImageTransparency">ImageTransparency</option>
                   <option value="TextTransparency">TextTransparency</option>
                   <option value="Rotation">Rotation</option>
+                  <option value="Scale">Scale (UIScale)</option>
+                  <option value="PositionX">PositionX (offset)</option>
+                  <option value="PositionY">PositionY (offset)</option>
+                  <option value="StrokeThickness">StrokeThickness (UIStroke)</option>
+                  <option value="StrokeTransparency">StrokeTransparency (UIStroke)</option>
+                  <option value="Opacity">Opacity (elemento e filhos)</option>
                 </select>
               </label>
               <label>Valor final <input type="number" step="0.05" value={motionValue} onChange={(event) => {
@@ -1747,12 +1845,12 @@ export default function VisualEditor() {
                       index === all.length - 1 ? { ...frame, value } : frame)
                   } : null);
                 }} /></label>
-              <label>Duração (s) <input type="number" min="0" max="30" step="0.05" value={motionDuration} onChange={(event) => setMotionDuration(Number(event.target.value))} /></label>
-              <label>Som Roblox (ID opcional) <input inputMode="numeric" value={motionSoundId} onChange={(event) => setMotionSoundId(event.target.value)} placeholder="Som de clique ou interação" /></label>
-              <label>Volume <input type="number" min="0" max="1" step="0.1" value={motionVolume} onChange={(event) => setMotionVolume(Number(event.target.value))} /></label>
+              <label>Duração (s) <input type="number" min="0" max="30" step="0.05" value={motionDuration} onChange={(event) => { const duration = Number(event.target.value); setMotionDuration(duration); setMotionDraft((current) => current ? { ...current, duration } : null); }} /></label>
+              <label>Som Roblox (ID opcional) <input inputMode="numeric" value={motionSoundId} onChange={(event) => { setMotionSoundId(event.target.value); setMotionDraft((current) => current ? { ...current, soundId: event.target.value || undefined } : null); }} placeholder="Som de clique ou interação" /></label>
+              <label>Volume <input type="number" min="0" max="1" step="0.1" value={motionVolume} onChange={(event) => { const volume = Number(event.target.value); setMotionVolume(volume); setMotionDraft((current) => current ? { ...current, volume } : null); }} /></label>
               <MotionTimeline action={motionDraft ?? { nodeId: selected?.id ?? "", trigger: motionTrigger, property: motionProperty,
                 value: motionValue, duration: motionDuration, volume: motionVolume }}
-                sourceValue={getNumber(selected?.properties[motionProperty])}
+                sourceValue={selected ? motionSourceValue(selected, motionProperty) : 0}
                 key={motionEditIndex === null ? "new" : "motion-" + motionEditIndex}
                 onChange={setMotionDraft} progress={motionProgress} setProgress={setMotionProgress}
                 onPreview={playMotionPreview}
@@ -1793,7 +1891,7 @@ export default function VisualEditor() {
                   {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
                   {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
                   {renderedRoot.children.map((node) => (
-                    <RenderNode key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds}
+                    <RenderNode key={node.id} node={node} onMotionPointer={(x, y) => { motionPointerGoalRef.current = { x, y }; }} selectedId={selectedId} selectedIds={selectedIds}
                       motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled}
                       onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
                       onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }}
@@ -1873,7 +1971,7 @@ export default function VisualEditor() {
                 {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
                 {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
                 {renderedRoot.children.map((node) => (
-                  <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled}
+                  <RenderNode motionOverrides={motionOverrides} onMotionPointer={(x, y) => { motionPointerGoalRef.current = { x, y }; }} gamePreviewEnabled={gamePreviewEnabled}
                     onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
                     key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={(event, item, mode, handle) => { if (devicePreset === "desktop" && !gamePreviewEnabled) beginPointer(event, item, mode, handle); }} showResizeHandle={devicePreset === "desktop" && !gamePreviewEnabled && !rootGroupBounds} />
                 ))}

@@ -43,7 +43,8 @@ describe("RBXMX export", () => {
     expect(result.xml).toContain("rbxassetid://");
     expect(result.files.find((file) => file.className === "ScreenGui")?.content).toContain('<Item class="ScreenGui"');
     expect(result.files.some((file) => file.className === "ScreenGui")).toBe(true);
-    expect(result.xml).not.toContain('Instance.new(&quot;Frame&quot;)');
+    // The static panel is native XML; the motion runtime may create decorative overlays.
+    expect(result.files.find((file) => file.className === "ScreenGui")?.content).not.toContain('Instance.new(&quot;Frame&quot;)');
     expect(UiDocumentSchema.safeParse(doc).success).toBe(true);
   });
 

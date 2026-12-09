@@ -118,6 +118,11 @@ function motionConfig(actions: UiMotionAction[]): string {
     ", easing = " + luaString(action.easing ?? "Quad") +
     ", direction = " + luaString(action.direction ?? "Out") +
     ", delay = " + (action.delay ?? 0) +
+    ", mode = " + luaString(action.mode ?? "keyframes") +
+    ", preset = " + luaString(action.preset ?? "") +
+    ", repeat = " + Boolean(action.repeat) +
+    ", settings = { " + Object.entries(action.settings ?? {}).map(([key, value]) =>
+      key + " = " + (typeof value === "string" ? luaString(value) : value)).join(", ") + " }" +
     (action.keyframes ? ", keyframes = {" + action.keyframes.map((frame) =>
       "{ time = " + frame.time + ", value = " + frame.value + " }").join(", ") + "}" : "") +
     " },"
