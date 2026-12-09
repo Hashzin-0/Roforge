@@ -270,33 +270,6 @@ function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpat
       ].join("\n") + "\n";
     }
     return [...common,
-        'local source = playerGui:WaitForChild(' + luaString(panelName) + ')',
-        'source.Enabled = false',
-        'local part = Workspace:WaitForChild(' + luaString(spatial.partName) + ')',
-        'local nativeSurface = part:WaitForChild("SurfaceGui")',
-        'local surface = nativeSurface:Clone()',
-        'surface.Adornee = part',
-        'surface.Parent = playerGui',
-        'nativeSurface.Enabled = false',
-        'require(package.Modules.RuntimeSupport).attachIds(source)',
-        'require(package.Modules.RuntimeSupport).attachIds(surface)',
-        'local cleanups = {}',
-        'local function bindControllers()',
-        '    for _, cleanup in ipairs(cleanups) do cleanup() end',
-        '    table.clear(cleanups)',
-        '    require(package.Modules.EnumProperties).apply(surface, require(package.Modules.EnumConfig))',
-        '    table.insert(cleanups, require(package.Modules.ResponsiveController).bind(surface, require(package.Modules.ResponsiveConfig)))',
-        '    table.insert(cleanups, require(package.Modules.MotionController).bind(surface, require(package.Modules.MotionConfig)))',
-        '    table.insert(cleanups, require(package.Modules.GameUIController).bind(surface, require(package.Modules.GameUIConfig)))',
-        'end',
-        'local disconnectSync = require(package.Modules.SurfaceController).bind(source, surface, bindControllers)',
-        'surface.Destroying:Connect(function()',
-        '    disconnectSync()',
-        '    for _, cleanup in ipairs(cleanups) do cleanup() end',
-        'end)'
-      ].join("\n") + "\n";
-    }
-    return [...common,
       'local part = Workspace:WaitForChild("RoforgeWorld"):WaitForChild(' + luaString(spatial.partName) + ')',
       'local surface = require(package.Modules.PanelFactory)()',
       'surface.Adornee = part',
