@@ -53,3 +53,8 @@ Os design tokens do Editor2D são materializados como propriedades nativas das i
 
 
 Os templates da biblioteca JSON portátil não são adicionados como instâncias extras no pacote RBXMX: apenas os elementos efetivamente colocados na árvore do painel são exportados.
+
+
+## Fase 3 — motion sequenciado e regras responsivas
+
+Em ambos os modos de exportação, MotionConfig aceita keyframes normalizados (time, value), easing, direction e delay com validação compartilhada. MotionController executa os trechos sequencialmente e cancela execuções anteriores ao receber novo evento no mesmo nó. ResponsiveConfig contém regras de largura/orientação e propriedades Roblox nativas materializadas em Luau; ResponsiveController reage a Workspace.CurrentCamera.ViewportSize sem polling. Configuração e controladores estão em módulos reais do pacote RBXMX. Os campos motion e responsive continuam opcionais para documentos legados de schema 1.0.

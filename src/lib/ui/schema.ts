@@ -100,26 +100,82 @@ export const UiComponentDefinitionSchema = z.object({
 }).strict();
 export type UiComponentDefinition = z.infer<typeof UiComponentDefinitionSchema>;
 
+export const UiMotionKeyframeSchema = z.object({
+  time: z.number().finite().min(0).max(1),
+  value: z.number().finite().min(-360).max(360)
+}).strict();
+
+const MotionProperties = ["BackgroundTransparency", "ImageTransparency", "TextTransparency", "Rotation"] as const;
+const MotionEasings = ["Linear", "Sine", "Quad", "Cubic", "Quart", "Quint", "Back", "Bounce", "Elastic"] as const;
+const MotionDirections = ["In", "Out", "InOut"] as const;
+
 export const UiMotionActionSchema = z.object({
   nodeId: z.string().min(1).max(100),
   trigger: z.enum(["Activated", "MouseEnter", "MouseLeave"]),
-  property: z.enum(["BackgroundTransparency", "ImageTransparency", "TextTransparency", "Rotation"]),
+  property: z.enum(MotionProperties),
+  keyframes: z.array(UiMotionKeyframeSchema).min(2).max(16).optional(),
+  easing: z.enum(MotionEasings).optional(),
+  direction: z.enum(MotionDirections).optional(),
+  delay: z.number().finite().min(0).max(30).optional(),
   value: z.number().finite().min(-360).max(360),
   duration: z.number().finite().min(0).max(30),
   soundId: z.string().regex(/^\d{1,20}$/).optional(),
   volume: z.number().finite().min(0).max(1).optional()
 }).strict().superRefine((action, ctx) => {
+  if (action.keyframes) {
+    if (action.keyframes[0]?.time !== 0 || action.keyframes[action.keyframes.length - 1]?.time !== 1) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["keyframes"], message: "Keyframes devem iniciar em 0 e terminar em 1." });
+    }
+    for (let index = 1; index < action.keyframes.length; index++) {
+      if (action.keyframes[index].time <= action.keyframes[index - 1].time) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["keyframes", index], message: "Keyframes exigem tempos crescentes." });
+      }
+    }
+    if (action.property !== "Rotation" && action.keyframes.some((frame) => frame.value < 0 || frame.value > 1)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["keyframes"], message: "Keyframes de transparência devem ficar entre 0 e 1." });
+    }
+    if (action.keyframes[action.keyframes.length - 1]?.value !== action.value) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["value"], message: "Valor final deve coincidir com o último keyframe." });
+    }
+  }
   if (action.property !== "Rotation" && (action.value < 0 || action.value > 1)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["value"], message: "Transparência deve estar entre 0 e 1." });
   }
 });
 export type UiMotionAction = z.infer<typeof UiMotionActionSchema>;
 
+export const UiResponsiveRuleSchema = z.object({
+  nodeId: z.string().min(1).max(100),
+  minWidth: z.number().int().min(0).max(8192),
+  maxWidth: z.number().int().min(1).max(8192),
+  orientation: z.enum(["any", "portrait", "landscape"]),
+  properties: z.object({
+    Position: z.object({
+      type: z.literal("UDim2"),
+      x: z.object({ scale: z.number().finite(), offset: z.number().finite() }).strict(),
+      y: z.object({ scale: z.number().finite(), offset: z.number().finite() }).strict()
+    }).strict().optional(),
+    Size: z.object({
+      type: z.literal("UDim2"),
+      x: z.object({ scale: z.number().finite(), offset: z.number().finite() }).strict(),
+      y: z.object({ scale: z.number().finite(), offset: z.number().finite() }).strict()
+    }).strict().optional(),
+    AnchorPoint: z.object({ type: z.literal("Vector2"), x: z.number().finite().min(0).max(1), y: z.number().finite().min(0).max(1) }).strict().optional(),
+    Visible: z.boolean().optional()
+  }).strict()
+}).strict().refine((rule) => rule.minWidth <= rule.maxWidth, {
+  path: ["maxWidth"], message: "A largura máxima precisa ser maior ou igual à mínima."
+}).refine((rule) => Object.keys(rule.properties).length > 0, {
+  path: ["properties"], message: "Uma regra responsiva precisa alterar uma propriedade."
+});
+export type UiResponsiveRule = z.infer<typeof UiResponsiveRuleSchema>;
+
 export const UiDocumentSchema = z.object({
   schemaVersion: z.literal("1.0"),
   name: z.string().min(1).max(100),
   root: UiNodeSchema,
   motion: z.array(UiMotionActionSchema).max(250).optional(),
+  responsive: z.array(UiResponsiveRuleSchema).max(250).optional(),
   tokens: z.array(UiDesignTokenSchema).max(100).optional(),
   componentDefinitions: z.array(UiComponentDefinitionSchema).max(25).optional()
 }).strict().superRefine((document, context) => {
@@ -215,6 +271,18 @@ export const UiDocumentSchema = z.object({
   const nodesById = new Map<string, UiNode>();
   const collect = (node: UiNode) => { nodesById.set(node.id, node); node.children.forEach(collect); };
   collect(document.root);
+  document.responsive?.forEach((rule, index) => {
+    const node = nodesById.get(rule.nodeId);
+    if (!node || node.className === "ScreenGui") {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["responsive", index, "nodeId"], message: "A regra referencia um elemento visual inexistente." });
+      return;
+    }
+    for (const property of Object.keys(rule.properties)) {
+      if (!getComponentProperties(node.className).some((definition) => definition.name === property)) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: ["responsive", index, "properties", property], message: "Propriedade responsiva incompatível." });
+      }
+    }
+  });
   document.motion?.forEach((action, index) => {
     const node = nodesById.get(action.nodeId);
     if (!node) {

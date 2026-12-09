@@ -1,4 +1,6 @@
-import type { UiDocument, UiNode, UiMotionAction } from "./schema";
+import type { UiDocument, UiNode, UiMotionAction, UiResponsiveRule } from "./schema";
+import { motionControllerSource } from "./motion-controller-source";
+import { responsiveControllerSource } from "./responsive-controller-source";
 import type { RobloxPropertyValue } from "./roblox-values";
 import { exportLuau } from "./luau-export";
 import { robloxEnumToken } from "./roblox-enums";
@@ -102,58 +104,37 @@ function motionConfig(actions: UiMotionAction[]): string {
     "  { nodeId = " + luaString(action.nodeId) + ", trigger = " + luaString(action.trigger) +
     ", property = " + luaString(action.property) + ", value = " + action.value +
     ", duration = " + action.duration + ", soundId = " + luaString(action.soundId ?? "") +
-    ", volume = " + (action.volume ?? 0.5) + " },"
+    ", volume = " + (action.volume ?? 0.5) +
+    ", easing = " + luaString(action.easing ?? "Quad") +
+    ", direction = " + luaString(action.direction ?? "Out") +
+    ", delay = " + (action.delay ?? 0) +
+    (action.keyframes ? ", keyframes = {" + action.keyframes.map((frame) =>
+      "{ time = " + frame.time + ", value = " + frame.value + " }").join(", ") + "}" : "") +
+    " },"
   ).join("\n") + "\n}\n";
 }
-const motionController = String.raw`local TweenService = game:GetService("TweenService")
-local SoundService = game:GetService("SoundService")
-local Debris = game:GetService("Debris")
-local Motion = {}
-local function indexById(gui)
-    local nodes = {}
-    for _, node in ipairs(gui:GetDescendants()) do
-        local id = node:GetAttribute("RoforgeNodeId")
-        if typeof(id) == "string" then nodes[id] = node end
-    end
-    local rootId = gui:GetAttribute("RoforgeNodeId")
-    if typeof(rootId) == "string" then nodes[rootId] = gui end
-    return nodes
-end
-function Motion.bind(gui, actions)
-    local nodes = indexById(gui)
-    local connections = {}
-    local active = {}
-    for _, action in ipairs(actions) do
-        local target = nodes[action.nodeId]
-        if target and target:IsA("GuiObject") then
-            local signal = target[action.trigger]
-            if typeof(signal) == "RBXScriptSignal" then
-                local connection = signal:Connect(function()
-                    if active[target] then active[target]:Cancel() end
-                    local tween = TweenService:Create(target, TweenInfo.new(action.duration), { [action.property] = action.value })
-                    active[target] = tween
-                    tween:Play()
-                    if action.soundId ~= "" then
-                        local sound = Instance.new("Sound")
-                        sound.SoundId = "rbxassetid://" .. action.soundId
-                        sound.Volume = action.volume
-                        sound.Parent = SoundService
-                        Debris:AddItem(sound, 30)
-                        sound.Ended:Once(function() sound:Destroy() end)
-                        sound:Play()
-                    end
-                end)
-                table.insert(connections, connection)
-            end
-        end
-    end
-    return function()
-        for _, connection in ipairs(connections) do connection:Disconnect() end
-        for _, tween in pairs(active) do tween:Cancel() end
-    end
-end
-return Motion
-`;
+function responsiveConfig(rules: UiResponsiveRule[]): string {
+  function propertyValue(name: string, value: unknown): string {
+    if (typeof value === "boolean") return String(value);
+    if (typeof value === "object" && value !== null && "type" in value && value.type === "Vector2") {
+      const v = value as unknown as { x: number; y: number };
+      return "Vector2.new(" + v.x + ", " + v.y + ")";
+    }
+    if (typeof value === "object" && value !== null && "type" in value && value.type === "UDim2") {
+      const v = value as unknown as { x: { scale: number; offset: number }; y: { scale: number; offset: number } };
+      return "UDim2.new(" + v.x.scale + ", " + v.x.offset + ", " + v.y.scale + ", " + v.y.offset + ")";
+    }
+    throw new Error("Propriedade responsiva não suportada: " + name);
+  }
+  return "return {\n" + rules.map((rule) =>
+    "  { nodeId = " + luaString(rule.nodeId) +
+    ", minWidth = " + rule.minWidth + ", maxWidth = " + rule.maxWidth +
+    ", orientation = " + luaString(rule.orientation) +
+    ", properties = { " + Object.entries(rule.properties)
+      .map(([name, value]) => name + " = " + propertyValue(name, value)).join(", ") + " } },"
+  ).join("\n") + "\n}\n";
+}
+
 function enumPatches(root: UiNode): string {
   const entries: string[] = [];
   for (const node of flatten(root)) {
@@ -229,6 +210,7 @@ function clientSource(mode: RbxmxExportMode, panelName: string): string {
     'gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")',
     'require(package.Modules.RuntimeSupport).attachIds(gui)',
     'require(package.Modules.EnumProperties).apply(gui, require(package.Modules.EnumConfig))',
+    'require(package.Modules.ResponsiveController).bind(gui, require(package.Modules.ResponsiveConfig))',
     'require(package.Modules.MotionController).bind(gui, require(package.Modules.MotionConfig))'
   ].join("\n") + "\n";
 }
@@ -268,7 +250,9 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
   const builderSource = "return function()\n" + exportLuau(document).split("\n").map((line) => "    " + line).join("\n") +
     "\nend\n";
   const modules: Item[] = [
-    moduleScript("MotionController", motionController),
+    moduleScript("MotionController", motionControllerSource),
+    moduleScript("ResponsiveController", responsiveControllerSource),
+    moduleScript("ResponsiveConfig", responsiveConfig(document.responsive ?? [])),
     moduleScript("MotionConfig", motionConfig(actions)),
     moduleScript("EnumProperties", propertyController),
     moduleScript("EnumConfig", enumPatches(document.root)),
@@ -281,6 +265,8 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     format: "Roforge-RBXMX-v1", exportMode: mode, panelName: document.root.name,
     destinations: { ReplicatedStorage: "ReplicatedStorage/RoforgeUI", StarterPlayerScripts: "StarterPlayer/StarterPlayerScripts/RoforgeUI.client" },
     instructions: "Importe a pasta RoforgePackage como modelo. Mova o conteúdo das pastas ReplicatedStorage e StarterPlayerScripts para os serviços de mesmo nome. Os scripts só funcionarão após a instalação.",
+    responsiveRules: document.responsive?.length ?? 0,
+    motionActions: document.motion?.length ?? 0,
     warnings, nodes: all.map((node) => ({ id: node.id, name: node.name, className: node.className,
       ...(node.editorData?.vectorShape ? { vectorShape: node.editorData.vectorShape } : {}),
       ...(node.editorData?.uploadedImage ? { imageFileName: node.editorData.uploadedImage.fileName } : {}) }))

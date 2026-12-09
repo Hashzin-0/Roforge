@@ -184,6 +184,27 @@ components:
           type: array
           maxItems: 25
           items: { $ref: "#/components/schemas/UiComponentDefinition" }
+        responsive:
+          type: array
+          maxItems: 250
+          description: Regras responsivas por largura da viewport e orientação.
+          items:
+            type: object
+            additionalProperties: false
+            required: [nodeId, minWidth, maxWidth, orientation, properties]
+            properties:
+              nodeId: { type: string, minLength: 1, maxLength: 100 }
+              minWidth: { type: integer, minimum: 0, maximum: 8192 }
+              maxWidth: { type: integer, minimum: 1, maximum: 8192 }
+              orientation: { type: string, enum: [any, portrait, landscape] }
+              properties:
+                type: object
+                additionalProperties: false
+                properties:
+                  Position: { $ref: "#/components/schemas/UDim2" }
+                  Size: { $ref: "#/components/schemas/UDim2" }
+                  AnchorPoint: { $ref: "#/components/schemas/Vector2" }
+                  Visible: { type: boolean }
         motion:
           type: array
           maxItems: 250
@@ -197,6 +218,22 @@ components:
               property: { type: string, enum: [BackgroundTransparency, ImageTransparency, TextTransparency, Rotation] }
               value: { type: number, minimum: -360, maximum: 360 }
               duration: { type: number, minimum: 0, maximum: 30 }
+              easing: { type: string, enum: [Linear, Sine, Quad, Cubic, Quart, Quint, Back, Bounce, Elastic] }
+              direction: { type: string, enum: [In, Out, InOut] }
+              delay: { type: number, minimum: 0, maximum: 30 }
+              keyframes:
+                type: array
+                minItems: 2
+                maxItems: 16
+                description: Tempos normalizados entre 0 e 1, em ordem crescente, com valor final consistente com value.
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [time, value]
+                  properties:
+                    time: { type: number, minimum: 0, maximum: 1 }
+                    value: { type: number, minimum: -360, maximum: 360 }
+
               soundId: { type: string, pattern: "^[0-9]{1,20}$" }
               volume: { type: number, minimum: 0, maximum: 1 }
     UiDesignToken:

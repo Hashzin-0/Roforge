@@ -169,3 +169,8 @@ src/lib/ui/composition.ts contém transformações puras de alinhamento e distri
 A rota pública `/catalogo/diretriz` e o detalhe `/catalogo/diretriz/[slug]` exibem diretrizes versionadas em `directives/`, com tipo Geral (máximo de 4.999 caracteres) ou Projeto (máximo de 7.999), contagem, cópia, download e proveniência (autor, perfil, fonte, licença e origem). Os filtros de origem possuem os estados própria, externa e parceiro, mas somente entradas realmente cadastradas são publicadas.
 
 O módulo `src/lib/directives.ts` valida o limite real de caracteres do conteúdo e fornece uma única fonte de dados para UI e API. `GET /api/v1/directives` lista metadados com filtros validados; `GET /api/v1/directives/{slug}` retorna o conteúdo completo. Ambos exigem a autenticação Bearer e rate limiting existentes. O download de texto é público em `/api/catalog/diretriz/[slug]/file`, sem parâmetros arbitrários de arquivo.
+
+
+### Fase 3 — engines de motion e responsividade
+
+src/lib/ui/motion-engine.ts calcula valores de prévia de keyframes puros; src/lib/ui/responsive-engine.ts calcula regras por viewport sem mutar as propriedades da fonte. src/components/editor/motion-timeline.tsx e responsive-studio.tsx contêm a UI dos dois motores. src/lib/ui/motion-controller-source.ts e responsive-controller-source.ts fornecem os módulos Luau usados pelo exportador único src/lib/ui/rbxmx-export.ts. O schema de documento versão 1.0 recebe apenas novos campos opcionais; validação, preview e API continuam compartilhando UiDocumentSchema, e ambos os modos de exportação RBXMX são mantidos.

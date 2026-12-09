@@ -167,3 +167,12 @@ O catálogo também contempla flex layouts recentes: `UIListLayout.HorizontalFle
 A biblioteca de componentes e tokens pode ser exportada e importada em formato `RoforgeComponentLibrary.json`. A importação valida o conteúdo por schema Zod, remapeia IDs conflitantes de tokens/componentes e não executa nenhum script recebido. Os componentes importados ficam disponíveis para instanciar em outros documentos.
 
 As guias inteligentes e a moldura de seleção múltipla respeitam a origem acumulada de contêineres aninhados; operações de alinhamento continuam restritas a elementos irmãos.
+
+
+## Fase 3 — Motion Timeline e Responsive Studio
+
+- Motion agora aceita sequências de 2 a 16 keyframes em tempos normalizados de 0 a 1, com duração, atraso, easing e direção explicitamente validados. Ações antigas sem keyframes permanecem válidas. O modo de prévia altera apenas a renderização do navegador: a hierarquia e as propriedades salvas não são alteradas. O controle Roblox exportado executa os keyframes com TweenService, cancela animações substituídas, valida o estado Completed e desliga conexões na destruição.
+- Reduced motion: o runtime respeita GuiService.ReducedMotionEnabled e aplica o valor final sem deslocamentos intermediários. O navegador também deve respeitar a preferência de movimento reduzido.
+- Responsive Studio permite selecionar presets de visualização Desktop, telefone em retrato, tablet em retrato e ultrawide; a resolução do canvas muda sem reescrever o documento. Regras por faixa de largura (0–8192) e orientação aplicam apenas propriedades Roblox permitidas (Position, Size, AnchorPoint e Visible). Regras são validadas no mesmo UiDocumentSchema usado pela API. As regras funcionam por último override correspondente em ordem de declaração; regras inexistentes restauram o valor estático original no runtime.
+- O pacote RBXMX inclui ResponsiveController, ResponsiveConfig, MotionController e MotionConfig dentro de ReplicatedStorage/RoforgeUI/Modules. O LocalScript vincula os controladores depois da clonagem da ScreenGui e os libera quando ela é destruída. Estilo, motion e breakpoints não executam código enviado pelo usuário.
+- Os presets são simulações de dimensões de viewport: UIInset, barra superior, PreferredInput, fontes e os cálculos internos de layout do Roblox Studio não são reproduzidos exatamente no navegador. Valide no Device Emulator e no Controller Emulator antes de publicar.
