@@ -185,3 +185,21 @@ O botão Testar UI, disponível no cabeçalho e no Game UI Studio, suspende as f
 O campo opcional interactions do UiDocument versão 1.0 possui nodeId (GuiButton), targetId (GuiObject), kind (show, hide, toggleVisible ou setText) e texto com limite de 120 caracteres apenas para setText. A validação recusa origens/targets inválidos, ações não reconhecidas e propriedades extras; exclusões eliminam ações órfãs; cópia e duplicação remapeiam IDs quando origem e destino foram clonados.
 
 O pacote .rbxmx inclui GameUIController e GameUIConfig como ModuleScripts reais, carregados pelo LocalScript em ambos os modos de exportação. O controlador usa GuiButton.Activated e desconecta eventos no encerramento. Ele não concede moeda, XP, recompensas, inventário, habilidades de combate ou realiza compras: essas operações permanecem domínio autoritativo do servidor e precisam de integração própria.
+
+### Expansão da Fase 4 — Rebirth, Notification System e Loading Screen
+
+Game UI Studio passa de seis para nove modelos, mantendo a mesma árvore UiDocument, o Inspector e a exportação .rbxmx existente. Os três novos modelos usam exclusivamente instâncias Roblox nativas e ações locais permitidas por UiInteractionActionSchema.
+
+- Rebirth Panel: exibe atributos e requisitos de exemplo para um renascimento, mostra um diálogo de confirmação em duas etapas, aceita cancelamento e registra o resultado da demonstração apenas em um TextLabel. Ações não executam renascimento nem alteram progressão persistente; a transação e a autorização pertencem ao servidor do jogo.
+- Notification System: interface com exemplos de sucesso, aviso e erro, três botões demonstrativos para alternar o aviso exibido e botões individuais de fechar. Este modelo não implementa ainda uma fila, limite de simultaneidade, duração automática nem integração com eventos externos; essas funcionalidades podem ser adicionadas mediante uma interface de runtime específica.
+- Loading Screen: interface de tela cheia com título, indicador de progresso ilustrativo (42%), etapas visuais e fluxo de prévia de conclusão/entrada. O botão Simular conclusão expõe Entrar e muda o texto; Entrar oculta a interface somente no cliente. O indicador não representa downloads, carregamento de instâncias ou progresso real.
+
+Limitações de execução: a tela de carregamento exportada segue a instalação atual do pacote RoforgeUI em StarterPlayerScripts. Isso não equivale a uma tela inicial de bootstrap em ReplicatedFirst. Para um carregamento inicial real, a instalação do jogo precisa colocar um LocalScript e sua UI sob ReplicatedFirst, remover a tela padrão com ReplicatedFirst:RemoveDefaultLoadingScreen() na inicialização apropriada e conectar o progresso real de assets a ContentProvider:PreloadAsync() de maneira controlada, com falhas tratadas, sem bloquear indefinidamente o jogador. Não se deve usar o percentual de exemplo como métrica de PreloadAsync.
+
+Todos os textos e cores podem ser editados no Inspector; as ações podem ser revisadas na Engine Game UI. Nenhum endpoint de gameplay foi acrescentado.
+
+Referências oficiais (consultadas em 9/12/2026):
+- https://create.roblox.com/docs/reference/engine/classes/GuiButton
+- https://create.roblox.com/docs/players/loading-screens
+- https://create.roblox.com/docs/reference/engine/classes/ContentProvider
+- https://create.roblox.com/docs/performance-optimization/improve

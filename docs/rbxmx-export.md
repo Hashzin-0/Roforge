@@ -63,3 +63,9 @@ Em ambos os modos de exportação, MotionConfig aceita keyframes normalizados (t
 Os seis modelos editáveis são construídos com instâncias nativas Roblox, não imagens fixas. No modo estático preservam a ScreenGui e a hierarquia editável; no modo scripted, PanelFactory gera os mesmos componentes. O pacote inclui ReplicatedStorage/RoforgeUI/Modules/GameUIController e GameUIConfig. O cliente conecta o controlador após o RuntimeSupport atribuir os IDs. O manifesto conta as ações em uiInteractions.
 
 A configuração aceita somente show, hide, toggleVisible ou setText em destinos compatíveis, com trigger GuiButton.Activated. O Luau é gerado exclusivamente de dados validados e os eventos são desconectados ao destruir a interface. Recompensas, dados de inventário e habilidades dos exemplos são conteúdo visual, não transações de gameplay.
+
+### Game UI: três novos modelos (Fase 4)
+
+Rebirth Panel, Notification System e Loading Screen utilizam GuiObjects editáveis, sem imagens estáticas de substituição. Seus pares origem/destino de interações seguem o campo opcional interactions, são remapeados por instância e serializados nos módulos GameUIController/GameUIConfig existentes em ambos os modos RBXMX. A exportação preserva a árvore nativa no modo static. Rebirth confirma apenas a prévia, Notification alterna e fecha cartões de demonstração e Loading exibe progresso ilustrativo/oculta sua interface. Nenhum dos três dispara RemoteEvent, altera DataStore ou oferece automaticamente o bootstrap ReplicatedFirst.
+
+Para substituir a tela inicial padrão do Roblox, o criador deve instalar separadamente a UI e o script de inicialização em ReplicatedFirst e conectar progresso real de carregamento (veja https://create.roblox.com/docs/players/loading-screens). O modelo exportado pelo Roforge é um ponto de partida visual, e não equivale a esse procedimento de instalação.
