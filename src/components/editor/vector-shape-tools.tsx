@@ -149,7 +149,12 @@ function makeShape(tool: DrawingTool, points: Point[], bounds: VectorShapeBounds
   };
 }
 
-function eventPoint(event: PointerEvent<HTMLDivElement>, zoom: number): Point {
+function eventPoint(event: PointerEvent<HTMLDivElement>, zoom: number,
+  pointFromClient?: (clientX: number, clientY: number) => Point | null): Point | null {
+  if (pointFromClient) {
+    const point = pointFromClient(event.clientX, event.clientY);
+    return point ? { x: clamp(point.x, 0, 960), y: clamp(point.y, 0, 540) } : null;
+  }
   const rect = event.currentTarget.getBoundingClientRect();
   return { x: clamp((event.clientX - rect.left) / zoom, 0, 960), y: clamp((event.clientY - rect.top) / zoom, 0, 540) };
 }
@@ -161,7 +166,7 @@ function withSquareBounds(start: Point, current: Point): VectorShapeBounds {
   return { left: Math.min(start.x, endX), top: Math.min(start.y, endY), width: side, height: side };
 }
 
-export function VectorShapeOverlay({ activeTool, zoom, onCreate, selectedShape, selectedBounds, onUpdateSelectedShape, onEditStart, onEditEnd }: {
+export function VectorShapeOverlay({ activeTool, zoom, onCreate, selectedShape, selectedBounds, onUpdateSelectedShape, onEditStart, onEditEnd, pointFromClient }: {
   activeTool: VectorShapeTool;
   zoom: number;
   onCreate: (shape: VectorShape, bounds: VectorShapeBounds) => void;
@@ -170,6 +175,7 @@ export function VectorShapeOverlay({ activeTool, zoom, onCreate, selectedShape, 
   onUpdateSelectedShape?: (shape: VectorShape) => void;
   onEditStart?: () => void;
   onEditEnd?: () => void;
+  pointFromClient?: (clientX: number, clientY: number) => Point | null;
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const draftRef = useRef<Draft | null>(null);
@@ -194,7 +200,8 @@ export function VectorShapeOverlay({ activeTool, zoom, onCreate, selectedShape, 
   const finishGesture = (event: PointerEvent<HTMLDivElement>) => {
     const current = draftRef.current;
     if (!current || current.tool === "path") return;
-    const end = eventPoint(event, zoom);
+    const end = eventPoint(event, zoom, pointFromClient);
+    if (!end) { setCurrentDraft(null); return; }
     const points = current.tool === "freeform" ? [...current.points, end] : [current.start, end];
     if (points.length < 2 || (current.tool === "freeform" && points.length < 3)) { setCurrentDraft(null); return; }
     const bounds = current.tool === "diamond" ? withSquareBounds(current.start, end) : getBounds(points);
@@ -213,7 +220,8 @@ export function VectorShapeOverlay({ activeTool, zoom, onCreate, selectedShape, 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (activeTool === "select" || activeTool === "edit") return;
     event.preventDefault();
-    const point = eventPoint(event, zoom);
+    const point = eventPoint(event, zoom, pointFromClient);
+    if (!point) return;
     if (activeTool === "path") {
       const current = draftRef.current;
       if (!current) {
@@ -235,7 +243,8 @@ export function VectorShapeOverlay({ activeTool, zoom, onCreate, selectedShape, 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const current = draftRef.current;
     if (!current) return;
-    const point = eventPoint(event, zoom);
+    const point = eventPoint(event, zoom, pointFromClient);
+    if (!point) return;
     if (current.tool === "path") {
       if (current.activeIndex !== null && current.dragOrigin) {
         const dx = point.x - current.dragOrigin.x;
@@ -303,12 +312,15 @@ export function VectorShapeOverlay({ activeTool, zoom, onCreate, selectedShape, 
     const shape = selectedShape;
     const bounds = selectedBounds;
     const toCanvas = (point: { x: number; y: number }) => ({ x: bounds.left + point.x * bounds.width, y: bounds.top + point.y * bounds.height });
-    const pointFromClient = (clientX: number, clientY: number) => {
+    const pointOnShape = (clientX: number, clientY: number) => {
       const root = rootRef.current?.getBoundingClientRect();
-      if (!root) return { x: 0, y: 0 };
-      const canvasX = (clientX - root.left) / (root.width / 960);
-      const canvasY = (clientY - root.top) / (root.height / 540);
-      return { x: clamp((canvasX - bounds.left) / bounds.width, 0, 1), y: clamp((canvasY - bounds.top) / bounds.height, 0, 1) };
+      if (!root && !pointFromClient) return null;
+      const point = pointFromClient?.(clientX, clientY) ?? (pointFromClient ? null : {
+        x: (clientX - root!.left) / (root!.width / 960),
+        y: (clientY - root!.top) / (root!.height / 540)
+      });
+      return point ? { x: clamp((point.x - bounds.left) / bounds.width, 0, 1),
+        y: clamp((point.y - bounds.top) / bounds.height, 0, 1) } : null;
     };
     const startHandle = (event: PointerEvent<HTMLButtonElement>, kind: "vertex" | "inHandle" | "outHandle", index: number) => {
       event.preventDefault(); event.stopPropagation(); onEditStart?.();
@@ -318,7 +330,8 @@ export function VectorShapeOverlay({ activeTool, zoom, onCreate, selectedShape, 
     const moveHandle = (event: PointerEvent<HTMLButtonElement>) => {
       const drag = vertexDragRef.current;
       if (!drag) return;
-      const point = pointFromClient(event.clientX, event.clientY);
+      const point = pointOnShape(event.clientX, event.clientY);
+      if (!point) return;
       const points = drag.shape.points.map((item, index) => {
         if (index !== drag.index) return item;
         if (drag.kind === "vertex") {
