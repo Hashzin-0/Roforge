@@ -385,8 +385,73 @@ function RenderNode({
 }
 
 function PropertyRow({ label, children }: { label: string; children: ReactNode }) {
-  return <label className="roforge-property-row"><span>{label}</span><div>{children}</div></label>;
+  return <div className="roforge-property-row"><span>{label}</span><div>{children}</div></div>;
 }
+
+function UDim2PartInput({ value, label, onCommit }: { value: number; label: string; onCommit: (value: number) => void }) {
+  const [draft, setDraft] = useState(value === 0 ? "" : String(value));
+  useEffect(() => setDraft(value === 0 ? "" : String(value)), [value]);
+  return <input type="number" step="any" aria-label={label} value={draft} placeholder="0"
+    onChange={(event) => setDraft(event.target.value)}
+    onBlur={() => {
+      if (draft.trim() === "") { onCommit(0); setDraft(""); return; }
+      const parsed = Number(draft);
+      if (Number.isFinite(parsed)) onCommit(parsed);
+      else setDraft(value === 0 ? "" : String(value));
+    }} />;
+}
+
+function UDim2PropertyEditor({ name, value, onChange }: {
+  name: string;
+  value: Extract<RobloxPropertyValue, { type: "UDim2" }>;
+  onChange: (next: Extract<RobloxPropertyValue, { type: "UDim2" }>) => void;
+}) {
+  const formatScale = (part: number) => part === 0 ? "" : String(part);
+  const compactValue = value.x.scale === 0 && value.y.scale === 0
+    ? "" : `${formatScale(value.x.scale)},${formatScale(value.y.scale)}`;
+  const [draft, setDraft] = useState(compactValue);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => setDraft(compactValue), [compactValue, value.x.offset, value.y.offset]);
+
+  const updateCompact = (nextDraft: string) => {
+    setDraft(nextDraft);
+    const parts = nextDraft.split(",");
+    if (parts.length !== 2 || parts.some((part) => part.trim() === "")) return;
+    const [xScale, yScale] = parts.map((part) => Number(part.trim()));
+    if (!Number.isFinite(xScale) || !Number.isFinite(yScale)) return;
+    onChange({ ...value, x: { ...value.x, scale: xScale }, y: { ...value.y, scale: yScale } });
+  };
+
+  const updatePart = (axis: "x" | "y", field: "scale" | "offset", next: number) => {
+    onChange({ ...value, [axis]: { ...value[axis], [field]: next } });
+  };
+
+  return <div className="roforge-udim2-editor">
+    <div className="roforge-udim2-inline">
+      <input type="text" inputMode="decimal" aria-label={`${name} X e Y em Scale`}
+        value={draft} placeholder="0,0" onChange={(event) => updateCompact(event.target.value)}
+        onBlur={() => setDraft(compactValue)} />
+      <button type="button" className="roforge-udim2-toggle"
+        aria-label={`${expanded ? "Recolher" : "Expandir"} componentes de ${name}`}
+        aria-expanded={expanded} title={expanded ? "Recolher Scale e Offset" : "Expandir Scale e Offset"}
+        onClick={() => setExpanded((current) => !current)}>
+        <ChevronDown size={14} className={expanded ? "rotate-180" : ""} />
+      </button>
+    </div>
+    {expanded ? <div className="roforge-udim2-expanded">
+      {(["x", "y"] as const).map((axis) => <section className="roforge-udim2-axis-card" key={axis} aria-label={`Eixo ${axis.toUpperCase()}`}>
+        <strong>{axis.toUpperCase()}</strong>
+        {(["scale", "offset"] as const).map((field) => <label className="roforge-udim2-axis-field" key={field}>
+          <span>{field === "scale" ? "Scale" : "Offset"}</span>
+          <UDim2PartInput value={value[axis][field]} label={`${name} ${axis.toUpperCase()} ${field}`}
+            onCommit={(next) => updatePart(axis, field, next)} />
+        </label>)}
+      </section>)}
+    </div> : null}
+  </div>;
+}
+
+
 
 export default function VisualEditor() {
   const [document, setDocument] = useState<UiDocument>(createDefaultDocument);
@@ -1014,32 +1079,35 @@ export default function VisualEditor() {
   const renderPropertyEditor = (
     name: string,
     value: RobloxPropertyValue,
-    property: { type: string; defaultValue?: string | number | boolean },
+    property: { type: string; defaultValue?: string | number | boolean; enumOptions?: string[] },
     isSet: boolean
   ) => {
     if (property.type === "number") {
       const current = isSet && typeof value === "number" ? value : undefined;
-      return <input type="number" value={current === undefined || current === 0 ? "" : current} placeholder={String(property.defaultValue ?? 0)} step="any"
+      return <input aria-label={name} type="number" value={current === undefined || current === 0 ? "" : current} placeholder={String(property.defaultValue ?? 0)} step="any"
         onChange={(event) => event.target.value === "" ? clearProperty(name) : changeProperty(name, Number(event.target.value))} />;
     }
     if (typeof value === "string") {
-      return <input value={value} onChange={(event) => changeProperty(name, event.target.value)} />;
+      return <input aria-label={name} value={value} onChange={(event) => changeProperty(name, event.target.value)} />;
     }
     if (typeof value === "number") {
-      return <input type="number" value={value === 0 ? "" : value} placeholder="0" step="any"
+      return <input aria-label={name} type="number" value={value === 0 ? "" : value} placeholder="0" step="any"
         onChange={(event) => event.target.value === "" ? clearProperty(name) : changeProperty(name, Number(event.target.value))} />;
     }
     if (typeof value === "boolean") {
-      return <input type="checkbox" checked={value} onChange={(event) => changeProperty(name, event.target.checked)} />;
+      return <input aria-label={name} type="checkbox" checked={value} onChange={(event) => changeProperty(name, event.target.checked)} />;
     }
     if (value.type === "Color3") {
       return <input aria-label={`Cor ${name}`} type="color" value={colorToHex(value)} onChange={(event) => changeProperty(name, hexToColor(event.target.value))} />;
+    }
+    if (value.type === "UDim2" && (name === "Position" || name === "Size")) {
+      return <UDim2PropertyEditor name={name} value={value} onChange={(next) => changeProperty(name, next)} />;
     }
     if (value.type === "UDim2") {
       return <div className="grid grid-cols-4 gap-1">
         {(["x", "y"] as const).flatMap((axis) => (["scale", "offset"] as const).map((field) => (
           <input key={axis + field} aria-label={`${name} ${axis} ${field}`} type="number" step="any"
-            value={isSet ? value[axis][field] : ""} placeholder={String(value[axis][field])}
+            value={isSet && value[axis][field] !== 0 ? value[axis][field] : ""} placeholder={String(value[axis][field])}
             onChange={(event) => {
               const next = { type: "UDim2" as const, x: axis === "x" ? { ...value.x, [field]: event.target.value === "" ? 0 : Number(event.target.value) } : value.x, y: axis === "y" ? { ...value.y, [field]: event.target.value === "" ? 0 : Number(event.target.value) } : value.y };
               changeProperty(name, next);
@@ -1062,9 +1130,12 @@ export default function VisualEditor() {
       </div>;
     }
     if (value.type === "EnumItem") {
-      return <input value={value.value} aria-label={`Membro de ${value.enumType}`} onChange={(event) => {
-        if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(event.target.value)) changeProperty(name, { ...value, value: event.target.value });
-      }} />;
+      const options = property.enumOptions ?? [];
+      return options.length ? <select aria-label={name} value={value.value}
+        onChange={(event) => changeProperty(name, { ...value, value: event.target.value })}>
+        {!options.includes(value.value) ? <option value={value.value} disabled>{value.value} (valor não reconhecido)</option> : null}
+        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+      </select> : <span className="text-[10px] text-amber-300/70">Enum não catalogado: {value.enumType}</span>;
     }
     if (value.type === "ColorSequence" || value.type === "NumberSequence") {
       return <SequencePropertyEditor value={value} onChange={(next) => changeProperty(name, next)} />;

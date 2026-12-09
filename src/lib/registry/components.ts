@@ -466,6 +466,43 @@ const inheritedPropertyGroups: Record<string, RobloxComponent["properties"]> = {
   ]
 };
 
+// Opções conferidas nas referências oficiais de enums do Roblox Creator Hub.
+const enumOptionsByType: Record<string, string[]> = {
+  SafeAreaCompatibility: ["None","FullscreenExtension"],
+  ScreenInsets: ["None","DeviceSafeInsets","CoreUISafeInsets","TopbarSafeInsets"],
+  ScaleType: ["Stretch","Slice","Tile","Fit","Crop"],
+  RollOffMode: ["Inverse","Linear","LinearSquare","InverseTapered"],
+  AutomaticSize: ["None","X","Y","XY"],
+  FillDirection: ["Horizontal","Vertical"],
+  UIFlexAlignment: ["None","Fill","SpaceAround","SpaceBetween","SpaceEvenly"],
+  ItemLineAlignment: ["Automatic","Start","Center","End","Stretch"],
+  HorizontalAlignment: ["Center","Left","Right"],
+  VerticalAlignment: ["Center","Top","Bottom"],
+  UIFlexMode: ["None","Grow","Shrink","Fill","Custom"],
+  TableMajorAxis: ["RowMajor","ColumnMajor"],
+  ApplyStrokeMode: ["Contextual","Border"],
+  BorderStrokePosition: ["Outer","Center","Inner"],
+  LineJoinMode: ["Round","Bevel","Miter"],
+  StrokeSizingMode: ["FixedSize","ScaledSize"],
+  StartCorner: ["TopLeft","TopRight","BottomLeft","BottomRight"],
+  EasingDirection: ["In","Out","InOut"],
+  EasingStyle: ["Linear","Sine","Back","Quad","Quart","Quint","Bounce","Elastic","Exponential","Circular","Cubic"],
+  ApplyShadowMode: ["Shape","Text"],
+  AspectType: ["FitWithinMaxSize","ScaleWithParentSize"],
+  DominantAxis: ["Width","Height"],
+  ZIndexBehavior: ["Global","Sibling"],
+  SortOrder: ["Name","Custom","LayoutOrder"],
+  BorderMode: ["Outline","Middle","Inset"],
+  SizeConstraint: ["RelativeXY","RelativeXX","RelativeYY"],
+  ButtonStyle: ["Custom","RobloxButtonDefault","RobloxButton","RobloxRoundButton","RobloxRoundDefaultButton","RobloxRoundDropdownButton"],
+  Font: ["Legacy","Arial","ArialBold","SourceSans","SourceSansBold","SourceSansLight","SourceSansItalic","Bodoni","Garamond","Cartoon","Code","Highway","SciFi","Arcade","Fantasy","Antique","SourceSansSemibold","Gotham","GothamMedium","GothamBold","GothamBlack","AmaticSC","Bangers","Creepster","DenkOne","Fondamento","FredokaOne","GrenzeGotisch","IndieFlower","JosefinSans","Jura","Kalam","LuckiestGuy","Merriweather","Michroma","Nunito","Oswald","PatrickHand","PermanentMarker","Roboto","RobotoCondensed","RobotoMono","Sarpanch","SpecialElite","TitilliumWeb","Ubuntu","BuilderSans","BuilderSansMedium","BuilderSansBold","BuilderSansExtraBold","Arimo","ArimoBold","Unknown"],
+  TextDirection: ["Auto","LeftToRight","RightToLeft"],
+  TextTruncate: ["None","AtEnd","SplitWord"],
+  TextXAlignment: ["Left","Right","Center"],
+  TextYAlignment: ["Top","Center","Bottom"],
+  ResamplerMode: ["Default","Pixelated"],
+};
+
 export function getComponentProperties(className: string): RobloxComponent["properties"] {
   const component = components.find((item) => item.className === className);
   if (!component) return [];
@@ -479,5 +516,8 @@ export function getComponentProperties(className: string): RobloxComponent["prop
   for (const property of component.properties) {
     merged.set(property.name, property);
   }
-  return [...merged.values()];
+  return [...merged.values()].map((property) => {
+    const enumMatch = /^Enum\.([A-Za-z_][A-Za-z0-9_]*)$/.exec(property.type);
+    return enumMatch ? { ...property, enumOptions: enumOptionsByType[enumMatch[1]] ?? [] } : property;
+  });
 }

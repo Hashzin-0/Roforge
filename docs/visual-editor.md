@@ -143,3 +143,10 @@ O catálogo também contempla flex layouts recentes: `UIListLayout.HorizontalFle
 - Arquivos PNG/JPEG podem ser aplicados a ImageLabel/ImageButton ou adicionados como um novo ImageLabel. O conteúdo é armazenado como metadado local do documento para preview e incluído no ZIP de exportação; o Roblox Studio ainda precisa importar o arquivo e gerar o asset ID antes de atribuí-lo à propriedade Image.
 - Propriedades numéricas com valor nativo zero permanecem ausentes no documento até serem editadas. O inspetor apresenta o zero como placeholder; limpar um campo remove o override em vez de gravar zero.
 - Formas vetoriais novas começam sem contorno (espessura zero). O preenchimento permanece editável; contornos devem ser adicionados explicitamente via UIStroke.
+
+
+## Inspetor de propriedades — edição nativa
+- Position e Size usam um campo compacto de dois valores Scale, separados por vírgula (X,Y), com expansão para dois cartões independentes (X e Y) contendo Scale e Offset.
+- Componentes numéricos iguais a zero aparecem como campos vazios com placeholder zero; o valor numérico continua sendo preservado no UDim2 serializado quando necessário para representar a geometria.
+- Propriedades Enum usam seletores fechados com os membros publicados pelo Roblox Creator Hub. O registry mantém as opções associadas ao tipo Enum, incluindo LineJoinMode (Round, Bevel, Miter), ApplyStrokeMode, BorderStrokePosition e StrokeSizingMode.
+- A lista de opções é derivada das referências oficiais de enums do Creator Hub; tipos ainda não catalogados são identificados como tal e nunca recebem um campo de texto livre para inventar membros.

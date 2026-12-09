@@ -48,7 +48,10 @@ describe("editor document operations", () => {
             : false;
           if (value === undefined) expect(isZeroDefault, `${className}.${property.name} omitted only for native zero defaults`).toBe(true);
           else expect(isZeroValue, `${className}.${property.name} must not materialize zero defaults`).toBe(false);
-          if (typeof value === "object" && value?.type === "EnumItem") expect(value.value).not.toBe("");
+          if (typeof value === "object" && value?.type === "EnumItem") {
+            expect(value.value).not.toBe("");
+            expect(property.enumOptions).toContain(value.value);
+          }
         }
       }
     }

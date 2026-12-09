@@ -89,6 +89,20 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-property-row input[type="range"] { width: 100%; accent-color: #a7cf78; }
 .roforge-property-row textarea { resize: vertical; }
 .roforge-class-value { color: #c3d6ad; font-family: ui-monospace, monospace; font-size: 10px; }
+
+.roforge-udim2-editor { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.roforge-udim2-inline { display: grid; grid-template-columns: minmax(0,1fr) 28px; gap: 4px; min-width: 0; }
+.roforge-udim2-toggle { display: grid; place-items: center; min-width: 28px; border: 1px solid #343d30; border-radius: 4px; color: #a7b49a; background: #171c14; }
+.roforge-udim2-toggle:hover { border-color: #708d57; color: #d5ddca; }
+.roforge-udim2-expanded { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.roforge-udim2-axis-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 7px; border: 1px solid #30392b; border-radius: 5px; background: #151a12; }
+.roforge-udim2-axis-card > strong { color: #c3d6ad; font-size: 10px; }
+.roforge-udim2-axis-field { display: grid; grid-template-columns: 39px minmax(0,1fr); align-items: center; gap: 4px; color: #829076; font-size: 9px; }
+.roforge-udim2-axis-field input { width: 100%; min-width: 0; padding: 5px 4px; color: #d5ddca; border: 1px solid #343d30; border-radius: 4px; outline: none; background: #11140f; font-size: 10px; }
+.roforge-udim2-axis-field input:focus { border-color: #708d57; }
+.roforge-property-row select { width: 100%; min-width: 0; padding: 6px 7px; color: #d5ddca; border: 1px solid #343d30; border-radius: 4px; outline: none; background: #11140f; font-size: 10px; }
+.roforge-property-row select:focus { border-color: #708d57; }
+
 .roforge-xy-grid { display: grid; grid-template-columns: 42px minmax(0,1fr) 42px minmax(0,1fr); align-items: center; gap: 6px; color: #829076; font-size: 10px; }
 .roforge-inspector-description { margin: -2px 0 10px; color: #75806d; font-size: 10px; line-height: 1.5; }
 .roforge-undefined-property { display: flex; justify-content: space-between; gap: 5px; padding: 7px 0; border-bottom: 1px solid #252c22; color: #9ba591; font-size: 10px; }
