@@ -29,6 +29,7 @@ import { ScaledText } from "./scaled-text";
 import { RobloxPreviewImage } from "./roblox-preview-image";
 import { robloxRichTextRuns } from "@/lib/ui/roblox-rich-text";
 import { gradientCss as previewGradientCss } from "@/lib/ui/roblox-gradient-preview";
+import { previewCanvasDimensions, previewScrollAxes } from "@/lib/ui/roblox-scrolling-preview";
 import { CompositionStudio } from "./composition-studio";
 import { unbindDesignToken } from "@/lib/ui/design-tokens";
 import { SequencePropertyEditor } from "./sequence-editor";
@@ -250,6 +251,13 @@ function RenderNode({
     observer.observe(target);
     return () => observer.disconnect();
   }, [isRenderableGui]);
+  useEffect(() => {
+    if (!isRenderableGui || node.className !== "ScrollingFrame" || !nodeRef.current) return;
+    const value = node.properties.CanvasPosition;
+    if (!value || typeof value !== "object" || value.type !== "Vector2") return;
+    nodeRef.current.scrollLeft = value.x;
+    nodeRef.current.scrollTop = value.y;
+  }, [isRenderableGui, node.className, node.properties.CanvasPosition]);
   if (!isRenderableGui) return null;
   const isSelected = selectedIds.includes(node.id);
   const isGuiButton = node.className === "TextButton" || node.className === "ImageButton";
@@ -349,6 +357,11 @@ function RenderNode({
   const maxSize = sizeConstraint && isTyped(sizeConstraint.properties.MaxSize, "Vector2") ? sizeConstraint.properties.MaxSize : undefined;
   const autoSize = isTyped(node.properties.AutomaticSize, "EnumItem") ? node.properties.AutomaticSize.value : "None";
   const imageResampling = isTyped(node.properties.ResampleMode, "EnumItem") ? node.properties.ResampleMode.value : "Default";
+  const isScrolling = node.className === "ScrollingFrame";
+  const scrollAxes = previewScrollAxes(node);
+  const scrollCanvas = isScrolling ? previewCanvasDimensions(node, realSize.width, realSize.height) : undefined;
+  const scrollThickness = Math.max(0, getNumber(node.properties.ScrollBarThickness, 12));
+  const scrollColor = colorCss(node.properties.ScrollBarImageColor3, getNumber(node.properties.ScrollBarImageTransparency));
   const aspectValue = Math.max(0.001, getNumber(aspect?.properties.AspectRatio, 1));
   const aspectAxis = isTyped(aspect?.properties.DominantAxis, "EnumItem") ? aspect.properties.DominantAxis.value : "Width";
   const textConstraint = node.children.find((child) => child.className === "UITextSizeConstraint");
@@ -372,7 +385,7 @@ function RenderNode({
     maxWidth: maxSize?.x ?? (aspect ? dimension(size, "x") : undefined),
     maxHeight: maxSize?.y ?? (aspect ? dimension(size, "y") : undefined),
     transform: managedByLayout ? "none" : `translate(${-anchorX * 100}%, ${-anchorY * 100}%)`,
-    display: getBoolean(node.properties.Visible) ? (gridLayout || tableLayout ? "grid" : "flex") : "none",
+    display: getBoolean(node.properties.Visible) ? (isScrolling ? "block" : gridLayout || tableLayout ? "grid" : "flex") : "none",
     flexDirection: layoutDirection,
     flexWrap: listLayout && getBoolean(listLayout.properties.Wraps, false) ? "wrap" : "nowrap",
     gridAutoFlow: gridLayout && isTyped(gridLayout.properties.FillDirection, "EnumItem") && gridLayout.properties.FillDirection.value === "Vertical" ? "column" : "row",
@@ -385,7 +398,11 @@ function RenderNode({
     gap: listLayout ? layoutPadding : 0,
     zIndex: isSelected && !gamePreviewEnabled ? 1000 : getNumber(node.properties.ZIndex, 1),
     flexShrink: 0,
-    overflow: node.className === "ScrollingFrame" ? "auto" : node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
+    overflowX: isScrolling ? scrollAxes.x ? "auto" : "hidden" : node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
+    overflowY: isScrolling ? scrollAxes.y ? "auto" : "hidden" : node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
+    overscrollBehavior: isScrolling && isTyped(node.properties.ElasticBehavior,"EnumItem") && node.properties.ElasticBehavior.value==="Never" ? "contain" : undefined,
+    scrollbarColor: isScrolling ? scrollColor+" transparent" : undefined,
+    scrollbarWidth: isScrolling && scrollThickness===0 ? "none" : undefined,
     backgroundColor: vectorShape ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
     backgroundImage: vectorShape ? undefined : gradientFillCss,
     opacity: node.className === "CanvasGroup" ? 1 - getNumber(node.properties.GroupTransparency) : 1,
@@ -412,13 +429,20 @@ function RenderNode({
   const uploadedImageUrl = node.editorData?.uploadedImage?.dataUrl;
   const imageSource = uploadedImageUrl || imageUrl;
   const validImageUrl = Boolean(uploadedImageUrl) || /^https?:\/\//i.test(imageUrl);
+  const renderedChildren = sortedChildren.map((child) => (
+    <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled} onActivate={onActivate}
+      key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds}
+      onSelect={onSelect} onPointerStart={onPointerStart}
+      managedByLayout={Boolean(listLayout || gridLayout || pageLayout || tableLayout)}
+      showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
+  ));
 
   return (
     <div
       ref={nodeRef}
       data-node-id={node.id}
-      className={`roforge-canvas-node ${isSelected ? "is-selected" : ""}`}
-      style={style}
+      className={`roforge-canvas-node ${isScrolling ? "roforge-scrolling-frame" : ""} ${isSelected ? "is-selected" : ""}`}
+      style={{ ...style, ...(isScrolling ? { "--roforge-scrollbar-size": scrollThickness+"px", "--roforge-scrollbar-color": scrollColor } as CSSProperties : {}) }}
       onPointerDown={(event) => {
         if (gamePreviewEnabled) { event.stopPropagation(); return; }
         if (!event.shiftKey && !selectedIds.includes(node.id)) onSelect(node.id);
@@ -494,9 +518,14 @@ function RenderNode({
             transparency={getNumber(renderedProperties.ImageTransparency)} />
         : <div className="flex flex-col items-center gap-2 text-[11px] text-white/45"><ImageIcon size={22} />ImageLabel</div>) : null}
       {node.className === "ScrollingFrame" ? <div className="pointer-events-none absolute left-2 top-2 text-[10px] text-white/40">ScrollingFrame</div> : null}
-      {sortedChildren.map((child) => (
-        <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled} onActivate={onActivate} key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onPointerStart={onPointerStart} managedByLayout={Boolean(listLayout || gridLayout || pageLayout || tableLayout)} showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
-      ))}
+      {isScrolling && scrollCanvas ? <div className="roforge-scroll-canvas" style={{
+        position:"relative", width:scrollCanvas.width, height:scrollCanvas.height, flexShrink:0,
+        display:gridLayout || tableLayout ? "grid" : listLayout || pageLayout ? "flex" : "block",
+        flexDirection:layoutDirection, gap:listLayout ? layoutPadding : 0,
+        alignItems:style.alignItems, justifyContent:style.justifyContent,
+        gridAutoFlow:style.gridAutoFlow, gridTemplateColumns:style.gridTemplateColumns,
+        gridAutoRows:style.gridAutoRows, columnGap:style.columnGap, rowGap:style.rowGap
+      }}>{renderedChildren}</div> : renderedChildren}
       {!vectorShape && measuredSize.width > 0 && measuredSize.height > 0 && (legacyBorder || borderStrokes.length > 0) ? (
         <svg aria-hidden="true" width="100%" height="100%" viewBox={"0 0 " + measuredSize.width + " " + measuredSize.height}
           style={{ position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none", zIndex: 1 }}>
