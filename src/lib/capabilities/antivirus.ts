@@ -1,8 +1,9 @@
 import {Socket} from "node:net";
 import {auditCapability,type Audit,type Finding,type PackageFile} from "./converter";
+import {scanInSandbox} from "./sandbox-scanner";
 
 export type AntivirusStatus="disabled"|"clean"|"infected"|"error";
-export type AntivirusSummary={engine:"clamav";status:AntivirusStatus;scannedFiles:number;totalFiles:number;note:string};
+export type AntivirusSummary={engine:"clamav"|"clamav+yara";status:AntivirusStatus;scannedFiles:number;totalFiles:number;note:string;isolation:"vercel-sandbox"|"private-clamd"|"static-only"};
 export type EnhancedAudit=Audit&{antivirus:AntivirusSummary};
 type ScanResult={status:"clean"|"infected"|"error";signature?:string};
 const MAX_REPLY=1024;
@@ -38,30 +39,67 @@ function impactFor(code:string):string{
  if(/BINARY|SIGNATURE|MALWARE|ANTIVIRUS|INCOMPLETE/.test(code))return "Integridade do pacote e confiança na cobertura da verificação.";
  return "Integridade de instruções, execução de código e permissões do agente.";
 }
+function malwareFinding(file:string,signature?:string):Finding{
+ return {code:"MALWARE_DETECTED",severity:"critical",file,line:0,
+  message:"Foi detectado um indicador de malware.",
+  why:"ClamAV ou YARA encontraram conteúdo com indicadores de ameaça.",
+  fix:"Descarte o arquivo; não execute nem reutilize seu conteúdo."+(signature?" Assinatura: "+signature:"")};
+}
 export async function auditCapabilityWithAntivirus(inputFiles:PackageFile[]):Promise<EnhancedAudit>{
+ // Preflight rejects traversal, masqueraded content and oversized uploads before any VM work.
  const base=auditCapability(inputFiles);
- const configured=Boolean(process.env.ROFORGE_CLAMAV_HOST?.trim());
- const antivirus:AntivirusSummary={engine:"clamav",status:configured?"clean":"disabled",scannedFiles:0,totalFiles:inputFiles.length,note:configured?"Verificação ClamAV requisitada.":"Antivírus não configurado: análise apenas estática; não há garantia de ausência de malware."};
- if(!configured)return {...base,findings:base.findings.map(f=>({...f,affects:impactFor(f.code),fixWhy:"A correção indicada busca impedir ou restringir o comportamento descrito e reduzir a superfície de ataque; reauditoria é obrigatória."})),antivirus};
  const findings:Finding[]=[...base.findings];
- const deadline=Date.now()+20000;
- for(const file of inputFiles){
-  let data:Buffer;
-  try{data=file.encoding==="base64"?Buffer.from(file.content,"base64"):Buffer.from(file.content,"utf8");}
-  catch{antivirus.status="error";break;}
-  if(Date.now()>=deadline){antivirus.status="error";break;}
-  const result=await scanWithClamd(data,deadline-Date.now());
-  if(result.status==="error"){antivirus.status="error";break;}
-  antivirus.scannedFiles++;
-  if(result.status==="infected"){
-   antivirus.status="infected";
-   findings.push({code:"MALWARE_DETECTED",severity:"critical",file:file.path,line:0,message:"ClamAV identificou uma assinatura de malware.",why:"Conteúdo reconhecido como potencialmente malicioso pelo motor de assinaturas.",fix:"Descarte o arquivo detectado; não execute nem reutilize seu conteúdo. Assinatura: "+(result.signature??"não divulgada")});
+ const snapshotConfigured=Boolean(process.env.ROFORGE_SANDBOX_SNAPSHOT_ID?.trim());
+ const clamdConfigured=Boolean(process.env.ROFORGE_CLAMAV_HOST?.trim());
+ const antivirus:AntivirusSummary={engine:"clamav",status:"disabled",scannedFiles:0,
+  totalFiles:inputFiles.length,isolation:"static-only",
+  note:"Somente análise estática inerte; ausência de indicadores não prova que o pacote seja seguro."};
+ if(snapshotConfigured){
+  const result=await scanInSandbox(inputFiles);
+  if(result.status==="clean"||result.status==="infected"){
+   antivirus.engine="clamav+yara";
+   antivirus.isolation="vercel-sandbox";
+   antivirus.status=result.status;
+   antivirus.scannedFiles=inputFiles.length;
+   if(result.status==="infected"){
+    for(const index of result.detectedFiles)findings.push(malwareFinding(inputFiles[index].path));
+    antivirus.note="Scanner isolado detectou indicadores de malware. Pacote bloqueado.";
+   }else{
+    antivirus.note="ClamAV e YARA concluíram no sandbox sem rede. Binários continuam bloqueados até re-encode/sanitização; resultado limpo não garante ausência de malware.";
+   }
+  }else{
+   antivirus.status="error";
+   antivirus.note="Cota, indisponibilidade ou falha do scanner isolado; tentativa de fallback seguro.";
   }
  }
+ if((!snapshotConfigured||antivirus.status==="error")&&clamdConfigured){
+  antivirus.engine="clamav";antivirus.isolation="private-clamd";
+  antivirus.status="clean";antivirus.scannedFiles=0;
+  const deadline=Date.now()+20_000;
+  for(const file of inputFiles){
+   if(Date.now()>=deadline){antivirus.status="error";break;}
+   const bytes=Buffer.from(file.content,file.encoding==="base64"?"base64":"utf8");
+   const scanned=await scanWithClamd(bytes,deadline-Date.now());
+   if(scanned.status==="error"){antivirus.status="error";break;}
+   antivirus.scannedFiles++;
+   if(scanned.status==="infected"){
+    antivirus.status="infected";
+    findings.push(malwareFinding(file.path,scanned.signature));
+   }
+  }
+  antivirus.note=antivirus.status==="clean"?"ClamAV privado concluiu a inspeção. Nenhum conteúdo foi executado.":
+   antivirus.status==="infected"?"ClamAV privado identificou malware; pacote bloqueado.":
+   "ClamAV privado falhou ou excedeu prazo; não é possível liberar o pacote.";
+ }
  if(antivirus.status==="error"){
-  antivirus.note="Scanner configurado, mas a inspeção falhou ou não foi concluída. A análise é incompleta; nenhuma liberação é permitida.";
-  findings.push({code:"ANTIVIRUS_INCOMPLETE",severity:"critical",file:"(package)",line:0,message:"O scanner antivírus não concluiu a análise.",why:"Falha de conexão, tempo esgotado ou resposta inválida impede validação dos arquivos.",fix:"Verifique clamd, banco de assinaturas, rede privada e limites de tamanho. Repita a auditoria."});
- }else if(antivirus.status==="infected")antivirus.note="Assinatura de ameaça detectada; pacote bloqueado.";
- else antivirus.note="ClamAV não encontrou assinaturas conhecidas. Isso não comprova ausência de malware, payloads desconhecidos ou prompt injection.";
- return {...base,status:findings.some(f=>f.severity==="critical"||f.code==="BINARY_NOT_SCANNED"||f.code==="FILE_SIGNATURE_MISMATCH")?"blocked":findings.length?"review-required":"no-static-indicators",findings:findings.map(f=>({ ...f,affects:impactFor(f.code),fixWhy:"A correção indicada busca impedir ou restringir o comportamento descrito e reduzir a superfície de ataque; reauditoria é obrigatória." })),antivirus};
+  findings.push({code:"ANTIVIRUS_INCOMPLETE",severity:"critical",file:"(package)",line:0,
+   message:"A verificação antivírus configurada não foi concluída.",
+   why:"Limite, indisponibilidade ou erro do scanner impedem validar o pacote.",
+   fix:"Repita a auditoria quando houver capacidade. A API nunca executa os anexos no host."});
+ }
+ if(antivirus.status==="disabled")antivirus.note="Scanner não provisionado; somente triagem estática inerte e binários bloqueados.";
+ const enriched=findings.map(f=>({...f,affects:impactFor(f.code),
+  fixWhy:"A alteração visa restringir o comportamento suspeito; reauditoria é necessária."}));
+ const blocked=enriched.some(f=>f.severity==="critical"||f.code==="BINARY_NOT_SCANNED"||f.code==="FILE_SIGNATURE_MISMATCH");
+ return {...base,status:blocked?"blocked":enriched.length?"review-required":"no-static-indicators",findings:enriched,antivirus};
 }

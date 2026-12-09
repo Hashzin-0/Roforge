@@ -13,14 +13,16 @@
     "validate:skills": "node scripts/skills/validate.mjs",
     "evaluate:skills": "node scripts/skills/evaluate.mjs",
     "validate:kardec": "node skills/kardec-installer/scripts/validate.mjs",
-    "evaluate:kardec": "node skills/kardec-installer/scripts/evaluate.mjs"
+    "evaluate:kardec": "node skills/kardec-installer/scripts/evaluate.mjs",
+    "security:provision-sandbox": "node scripts/security/provision-sandbox.mjs"
   },
   "dependencies": {
     "next": "15.5.29",
     "react": "19.1.2",
     "react-dom": "19.1.2",
     "zod": "3.25.67",
-    "lucide-react": "0.468.0"
+    "lucide-react": "0.468.0",
+    "@vercel/sandbox": "5.2.0"
   },
   "devDependencies": {
     "@types/node": "22.15.30",
