@@ -174,3 +174,11 @@ O módulo `src/lib/directives.ts` valida o limite real de caracteres do conteúd
 ### Fase 3 — engines de motion e responsividade
 
 src/lib/ui/motion-engine.ts calcula valores de prévia de keyframes puros; src/lib/ui/responsive-engine.ts calcula regras por viewport sem mutar as propriedades da fonte. src/components/editor/motion-timeline.tsx e responsive-studio.tsx contêm a UI dos dois motores. src/lib/ui/motion-controller-source.ts e responsive-controller-source.ts fornecem os módulos Luau usados pelo exportador único src/lib/ui/rbxmx-export.ts. O schema de documento versão 1.0 recebe apenas novos campos opcionais; validação, preview e API continuam compartilhando UiDocumentSchema, e ambos os modos de exportação RBXMX são mantidos.
+
+### Fase 4 — Game UI Studio
+- src/lib/ui/game-ui-presets.ts: seis factories puras de árvores Roblox reais e remapeamento de IDs/ações.
+- src/lib/ui/game-ui-interactions.ts: reducer puro de prévia e remapeamento em clipboard sem mutação do documento.
+- src/components/editor/game-ui-studio.tsx: escolha de modelos e criação de comportamentos locais validados.
+- src/lib/ui/game-ui-controller-source.ts: controlador Luau client-only de GuiButton.Activated sem remotes de gameplay.
+- src/lib/ui/schema.ts: actions opcionais interactions com validação cruzada origem/destino.
+- src/lib/ui/rbxmx-export.ts: novos módulos em ambos os modos, preservando arquitetura e contrato existentes.

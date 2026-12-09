@@ -387,3 +387,19 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-responsive-dimensions label{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 86px;font-size:10px;color:#b7c8ad}
 .roforge-responsive-dimensions input{min-width:0;width:100%;padding:6px;background:#11170e;color:#e0edd5;border:1px solid #405036;border-radius:4px}
 .roforge-motion-panel .roforge-responsive-dimensions button:focus-visible{outline:2px solid #c2e79e;outline-offset:2px}
+
+
+/* Fase 4: Game UI Studio */
+.roforge-game-studio{min-width:0}
+.roforge-game-presets{display:grid;grid-template-columns:1fr;gap:8px}
+.roforge-game-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid #354531;border-radius:8px;background:linear-gradient(125deg,#202b1e,#171f17)}
+.roforge-game-card>div{min-width:0;flex:1}
+.roforge-game-card strong{font-size:12px;display:block;color:#ecf4e8;font-weight:650;margin:4px 0}
+.roforge-game-card span{color:#a7d58a;letter-spacing:.05em;font-size:10px;text-transform:uppercase}
+.roforge-game-card p{font-size:10px;line-height:1.5;color:#a8b6a2;margin:0}
+.roforge-game-card button{flex:0 0 auto;align-self:center;border:1px solid #637d51;color:#d8ebcb;border-radius:5px;padding:6px 8px;font-size:10px;background:#324b2b}
+.roforge-game-card button:hover{background:#48663c}
+.roforge-game-card button:focus-visible,.roforge-game-studio button:focus-visible{outline:2px solid #e0f5c1;outline-offset:2px}
+.roforge-game-selection{display:block;font-size:11px;color:#d1e9c8;min-height:28px;border:1px solid #405038;border-radius:5px;padding:6px 8px;background:#141a12}
+.roforge-game-studio .roforge-motion-action button{border:1px solid #405038;background:#263623;padding:5px 8px;color:#d6e8ce;border-radius:5px;font-size:11px}
+.roforge-canvas-node[role="button"]{cursor:pointer}

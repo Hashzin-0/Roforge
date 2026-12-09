@@ -205,6 +205,19 @@ components:
                   Size: { $ref: "#/components/schemas/UDim2" }
                   AnchorPoint: { $ref: "#/components/schemas/Vector2" }
                   Visible: { type: boolean }
+        interactions:
+          type: array
+          maxItems: 250
+          description: Ações locais de apresentação entre GuiButtons e GuiObjects; não executam transações de jogo.
+          items:
+            type: object
+            additionalProperties: false
+            required: [nodeId, targetId, kind]
+            properties:
+              nodeId: { type: string, minLength: 1, maxLength: 100 }
+              targetId: { type: string, minLength: 1, maxLength: 100 }
+              kind: { type: string, enum: [show, hide, toggleVisible, setText] }
+              text: { type: string, maxLength: 120 }
         motion:
           type: array
           maxItems: 250
