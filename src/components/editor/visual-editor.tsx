@@ -2000,6 +2000,11 @@ export default function VisualEditor() {
             <p className="roforge-inspector-description" style={{ padding: "0 14px" }}>
               {document.spatial3d ? (exportMode === "static" ? "Editor3D estática: ScreenGui original no StarterGui, Part + SurfaceGui no Workspace e plugin opcional de sincronização para o modo Edit do Studio." : "Editor3D por script: Part criada no servidor; SurfaceGui e todos os elementos criados via Luau no cliente. Sem ScreenGui intermediária.") : (exportMode === "static" ? "ScreenGui nativa e editável: todos os elementos são instâncias no arquivo .rbxmx." : "A interface será construída via Luau; scripts e pastas continuam dentro do mesmo .rbxmx.")}
             </p>
+            {exportMode === "static" ? <p className="roforge-inspector-description" style={{ padding: "0 14px" }}>
+              O pacote inclui o auditor nativo RoforgeParityAudit.plugin. Após importar e distribuir as pastas no Roblox Studio,
+              instale esse script como plugin local e clique em Audit Native UI. A auditoria confere hierarquia e propriedades
+              reais; uma comparação pixel a pixel exige capturas na mesma resolução.
+            </p> : null}
             <pre>{exportContent}</pre>
             <footer>
               <button type="button" onClick={() => downloadFile("RoforgePackage.rbxmx", exportContent, "application/xml")}><ArrowDownToLine size={14} /> Pacote Roblox (.rbxmx)</button>

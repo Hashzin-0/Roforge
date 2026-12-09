@@ -24,9 +24,10 @@ const classAppearance = new Map<string, Set<string>>([
   ["UISizeConstraint", new Set(["MinSize", "MaxSize"])],
   ["UIAspectRatioConstraint", new Set(["AspectRatio"])],
   ["UITextSizeConstraint", new Set(["MinTextSize", "MaxTextSize"])],
-  ["UIListLayout", new Set(["FillDirection", "HorizontalAlignment", "VerticalAlignment", "Padding", "SortOrder", "Wraps"])],
-  ["UIGridLayout", new Set(["CellPadding", "CellSize", "FillDirection", "FillDirectionMaxCells", "SortOrder", "HorizontalAlignment", "VerticalAlignment"])],
-  ["UIPageLayout", new Set(["FillDirection", "SortOrder", "HorizontalAlignment", "VerticalAlignment"])],
+  ["UIListLayout", new Set(["FillDirection", "HorizontalAlignment", "VerticalAlignment", "HorizontalFlex", "VerticalFlex", "ItemLineAlignment", "Padding", "SortOrder", "Wraps"])],
+  ["UIGridLayout", new Set(["CellPadding", "CellSize", "FillDirection", "FillDirectionMaxCells", "StartCorner", "SortOrder", "HorizontalAlignment", "VerticalAlignment"])],
+  ["UIPageLayout", new Set(["FillDirection", "Circular", "SortOrder", "HorizontalAlignment", "VerticalAlignment"])],
+  ["UIFlexItem", new Set(["FlexMode", "GrowRatio", "ShrinkRatio", "ItemLineAlignment"])],
   ["UITableLayout", new Set(["FillDirection", "SortOrder"])]
 ]);
 const textClasses = new Set(["TextLabel", "TextButton", "TextBox"]);
