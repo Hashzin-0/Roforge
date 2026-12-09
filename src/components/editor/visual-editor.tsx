@@ -15,6 +15,7 @@ import {
   updateNodeUploadedImage, updateNodeVectorShape
 } from "@/lib/ui/editor-document";
 import { exportRbxmx } from "@/lib/ui/rbxmx-export";
+import { remapMotionActions } from "@/lib/ui/motion-clipboard";
 import { ScaledText } from "./scaled-text";
 import { SequencePropertyEditor } from "./sequence-editor";
 import { buildRoundedVectorPath } from "@/lib/ui/vector-geometry";
@@ -493,6 +494,7 @@ export default function VisualEditor() {
   const [dynamicGuideY, setDynamicGuideY] = useState<number | null>(null);
   const [hasClipboard, setHasClipboard] = useState(false);
   const clipboardRef = useRef<UiNode[]>([]);
+  const clipboardMotionRef = useRef<UiMotionAction[]>([]);
   const spacePressedRef = useRef(false);
   const panRef = useRef<{ pointerId: number; x: number; y: number; scrollLeft: number; scrollTop: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -799,6 +801,7 @@ export default function VisualEditor() {
     const nodes = getClipboardSelection();
     if (!nodes.length || nodes.some((node) => node.id === document.root.id)) return;
     clipboardRef.current = nodes;
+    clipboardMotionRef.current = (document.motion ?? []).filter((action) => nodes.some((node) => node.id === action.nodeId || isDescendant(node, action.nodeId)));
     setHasClipboard(true);
     if (cut) {
       let next = document;
@@ -827,6 +830,8 @@ export default function VisualEditor() {
     });
     let next = document;
     for (const node of pasted) next = addChild(next, target, node);
+    const clonedMotions = remapMotionActions(clipboardRef.current, pasted, clipboardMotionRef.current);
+    next = { ...next, motion: [...(next.motion ?? []), ...clonedMotions] };
     commit(next);
     setSelectedId(pasted[0].id);
     setSelectedIds(pasted.map((node) => node.id));
@@ -853,6 +858,8 @@ export default function VisualEditor() {
     for (let index = 0; index < duplicated.length; index += 1) {
       next = addSibling(next, nodes[index].id, duplicated[index]);
     }
+    const clonedMotions = remapMotionActions(nodes, duplicated, document.motion ?? []);
+    next = { ...next, motion: [...(next.motion ?? []), ...clonedMotions] };
     commit(next);
     setSelectedId(duplicated[0].id);
     setSelectedIds(duplicated.map((node) => node.id));
