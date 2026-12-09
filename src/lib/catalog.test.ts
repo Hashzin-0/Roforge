@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getCatalogEntry,getCatalogIndex} from "./catalog";
+import {getCatalogArchive,getCatalogEntry,getCatalogIndex} from "./catalog";
 describe("catálogo Roforge",()=>{
  it("classifica Skills próprias, externas e parceiras",async()=>{
   const items=await getCatalogIndex("skill");
@@ -31,6 +31,11 @@ describe("catálogo Roforge",()=>{
   const external=await getCatalogEntry("skill","lihfolk-ui");
   expect(external?.authorUrl).toBe("https://github.com/lihfolk-cy");
   expect(external?.downloadUrl).toContain("raw.githubusercontent.com");
+ });
+ it("gera o pacote ZIP completo apenas quando há arquivos adicionais",async()=>{
+  const archive=await getCatalogArchive("skill","3d-interactive-ui");
+  expect(archive?.readUInt32LE(0)).toBe(0x04034b50);
+  expect(await getCatalogArchive("agent","council-chair")).toBeNull();
  });
  it("mantém slugs únicos dentro de cada tipo",async()=>{
   const all=await Promise.all((["skill","agent","mcp","api"] as const).map(kind=>getCatalogIndex(kind)));
