@@ -30,6 +30,7 @@ import { CompositionStudio } from "./composition-studio";
 import { unbindDesignToken } from "@/lib/ui/design-tokens";
 import { SequencePropertyEditor } from "./sequence-editor";
 import { buildRoundedVectorPath } from "@/lib/ui/vector-geometry";
+import { cornerRadii, isBorderStroke, legacyBorderOutward, roundedRectPath, strokeGeometry } from "@/lib/ui/roblox-appearance";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import type { UploadedImageAsset, UiDocument, UiNode, UiMotionAction, UiInteractionAction, VectorShape } from "@/lib/ui/schema";
@@ -230,7 +231,22 @@ function RenderNode({
   gamePreviewEnabled?: boolean;
   onActivate?: (nodeId: string) => void;
 }) {
-  if (["UIListLayout", "UIGridLayout", "UIPageLayout", "UICorner", "UIStroke", "UIShadow", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale"].includes(node.className)) return null;
+  const nodeRef = useRef<HTMLDivElement>(null);
+  const [measuredSize, setMeasuredSize] = useState({ width: 0, height: 0 });
+  const isRenderableGui = !["UIListLayout", "UIGridLayout", "UIPageLayout", "UITableLayout", "UIFlexItem", "UICorner", "UIStroke", "UIShadow", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale"].includes(node.className);
+  useEffect(() => {
+    if (!isRenderableGui || !nodeRef.current) return;
+    const target = nodeRef.current;
+    const resize = () => {
+      const next = { width: target.clientWidth, height: target.clientHeight };
+      setMeasuredSize((current) => current.width === next.width && current.height === next.height ? current : next);
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [isRenderableGui]);
+  if (!isRenderableGui) return null;
   const isSelected = selectedIds.includes(node.id);
   const isGuiButton = node.className === "TextButton" || node.className === "ImageButton";
   const position = node.properties.Position;
@@ -239,8 +255,10 @@ function RenderNode({
   const motionOverride = motionOverrides?.get(node.id);
   const renderedProperties = motionOverride ? { ...node.properties, ...motionOverride } : node.properties;
   const transparency = Math.min(1, Math.max(0, getNumber(renderedProperties.BackgroundTransparency)));
-  const corner = node.children.find((child) => child.className === "UICorner");
-  const stroke = node.children.find((child) => child.className === "UIStroke");
+  const corner = node.className === "ScrollingFrame" ? undefined : node.children.find((child) => child.className === "UICorner");
+  const strokeNodes = node.children.filter((child) => child.className === "UIStroke" && child.properties.Enabled !== false)
+    .sort((a, b) => getNumber(a.properties.ZIndex, 1) - getNumber(b.properties.ZIndex, 1));
+  const stroke = strokeNodes[0];
   const shadow = node.children.filter((child) => child.className === "UIShadow" && getBoolean(child.properties.Enabled));
   const gradient = node.children.find((child) => child.className === "UIGradient" && getBoolean(child.properties.Enabled));
   const padding = node.children.find((child) => child.className === "UIPadding");
@@ -249,10 +267,9 @@ function RenderNode({
   const listLayout = node.children.find((child) => child.className === "UIListLayout");
   const gridLayout = node.children.find((child) => child.className === "UIGridLayout");
   const pageLayout = node.children.find((child) => child.className === "UIPageLayout");
-  const cornerRadius = corner ? ["TopLeftRadius", "TopRightRadius", "BottomRightRadius", "BottomLeftRadius"].map((name) => {
-    const value = corner.properties[name] ?? corner.properties.CornerRadius;
-    return isTyped(value, "UDim") ? `calc(${value.scale * 100}% + ${value.offset}px)` : "0px";
-  }).join(" ") : undefined;
+  const realSize = { width: measuredSize.width || 240, height: measuredSize.height || 140 };
+  const radii = corner ? cornerRadii(corner, realSize.width, realSize.height) : undefined;
+  const cornerRadius = radii ? [radii.topLeft, radii.topRight, radii.bottomRight, radii.bottomLeft].map((value) => value + "px").join(" ") : undefined;
   const radiusInVectorUnits = (name: string) => {
     const value = corner?.properties[name] ?? corner?.properties.CornerRadius;
     return isTyped(value, "UDim") ? value.scale * 1000 + value.offset * (1000 / 1024) : 0;
@@ -290,7 +307,7 @@ function RenderNode({
     return `drop-shadow(${offset.x.offset}px ${offset.y.offset}px ${Math.max(0, blur)}px color-mix(in srgb, ${color} ${Math.round(alpha * 100)}%, transparent))`;
   }).join(" ");
   const gradientCss = gradient && isTyped(gradient.properties.Color, "ColorSequence")
-    ? `linear-gradient(${getNumber(gradient.properties.Rotation)}deg, ${gradient.properties.Color.keypoints.map((point) => `rgba(${Math.round(point.color.r * 255)}, ${Math.round(point.color.g * 255)}, ${Math.round(point.color.b * 255)}, ${gradientOpacityAt(point.time)}) ${Math.round(point.time * 100)}%`).join(", ")})`
+    ? `linear-gradient(${90 + getNumber(gradient.properties.Rotation)}deg, ${gradient.properties.Color.keypoints.map((point) => `rgba(${Math.round(point.color.r * 255)}, ${Math.round(point.color.g * 255)}, ${Math.round(point.color.b * 255)}, ${gradientOpacityAt(point.time)}) ${Math.round(point.time * 100)}%`).join(", ")})`
     : undefined;
   const vectorGradientId = "roforge-vector-gradient-" + node.id.replace(/[^a-zA-Z0-9_-]/g, "");
   const vectorClipId = "roforge-vector-clip-" + node.id.replace(/[^a-zA-Z0-9_-]/g, "");
@@ -304,12 +321,17 @@ function RenderNode({
   const verticalAlignment = listLayout && isTyped(listLayout.properties.VerticalAlignment, "EnumItem") ? listLayout.properties.VerticalAlignment.value : "Center";
   const layoutPadding = listLayout && isTyped(listLayout.properties.Padding, "UDim") ? listLayout.properties.Padding.offset : 8;
   const isText = node.className === "TextLabel" || node.className === "TextButton" || node.className === "TextBox";
+  const borderStrokes = strokeNodes.filter((item) => isBorderStroke(item, isText));
+  const contextualStroke = isText ? strokeNodes.find((item) => !isBorderStroke(item, true)) : undefined;
+  const legacyThickness = Math.max(0, getNumber(node.properties.BorderSizePixel, 1));
+  const legacyBorderMode = isTyped(node.properties.BorderMode, "EnumItem") ? node.properties.BorderMode.value : "Outline";
   const isImage = node.className === "ImageLabel" || node.className === "ImageButton";
   const imageScaleMode = isTyped(node.properties.ScaleType, "EnumItem") ? node.properties.ScaleType.value : "Stretch";
   const tileSize = getUdim2(node.properties.TileSize, "zero");
   const textXAlignment = isTyped(node.properties.TextXAlignment, "EnumItem") ? node.properties.TextXAlignment.value : "Center";
   const textFont = isTyped(node.properties.Font, "EnumItem") ? node.properties.Font.value : "Legacy";
   const vectorShape = node.editorData?.vectorShape;
+  const legacyBorder = !vectorShape && !borderStrokes.length && legacyThickness > 0;
   const textConstraint = node.children.find((child) => child.className === "UITextSizeConstraint");
   const minTextSize = textConstraint ? getNumber(textConstraint.properties.MinTextSize, 1) : 1;
   const maxTextSize = textConstraint ? getNumber(textConstraint.properties.MaxTextSize, 100) : 100;
@@ -342,7 +364,7 @@ function RenderNode({
     aspectRatio: aspect ? getNumber(aspect.properties.AspectRatio, 1) : undefined,
     scale: scaleModifier ? getNumber(scaleModifier.properties.Scale, 1) : undefined,
     borderRadius: vectorShape ? undefined : cornerRadius,
-    border: vectorShape ? "none" : stroke ? `${strokeWidth}px solid color-mix(in srgb, ${strokeColor} ${Math.round((1 - getNumber(stroke.properties.Transparency)) * 100)}%, transparent)` : "1px solid rgba(255,255,255,.12)",
+    border: "none",
     color: colorToHex(node.properties.TextColor3),
     fontSize: String(getNumber(node.properties.TextSize, 16)) + "px",
     lineHeight: getNumber(node.properties.LineHeight, 1),
@@ -362,6 +384,7 @@ function RenderNode({
 
   return (
     <div
+      ref={nodeRef}
       data-node-id={node.id}
       className={`roforge-canvas-node ${isSelected ? "is-selected" : ""}`}
       style={style}
@@ -387,7 +410,12 @@ function RenderNode({
     >
       {isText ? <span className="roforge-text-layer" style={{
         display: "block", width: "100%", height: "100%",
-        opacity: 1 - Math.max(0, Math.min(1, getNumber(renderedProperties.TextTransparency)))
+        opacity: 1 - Math.max(0, Math.min(1, getNumber(renderedProperties.TextTransparency))),
+        WebkitTextStrokeWidth: contextualStroke ? strokeGeometry(contextualStroke, corner, realSize.width, realSize.height).thickness : (1 - getNumber(node.properties.TextStrokeTransparency, 1) > 0 ? 1 : undefined),
+        WebkitTextStrokeColor: contextualStroke ? "color-mix(in srgb, " + colorToHex(contextualStroke.properties.Color) + " " + Math.round((1 - getNumber(contextualStroke.properties.Transparency)) * 100) + "%, transparent)" : "color-mix(in srgb, " + colorToHex(node.properties.TextStrokeColor3) + " " + Math.round((1 - getNumber(node.properties.TextStrokeTransparency, 1)) * 100) + "%, transparent)",
+        whiteSpace: getBoolean(node.properties.TextWrapped, false) ? "normal" : "nowrap",
+        textOverflow: isTyped(node.properties.TextTruncate, "EnumItem") && node.properties.TextTruncate.value === "AtEnd" ? "ellipsis" : undefined,
+        direction: isTyped(node.properties.TextDirection, "EnumItem") && node.properties.TextDirection.value === "RightToLeft" ? "rtl" : "ltr"
       }}>{getBoolean(node.properties.TextScaled, false)
         ? <ScaledText text={text} minTextSize={minTextSize} maxTextSize={maxTextSize}
             wrapped={getBoolean(node.properties.TextWrapped, false)} weight={node.className === "TextButton" ? 600 : 400} />
@@ -420,8 +448,9 @@ function RenderNode({
           fill={vectorShape.closed === false ? "none" : gradientCss ? "url(#" + vectorGradientId + ")" : vectorShape.fill}
           stroke={stroke ? strokeColor : vectorShape.strokeWidth > 0 ? vectorShape.stroke : "none"}
           strokeOpacity={stroke ? 1 - getNumber(stroke.properties.Transparency) : 1}
-          strokeWidth={(stroke ? strokeWidth : vectorShape.strokeWidth) * 10}
-          strokeLinejoin="round" strokeLinecap="round" />
+          strokeWidth={stroke ? strokeWidth : vectorShape.strokeWidth}
+          vectorEffect="non-scaling-stroke"
+          strokeLinejoin={corner ? "round" : (isTyped(stroke?.properties.LineJoinMode, "EnumItem") ? stroke.properties.LineJoinMode.value.toLowerCase() as "round" | "bevel" | "miter" : "round")} strokeLinecap="round" />
       </svg> : null}
       {isImage && !vectorShape ? (validImageUrl
         ? imageScaleMode === "Tile"
@@ -440,6 +469,46 @@ function RenderNode({
       {node.children.map((child) => (
         <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled} onActivate={onActivate} key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onPointerStart={onPointerStart} managedByLayout={Boolean(listLayout || gridLayout || pageLayout)} showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
       ))}
+      {!vectorShape && measuredSize.width > 0 && measuredSize.height > 0 && (legacyBorder || borderStrokes.length > 0) ? (
+        <svg aria-hidden="true" width="100%" height="100%" viewBox={"0 0 " + measuredSize.width + " " + measuredSize.height}
+          style={{ position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none", zIndex: 1 }}>
+          <defs>
+            {borderStrokes.map((item) => {
+              const effect = item.children.find((child) => child.className === "UIGradient" && child.properties.Enabled !== false);
+              if (!effect || !isTyped(effect.properties.Color, "ColorSequence")) return null;
+              const id = "roforge-stroke-" + item.id.replace(/[^a-zA-Z0-9_-]/g, "");
+              const sequence = isTyped(effect.properties.Transparency, "NumberSequence") ? effect.properties.Transparency.keypoints : null;
+              const opacityAt = (time: number) => {
+                if (!sequence) return 1;
+                const index = sequence.findIndex((point) => point.time >= time);
+                if (index < 1) return 1 - sequence[0].value;
+                const previous = sequence[index - 1];
+                const next = sequence[index];
+                const fraction = (time - previous.time) / (next.time - previous.time);
+                return 1 - (previous.value + fraction * (next.value - previous.value));
+              };
+              return <linearGradient key={item.id} id={id} gradientTransform={"rotate(" + getNumber(effect.properties.Rotation) + " .5 .5)"}>
+                {effect.properties.Color.keypoints.map((point, index) => <stop key={index} offset={point.time}
+                  stopColor={"rgb(" + Math.round(point.color.r * 255) + " " + Math.round(point.color.g * 255) + " " + Math.round(point.color.b * 255) + ")"}
+                  stopOpacity={opacityAt(point.time)} />)}
+              </linearGradient>;
+            })}
+          </defs>
+          {legacyBorder ? <path d={roundedRectPath(measuredSize.width, measuredSize.height,
+              radii ?? { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
+              legacyBorderOutward(legacyBorderMode, legacyThickness))}
+            stroke={colorToHex(node.properties.BorderColor3)} strokeWidth={legacyThickness} fill="none" /> : null}
+          {borderStrokes.map((item) => {
+            const geometry = strokeGeometry(item, corner, measuredSize.width, measuredSize.height);
+            const effect = item.children.find((child) => child.className === "UIGradient" && child.properties.Enabled !== false);
+            const hasGradient = effect && isTyped(effect.properties.Color, "ColorSequence");
+            return <path key={item.id} d={geometry.path} fill="none"
+              stroke={hasGradient ? "url(#roforge-stroke-" + item.id.replace(/[^a-zA-Z0-9_-]/g, "") + ")" : colorToHex(item.properties.Color)}
+              strokeWidth={geometry.thickness} strokeOpacity={1 - Math.min(1, Math.max(0, getNumber(item.properties.Transparency)))}
+              strokeLinejoin={geometry.join} strokeMiterlimit={4} />;
+          })}
+        </svg>
+      ) : null}
       {isSelected && !gamePreviewEnabled ? (
         <>
           {selectedId === node.id && selectedIds.length === 1 ? <span className="roforge-selection-tag">{node.name}</span> : null}
