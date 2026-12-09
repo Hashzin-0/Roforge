@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import type { UiSpatial3D, UiSpatialPart, UiGameplayCamera, UiNode } from "@/lib/ui/schema";
 import { components } from "@/lib/registry/components";
 import { DEFAULT_SPATIAL3D, DEFAULT_GAMEPLAY_CAMERA, SURFACE_FACES, faceTransform, surfaceDimensions, createSpatialPart, clampSpatialSize } from "@/lib/ui/editor3d";
@@ -30,8 +30,8 @@ export function Editor3DStudio({
 }) {
   const [componentQuery, setComponentQuery] = useState("");
   const spatial = config ?? DEFAULT_SPATIAL3D;
-  const dims = surfaceDimensions(spatial);
   const selectedChild = parts.find(p => p.id === selectedPartId);
+  const dims = surfaceDimensions(selectedChild ? { ...selectedChild, partName:selectedChild.name } : spatial);
   const current = selectedChild ?? spatial;
   const selectedPartNode = selectedChild?.nodes.find(node => node.id === selectedNodeId);
   const changeCurrent = (next: UiSpatial3D | UiSpatialPart) => {
@@ -49,8 +49,11 @@ export function Editor3DStudio({
               onChange={(event) => {
                 const value = Number(event.target.value);
                 if (!Number.isFinite(value)) return;
-                const bounded = Math.min(key === "size" ? 512 : key === "position" ? 512 : 360,
-                  Math.max(key === "size" ? 0.05 : key === "position" ? -512 : -360, value));
+                const faceAxes = current.face === "Left" || current.face === "Right" ? ["y","z"] :
+                  current.face === "Top" || current.face === "Bottom" ? ["x","z"] : ["x","y"];
+                const maximum = key === "size" && faceAxes.includes(axis) ? 4096/current.pixelsPerStud :
+                  key === "size" ? 512 : key === "position" ? 512 : 360;
+                const bounded = Math.min(maximum,Math.max(key === "size" ? 0.05 : key === "position" ? -512 : -360, value));
                 changeCurrent({ ...current, [key]: { ...current[key], [axis]: bounded } });
               }} />
           </label>
@@ -130,12 +133,14 @@ export function Editor3DStudio({
       <input type="range" min={0} max={1} step={0.05} value={current.lightInfluence}
         onChange={(event) => changeCurrent({ ...current, lightInfluence: Number(event.target.value) })} />
     </label>
-    <label className="roforge-3d-checkbox"><input type="checkbox" checked={current.anchored} onChange={(event) => changeCurrent({ ...current, anchored: event.target.checked })} /> Anchored</label>
+    <label className="roforge-3d-checkbox"><input type="checkbox" checked={selectedChild ? false : current.anchored} disabled={Boolean(selectedChild)} onChange={(event) => changeCurrent({ ...current, anchored: event.target.checked })} /> Anchored {selectedChild ? "(WeldConstraint mantém a Part conectada)" : ""}</label>
     <label className="roforge-3d-checkbox"><input type="checkbox" checked={current.canCollide} onChange={(event) => changeCurrent({ ...current, canCollide: event.target.checked })} /> CanCollide</label>
     <label className="roforge-3d-checkbox"><input type="checkbox" checked={current.alwaysOnTop} onChange={(event) => changeCurrent({ ...current, alwaysOnTop: event.target.checked })} /> AlwaysOnTop</label>
     {selectedChild ? <>
       <label>Cor da Part<input type="color" value={selectedChild.color} onChange={event => changeCurrent({ ...selectedChild, color: event.target.value })}/></label>
-      <label>Texto de superfície<input maxLength={120} value={selectedChild.label} onChange={event => changeCurrent({ ...selectedChild, label: event.target.value })}/></label>
+      <label>Texto de superfície<input maxLength={120} value={selectedChild.label} onChange={event => changeCurrent({ ...selectedChild, label: event.target.value,
+        nodes: selectedChild.nodes.map(node => node.name === "BannerText" ?
+          { ...node, properties: { ...node.properties, Text:event.target.value } } : node) })}/></label>
       <p className="roforge-inspector-description">Posição relativa à Part principal. Sua SurfaceGui possui uma hierarquia visual própria.</p>
       <div className="roforge-panel-heading">Elementos da {selectedChild.name}</div>
       <p className="roforge-inspector-description">O catálogo acima insere componentes na SurfaceGui selecionada. Selecione, arraste e redimensione diretamente na cena.</p>
@@ -221,7 +226,25 @@ export function Editor3DViewport({
   const extraCornerRefs = useRef<Record<string, (HTMLSpanElement | null)[]>>({});
   const [orbit, setOrbit] = useState({ x: -14, y: -22 });
   const [cursor, setCursor] = useState({ x: 0, y: 0 });
+  const [animationTime, setAnimationTime] = useState(0);
+  const [clickImpulse, setClickImpulse] = useState(0);
+  useEffect(() => {
+    if (mode !== "simulate" || !camera.idleSway.enabled) return;
+    let frame = 0;
+    const tick = (time: number) => { setAnimationTime(time / 1000); frame=requestAnimationFrame(tick); };
+    frame=requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  },[mode,camera.idleSway.enabled]);
+  useEffect(() => {
+    if (mode !== "simulate" || clickImpulse < 0.005) return;
+    const frame=requestAnimationFrame(() => setClickImpulse(current => current * Math.exp(-0.22 * Math.max(0.01,camera.clickImpulse.speed))));
+    return () => cancelAnimationFrame(frame);
+  },[mode,clickImpulse,camera.clickImpulse.speed]);
   const [partGesture, setPartGesture] = useState<{ id: number; axis: "x" | "y" | "z"; startX: number; startY: number; original: UiSpatial3D["size"]; partId: string } | null>(null);
+  const [partMoveGesture,setPartMoveGesture] = useState<{
+    id:number;kind:"xy"|"z";partId:string;startX:number;startY:number;
+    startPosition:UiSpatial3D["position"];
+  }|null>(null);
   const [zoom, setZoom] = useState(0.72);
   const [focus, setFocus] = useState(() => ({ ...config.position }));
   const gesture = useRef<{ id: number; x: number; y: number; start: { x: number; y: number; z: number }; kind: "orbit" | "move" | "moveZ" } | null>(null);
@@ -255,6 +278,7 @@ export function Editor3DViewport({
     event.currentTarget.setPointerCapture(event.pointerId);
     event.preventDefault();
     event.stopPropagation();
+    if (kind !== "orbit") onPartChangeStart?.();
   };
   const onMovePointer = (event: ReactPointerEvent<HTMLDivElement>) => {
     const current = gesture.current;
@@ -275,9 +299,20 @@ export function Editor3DViewport({
     }
   };
   const done = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (gesture.current?.id === event.pointerId) gesture.current = null;
+    if (gesture.current?.id === event.pointerId) {
+      if (gesture.current.kind !== "orbit") onPartChangeEnd?.();
+      gesture.current=null;
+    }
   };
   const gameplay = mode === "camera" || mode === "simulate";
+  const swayX = mode === "simulate" && camera.idleSway.enabled ?
+    Math.sin(animationTime * camera.idleSway.speed) * camera.idleSway.intensity * 8 : 0;
+  const swayY = mode === "simulate" && camera.idleSway.enabled ?
+    Math.cos(animationTime * camera.idleSway.speed * 0.75) * camera.idleSway.intensity * 8 : 0;
+  const dynamicFov = mode === "simulate" && camera.dynamicFov.enabled ?
+    (Math.abs(cursor.x)+Math.abs(cursor.y))*camera.dynamicFov.intensity : 0;
+  const cameraZoom = Math.max(0.15,Math.min(3,
+    (16/Math.max(2,Math.abs(camera.offset.z))) * (70/(camera.fieldOfView+dynamicFov)) + clickImpulse*.05));
   const partTransform = "translate3d(" + (config.position.x - focus.x) * units + "px, " + -(config.position.y - focus.y) * units +
     "px, " + -(config.position.z - focus.z) * units + "px) rotateZ(" + config.rotation.z +
     "deg) rotateY(" + config.rotation.y + "deg) rotateX(" + config.rotation.x + "deg)";
@@ -293,13 +328,31 @@ export function Editor3DViewport({
     { id: "bottom", width: baseWidth, height: depth, transform: "rotateX(-90deg) translateZ(" + baseHeight / 2 + "px)" }
   ];
   return <div className="roforge-3d-scene" role="application" aria-label="Viewport espacial Editor3D: arraste o fundo para orbitar e use o gizmo para mover a Part"
-    onPointerDown={(event) => { if (event.target === event.currentTarget) onDown(event, "orbit"); }}
+    onPointerDownCapture={(event) => {
+      if (mode === "simulate" && camera.clickImpulse.enabled && event.button === 0)
+        setClickImpulse(current => Math.min(1,current+camera.clickImpulse.intensity));
+    }}
+    onPointerDown={(event) => { if (event.target === event.currentTarget && !gameplay) onDown(event, "orbit"); }}
     onPointerMove={(event) => {
       const bounds = event.currentTarget.getBoundingClientRect();
       if (bounds.width && bounds.height) setCursor({
         x: Math.max(-1, Math.min(1, (event.clientX - bounds.left - bounds.width / 2) / (bounds.width / 2))),
         y: Math.max(-1, Math.min(1, (event.clientY - bounds.top - bounds.height / 2) / (bounds.height / 2)))
       });
+      if (partMoveGesture && partMoveGesture.id === event.pointerId) {
+        const part=parts.find(p => p.id === partMoveGesture.partId);
+        if (!part) return;
+        const xDelta=(event.clientX-partMoveGesture.startX)/(units*zoom);
+        const yDelta=(partMoveGesture.startY-event.clientY)/(units*zoom);
+        const nextPosition=partMoveGesture.kind==="xy" ?
+          { ...partMoveGesture.startPosition,
+            x:Math.max(-512,Math.min(512,Math.round((partMoveGesture.startPosition.x+xDelta)*4)/4)),
+            y:Math.max(-512,Math.min(512,Math.round((partMoveGesture.startPosition.y+yDelta)*4)/4)) } :
+          { ...partMoveGesture.startPosition,
+            z:Math.max(-512,Math.min(512,Math.round((partMoveGesture.startPosition.z-yDelta)*4)/4)) };
+        onChangePart?.(part.id,{...part,position:nextPosition});
+        return;
+      }
       if (partGesture && partGesture.id === event.pointerId) {
         const selected = parts.find(p => p.id === partGesture.partId);
         const size = { ...partGesture.original };
@@ -315,29 +368,36 @@ export function Editor3DViewport({
       }
       onMovePointer(event); onSurfacePointerMove?.(event);
     }}
-    onPointerUp={(event) => { if(partGesture) onPartChangeEnd?.(); setPartGesture(null); done(event); onSurfacePointerEnd?.(); }}
-    onPointerCancel={(event) => { if(partGesture) onPartChangeEnd?.(); setPartGesture(null); done(event); onSurfacePointerEnd?.(); }}
+    onPointerUp={(event) => { if(partGesture || partMoveGesture) onPartChangeEnd?.(); setPartGesture(null); setPartMoveGesture(null); done(event); onSurfacePointerEnd?.(); }}
+    onPointerCancel={(event) => { if(partGesture || partMoveGesture) onPartChangeEnd?.(); setPartGesture(null); setPartMoveGesture(null); done(event); onSurfacePointerEnd?.(); }}
     onDragOver={(event) => { if (onSurfaceDrop) event.preventDefault(); }}
     onDrop={(event) => {
       event.preventDefault();
       const className = event.dataTransfer.getData("application/x-roforge-class");
       if (!className || className === "ScreenGui") return;
-      const point = pointFromClient(event.clientX, event.clientY);
-      if (point) onSurfaceDrop?.(className, point);
+      const point = selectedPartId !== "main" ?
+        pointOnSecondary(selectedPartId,event.clientX,event.clientY) : pointFromClient(event.clientX,event.clientY);
+      if (point) onSurfaceDrop?.(className,point);
     }}
     onWheel={(event) => { setZoom((value) => Math.min(1.5, Math.max(0.25, value - Math.sign(event.deltaY) * 0.06))); }}>
-    <div className="roforge-3d-background" onPointerDown={(event) => onDown(event, "orbit")} />
+    <div className="roforge-3d-background" onPointerDown={(event) => { if (!gameplay) onDown(event, "orbit"); }} />
     <div className="roforge-3d-axis" aria-hidden="true"><span>X</span><span>Y</span><span>Z</span></div>
     <div className="roforge-3d-scene-controls">
       <button type="button" onClick={() => { setOrbit({ x: -14, y: -22 }); setZoom(0.72); setFocus({ ...config.position }); }}>Centralizar câmera</button>
       <span>Zoom: {Math.round(zoom * 100)}%</span>
     </div>
-    <div className="roforge-3d-camera" style={{ transform: gameplay ?
-      "translate3d(" + (camera.offset.x * -8 - cursor.x * (camera.parallax.enabled && mode === "simulate" ? camera.parallax.intensity * 8 : 0)) + "px," +
-        (camera.offset.y * 8 + cursor.y * (camera.parallax.enabled && mode === "simulate" ? camera.parallax.intensity * 8 : 0)) + "px,0) " +
-        "rotateX(" + (-camera.rotation.x + (mode === "simulate" && camera.tilt.enabled ? -cursor.y * camera.tilt.intensity * 2 : 0)) + "deg) " +
-        "rotateY(" + (-camera.rotation.y + (mode === "simulate" && camera.tilt.enabled ? cursor.x * camera.tilt.intensity * 2 : 0)) + "deg) scale(" + Math.max(0.3, Math.min(1.5, 70 / camera.fieldOfView)) + ")" :
-      "rotateX(" + orbit.x + "deg) rotateY(" + orbit.y + "deg) scale(" + zoom + ")" }}>
+    <div className="roforge-3d-camera" style={{ transition: gameplay ? "transform " +
+      Math.max(0.02,Math.min(1,camera.parallax.smoothing)) + "s ease-out" : undefined,
+      transform: gameplay ?
+        "translate3d(" + (-camera.offset.x*units - cursor.x*(mode==="simulate" && camera.parallax.enabled ?
+          camera.parallax.intensity*units : 0) + swayX) + "px," +
+          (camera.offset.y*units + cursor.y*(mode==="simulate" && camera.parallax.enabled ?
+            camera.parallax.intensity*units : 0) + swayY) + "px,0) " +
+          "rotateX(" + (-camera.rotation.x + (mode==="simulate" && camera.tilt.enabled ? -cursor.y*camera.tilt.intensity*5 : 0)) + "deg) " +
+          "rotateY(" + (-camera.rotation.y + (mode==="simulate" && camera.tilt.enabled ? cursor.x*camera.tilt.intensity*5 : 0)) + "deg) " +
+          "rotateZ(" + (-camera.rotation.z) + "deg) scale(" + cameraZoom + ")" :
+        "rotateX(" + orbit.x + "deg) rotateY(" + orbit.y + "deg) scale(" + zoom + ")"
+    }}>
       <div className="roforge-3d-object" style={{ transform: partTransform }}>
         {parts.map(part => {
           const sx = part.size.x * units, sy = part.size.y * units, sz = part.size.z * units;
@@ -346,20 +406,74 @@ export function Editor3DViewport({
             style={{ transform: "translate3d(" + part.position.x * units + "px," + -part.position.y * units + "px," +
               -part.position.z * units + "px) rotateZ(" + part.rotation.z + "deg) rotateY(" + part.rotation.y +
               "deg) rotateX(" + part.rotation.x + "deg)" }}>
-            <div className="roforge-3d-secondary-face" style={{ width: sx, height: sy, marginLeft: -sx / 2, marginTop: -sy / 2,
-              transform: "translateZ(" + sz / 2 + "px)", background: part.color, opacity: 1 - part.transparency }}
-              onPointerDown={(event) => { if (mode !== "simulate") { event.stopPropagation(); onSelectPart?.(part.id); } }}>
-              {renderSecondary ? <div className="roforge-3d-secondary-canvas" style={{ width:960,height:540,
-                transform:"scale("+sx/960+"," + sy/540 + ")" }}>
-                {[{x:0,y:0},{x:960,y:0},{x:960,y:540},{x:0,y:540}].map((corner,index) =>
-                  <span key={index} aria-hidden="true" className="roforge-3d-corner-probe" style={{ left:corner.x,top:corner.y }}
-                    ref={element => {
-                      if (!extraCornerRefs.current[part.id]) extraCornerRefs.current[part.id]=[null,null,null,null];
-                      extraCornerRefs.current[part.id][index] = element;
-                    }}/>)}
-                {renderSecondary(part, (clientX,clientY) => pointOnSecondary(part.id,clientX,clientY))}
-              </div> : <span>{part.label}</span>}
-            </div>
+            {[
+              {id:"front",width:sx,height:sy,transform:"translateZ("+sz/2+"px)"},
+              {id:"back",width:sx,height:sy,transform:"rotateY(180deg) translateZ("+sz/2+"px)"},
+              {id:"left",width:sz,height:sy,transform:"rotateY(-90deg) translateZ("+sx/2+"px)"},
+              {id:"right",width:sz,height:sy,transform:"rotateY(90deg) translateZ("+sx/2+"px)"},
+              {id:"top",width:sx,height:sz,transform:"rotateX(-90deg) translateZ("+sy/2+"px)"},
+              {id:"bottom",width:sx,height:sz,transform:"rotateX(90deg) translateZ("+sy/2+"px)"}
+            ].map(side => <div key={side.id} className="roforge-3d-part" style={{
+              width:side.width,height:side.height,marginLeft:-side.width/2,marginTop:-side.height/2,
+              transform:side.transform,background:part.color,opacity:1-part.transparency
+            }}/>)}
+            {(() => {
+              const side = part.face === "Left" || part.face === "Right";
+              const top = part.face === "Top" || part.face === "Bottom";
+              const faceWidth=(side?sz:sx),faceHeight=(top?sz:sy);
+              return <div className="roforge-3d-secondary-face" style={{
+                width:faceWidth,height:faceHeight,marginLeft:-faceWidth/2,marginTop:-faceHeight/2,
+                transform:faceTransform({ ...config, size:part.size, face:part.face },units),
+                background:part.color,opacity:1-part.transparency
+              }} onPointerDown={event => {
+                if(mode!=="simulate"){ event.stopPropagation();onSelectPart?.(part.id); }
+              }}>
+                {renderSecondary ? <div className="roforge-3d-secondary-canvas" style={{
+                  width:960,height:540,transform:"scale("+faceWidth/960+","+faceHeight/540+")"
+                }}>
+                  {[{x:0,y:0},{x:960,y:0},{x:960,y:540},{x:0,y:540}].map((corner,index) =>
+                    <span key={index} aria-hidden="true" className="roforge-3d-corner-probe"
+                      style={{left:corner.x,top:corner.y}}
+                      ref={element => {
+                        if (!extraCornerRefs.current[part.id]) extraCornerRefs.current[part.id]=[null,null,null,null];
+                        extraCornerRefs.current[part.id][index]=element;
+                      }}/>)}
+                  {renderSecondary(part,(clientX,clientY)=>pointOnSecondary(part.id,clientX,clientY))}
+                </div> : <span>{part.label}</span>}
+              </div>;
+            })()}
+            {selected && mode==="spatial" ? <>
+              <div role="button" tabIndex={0} aria-label={"Mover Part " + part.name + " nos eixos X e Y"}
+                className="roforge-3d-move-gizmo roforge-3d-child-move"
+                onPointerDown={event => {
+                  event.preventDefault();event.stopPropagation();onSelectPart?.(part.id);onPartChangeStart?.();
+                  setPartMoveGesture({id:event.pointerId,kind:"xy",partId:part.id,startX:event.clientX,
+                    startY:event.clientY,startPosition:part.position});
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                }}
+                onKeyDown={event => {
+                  const delta=event.shiftKey?1:0.25;let position=part.position;
+                  if(event.key==="ArrowRight")position={...position,x:position.x+delta};
+                  else if(event.key==="ArrowLeft")position={...position,x:position.x-delta};
+                  else if(event.key==="ArrowUp")position={...position,y:position.y+delta};
+                  else if(event.key==="ArrowDown")position={...position,y:position.y-delta};
+                  else return;
+                  event.preventDefault();onChangePart?.(part.id,{...part,position});
+                }}>✥</div>
+              <div role="button" tabIndex={0} aria-label={"Mover Part " + part.name + " no eixo Z"}
+                className="roforge-3d-move-z roforge-3d-child-move-z"
+                onPointerDown={event => {
+                  event.preventDefault();event.stopPropagation();onSelectPart?.(part.id);onPartChangeStart?.();
+                  setPartMoveGesture({id:event.pointerId,kind:"z",partId:part.id,startX:event.clientX,
+                    startY:event.clientY,startPosition:part.position});
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                }}
+                onKeyDown={event => {
+                  if(event.key!=="PageUp"&&event.key!=="PageDown")return;
+                  event.preventDefault();onChangePart?.(part.id,{...part,position:{...part.position,
+                    z:Math.max(-512,Math.min(512,part.position.z+(event.key==="PageUp"?0.25:-0.25)))}});
+                }}>Z</div>
+            </> : null}
             {selected && mode === "spatial" ? (["x","y","z"] as const).map(axis =>
               <div key={axis} role="button" tabIndex={0} className={"roforge-3d-size-gizmo roforge-size-" + axis}
                 aria-label={"Redimensionar " + part.name + " no eixo " + axis}

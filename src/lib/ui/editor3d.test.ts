@@ -131,6 +131,7 @@ describe("Editor3D multipart and gameplay camera export", () => {
     const scriptInjection = {...doc, spatialParts:[{...doc.spatialParts![0],name:'x");evil()'}]};
     expect(UiDocumentSchema.safeParse(scriptInjection).success).toBe(false);
     expect(UiDocumentSchema.safeParse({...doc,spatial3d:undefined}).success).toBe(false);
+    expect(UiDocumentSchema.safeParse({...doc,root:{...doc.root,name:"ReliefPart1UI"}}).success).toBe(false);
   });
 
   it("keeps attached Parts in the main local coordinate system", () => {

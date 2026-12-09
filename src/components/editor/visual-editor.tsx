@@ -1089,22 +1089,62 @@ export default function VisualEditor() {
     if (!file) return;
     try {
       const asset = await prepareUploadedImage(file);
-      const existingImageCharacters = flattenNodes(document.root).reduce((total, entry) => total + (entry.node.editorData?.uploadedImage?.dataUrl.length ?? 0), 0);
-      const replacedImageCharacters = imageImportMode === "selected" ? selected?.editorData?.uploadedImage?.dataUrl.length ?? 0 : 0;
-      if (existingImageCharacters - replacedImageCharacters + asset.dataUrl.length > 32 * 1024 * 1024) {
+      const extraNodes = (document.spatialParts ?? []).flatMap(part => part.nodes.flatMap(node => flattenNodes(node)));
+      const existingImageCharacters = [
+        ...flattenNodes(document.root), ...extraNodes
+      ].reduce((total, entry) => total + (entry.node.editorData?.uploadedImage?.dataUrl.length ?? 0), 0);
+      const selectedExtraPart = document.spatialParts?.find(part =>
+        part.nodes.some(root => Boolean(findNode(root,selectedId))));
+      const selectedExtra = selectedExtraPart?.nodes
+        .map(root => findNode(root,selectedId)).find((node):node is UiNode => Boolean(node));
+      const replaced = imageImportMode === "selected" ?
+        (selected?.editorData?.uploadedImage?.dataUrl.length ??
+          selectedExtra?.editorData?.uploadedImage?.dataUrl.length ?? 0) : 0;
+      if (existingImageCharacters - replaced + asset.dataUrl.length > 32 * 1024 * 1024) {
         setImageImportError("O total de imagens do documento não pode ultrapassar 32 MB.");
         return;
       }
-      setImageImportError(null);
-      if (imageImportMode === "selected" && selected && ["ImageLabel", "ImageButton"].includes(selected.className)) {
-        const next = UiDocumentSchema.safeParse(updateNodeUploadedImage(document, selected.id, asset));
-        if (!next.success) throw new Error(next.error.issues[0]?.message ?? "Imagem inválida.");
-        commit(next.data);
-        setSelectedId(selected.id);
-        setSelectedIds([selected.id]);
+      let next: UiDocument;
+      let selectedNodeId: string;
+      if (imageImportMode === "selected" && selected && ["ImageLabel","ImageButton"].includes(selected.className)) {
+        next = updateNodeUploadedImage(document,selected.id,asset);
+        selectedNodeId=selected.id;
+      } else if (imageImportMode === "selected" && selectedExtraPart && selectedExtra &&
+          ["ImageLabel","ImageButton"].includes(selectedExtra.className)) {
+        next = { ...document, spatialParts:(document.spatialParts ?? []).map(part =>
+          part.id === selectedExtraPart.id ?
+            { ...part, nodes:mapSpatialNodes(part.nodes,selectedExtra.id,node => ({
+              ...node, editorData: { ...node.editorData, uploadedImage:asset }
+            })) } : part) };
+        selectedNodeId=selectedExtra.id;
+      } else if (activeEngine === "editor3d" && selectedPartId !== "main") {
+        const part = document.spatialParts?.find(item => item.id === selectedPartId);
+        if (!part || part.nodes.length >= 100) {
+          setImageImportError("A SurfaceGui atingiu o limite de 100 elementos.");
+          return;
+        }
+        const id="spatial-image-"+(globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36));
+        const base=createNodeForClass("ImageLabel",id);
+        const node:UiNode={ ...base,
+          name:asset.fileName.replace(/\.[^.]+$/,"").slice(0,100) || "Imagem",
+          editorData:{...base.editorData,uploadedImage:asset},
+          properties:{...base.properties,BackgroundTransparency:1,
+            ScaleType:{type:"EnumItem",enumType:"ScaleType",value:"Fit"}}
+        };
+        next={...document,spatialParts:(document.spatialParts ?? []).map(item =>
+          item.id===part.id ? {...item,nodes:[...item.nodes,node]} : item)};
+        selectedNodeId=id;
       } else {
-        insertComponent("ImageLabel", undefined, asset);
+        insertComponent("ImageLabel",undefined,asset);
+        setImageImportError(null);
+        return;
       }
+      const parsed=UiDocumentSchema.safeParse(next);
+      if(!parsed.success)throw new Error(parsed.error.issues[0]?.message ?? "Imagem inválida.");
+      commit(parsed.data);
+      setSelectedId(selectedNodeId);
+      setSelectedIds([selectedNodeId]);
+      setImageImportError(null);
     } catch (error) {
       setImageImportError(error instanceof Error ? error.message : "Não foi possível importar a imagem.");
     }
@@ -1748,7 +1788,7 @@ export default function VisualEditor() {
           y:{scale:Math.max(-4,Math.min(4,point.y/540)),offset:0}}
       }
     } : initial;
-    if (!part || !node.properties.Position || !node.properties.Size) return;
+    if (!part || part.nodes.length >= 100 || !node.properties.Position || !node.properties.Size) return;
     commit({ ...document, spatialParts: (document.spatialParts ?? []).map(p =>
       p.id === part.id ? { ...p, nodes: [...p.nodes, node] } : p) });
     setSelectedId(node.id);
@@ -2014,7 +2054,7 @@ export default function VisualEditor() {
           {activeEngine === "editor3d" && spatialView !== "surface" ? (
             <div className="roforge-3d-preview-shell">
               <Editor3DViewport config={document.spatial3d ?? DEFAULT_SPATIAL3D}
-                onMove={(position) => commit({ ...document, spatial3d: { ...(document.spatial3d ?? DEFAULT_SPATIAL3D), position } })}
+                onMove={(position) => changeSpatialPart("main", { ...(document.spatial3d ?? DEFAULT_SPATIAL3D), position })}
                 parts={document.spatialParts ?? []} selectedPartId={selectedPartId} onSelectPart={selectSpatialPart}
                 onChangePart={changeSpatialPart} onPartChangeStart={beginSpatialPartResize} onPartChangeEnd={endSpatialPartResize}
                 camera={document.gameplayCamera ?? DEFAULT_GAMEPLAY_CAMERA} mode={spatialView}

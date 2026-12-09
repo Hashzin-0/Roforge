@@ -514,7 +514,7 @@ function cameraPromptServerSource(partName: string): string {
 
 export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "static"): RbxmxExportResult {
   if (document.root.className !== "ScreenGui") throw new Error("A raiz do documento precisa ser ScreenGui.");
-  const parts = document.spatialParts ?? [];
+  const parts = (document.spatialParts ?? []).map(part => ({ ...part, nodes: part.nodes ?? [] }));
   const all = [...flatten(document.root), ...parts.flatMap(p => p.nodes.flatMap(flatten))];
   const ids = new Set(all.map((node) => node.id));
   const parsed = UiDocumentSchema.safeParse(document);

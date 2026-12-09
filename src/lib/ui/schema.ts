@@ -350,6 +350,10 @@ export const UiDocumentSchema = z.object({
       path: ["spatialParts", index, "id"], message: "ID de Part duplicado." });
     if (partNames.has(part.name)) context.addIssue({ code: z.ZodIssueCode.custom,
       path: ["spatialParts", index, "name"], message: "Nome de Part duplicado." });
+    if (part.name + "UI" === document.root.name) context.addIssue({
+      code: z.ZodIssueCode.custom, path: ["spatialParts",index,"name"],
+      message: "Nome de ScreenGui secundária colide com o painel principal."
+    });
     partIds.add(part.id);
     partNames.add(part.name);
     part.nodes.forEach((node, nodeIndex) => {
