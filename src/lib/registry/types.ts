@@ -3,6 +3,7 @@ export type RobloxProperty = {
   type: string;
   description: string;
   defaultValue?: string | number | boolean;
+  enumOptions?: string[];
 };
 
 export type RobloxComponent = {

@@ -40,6 +40,20 @@ describe("Roblox component property inheritance", () => {
     expect(getComponentProperties("UIPageLayout").map((property) => property.name)).toContain("TweenTime");
   });
 
+  it("provides official selectable options for every registered enum property", () => {
+    const enumProperties = components.flatMap((component) => getComponentProperties(component.className))
+      .filter((property) => property.type.startsWith("Enum."));
+    expect(enumProperties.length).toBeGreaterThan(0);
+    for (const property of enumProperties) {
+      expect(property.enumOptions?.length, property.name + " (" + property.type + ")").toBeGreaterThan(0);
+    }
+    expect(getComponentProperties("UIStroke").find((property) => property.name === "LineJoinMode")?.enumOptions).toEqual(["Round", "Bevel", "Miter"]);
+    expect(getComponentProperties("UIStroke").find((property) => property.name === "ApplyStrokeMode")?.enumOptions).toEqual(["Contextual", "Border"]);
+    expect(getComponentProperties("UIStroke").find((property) => property.name === "BorderStrokePosition")?.enumOptions).toEqual(["Outer", "Center", "Inner"]);
+    expect(getComponentProperties("UIStroke").find((property) => property.name === "StrokeSizingMode")?.enumOptions).toEqual(["FixedSize", "ScaledSize"]);
+    expect(getComponentProperties("Frame").find((property) => property.name === "AutomaticSize")?.enumOptions).toEqual(["None", "X", "Y", "XY"]);
+  });
+
   it("returns an empty list for an unknown class", () => {
     expect(getComponentProperties("UnknownGuiClass")).toEqual([]);
   });

@@ -14,7 +14,7 @@ const enumItem = (enumType: string, value: string): RobloxPropertyValue => ({ ty
 
 const enumDefaults: Record<string, string> = {
   AutomaticSize: "None", BorderMode: "Outline", SizeConstraint: "RelativeXY",
-  ButtonStyle: "Custom", Font: "Legacy", TextDirection: "Auto", TextTruncate: "None",
+  ButtonStyle: "Custom", Style: "Custom", Mode: "Shape", ResampleMode: "Default", Font: "Legacy", TextDirection: "Auto", TextTruncate: "None",
   TextXAlignment: "Center", TextYAlignment: "Center", ResamplerMode: "Default",
   ScaleType: "Stretch", FillDirection: "Vertical", HorizontalAlignment: "Center",
   SortOrder: "LayoutOrder", VerticalAlignment: "Top", StartCorner: "TopLeft",
