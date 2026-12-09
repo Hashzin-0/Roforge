@@ -16,9 +16,9 @@ export type FlexDistribution = {
   justifyContent: "flex-start" | "center" | "flex-end" | "space-around" | "space-between" | "space-evenly";
   alignItems: "flex-start" | "center" | "flex-end" | "stretch";
 };
-const align = (value:string) => value === "Start"?"flex-start":
+const align = (value:string): FlexPlacement["alignSelf"] => value === "Start"?"flex-start":
   value==="End"?"flex-end":value==="Stretch"?"stretch":value==="Center"?"center":"auto";
-const distribute = (value:string) => value==="SpaceAround"?"space-around":
+const distribute = (value:string): FlexDistribution["justifyContent"] => value==="SpaceAround"?"space-around":
   value==="SpaceBetween"?"space-between":value==="SpaceEvenly"?"space-evenly":"flex-start";
 export function previewFlexItem(child: UiNode, layout: UiNode): FlexPlacement {
   const modifier = child.children.find((node) => node.className === "UIFlexItem");
