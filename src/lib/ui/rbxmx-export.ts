@@ -6,7 +6,7 @@ import { components } from "@/lib/registry/components";
 import { UiDocumentSchema } from "./schema";
 
 export type RbxmxExportMode = "static" | "scripted";
-export type RbxmxFile = { path: string; className: "ModuleScript" | "LocalScript" | "Script" | "ScreenGui" | "StringValue"; destination: string; source?: string };
+export type RbxmxFile = { path: string; className: "ModuleScript" | "LocalScript" | "Script" | "ScreenGui" | "StringValue"; destination: string; source?: string; content?: string };
 export type RbxmxExportResult = { xml: string; files: RbxmxFile[]; warnings: string[] };
 
 type Item = { className: string; name: string; properties?: Record<string, RobloxPropertyValue>; source?: string; children?: Item[] };
@@ -86,6 +86,9 @@ function uiItem(node: UiNode): Item {
   const properties = { ...node.properties };
   if (node.editorData?.vectorShape || node.editorData?.uploadedImage) delete properties.Image;
   return { className: node.className, name: node.name, properties, children: children.map(uiItem) };
+}
+function safePathSegment(value: string): string {
+  return value.normalize("NFKD").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64) || "Panel";
 }
 function luaString(value: string): string {
   return '"' + value.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r/g, "\\r").replace(/\n/g, "\\n") + '"';
@@ -279,13 +282,14 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     folder("StarterPlayerScripts", [script]),
     { className: "StringValue", name: "InstallationManifest", properties: { Value: manifest } }
   ]);
-  const xmlDocument = '<?xml version="1.0" encoding="utf-8"?>\n<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Meta name="ExplicitAutoJoints">true</Meta>' +
-    itemXml(packageRoot, { next: 1 }) + '</roblox>';
+  const xmlHeader = '<?xml version="1.0" encoding="utf-8"?>\n<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Meta name="ExplicitAutoJoints">true</Meta>';
+  const xmlDocument = xmlHeader + itemXml(packageRoot, { next: 1 }) + '</roblox>';
+  const standalonePanel = panels[0] ? xmlHeader + itemXml(panels[0], { next: 1 }) + '</roblox>' : undefined;
   const files: RbxmxFile[] = [
-    ...(mode === "static" ? [{ path: "ReplicatedStorage/RoforgeUI/Panels/" + document.root.name, className: "ScreenGui" as const, destination: "ReplicatedStorage" }] : []),
+    ...(mode === "static" ? [{ path: "ReplicatedStorage/RoforgeUI/Panels/" + safePathSegment(document.root.name) + ".rbxmx", className: "ScreenGui" as const, destination: "ReplicatedStorage", content: standalonePanel }] : []),
     ...modules.map((module) => ({ path: "ReplicatedStorage/RoforgeUI/Modules/" + module.name, className: "ModuleScript" as const, destination: "ReplicatedStorage", source: module.source })),
     { path: "StarterPlayerScripts/RoforgeUI.client", className: "LocalScript", destination: "StarterPlayer/StarterPlayerScripts", source: client },
-    { path: "InstallationManifest", className: "StringValue", destination: "RoforgePackage" }
+    { path: "InstallationManifest", className: "StringValue", destination: "RoforgePackage", content: manifest }
   ];
   return { xml: xmlDocument, files, warnings };
 }
