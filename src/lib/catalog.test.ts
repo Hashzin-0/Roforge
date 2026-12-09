@@ -32,6 +32,21 @@ describe("catálogo Roforge",()=>{
   expect(external?.authorUrl).toBe("https://github.com/lihfolk-cy");
   expect(external?.downloadUrl).toContain("raw.githubusercontent.com");
  });
+ it("exibe somente comandos de instalação atribuídos a fontes reais",async()=>{
+  const rbx=await getCatalogEntry("skill","rbxui-studio");
+  expect(rbx?.installCommands).toHaveLength(2);
+  expect(rbx?.installCommands?.[0].command).toContain("npm install");
+  expect(rbx?.installCommands?.[1].command).toContain("claude mcp add");
+  const lihSkill=await getCatalogEntry("skill","lihfolk-ui");
+  const lihAgent=await getCatalogEntry("agent","council-chair");
+  expect(lihSkill?.installCommands?.[0].command).toContain("/plugin install lihfolk@lihfolk");
+  expect(lihAgent?.installCommands?.[0].environment).toContain("Claude Code");
+  expect(lihAgent?.installCommands?.[0].sourceUrl).toContain("43ba05db");
+  const own=await getCatalogEntry("skill","3d-interactive-ui");
+  expect(own?.installCommands).toBeUndefined();
+  const partner=await getCatalogEntry("skill","deepwork-2-5");
+  expect(partner?.installCommands).toBeUndefined();
+ });
  it("gera o pacote ZIP completo apenas quando há arquivos adicionais",async()=>{
   const archive=await getCatalogArchive("skill","3d-interactive-ui");
   expect(archive?.readUInt32LE(0)).toBe(0x04034b50);
