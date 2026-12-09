@@ -157,7 +157,42 @@ function Motion.bind(gui, actions)
     local created = {}
     local states = {}
     local baselines = {}
+    local opacityCache = {}
     local disposed = false
+
+    local function opacityNodes(root)
+        if opacityCache[root] then return opacityCache[root] end
+        local list = {}
+        local function collect(node)
+            if node:IsA("GuiObject") then
+                table.insert(list, {
+                    node = node, kind = "gui", background = node.BackgroundTransparency,
+                    image = (node:IsA("ImageLabel") or node:IsA("ImageButton")) and node.ImageTransparency or nil,
+                    text = (node:IsA("TextLabel") or node:IsA("TextButton") or node:IsA("TextBox")) and node.TextTransparency or nil
+                })
+            elseif node:IsA("UIStroke") then
+                table.insert(list, { node = node, kind = "stroke", transparency = node.Transparency })
+            end
+        end
+        collect(root)
+        for _, descendant in ipairs(root:GetDescendants()) do collect(descendant) end
+        opacityCache[root] = list
+        return list
+    end
+
+    local function setOpacity(root, alpha)
+        for _, saved in ipairs(opacityNodes(root)) do
+            local node = saved.node
+            if node.Parent == nil then continue end
+            if saved.kind == "stroke" then
+                node.Transparency = 1 - (1 - saved.transparency) * alpha
+            else
+                node.BackgroundTransparency = 1 - (1 - saved.background) * alpha
+                if saved.image ~= nil then node.ImageTransparency = 1 - (1 - saved.image) * alpha end
+                if saved.text ~= nil then node.TextTransparency = 1 - (1 - saved.text) * alpha end
+            end
+        end
+    end
 
     local function original(target)
         local saved = baselines[target]
@@ -194,6 +229,7 @@ function Motion.bind(gui, actions)
     local function getSource(action, target)
         local baseline = original(target)
         if action.property == "PositionX" or action.property == "PositionY" then return 0 end
+        if action.property == "Opacity" then return 1 end
         if action.property == "Scale" then return baseline.Scale end
         if action.property == "StrokeThickness" then return baseline.StrokeThickness end
         if action.property == "StrokeTransparency" then return baseline.StrokeTransparency end
@@ -261,6 +297,7 @@ function Motion.bind(gui, actions)
 
     local function restore()
         for target, baseline in pairs(baselines) do
+            if opacityCache[target] then setOpacity(target, 1) end
             if target.Parent then
                 target.Position = baseline.Position
                 target.Rotation = baseline.Rotation
@@ -291,6 +328,7 @@ function Motion.bind(gui, actions)
         for _, state in ipairs(states) do
             local target, action = state.target, state.action
             if target.Parent == nil then continue end
+            byTarget[target] = byTarget[target] or {}
             if not state.active and not state.finished then continue end
             local mode = action.mode or "keyframes"
             local duration = math.max(action.duration, 0.001)
@@ -356,25 +394,33 @@ function Motion.bind(gui, actions)
             target.Rotation = channels.Rotation or baseline.Rotation
             local scale = target:FindFirstChildOfClass("UIScale")
             if scale then scale.Scale = channels.Scale or baseline.Scale end
-            if channels.BackgroundTransparency ~= nil then
-                target.BackgroundTransparency = channels.BackgroundTransparency
+            target.BackgroundTransparency = channels.BackgroundTransparency ~= nil
+                and channels.BackgroundTransparency or baseline.BackgroundTransparency
+            if baseline.ImageTransparency ~= nil then
+                target.ImageTransparency = channels.ImageTransparency ~= nil
+                    and channels.ImageTransparency or baseline.ImageTransparency
             end
-            if channels.ImageTransparency ~= nil and baseline.ImageTransparency ~= nil then
-                target.ImageTransparency = channels.ImageTransparency
-            end
-            if channels.TextTransparency ~= nil and baseline.TextTransparency ~= nil then
-                target.TextTransparency = channels.TextTransparency
+            if baseline.TextTransparency ~= nil then
+                target.TextTransparency = channels.TextTransparency ~= nil
+                    and channels.TextTransparency or baseline.TextTransparency
             end
             if channels.StrokeThickness ~= nil or channels.StrokeTransparency ~= nil then
                 local stroke = target:FindFirstChildOfClass("UIStroke")
                 if stroke then
                     stroke.Thickness = channels.StrokeThickness or baseline.StrokeThickness
-                    stroke.Transparency = channels.StrokeTransparency or baseline.StrokeTransparency
+                    stroke.Transparency = channels.StrokeTransparency ~= nil
+                        and channels.StrokeTransparency or baseline.StrokeTransparency
                 end
+            end
+            if channels.Opacity ~= nil or opacityCache[target] then
+                setOpacity(target, math.clamp(channels.Opacity or 1, 0, 1))
             end
         end
     end
 
+    for _, state in ipairs(states) do
+        if state.action.property == "Opacity" then opacityNodes(state.target) end
+    end
     local frame = RunService.RenderStepped:Connect(tick)
     table.insert(connections, frame)
     local function cleanup()
