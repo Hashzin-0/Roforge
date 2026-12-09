@@ -4,7 +4,7 @@ import { addChild, createNodeForClass, findNode } from "./editor-document";
 import { getComponentProperties } from "@/lib/registry/components";
 import type { RobloxPropertyValue } from "./roblox-values";
 
-export type GameUiPresetId = "stats" | "rewards" | "inventory" | "abilities" | "progression" | "hud";
+export type GameUiPresetId = "stats" | "rewards" | "inventory" | "abilities" | "progression" | "hud" | "rebirth" | "notifications" | "loading";
 
 export const GAME_UI_PRESETS: ReadonlyArray<{ id: GameUiPresetId; name: string; description: string; category: string }> = [
   { id: "stats", name: "Stats Dashboard", category: "Atributos", description: "Painel de saúde, poder, defesa e velocidade, com detalhes expansíveis." },
@@ -12,7 +12,10 @@ export const GAME_UI_PRESETS: ReadonlyArray<{ id: GameUiPresetId; name: string; 
   { id: "inventory", name: "Inventory", category: "Inventário", description: "Grade e abas para itens e criaturas; alternância visível em prévia e Studio." },
   { id: "abilities", name: "Ability Dashboard", category: "Habilidades", description: "Seleção de habilidades e texto de estado de exemplo, sem lógica de combate." },
   { id: "progression", name: "Progression", category: "Progressão", description: "Indicador de nível e XP com painel de marcos expansível." },
-  { id: "hud", name: "HUD Builder", category: "HUD", description: "Barra de status, moedas, objetivo e painel de missão expandível." }
+  { id: "hud", name: "HUD Builder", category: "HUD", description: "Barra de status, moedas, objetivo e painel de missão expandível." },
+  { id: "rebirth", name: "Rebirth Panel", category: "Progressão", description: "Comparação antes/depois do renascimento, requisitos e confirmação visual em duas etapas." },
+  { id: "notifications", name: "Notification System", category: "Feedback", description: "Notificações de sucesso, aviso e erro com demonstração de exibir, alternar e fechar." },
+  { id: "loading", name: "Loading Screen", category: "Entrada", description: "Tela de carregamento com barra ilustrativa, etapas e transição local para entrar." }
 ];
 
 type PresetBundle = { root: UiNode; interactions: UiInteractionAction[] };
@@ -174,7 +177,107 @@ function hud(): PresetBundle {
   return { root, interactions: [interact("hud-objective-button", "hud-objective-details", "toggleVisible")] };
 }
 
-const factories: Record<GameUiPresetId, () => PresetBundle> = { stats, rewards, inventory, abilities, progression, hud };
+
+function rebirth(): PresetBundle {
+  const confirmation = frame("rebirth-confirm", "Diálogo de confirmação", 0.5, 0.55, 0.74, 0.5, colors.raised, [
+    label("rebirth-confirm-title", "Título de confirmação", "CONFIRMAR RENASCIMENTO?", 0.5, 0.19, 0.93, 0.17, 19, colors.gold),
+    label("rebirth-confirm-description", "Alerta de progressão", "Este é um exemplo visual. Renascimento real exige validação e transação no servidor.", 0.5, 0.44, 0.9, 0.27, 13, colors.text),
+    button("rebirth-cancel", "Cancelar confirmação", "Cancelar", 0.29, 0.78, 0.35, 0.2, colors.panel),
+    button("rebirth-accept", "Confirmar demonstração", "Confirmar prévia", 0.71, 0.78, 0.45, 0.2, colors.accent)
+  ]);
+  confirmation.properties.Visible = false;
+  const root = frame("rebirth-root", "RebirthPanel", 0.5, 0.5, 0.69, 0.85, colors.base, [
+    label("rebirth-heading", "Título", "RENASCIMENTO", 0.5, 0.09, 0.9, 0.13, 24, colors.gold),
+    label("rebirth-subheading", "Descrição", "Recomece mais forte. Confira os requisitos antes de continuar.", 0.5, 0.19, 0.91, 0.1, 13, colors.muted),
+    frame("rebirth-current", "Estado atual", 0.265, 0.42, 0.41, 0.29, colors.raised, [
+      label("rebirth-current-caption", "Estado atual título", "ATUAL", 0.5, 0.2, 0.88, 0.15, 13, colors.muted),
+      label("rebirth-current-level", "Nível atual", "Nível 100", 0.5, 0.5, 0.9, 0.25, 20),
+      label("rebirth-current-count", "Renascimentos atuais", "0 renascimentos", 0.5, 0.79, 0.92, 0.15, 12)
+    ]),
+    frame("rebirth-after", "Estado previsto", 0.735, 0.42, 0.41, 0.29, colors.raised, [
+      label("rebirth-next-caption", "Próximo título", "DEPOIS", 0.5, 0.2, 0.88, 0.15, 13, colors.accent),
+      label("rebirth-next-level", "Nível depois", "Nível 1", 0.5, 0.5, 0.9, 0.25, 20),
+      label("rebirth-next-count", "Novo renascimento", "1 renascimento", 0.5, 0.79, 0.92, 0.15, 12, colors.gold)
+    ]),
+    label("rebirth-benefit", "Bônus ilustrativo", "Bônus ilustrativo: +10% de poder", 0.5, 0.62, 0.9, 0.08, 15, colors.accent),
+    label("rebirth-requirement", "Requisito ilustrativo", "Requisito ilustrativo: nível 100", 0.5, 0.7, 0.9, 0.08, 13, colors.muted),
+    button("rebirth-open", "Abrir confirmação", "RENASCER", 0.5, 0.81, 0.62, 0.12, colors.raised),
+    label("rebirth-status", "Resultado local", "Nenhum renascimento executado.", 0.5, 0.94, 0.9, 0.08, 11, colors.muted),
+    confirmation
+  ]);
+  return { root, interactions: [
+    interact("rebirth-open", "rebirth-confirm", "show"),
+    interact("rebirth-cancel", "rebirth-confirm", "hide"),
+    interact("rebirth-accept", "rebirth-status", "setText", "Prévia confirmada. Sem alteração dos dados do jogador."),
+    interact("rebirth-accept", "rebirth-confirm", "hide")
+  ] };
+}
+
+function notifications(): PresetBundle {
+  const makeToast = (id: string, caption: string, message: string, tint: string, y: number, visible: boolean): UiNode => {
+    const toast = frame(id, caption, 0.73, y, 0.44, 0.19, colors.panel, [
+      frame(id + "-marker", "Cor da notificação", 0.03, 0.5, 0.025, 0.8, tint),
+      label(id + "-caption", "Categoria", caption, 0.39, 0.27, 0.58, 0.2, 14, tint),
+      label(id + "-message", "Mensagem", message, 0.43, 0.65, 0.66, 0.36, 12, colors.text),
+      button(id + "-dismiss", "Fechar notificação", "×", 0.91, 0.27, 0.1, 0.3, colors.raised)
+    ]);
+    toast.properties.Visible = visible;
+    return toast;
+  };
+  const root = frame("notification-root", "NotificationCenter", 0.5, 0.5, 1, 1, colors.base, [
+    label("notification-title", "Título do sistema", "CENTRAL DE NOTIFICAÇÕES", 0.28, 0.1, 0.5, 0.13, 22),
+    label("notification-description", "Descrição", "Experimente as mensagens. Integração com eventos do jogo é externa.", 0.29, 0.21, 0.5, 0.09, 13, colors.muted),
+    frame("notification-controls", "Painel de demonstração", 0.25, 0.45, 0.44, 0.33, colors.panel, [
+      label("notification-controls-title", "Escolha de notificação", "Tipo de notificação", 0.5, 0.19, 0.9, 0.18, 15),
+      button("notification-success-button", "Exibir sucesso", "Sucesso", 0.23, 0.63, 0.27, 0.28, colors.raised),
+      button("notification-warning-button", "Exibir aviso", "Aviso", 0.5, 0.63, 0.23, 0.28, colors.raised),
+      button("notification-error-button", "Exibir erro", "Erro", 0.77, 0.63, 0.24, 0.28, colors.raised)
+    ]),
+    makeToast("notification-success", "SUCESSO", "A ação foi concluída.", colors.accent, 0.26, true),
+    makeToast("notification-warning", "AVISO", "Verifique os requisitos.", colors.gold, 0.49, false),
+    makeToast("notification-error", "ERRO", "Tente novamente.", "#e8958c", 0.72, false),
+    label("notification-hint", "Nota de implementação", "Exibição demonstrativa: não há fila nem timeout automático.", 0.3, 0.85, 0.52, 0.11, 12, colors.muted)
+  ], 1);
+  return { root, interactions: [
+    interact("notification-success-button", "notification-success", "show"),
+    interact("notification-success-button", "notification-warning", "hide"),
+    interact("notification-success-button", "notification-error", "hide"),
+    interact("notification-warning-button", "notification-success", "hide"),
+    interact("notification-warning-button", "notification-warning", "show"),
+    interact("notification-warning-button", "notification-error", "hide"),
+    interact("notification-error-button", "notification-success", "hide"),
+    interact("notification-error-button", "notification-warning", "hide"),
+    interact("notification-error-button", "notification-error", "show"),
+    interact("notification-success-dismiss", "notification-success", "hide"),
+    interact("notification-warning-dismiss", "notification-warning", "hide"),
+    interact("notification-error-dismiss", "notification-error", "hide")
+  ] };
+}
+
+function loading(): PresetBundle {
+  const enter = button("loading-enter", "Concluir demonstração", "ENTRAR", 0.5, 0.82, 0.31, 0.095, colors.accent);
+  enter.properties.Visible = false;
+  const root = frame("loading-root", "LoadingScreen", 0.5, 0.5, 1, 1, colors.base, [
+    label("loading-brand", "Título do jogo", "SEU UNIVERSO", 0.5, 0.2, 0.83, 0.13, 32, colors.accent),
+    label("loading-subtitle", "Mensagem de boas-vindas", "Preparando sua aventura...", 0.5, 0.34, 0.82, 0.09, 17),
+    frame("loading-track", "Trilho de progresso", 0.5, 0.51, 0.68, 0.044, colors.raised, [
+      frame("loading-fill", "Preenchimento da barra", 0.21, 0.5, 0.42, 0.92, colors.accent)
+    ]),
+    label("loading-percent", "Porcentagem de exemplo", "42% · PROGRESSO ILUSTRATIVO", 0.5, 0.6, 0.83, 0.08, 14, colors.muted),
+    label("loading-steps", "Etapas de exemplo", "Recursos  ·  Cenário  ·  Interface", 0.5, 0.69, 0.86, 0.1, 15),
+    button("loading-ready", "Simular finalização", "Simular conclusão", 0.5, 0.82, 0.36, 0.095, colors.raised),
+    enter,
+    label("loading-disclaimer", "Nota de carregamento", "Este modelo não mede o carregamento real da experiência.", 0.5, 0.92, 0.88, 0.07, 12, colors.muted)
+  ]);
+  return { root, interactions: [
+    interact("loading-ready", "loading-percent", "setText", "PRONTO · PRÉVIA"),
+    interact("loading-ready", "loading-ready", "hide"),
+    interact("loading-ready", "loading-enter", "show"),
+    interact("loading-enter", "loading-root", "hide")
+  ] };
+}
+
+const factories: Record<GameUiPresetId, () => PresetBundle> = { stats, rewards, inventory, abilities, progression, hud, rebirth, notifications, loading };
 
 export function insertGameUiPreset(document: UiDocument, parentId: string, presetId: GameUiPresetId, createId: () => string): { document: UiDocument; rootId: string } {
   const factory = factories[presetId];
