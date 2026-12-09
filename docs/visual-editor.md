@@ -150,3 +150,20 @@ O catálogo também contempla flex layouts recentes: `UIListLayout.HorizontalFle
 - Componentes numéricos iguais a zero aparecem como campos vazios com placeholder zero; o valor numérico continua sendo preservado no UDim2 serializado quando necessário para representar a geometria.
 - Propriedades Enum usam seletores fechados com os membros publicados pelo Roblox Creator Hub. O registry mantém as opções associadas ao tipo Enum, incluindo LineJoinMode (Round, Bevel, Miter), ApplyStrokeMode, BorderStrokePosition e StrokeSizingMode.
 - A lista de opções é derivada das referências oficiais de enums do Creator Hub; tipos ainda não catalogados são identificados como tal e nunca recebem um campo de texto livre para inventar membros.
+
+
+## Fase 2 — composição profissional
+
+- Alinhamento e distribuição: selecione dois ou mais elementos irmãos via Shift e use o painel Composição do inspetor. Alinhamento de arestas/centros, distribuição uniforme e espaçamento X/Y explícito são operações sobre propriedades Roblox UDim2, preservando offsets. Não move elementos entre pais.
+- Biblioteca reutilizável: transforme um GuiObject em componente do documento, salve variantes (instantâneos com hierarquia real), insira novas instâncias e alterne variantes mantendo o ID da instância e IDs de descendentes compatíveis. Atualizar uma variante a partir da instância propaga seu conteúdo às demais instâncias dessa variante sem sobrescrever sua posição. Desvincular remove apenas a associação.
+- Design Tokens: crie tokens tipados e vincule-os às propriedades compatíveis dos nós. Edições de tokens de cor e número propagam para instâncias e modelos de componentes, materializando valores concretos no RBXMX e Luau. A edição manual de uma propriedade vinculada remove o vínculo. Excluir token conserva os valores aplicados.
+- Typography Studio: Font, TextSize, LineHeight, TextScaled, TextWrapped, RichText e alinhamento por enums Roblox; a pré-visualização web usa fontes substitutas e não garante equivalência exata com a renderização no Studio.
+- Texture Studio: para imagens, controle nativo ScaleType=Tile, TileSize, colorização e transparência; para contêineres, adicione um ImageLabel de sobreposição (o campo Image usa asset Roblox). A visualização de rbxassetid:// depende do Studio e pode aparecer como placeholder no navegador.
+- Persistência: tokens e definições de componentes vivem no mesmo UiDocument (schemaVersion=1.0, propriedades opcionais tokens e componentDefinitions); as instâncias mantêm editorData.componentRef e editorData.tokenBindings, validados por Zod. A hierarquia exportada continua formada exclusivamente por instâncias Roblox e mantém compatibilidade com os modos RBXMX estático e scriptado. Biblioteca e tokens são metadados do editor, não serviços adicionais do Roblox.
+
+
+### Portabilidade e composição aninhada
+
+A biblioteca de componentes e tokens pode ser exportada e importada em formato `RoforgeComponentLibrary.json`. A importação valida o conteúdo por schema Zod, remapeia IDs conflitantes de tokens/componentes e não executa nenhum script recebido. Os componentes importados ficam disponíveis para instanciar em outros documentos.
+
+As guias inteligentes e a moldura de seleção múltipla respeitam a origem acumulada de contêineres aninhados; operações de alinhamento continuam restritas a elementos irmãos.

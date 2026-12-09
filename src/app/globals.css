@@ -336,3 +336,22 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .catalog-install-copy:focus-visible{outline:2px solid #b2d78f;outline-offset:2px}
 .catalog-install-code{display:block;max-width:100%;overflow-x:auto;white-space:pre;margin:12px 0;color:#d0e6be;background:#0e130c;border:1px solid #35422d;border-radius:5px;padding:13px;font-size:11px;line-height:1.75}
 .catalog-install-source{display:inline-block;color:#b9d89b;font-size:10px;text-decoration:underline;text-underline-offset:3px}
+
+
+/* Phase 2 — professional composition tools */
+.roforge-composition-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0}
+.roforge-composition-actions button,.roforge-composition-inline button,.roforge-composition-link{border:1px solid #364431;background:#1e291b;color:#d5e8c5;border-radius:6px;padding:7px 8px;font-size:10px;cursor:pointer}
+.roforge-composition-actions button:hover,.roforge-composition-inline button:hover,.roforge-composition-link:hover{border-color:#80a76b;background:#2b3925}
+.roforge-composition-actions button:focus-visible,.roforge-composition-inline button:focus-visible,.roforge-composition-link:focus-visible{outline:2px solid #a3d977;outline-offset:2px}
+.roforge-composition-actions button:disabled,.roforge-composition-inline button:disabled{cursor:not-allowed;opacity:.45}
+.roforge-composition-inline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.roforge-composition-inline>input,.roforge-composition-inline>select,.roforge-composition-inline>label{min-width:0;flex:1 1 90px}
+.roforge-composition-inline strong{font-size:11px;min-width:0;overflow-wrap:anywhere}
+.roforge-composition-inline label{display:flex;align-items:center;gap:5px;font-size:10px}
+.roforge-composition-inline label input[type=number]{width:72px;min-width:50px}
+.roforge-composition-inline label input[type=checkbox]{width:auto;min-width:0}
+.roforge-composition-inline select{max-width:100%}
+.roforge-inspector-section>select{max-width:100%;width:100%;margin:5px 0}
+.roforge-inspector-section>label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;margin:7px 0}
+.roforge-inspector-section>label select{min-width:0;max-width:100%}
+@media(max-width:700px){.roforge-composition-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}

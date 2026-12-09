@@ -152,3 +152,13 @@ Editor2D e Motion compartilham o UiDocument e o schema motion opcional. O export
 ## Remediação de Skills e ClamAV
 
 `POST /api/v1/capabilities/audit` suporta `fix=true` para preparar pacote de texto corrigido sem executar entradas, com lista de remoções e reauditoria. O pacote só é devolvido se a reauditoria não indicar riscos e permanecer um arquivo principal utilizável. Binários são excluídos; análise incompleta bloqueia. Integração opcional a ClamAV via serviço `clamd` em rede privada, declarada em `docker-compose.security.yml`, não provisionada automaticamente. Nenhum antivírus garante detecção absoluta e não existe sandbox de execução de arquivos não confiáveis.
+
+
+### Editor de composição (Fase 2)
+
+src/lib/ui/composition.ts contém transformações puras de alinhamento e distribuição sobre UiDocument; src/lib/ui/design-tokens.ts concentra operações de tokens tipados e sincronização; src/lib/ui/component-library.ts implementa snapshots de variantes, instanciação e sincronização de instâncias. src/components/editor/composition-studio.tsx é a UI desses recursos, incluindo tipografia e texturas nativas. Os contratos opcionais de tokens, componentes e referências são validados por UiDocumentSchema; a exportação estática/scriptada lê as propriedades concretas do mesmo documento, preservando o contrato RBXMX e a API.
+
+
+### Biblioteca portátil
+
+`src/lib/ui/library-transfer.ts` serializa e valida um pacote JSON de componentes e tokens, preservando seus vínculos ao remapear IDs conflitantes. `src/components/editor/composition-studio.tsx` integra download e importação local com checagem de formato e tamanho. A exportação RBXMX permanece baseada nas instâncias concretas do documento.
