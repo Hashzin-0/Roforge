@@ -19,6 +19,15 @@ function readUdim2(value: unknown): { x: { scale: number; offset: number }; y: {
   return value as unknown as { x: { scale: number; offset: number }; y: { scale: number; offset: number } };
 }
 
+function dataUrlToBytes(dataUrl: string): Uint8Array {
+  const separator = dataUrl.indexOf(",");
+  if (separator < 0) throw new Error("Data URL de imagem inválida.");
+  const binary = atob(dataUrl.slice(separator + 1));
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}
+
 function shapeSvg(node: UiNode): string {
   const shape = node.editorData!.vectorShape!;
   const corner = node.children.find((child) => child.className === "UICorner");
@@ -47,7 +56,8 @@ function shapeSvg(node: UiNode): string {
     ? `<filter id="vector-shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="${blurRadius}" result="blur"/><feOffset in="blur" dx="${dx}" dy="${dy}" result="offsetBlur"/><feComposite in="SourceAlpha" in2="offsetBlur" operator="out" result="shadowAlpha"/><feFlood flood-color="${rgb}" flood-opacity="${shadowAlpha}" result="shadowColor"/><feComposite in="shadowColor" in2="shadowAlpha" operator="in" result="shadow"/><feComposite in="SourceGraphic" in2="shadow" operator="over"/></filter>`
     : `<filter id="vector-shadow" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${spreadRadius}" result="spread"/><feGaussianBlur in="spread" stdDeviation="${blurRadius}" result="blur"/><feOffset in="blur" dx="${dx}" dy="${dy}" result="offsetBlur"/><feFlood flood-color="${rgb}" flood-opacity="${shadowAlpha}" result="color"/><feComposite in="color" in2="offsetBlur" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`) : "";
   const fill = shape.closed === false ? "none" : shape.fill;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000"><defs>${shadowMarkup}</defs><path d="${d}" fill="${fill}" stroke="${shape.stroke}" stroke-width="${shape.strokeWidth * 10}" stroke-linecap="round" stroke-linejoin="round" ${shadow ? 'filter="url(#vector-shadow)"' : ""}/></svg>`;
+  const stroke = shape.strokeWidth > 0 ? `stroke="${shape.stroke}" stroke-width="${shape.strokeWidth * 10}"` : 'stroke="none"';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000"><defs>${shadowMarkup}</defs><path d="${d}" fill="${fill}" ${stroke} stroke-linecap="round" stroke-linejoin="round" ${shadow ? 'filter="url(#vector-shadow)"' : ""}/></svg>`;
 }
 
 async function rasterize(node: UiNode): Promise<Uint8Array> {
@@ -140,37 +150,52 @@ function flatten(node: UiNode): UiNode[] {
 
 export async function downloadRobloxPackage(document: UiDocument, luau: string): Promise<void> {
   const vectorNodes = flatten(document.root).filter((node) => node.editorData?.vectorShape);
+  const imageNodes = flatten(document.root).filter((node) => node.editorData?.uploadedImage && !node.editorData?.vectorShape);
   const entries: ZipEntry[] = [
     { name: "roforge-ui.lua", data: new TextEncoder().encode(luau) },
     { name: "roforge-ui.json", data: new TextEncoder().encode(JSON.stringify(document, null, 2)) }
   ];
-  const assets: Array<{ nodeId: string; nodeName: string; file: string; robloxClass: "ImageLabel"; property: "Image" }> = [];
+  const assets: Array<{ nodeId: string; nodeName: string; file: string; robloxClass: "ImageLabel" | "ImageButton"; property: "Image"; kind: "vector" | "image" }> = [];
   for (const node of vectorNodes) {
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}.png`;
     entries.push({ name: file, data: await rasterize(node) });
-    assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel", property: "Image" });
+    assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel", property: "Image", kind: "vector" });
+  }
+  for (const node of imageNodes) {
+    const image = node.editorData!.uploadedImage!;
+    const extension = image.mimeType === "image/jpeg" ? "jpg" : "png";
+    const file = `assets/${safeName(node.name)}-${safeName(node.id)}.${extension}`;
+    entries.push({ name: file, data: dataUrlToBytes(image.dataUrl) });
+    assets.push({
+      nodeId: node.id,
+      nodeName: node.name,
+      file,
+      robloxClass: node.className === "ImageButton" ? "ImageButton" : "ImageLabel",
+      property: "Image",
+      kind: "image"
+    });
   }
   entries.push({
     name: "assets-manifest.json",
     data: new TextEncoder().encode(JSON.stringify({
       version: 1,
-      note: "O Roblox Studio gera o asset ID durante a importação. Associe o ID gerado à propriedade Image da instância indicada. Em shapes vetoriais, UICorner e UIShadow são incorporados ao PNG e não devem ser anexados ao ImageLabel.",
+      note: "O Roblox Studio gera o asset ID durante a importação. Associe o ID gerado à propriedade Image da instância indicada. Shapes vetoriais já incluem geometria e efeitos rasterizados; imagens enviadas mantêm o formato PNG/JPEG original.",
       assets
     }, null, 2))
   });
   entries.push({
     name: "IMPORTAR-ASSETS.txt",
     data: new TextEncoder().encode([
-      "ROFORGE — IMPORTAÇÃO DE FORMAS VETORIAIS",
+      "ROFORGE — IMPORTAÇÃO DE IMAGENS E FORMAS VETORIAIS",
       "",
-      "1. Abra o Roblox Studio e importe cada PNG da pasta assets pelo Importer ou Asset Manager.",
-      "2. O Studio cria o asset e disponibiliza o ID automaticamente.",
-      "3. No Explorer, selecione a instância ImageLabel indicada em assets-manifest.json.",
+      "1. Abra o Roblox Studio e importe os arquivos PNG/JPG da pasta assets pelo Importer ou Asset Manager.",
+      "2. O Studio cria um asset e disponibiliza o ID automaticamente para cada arquivo.",
+      "3. Consulte assets-manifest.json para localizar a instância de destino e sua classe (ImageLabel ou ImageButton).",
       "4. Defina a propriedade Image com o asset URI gerado pelo Studio (rbxassetid://...).",
       "5. O arquivo Luau inclui comentários nos pontos que dependem desses assets.",
-      "6. UICorner e UIShadow de shapes vetoriais já estão incorporados ao PNG; não os adicione ao ImageLabel retangular.",
+      "6. Em formas vetoriais, UICorner e UIShadow já estão incorporados ao PNG; não os adicione ao contêiner retangular.",
       "",
-      "As imagens têm fundo transparente e foram rasterizadas a partir dos vetores editáveis do documento."
+      "Os arquivos enviados mantêm o conteúdo PNG/JPEG original; as formas vetoriais são rasterizadas em PNG transparente."
     ].join("\n"))
   });
   const zip = createZip(entries);

@@ -27,13 +27,25 @@ const VectorShapeSchema = z.object({
 
 export type VectorShape = z.infer<typeof VectorShapeSchema>;
 
+const UploadedImageAssetSchema = z.object({
+  fileName: z.string().min(1).max(255),
+  mimeType: z.enum(["image/png", "image/jpeg"]),
+  dataUrl: z.string().max(11_185_000).regex(/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]*={0,2}$/)
+}).strict().superRefine((asset, context) => {
+  if (!asset.dataUrl.startsWith(`data:${asset.mimeType};base64,`)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ["dataUrl"], message: "O MIME type deve corresponder ao conteúdo da imagem." });
+  }
+});
+
+export type UploadedImageAsset = z.infer<typeof UploadedImageAssetSchema>;
+
 export type UiNode = {
   id: string;
   className: string;
   name: string;
   properties: Record<string, RobloxPropertyValue>;
   children: UiNode[];
-  editorData?: { vectorShape?: VectorShape };
+  editorData?: { vectorShape?: VectorShape; uploadedImage?: UploadedImageAsset };
 };
 
 type UiNodeInput = {
@@ -42,7 +54,7 @@ type UiNodeInput = {
   name: string;
   properties?: Record<string, z.input<typeof RobloxPropertyValueSchema>>;
   children?: UiNodeInput[];
-  editorData?: { vectorShape?: z.input<typeof VectorShapeSchema> };
+  editorData?: { vectorShape?: z.input<typeof VectorShapeSchema>; uploadedImage?: z.input<typeof UploadedImageAssetSchema> };
 };
 
 export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy(() => z.object({
@@ -51,7 +63,7 @@ export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy
   name: z.string().min(1).max(100),
   properties: z.record(z.string(), RobloxPropertyValueSchema).default({}),
   children: z.array(UiNodeSchema).max(250).default([]),
-  editorData: z.object({ vectorShape: VectorShapeSchema.optional() }).strict().optional()
+  editorData: z.object({ vectorShape: VectorShapeSchema.optional(), uploadedImage: UploadedImageAssetSchema.optional() }).strict().optional()
 }).strict());
 
 export const UiDocumentSchema = z.object({
@@ -60,6 +72,7 @@ export const UiDocumentSchema = z.object({
   root: UiNodeSchema
 }).strict().superRefine((document, context) => {
   const seen = new Set<string>();
+  let uploadedImageCharacters = 0;
   const componentByClass = new Map(components.map((component) => [component.className.toLowerCase(), component]));
 
   const visit = (node: UiNode, path: (string | number)[]) => {
@@ -71,6 +84,14 @@ export const UiDocumentSchema = z.object({
       });
     }
     seen.add(node.id);
+    uploadedImageCharacters += node.editorData?.uploadedImage?.dataUrl.length ?? 0;
+    if (node.editorData?.uploadedImage && !["ImageLabel", "ImageButton"].includes(node.className)) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [...path, "editorData", "uploadedImage"],
+        message: "Imagens enviadas só podem pertencer a ImageLabel ou ImageButton."
+      });
+    }
 
     const component = componentByClass.get(node.className.toLowerCase());
     if (component) {
@@ -90,6 +111,13 @@ export const UiDocumentSchema = z.object({
   };
 
   visit(document.root, ["root"]);
+  if (uploadedImageCharacters > 32 * 1024 * 1024) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["root"],
+      message: "O total de imagens enviadas no documento não pode ultrapassar 32 MB."
+    });
+  }
 });
 
 export type UiDocument = z.infer<typeof UiDocumentSchema>;

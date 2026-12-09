@@ -115,3 +115,7 @@ O editor mantém geometrias de formas no metadado `editorData.vectorShape` e as 
 ## Vetores e modificadores visuais
 
 As formas do editor são metadados vetoriais anexados a um `ImageLabel`; não criam uma classe poligonal inexistente no Roblox. O documento mantém vértices e alças Bézier, enquanto o pacote de exportação gera PNGs transparentes. Modificadores como UIGradient e UIStroke são nós Roblox filhos de GuiObjects quando a semântica do elemento permite. Em shapes vetoriais, UICorner é convertido em geometria de vértices arredondados e UIShadow é rasterizado como sombra do contorno vetorial; nenhum dos dois é aplicado ao retângulo do ImageLabel. UICorner não é criado automaticamente.
+
+
+## Upload de imagens e hierarquia mobile
+O schema do documento aceita metadados `editorData.uploadedImage` com nome, MIME PNG/JPEG e data URL validada. A propriedade Roblox `Image` permanece um asset URI (não recebe Base64); o preview usa os metadados locais e o pacote ZIP exporta os bytes para importação no Studio. A árvore usa Pointer Events com captura no handle para suportar mouse e toque, e a operação de reordenação preserva a árvore sem ciclos. Defaults numéricos nativos iguais a zero não são materializados como overrides.

@@ -59,11 +59,16 @@ function createVariableMap(root: UiNode): Map<string, string> {
   return variables;
 }
 
+function safeAssetName(value: string): string {
+  return value.normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "shape";
+}
+
 function serializeNode(node: UiNode, variables: Map<string, string>, parent?: string): string[] {
   const variable = variables.get(node.id)!;
-  const assetName = node.editorData?.vectorShape
-    ? `${node.name.normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "shape"}-${node.id.normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "shape"}.png`
-    : undefined;
+  const assetStem = `${safeAssetName(node.name)}-${safeAssetName(node.id)}`;
+  const uploadedImage = node.editorData?.uploadedImage;
+  const extension = uploadedImage?.mimeType === "image/jpeg" ? "jpg" : "png";
+  const assetName = node.editorData?.vectorShape ? `${assetStem}.png` : uploadedImage ? `${assetStem}.${extension}` : undefined;
   const lines = [
     ...(assetName ? [
       `-- Import assets/${assetName} in Roblox Studio; then assign ${variable}.Image = "rbxassetid://<generated asset id>".`
@@ -74,6 +79,7 @@ function serializeNode(node: UiNode, variables: Map<string, string>, parent?: st
 
   for (const [key, value] of Object.entries(node.properties)) {
     if (!/^[A-Za-z][A-Za-z0-9]*$/.test(key) || key === "Parent" || key === "Name") continue;
+    if (uploadedImage && key === "Image") continue;
     lines.push(`${variable}.${key} = ${serializeValue(value)}`);
   }
 

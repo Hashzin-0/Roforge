@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
   AlignLeft, ArrowDownToLine, ChevronDown, ClipboardPaste, Code2, Copy, Scissors,
-  FileJson, Frame, Hand, Image as ImageIcon, Layers3, MousePointer2,
+  FileJson, Frame, GripVertical, Hand, Image as ImageIcon, Layers3, MousePointer2,
   Plus, Redo2, Search, Settings2, Shapes, Trash2, Type, Undo2, X, ZoomIn, ZoomOut
 } from "lucide-react";
 import { components, getComponentProperties } from "@/lib/registry/components";
 import type { RobloxPropertyValue } from "@/lib/ui/roblox-values";
 import {
   addChild, addSibling, cloneNodeWithFreshIds, createDefaultDocument, createNodeForClass, findNode, findParentId,
-  getRobloxPropertyDefault, removeNode, renameNode, reorderNode, updateNodeProperty, updateNodeVectorShape
+  getRobloxPropertyDefault, removeNode, removeNodeProperty, renameNode, reorderNode, updateNodeProperty,
+  updateNodeUploadedImage, updateNodeVectorShape
 } from "@/lib/ui/editor-document";
 import { exportLuau } from "@/lib/ui/luau-export";
 import { downloadRobloxPackage } from "@/lib/ui/vector-assets";
@@ -19,9 +20,11 @@ import { SequencePropertyEditor } from "./sequence-editor";
 import { buildRoundedVectorPath } from "@/lib/ui/vector-geometry";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
-import type { UiDocument, UiNode, VectorShape } from "@/lib/ui/schema";
+import type { UploadedImageAsset, UiDocument, UiNode, VectorShape } from "@/lib/ui/schema";
 
 type ResizeHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "center";
+
+type TreePointerDragState = { nodeId: string; pointerId: number; startX: number; startY: number; active: boolean };
 
 type DragState = {
   nodeIds: string[];
@@ -35,7 +38,38 @@ type DragState = {
   bounds: { left: number; top: number; right: number; bottom: number };
 };
 
-const containerClasses = new Set(["ScreenGui", "Frame", "ScrollingFrame", "CanvasGroup"]);
+function canContainNodeClass(parent: UiNode, childClassName: string): boolean {
+  if (parent.className === "ViewportFrame") return false;
+  if (parent.className === "ScreenGui") {
+    const childProperties = getComponentProperties(childClassName);
+    return ["Position", "Size", "AnchorPoint"].every((name) => childProperties.some((property) => property.name === name));
+  }
+  const child = components.find((item) => item.className === childClassName);
+  const parentComponent = components.find((item) => item.className === parent.className);
+  return Boolean(child?.parentClasses?.some((parentClass) =>
+    parentClass === parent.className || parentComponent?.inherits?.includes(parentClass)
+  ));
+}
+
+function findInsertionParentId(document: UiDocument, selectedId: string, childClasses: string[]): string | undefined {
+  let candidateId: string | undefined = selectedId;
+  while (candidateId) {
+    const candidate = findNode(document.root, candidateId);
+    if (candidate && childClasses.every((className) => canContainNodeClass(candidate, className))) return candidate.id;
+    candidateId = findParentId(document.root, candidateId) ?? undefined;
+  }
+  return undefined;
+}
+
+function readImageDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Não foi possível ler o arquivo."));
+    reader.onerror = () => reject(new Error("Falha ao ler a imagem selecionada."));
+    reader.readAsDataURL(file);
+  });
+}
+
 const resizeHandles: ResizeHandle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w", "center"];
 const colorDefault = { type: "Color3" as const, r: 0.2, g: 0.25, b: 0.2 };
 
@@ -269,7 +303,9 @@ function RenderNode({
 
   const text = getText(node.properties.Text, node.name);
   const imageUrl = getText(node.properties.Image);
-  const validImageUrl = /^https?:\/\//i.test(imageUrl);
+  const uploadedImageUrl = node.editorData?.uploadedImage?.dataUrl;
+  const imageSource = uploadedImageUrl || imageUrl;
+  const validImageUrl = Boolean(uploadedImageUrl) || /^https?:\/\//i.test(imageUrl);
 
   return (
     <div
@@ -313,13 +349,13 @@ function RenderNode({
         <path d={buildRoundedVectorPath(vectorShape, vectorCornerRadii)}
           style={{ filter: vectorShadowCss || undefined }}
           fill={vectorShape.closed === false ? "none" : gradientCss ? "url(#" + vectorGradientId + ")" : vectorShape.fill}
-          stroke={stroke ? strokeColor : vectorShape.stroke}
+          stroke={stroke ? strokeColor : vectorShape.strokeWidth > 0 ? vectorShape.stroke : "none"}
           strokeOpacity={stroke ? 1 - getNumber(stroke.properties.Transparency) : 1}
           strokeWidth={(stroke ? strokeWidth : vectorShape.strokeWidth) * 10}
           strokeLinejoin="round" strokeLinecap="round" />
       </svg> : null}
       {isImage && !vectorShape ? (validImageUrl
-        ? <img src={imageUrl} alt="" draggable={false} className="h-full w-full object-contain" />
+        ? <img src={imageSource} alt="" draggable={false} className="h-full w-full object-contain" />
         : <div className="flex flex-col items-center gap-2 text-[11px] text-white/45"><ImageIcon size={22} />ImageLabel</div>) : null}
       {node.className === "ScrollingFrame" ? <div className="pointer-events-none absolute left-2 top-2 text-[10px] text-white/40">ScrollingFrame</div> : null}
       {node.children.map((child) => (
@@ -369,7 +405,11 @@ export default function VisualEditor() {
   const spacePressedRef = useRef(false);
   const panRef = useRef<{ pointerId: number; x: number; y: number; scrollLeft: number; scrollTop: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const treeDragIdRef = useRef<string | null>(null);
+  const treePointerDragRef = useRef<TreePointerDragState | null>(null);
+  const [treeDropTargetId, setTreeDropTargetId] = useState<string | null>(null);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const [imageImportMode, setImageImportMode] = useState<"selected" | "new">("new");
+  const [imageImportError, setImageImportError] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [exportMode, setExportMode] = useState<"luau" | "json">("luau");
   const [vectorTool, setVectorTool] = useState<VectorShapeTool>("select");
@@ -403,13 +443,24 @@ export default function VisualEditor() {
     setDocument(next);
   };
 
-  const insertComponent = (className: string, point?: { x: number; y: number }) => {
+  const insertComponent = (className: string, point?: { x: number; y: number }, uploadedImage?: UploadedImageAsset) => {
     if (className === "ScreenGui") return;
+    const target = findInsertionParentId(document, selectedId, [className]);
+    if (!target) return;
     const id = `node-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)}`;
     let node = createNodeForClass(className, id);
-    const target = selected && containerClasses.has(selected.className)
-      ? selected.id
-      : findParentId(document.root, selectedId) ?? document.root.id;
+    if (uploadedImage) {
+      node = {
+        ...node,
+        name: uploadedImage.fileName.replace(/\.[^.]+$/, "").slice(0, 100) || "Image",
+        editorData: { ...node.editorData, uploadedImage },
+        properties: {
+          ...node.properties,
+          BackgroundTransparency: 1,
+          ScaleType: { type: "EnumItem", enumType: "ScaleType", value: "Fit" }
+        }
+      };
+    }
     if (point && node.properties.Position) {
       const parent = findNode(document.root, target);
       const parentRect = parent && parent.id !== document.root.id ? getNodeRect(document, parent) : { left: 0, top: 0 };
@@ -444,7 +495,51 @@ export default function VisualEditor() {
 
   const addComponent = (className: string) => insertComponent(className);
 
+  const handleImageUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!["image/png", "image/jpeg"].includes(file.type)) {
+      setImageImportError("Use um arquivo PNG ou JPEG.");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setImageImportError("A imagem deve ter no máximo 8 MB.");
+      return;
+    }
+    try {
+      const asset: UploadedImageAsset = { fileName: file.name.slice(0, 255), mimeType: file.type as UploadedImageAsset["mimeType"], dataUrl: await readImageDataUrl(file) };
+      const existingImageCharacters = flattenNodes(document.root).reduce((total, entry) => total + (entry.node.editorData?.uploadedImage?.dataUrl.length ?? 0), 0);
+      const replacedImageCharacters = imageImportMode === "selected" ? selected?.editorData?.uploadedImage?.dataUrl.length ?? 0 : 0;
+      if (existingImageCharacters - replacedImageCharacters + asset.dataUrl.length > 32 * 1024 * 1024) {
+        setImageImportError("O total de imagens do documento não pode ultrapassar 32 MB.");
+        return;
+      }
+      setImageImportError(null);
+      if (imageImportMode === "selected" && selected && ["ImageLabel", "ImageButton"].includes(selected.className)) {
+        commit(updateNodeUploadedImage(document, selected.id, asset));
+        setSelectedId(selected.id);
+        setSelectedIds([selected.id]);
+      } else {
+        insertComponent("ImageLabel", undefined, asset);
+      }
+    } catch (error) {
+      setImageImportError(error instanceof Error ? error.message : "Não foi possível importar a imagem.");
+    }
+  };
+
   const createVectorShape = (shape: VectorShape, bounds: VectorShapeBounds) => {
+    const target = findInsertionParentId(document, selectedId, ["ImageLabel"]);
+    if (!target) return;
+    const parent = findNode(document.root, target);
+    const parentRect = parent && parent.className !== "ScreenGui" ? getNodeRect(document, parent) : { left: 0, top: 0 };
+    const parentDimensions = parent && parent.className !== "ScreenGui"
+      ? (() => {
+          const dimensions = getParentDimensions(document, parent.id);
+          const parentSize = getUdim2(parent.properties.Size, "size");
+          return { width: parentSize.x.scale * dimensions.width + parentSize.x.offset, height: parentSize.y.scale * dimensions.height + parentSize.y.offset };
+        })()
+      : { width: 960, height: 540 };
     const id = "vector-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36));
     const node = createNodeForClass("ImageLabel", id);
     const vectorNode: UiNode = {
@@ -454,14 +549,14 @@ export default function VisualEditor() {
       properties: {
         ...node.properties,
         AnchorPoint: { type: "Vector2", x: 0.5, y: 0.5 },
-        Position: { type: "UDim2", x: { scale: (bounds.left + bounds.width / 2) / 960, offset: 0 }, y: { scale: (bounds.top + bounds.height / 2) / 540, offset: 0 } },
-        Size: { type: "UDim2", x: { scale: bounds.width / 960, offset: 0 }, y: { scale: bounds.height / 540, offset: 0 } },
+        Position: { type: "UDim2", x: { scale: parentDimensions.width ? (bounds.left + bounds.width / 2 - parentRect.left) / parentDimensions.width : 0.5, offset: 0 }, y: { scale: parentDimensions.height ? (bounds.top + bounds.height / 2 - parentRect.top) / parentDimensions.height : 0.5, offset: 0 } },
+        Size: { type: "UDim2", x: { scale: parentDimensions.width ? bounds.width / parentDimensions.width : bounds.width / 960, offset: 0 }, y: { scale: parentDimensions.height ? bounds.height / parentDimensions.height : bounds.height / 540, offset: 0 } },
         BackgroundTransparency: 1,
         Image: "",
         ImageColor3: { type: "Color3", r: 1, g: 1, b: 1 }
       }
     };
-    commit(addChild(document, document.root.id, vectorNode));
+    commit(addChild(document, target, vectorNode));
     setSelectedId(id);
     setSelectedIds([id]);
     setActiveLeftTab("layers");
@@ -556,10 +651,8 @@ export default function VisualEditor() {
 
   const pasteClipboard = () => {
     if (!clipboardRef.current.length) return;
-    const selectedCanContain = selected && selected.className !== "ViewportFrame" &&
-      (containerClasses.has(selected.className) || ["Position", "Size", "AnchorPoint"].every((name) =>
-        getComponentProperties(selected.className).some((property) => property.name === name)));
-    const target = selectedCanContain ? selected!.id : findParentId(document.root, selectedId) ?? document.root.id;
+    const target = findInsertionParentId(document, selectedId, clipboardRef.current.map((node) => node.className));
+    if (!target) return;
     const createId = () => `node-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)}`;
     const pasted = clipboardRef.current.map((source) => {
       const clone = cloneNodeWithFreshIds(source, createId);
@@ -803,29 +896,77 @@ export default function VisualEditor() {
 
   const changeProperty = (property: string, value: RobloxPropertyValue) => {
     if (!selected) return;
-    commit(updateNodeProperty(document, selected.id, property, value));
+    let next = updateNodeProperty(document, selected.id, property, value);
+    if (property === "Image" && selected.editorData?.uploadedImage) next = updateNodeUploadedImage(next, selected.id);
+    commit(next);
+  };
+
+  const clearProperty = (property: string) => {
+    if (!selected) return;
+    commit(removeNodeProperty(document, selected.id, property));
+  };
+
+  const finishTreeDrop = (movingId: string, targetId: string, clientY: number, targetRect: DOMRect) => {
+    if (movingId === targetId) return;
+    const moving = findNode(document.root, movingId);
+    const targetNode = findNode(document.root, targetId);
+    if (!moving || !targetNode || movingId === document.root.id) return;
+    const ratio = targetRect.height > 0 ? (clientY - targetRect.top) / targetRect.height : 0.5;
+    let next: UiDocument;
+    if (ratio >= 0.25 && ratio <= 0.75 && canContainNodeClass(targetNode, moving.className)) {
+      next = reorderNode(document, movingId, targetId, targetNode.children.length);
+    } else {
+      const targetParentId = findParentId(document.root, targetId) ?? document.root.id;
+      const targetParent = findNode(document.root, targetParentId);
+      if (!targetParent || !canContainNodeClass(targetParent, moving.className)) return;
+      const siblings = targetParent.children;
+      const targetIndex = siblings.findIndex((child) => child.id === targetId);
+      next = reorderNode(document, movingId, targetParentId, Math.max(0, targetIndex + (ratio > 0.75 ? 1 : 0)));
+    }
+    if (next !== document) {
+      commit(next);
+      setSelectedId(movingId);
+      setSelectedIds([movingId]);
+    }
+  };
+
+  const startTreePointerDrag = (event: PointerEvent<HTMLButtonElement>, node: UiNode) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (node.id === document.root.id) return;
+    treePointerDragRef.current = { nodeId: node.id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, active: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const moveTreePointerDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    const drag = treePointerDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (!drag.active && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
+    drag.active = true;
+    event.preventDefault();
+    const target = window.document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-tree-node-id]");
+    setTreeDropTargetId(target?.dataset.treeNodeId ?? null);
+  };
+
+  const endTreePointerDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    const drag = treePointerDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    treePointerDragRef.current = null;
+    setTreeDropTargetId(null);
+    if (!drag.active) return;
+    const target = window.document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-tree-node-id]");
+    const targetId = target?.dataset.treeNodeId;
+    if (target && targetId) finishTreeDrop(drag.nodeId, targetId, event.clientY, target.getBoundingClientRect());
   };
 
   const renderTree = (node: UiNode, depth = 0): ReactNode => (
     <div key={node.id}>
-      <button
-        type="button"
-        className={`roforge-layer ${selectedIds.includes(node.id) ? "active" : ""}`}
+      <div
+        data-tree-node-id={node.id}
+        className={`roforge-layer ${selectedIds.includes(node.id) ? "active" : ""} ${treeDropTargetId === node.id ? "drop-target" : ""}`}
         style={{ paddingLeft: 10 + depth * 15 }}
-        draggable={node.id !== document.root.id}
-        onDragStart={(event) => { treeDragIdRef.current = node.id; event.dataTransfer.setData("text/plain", node.id); event.dataTransfer.effectAllowed = "move"; }}
-        onDragOver={(event) => event.preventDefault()}
-        onDrop={(event) => {
-          event.preventDefault();
-          const movingId = treeDragIdRef.current;
-          treeDragIdRef.current = null;
-          if (!movingId || movingId === node.id) return;
-          const targetParent = findParentId(document.root, node.id) ?? document.root.id;
-          const siblings = findNode(document.root, targetParent)?.children ?? [];
-          const index = siblings.findIndex((child) => child.id === node.id);
-          commit(reorderNode(document, movingId, targetParent, Math.max(0, index)));
-        }}
-        onClick={(event) => {
+      >
+        <button type="button" className="roforge-layer-select" onClick={(event) => {
           if (event.shiftKey) {
             const isSelected = selectedIds.includes(node.id);
             const nextIds = isSelected ? selectedIds.filter((id) => id !== node.id) : [...selectedIds, node.id];
@@ -835,23 +976,58 @@ export default function VisualEditor() {
             setSelectedIds([node.id]);
             setSelectedId(node.id);
           }
-        }}
-      >
-        {node.children.length ? <ChevronDown size={12} /> : <span className="w-3" />}
-        {node.className.includes("Text") ? <Type size={13} /> : node.className.includes("Image") ? <ImageIcon size={13} /> : <Frame size={13} />}
-        <span className="truncate">{node.name}</span>
-        <span className="roforge-layer-class">{node.className}</span>
-      </button>
+        }}>
+          {node.children.length ? <ChevronDown size={12} /> : <span className="w-3" />}
+          {node.className.includes("Text") ? <Type size={13} /> : node.className.includes("Image") ? <ImageIcon size={13} /> : <Frame size={13} />}
+          <span className="truncate">{node.name}</span>
+          <span className="roforge-layer-class">{node.className}</span>
+        </button>
+        <button type="button" className="roforge-layer-drag-handle"
+          title="Segure e arraste para mover na hierarquia" aria-label={`Mover ${node.name} na hierarquia`}
+          onPointerDown={(event) => startTreePointerDrag(event, node)}
+          onPointerMove={moveTreePointerDrag}
+          onPointerUp={endTreePointerDrag}
+          onPointerCancel={() => { treePointerDragRef.current = null; setTreeDropTargetId(null); }}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+            const parentId = findParentId(document.root, node.id);
+            if (!parentId) return;
+            const siblings = findNode(document.root, parentId)?.children ?? [];
+            const index = siblings.findIndex((child) => child.id === node.id);
+            const nextIndex = index + (event.key === "ArrowUp" ? -1 : 1);
+            if (nextIndex < 0 || nextIndex >= siblings.length) return;
+            event.preventDefault();
+            const next = reorderNode(document, node.id, parentId, nextIndex);
+            if (next !== document) {
+              commit(next);
+              setSelectedId(node.id);
+              setSelectedIds([node.id]);
+            }
+          }}>
+          <GripVertical size={12} />
+        </button>
+      </div>
       {node.children.map((child) => renderTree(child, depth + 1))}
     </div>
   );
 
-  const renderPropertyEditor = (name: string, value: RobloxPropertyValue) => {
+  const renderPropertyEditor = (
+    name: string,
+    value: RobloxPropertyValue,
+    property: { type: string; defaultValue?: string | number | boolean },
+    isSet: boolean
+  ) => {
+    if (property.type === "number") {
+      const current = isSet && typeof value === "number" ? value : undefined;
+      return <input type="number" value={current === undefined || current === 0 ? "" : current} placeholder={String(property.defaultValue ?? 0)} step="any"
+        onChange={(event) => event.target.value === "" ? clearProperty(name) : changeProperty(name, Number(event.target.value))} />;
+    }
     if (typeof value === "string") {
       return <input value={value} onChange={(event) => changeProperty(name, event.target.value)} />;
     }
     if (typeof value === "number") {
-      return <input type="number" value={value} step="any" onChange={(event) => changeProperty(name, Number(event.target.value))} />;
+      return <input type="number" value={value === 0 ? "" : value} placeholder="0" step="any"
+        onChange={(event) => event.target.value === "" ? clearProperty(name) : changeProperty(name, Number(event.target.value))} />;
     }
     if (typeof value === "boolean") {
       return <input type="checkbox" checked={value} onChange={(event) => changeProperty(name, event.target.checked)} />;
@@ -862,21 +1038,27 @@ export default function VisualEditor() {
     if (value.type === "UDim2") {
       return <div className="grid grid-cols-4 gap-1">
         {(["x", "y"] as const).flatMap((axis) => (["scale", "offset"] as const).map((field) => (
-          <input key={axis + field} aria-label={`${name} ${axis} ${field}`} type="number" step="any" value={value[axis][field]} onChange={(event) => {
-            const next = { type: "UDim2" as const, x: axis === "x" ? { ...value.x, [field]: Number(event.target.value) } : value.x, y: axis === "y" ? { ...value.y, [field]: Number(event.target.value) } : value.y };
-            changeProperty(name, next);
-          }} />
+          <input key={axis + field} aria-label={`${name} ${axis} ${field}`} type="number" step="any"
+            value={isSet ? value[axis][field] : ""} placeholder={String(value[axis][field])}
+            onChange={(event) => {
+              const next = { type: "UDim2" as const, x: axis === "x" ? { ...value.x, [field]: event.target.value === "" ? 0 : Number(event.target.value) } : value.x, y: axis === "y" ? { ...value.y, [field]: event.target.value === "" ? 0 : Number(event.target.value) } : value.y };
+              changeProperty(name, next);
+            }} />
         )))}
       </div>;
     }
     if (value.type === "UDim") {
       return <div className="grid grid-cols-2 gap-1">
-        {(["scale", "offset"] as const).map((field) => <input key={field} aria-label={`${name} ${field}`} type="number" step="any" value={value[field]} onChange={(event) => changeProperty(name, { ...value, [field]: Number(event.target.value) })} />)}
+        {(["scale", "offset"] as const).map((field) => <input key={field} aria-label={`${name} ${field}`} type="number" step="any"
+          value={isSet ? value[field] : ""} placeholder={String(value[field])}
+          onChange={(event) => changeProperty(name, { ...value, [field]: event.target.value === "" ? 0 : Number(event.target.value) })} />)}
       </div>;
     }
     if (value.type === "Vector2") {
       return <div className="grid grid-cols-2 gap-1">
-        {(["x", "y"] as const).map((field) => <input key={field} aria-label={`${name} ${field}`} type="number" step="any" value={value[field]} onChange={(event) => changeProperty(name, { ...value, [field]: Number(event.target.value) })} />)}
+        {(["x", "y"] as const).map((field) => <input key={field} aria-label={`${name} ${field}`} type="number" step="any"
+          value={isSet ? value[field] : ""} placeholder={String(value[field])}
+          onChange={(event) => changeProperty(name, { ...value, [field]: event.target.value === "" ? 0 : Number(event.target.value) })} />)}
       </div>;
     }
     if (value.type === "EnumItem") {
@@ -923,6 +1105,7 @@ export default function VisualEditor() {
         </div>
       </header>
 
+      <input ref={imageInputRef} type="file" accept="image/png,image/jpeg" className="sr-only" onChange={handleImageUpload} />
       <div className="roforge-workspace">
         <aside className="roforge-left-panel">
           <div className="roforge-panel-tabs">
@@ -931,6 +1114,10 @@ export default function VisualEditor() {
           </div>
           {activeLeftTab === "assets" ? <>
             <div className="roforge-panel-heading">Catálogo Roblox <span>{components.length}</span></div>
+            <button type="button" className="roforge-image-import" onClick={() => { setImageImportMode("new"); imageInputRef.current?.click(); }}>
+              <ImageIcon size={14} /> Adicionar imagem como elemento
+            </button>
+            {imageImportError ? <p className="roforge-image-error" role="alert">{imageImportError}</p> : null}
             <label className="roforge-search"><Search size={14} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar elemento..." /></label>
             <div className="roforge-assets-list">
               {filteredComponents.map((item) => (
@@ -1049,17 +1236,42 @@ export default function VisualEditor() {
                     onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, fill: event.target.value }))} />
                 </PropertyRow>
                 <PropertyRow label="Contorno">
-                  <input type="color" aria-label="Cor do contorno vetorial" value={selected.editorData.vectorShape.stroke}
-                    onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, stroke: event.target.value }))} />
+                  <input type="checkbox" checked={selected.editorData.vectorShape.strokeWidth > 0}
+                    onChange={(event) => commit(updateNodeVectorShape(document, selected.id, {
+                      ...selected.editorData!.vectorShape!,
+                      stroke: event.target.checked ? (selected.editorData!.vectorShape!.strokeWidth > 0 ? selected.editorData!.vectorShape!.stroke : "#d8edc1") : selected.editorData!.vectorShape!.stroke,
+                      strokeWidth: event.target.checked ? Math.max(2, selected.editorData!.vectorShape!.strokeWidth) : 0
+                    }))} />
                 </PropertyRow>
-                <PropertyRow label="Espessura">
-                  <input type="number" min="0" max="32" step="0.5" value={selected.editorData.vectorShape.strokeWidth}
-                    onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, strokeWidth: Math.min(32, Math.max(0, Number(event.target.value))) }))} />
-                </PropertyRow>
+                {selected.editorData.vectorShape.strokeWidth > 0 ? (
+                  <>
+                    <PropertyRow label="Cor do contorno">
+                      <input type="color" aria-label="Cor do contorno vetorial" value={selected.editorData.vectorShape.stroke}
+                        onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, stroke: event.target.value }))} />
+                    </PropertyRow>
+                    <PropertyRow label="Espessura">
+                      <input type="number" min="0.5" max="32" step="0.5" value={selected.editorData.vectorShape.strokeWidth}
+                        onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, strokeWidth: Math.min(32, Math.max(0.5, Number(event.target.value))) }))} />
+                    </PropertyRow>
+                  </>
+                ) : null}
                 <PropertyRow label="Fechar forma">
                   <input type="checkbox" checked={selected.editorData.vectorShape.closed !== false}
                     onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, closed: event.target.checked }))} />
                 </PropertyRow>
+              </section>
+            ) : null}
+
+            {selected && ["ImageLabel", "ImageButton"].includes(selected.className) ? (
+              <section className="roforge-inspector-section">
+                <div className="roforge-section-title">Imagem</div>
+                <PropertyRow label="Arquivo">
+                  <button type="button" className="roforge-image-import" onClick={() => { setImageImportMode("selected"); imageInputRef.current?.click(); }}>
+                    <ImageIcon size={13} /> {selected.editorData?.uploadedImage ? "Substituir imagem" : "Importar imagem"}
+                  </button>
+                </PropertyRow>
+                {selected.editorData?.uploadedImage ? <p className="roforge-inspector-description">{selected.editorData.uploadedImage.fileName}</p> : null}
+                {imageImportError ? <p className="roforge-image-error" role="alert">{imageImportError}</p> : null}
               </section>
             ) : null}
 
@@ -1069,7 +1281,7 @@ export default function VisualEditor() {
                 <p className="roforge-inspector-description">Propriedades da classe Roblox selecionada. Valores ainda não definidos podem ser configurados aqui.</p>
                 {getComponentProperties(activeComponent.className).map((property) => (
                   <PropertyRow key={property.name} label={property.name}>
-                    {renderPropertyEditor(property.name, selected.properties[property.name] ?? getRobloxPropertyDefault(property, selected.className))}
+                    {renderPropertyEditor(property.name, selected.properties[property.name] ?? getRobloxPropertyDefault(property, selected.className), property, selected.properties[property.name] !== undefined)}
                   </PropertyRow>
                 ))}
               </section>

@@ -288,3 +288,97 @@ describe("inherited Roblox properties", () => {
     expect(UiDocumentSchema.safeParse(invalidDocument).success).toBe(false);
   });
 });
+
+
+describe("uploaded image metadata", () => {
+  it("accepts PNG/JPEG data URLs in editor metadata", () => {
+    const parsed = UiDocumentSchema.parse({
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          className: "ImageLabel",
+          properties: { Image: "" },
+          editorData: { uploadedImage: { fileName: "portrait.png", mimeType: "image/png", dataUrl: "data:image/png;base64,aGVsbG8=" } }
+        }]
+      }
+    });
+    expect(parsed.root.children[0].editorData?.uploadedImage?.fileName).toBe("portrait.png");
+  });
+
+  it("rejects unsupported image MIME types and malformed data URLs", () => {
+    const invalid = {
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          className: "ImageLabel",
+          properties: { Image: "" },
+          editorData: { uploadedImage: { fileName: "script.svg", mimeType: "image/svg+xml", dataUrl: "data:image/svg+xml;base64,PHN2Zz4=" } }
+        }]
+      }
+    };
+    expect(UiDocumentSchema.safeParse(invalid).success).toBe(false);
+  });
+});
+
+
+describe("uploaded image Luau export", () => {
+  it("emits the asset import instruction without serializing a browser data URL as Image", () => {
+    const parsed = UiDocumentSchema.parse({
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          id: "uploadedImage",
+          className: "ImageLabel",
+          name: "Portrait",
+          properties: { Image: "" },
+          editorData: { uploadedImage: { fileName: "portrait.png", mimeType: "image/png", dataUrl: "data:image/png;base64,aGVsbG8=" } }
+        }]
+      }
+    });
+    const output = exportLuau(parsed);
+    expect(output).toContain("Import assets/Portrait-uploadedImage.png");
+    expect(output).toContain('uploadedImage.Image = "rbxassetid://<generated asset id>"');
+    expect(output).not.toContain('uploadedImage.Image = ""');
+    expect(output).not.toContain("data:image/png");
+  });
+});
+
+
+describe("uploaded image ownership", () => {
+  it("rejects an uploaded image attached to a non-image GuiObject", () => {
+    const invalid = {
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          className: "Frame",
+          editorData: { uploadedImage: { fileName: "portrait.png", mimeType: "image/png", dataUrl: "data:image/png;base64,aGVsbG8=" } }
+        }]
+      }
+    };
+    expect(UiDocumentSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it("rejects a MIME type that does not match the data URL", () => {
+    const invalid = {
+      ...validDocument,
+      root: {
+        ...validDocument.root,
+        children: [{
+          ...validDocument.root.children[0],
+          className: "ImageLabel",
+          properties: { Image: "" },
+          editorData: { uploadedImage: { fileName: "portrait.png", mimeType: "image/jpeg", dataUrl: "data:image/png;base64,aGVsbG8=" } }
+        }]
+      }
+    };
+    expect(UiDocumentSchema.safeParse(invalid).success).toBe(false);
+  });
+});

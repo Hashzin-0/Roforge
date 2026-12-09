@@ -143,8 +143,8 @@ function makeShape(tool: DrawingTool, points: Point[], bounds: VectorShapeBounds
     kind: tool === "path" || tool === "line" ? "path" : tool === "freeform" ? "freeform" : "polygon",
     points: points.map((point) => normalizePoint(point, bounds)),
     fill: fillColor,
-    stroke: strokeColor,
-    strokeWidth: 2,
+    stroke: closed ? "#000000" : strokeColor,
+    strokeWidth: closed ? 0 : 2,
     closed
   };
 }
