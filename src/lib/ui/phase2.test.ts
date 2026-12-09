@@ -41,6 +41,7 @@ describe("fase 2: library, variants and tokens", () => {
     const createId = () => "new-" + ++counter;
     const instance = instantiateComponent(doc, doc.root.id, "component-1", "variant-a", createId);
     expect(instance.nodeId).toBeDefined();
+    expect(findNode(instance.document.root, instance.nodeId!)).toBeDefined();
     doc = instance.document;
     doc = switchComponentVariant(doc, instance.nodeId!, "variant-b", createId);
     expect(findNode(doc.root, instance.nodeId!)?.editorData?.componentRef?.variantId).toBe("variant-b");

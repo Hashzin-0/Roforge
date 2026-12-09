@@ -1,4 +1,4 @@
-import { cloneNodeWithFreshIds, findNode, updateNode } from "./editor-document";
+import { addChild, cloneNodeWithFreshIds, findNode, updateNode } from "./editor-document";
 import { components, getComponentProperties } from "@/lib/registry/components";
 import type { UiComponentDefinition, UiDocument, UiNode } from "./schema";
 
@@ -49,7 +49,7 @@ export function instantiateComponent(document: UiDocument, parentId: string, def
     : Boolean(child && parent && child.parentClasses.some((kind) => kind === parent.className || parentClass?.inherits?.includes(kind)));
   if (!variant || !parent || !compatible) return { document };
   const clone = nestedRef(cloneNodeWithFreshIds(variant.root, createId), definitionId, variantId);
-  const next = updateNode(document, parentId, (node) => ({ ...node, children: [...node.children, clone] }));
+  const next = addChild(document, parentId, clone);
   return { document: next, nodeId: clone.id };
 }
 export function switchComponentVariant(document: UiDocument, nodeId: string, variantId: string, createId: () => string): UiDocument {
