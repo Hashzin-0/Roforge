@@ -39,7 +39,13 @@ As Skills existentes Anime UI Systems, Anime Panels e 3D Interactive UI permanec
 | RbxUiStudio | MarkRuiz00 | Skill geral de design Roblox UI e editor Figma-like com MCP/plugin | [Entrada catalogada](external/rbxui-studio/) · [Repositório original](https://github.com/MarkRuiz00/RbxUiStudio) |
 | LihFolk Vault V2 | LihFolk | Quatro Skills diretamente relacionadas a UI/UX, uma adjacente e três agentes gerais; somente referências, sem cópia upstream | [Entrada catalogada](external/lihfolk-v2/) · [Repositório original](https://github.com/lihfolk-cy/v2-vault) |
 
-As entradas externas mantêm origem, autoria, commit de referência, licença declarada e links diretos. Conteúdo upstream não é copiado. Quando houver conflito nos termos publicados pelo autor, o catálogo mantém somente links até esclarecimento.
+As entradas externas registram origem, autoria, proveniência, licença declarada ou status de permissão e links diretos. A política de cópia depende dos termos aplicáveis a cada autor; conteúdo não é redistribuído sem licença compatível ou autorização registrada.
+
+### Luks — coleção de Skills externas
+
+[Catálogo completo por categoria](external/luks/README.md) · [Manifesto](external/luks/manifest.json). São **54 Skills originais** e **2 Skills convertidas de TXT para Markdown**, distribuídas em oito categorias.
+
+Crédito: **Luks (@lksaura)** — [perfil no Discord](https://discord.com/users/1554985376731500676). A permissão de inclusão e redistribuição foi confirmada pelo usuário; nenhuma licença independente foi fornecida, portanto nenhuma licença SPDX é presumida.
 
 ## Estrutura recomendada
 

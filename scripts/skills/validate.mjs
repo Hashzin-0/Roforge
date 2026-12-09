@@ -59,4 +59,22 @@ try{
  if(manifest.sourceType!=="external"||manifest.upstream?.author!=="MarkRuiz00"||manifest.upstream?.license!=="MIT")errors.push("RbxUiStudio external manifest attribution/source fields invalid");
  for(const p of [manifest.entrypoint,...(manifest.references??[])])await readFile(join(externalRoot,p),"utf8");
 }catch{errors.push("RbxUiStudio external catalog entry invalid or incomplete");}
+const luksRoot=join(skillsRoot,"external/luks");
+try{
+ const manifest=JSON.parse(await readFile(join(luksRoot,"manifest.json"),"utf8"));
+ if(manifest.sourceType!=="external"||manifest.upstream?.author!=="Luks"||manifest.upstream?.handle!=="@lksaura")errors.push("Luks external manifest attribution/source fields invalid");
+ if(!manifest.upstream?.redistributionStatus?.includes("confirmada pelo usuário"))errors.push("Luks redistribution permission provenance missing");
+ if(!Array.isArray(manifest.skills)||manifest.skills.length!==56)errors.push("Luks collection must register exactly 56 skills");
+ const ids=new Set();
+ const categoryCounts=new Map();
+ for(const skill of manifest.skills??[]){
+  if(!skill.id||ids.has(skill.id))errors.push("Luks collection contains a missing or duplicate skill id: "+(skill.id??"<missing>"));
+  ids.add(skill.id);
+  if(!skill.path||!skill.path.startsWith("skills/external/luks/")||!skill.path.endsWith(".md"))errors.push("Luks skill path is invalid: "+(skill.path??"<missing>"));
+  else try{await readFile(join(repoRoot,skill.path),"utf8");}catch{errors.push("Luks skill file missing: "+skill.path);}
+  if(skill.categoryId)categoryCounts.set(skill.categoryId,(categoryCounts.get(skill.categoryId)??0)+1);
+ }
+ const expected={"blender-3d":12,"blender-roblox":8,"roblox-studio":11,"texturas-pbr":10,"ui-e-menus":6,"cutscenes-animacoes":4,"programacao-luau":4,"pesquisa-e-investigacao":1};
+ for(const [category,count] of Object.entries(expected))if(categoryCounts.get(category)!==count)errors.push("Luks category count mismatch for "+category+": expected "+count+", got "+(categoryCounts.get(category)??0));
+}catch{errors.push("Luks external catalog entry invalid or incomplete");}
 if(errors.length){console.error(errors.map(x=>"- "+x).join("\n"));process.exitCode=1;}else console.log("Skill catalog validation passed (skill scripts were inspected as files, not executed).");
