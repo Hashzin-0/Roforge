@@ -27,7 +27,7 @@ describe("phase 3 motion", () => {
     expect(valueAtTime(valid, 0.5, 0)).toBe(-20);
     expect(UiDocumentSchema.safeParse({ ...docWithButton(), motion: [{ ...valid, keyframes: [
       { time: 0, value: 0 }, { time: 0.2, value: 10 }, { time: 0.2, value: 90 }
-    ]] }).success).toBe(false);
+    ] }] }).success).toBe(false);
     expect(UiDocumentSchema.safeParse({ ...docWithButton(), motion: [{ ...valid, value: 50 }] }).success).toBe(false);
     expect(UiDocumentSchema.safeParse({ ...docWithButton(), motion: [{ ...valid, easing: "RuntimeEval" }] }).success).toBe(false);
     expect(UiDocumentSchema.safeParse({ ...docWithButton(), motion: [{ ...valid, property: "ImageTransparency", value: 1, keyframes: [{ time: 0, value: 0 }, { time: 1, value: 1 }] }] }).success).toBe(false);
