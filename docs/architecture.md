@@ -40,7 +40,7 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 
 ## Segurança
 
-- Todas as rotas /api/v1 exigem Bearer API key configurada em RORFORGE_API_KEYS; configuração ausente/fraca falha fechada. A comparação de chaves usa comparação em tempo constante.
+- Todas as rotas /api/v1 exigem Bearer API key configurada em ROFORGE_API_KEYS; configuração ausente/fraca falha fechada. A comparação de chaves usa comparação em tempo constante.
 - Validar payload externo com Zod estrito no servidor; rejeitar campos extras, métodos, identificadores, formatos e parâmetros fora das allowlists.
 - Ler corpos em streaming e interromper quando o limite real de bytes for excedido; não confiar somente em Content-Length.
 - Aplicar rate limit por rota e limitar o crescimento do armazenamento em memória. Em produção multi-instância, substituir por armazenamento compartilhado/WAF.
@@ -148,3 +148,7 @@ A API entrega o pacote pronto, mas não possui acesso ao filesystem local da IDE
 ## Engines Editor2D/Motion e RBXMX
 
 Editor2D e Motion compartilham o UiDocument e o schema motion opcional. O exportador de modelo XML fica em src/lib/ui/rbxmx-export.ts e a tabela de tokens em src/lib/ui/roblox-enums.ts. A API /api/v1/ui/export/rbxmx retorna o modelo ou o manifesto de arquivos. Para instalação e limites de mídia, consulte [guia RBXMX](./rbxmx-export.md).
+
+## Remediação de Skills e ClamAV
+
+`POST /api/v1/capabilities/audit` suporta `fix=true` para preparar pacote de texto corrigido sem executar entradas, com lista de remoções e reauditoria. O pacote só é devolvido se a reauditoria não indicar riscos e permanecer um arquivo principal utilizável. Binários são excluídos; análise incompleta bloqueia. Integração opcional a ClamAV via serviço `clamd` em rede privada, declarada em `docker-compose.security.yml`, não provisionada automaticamente. Nenhum antivírus garante detecção absoluta e não existe sandbox de execução de arquivos não confiáveis.
