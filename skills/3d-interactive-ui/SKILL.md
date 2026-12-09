@@ -138,3 +138,7 @@ Do not activate merely because a conventional ScreenGui contains a decorative 3D
 - [ ] 3D previews have correct camera framing and cleanup.
 - [ ] Performance and device behavior are checked.
 - [ ] Limitations and unverified behavior are reported honestly.
+
+## Referências de design aprovadas
+
+Consulte [curadoria visual](references/curated-references.md) e [manifesto estruturado](references/curated-references.json). Referências são documentação externa para estudo, não permissão para reutilização de terceiros nem evidência de resultados produzidos pela Skill.

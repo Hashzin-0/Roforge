@@ -243,3 +243,7 @@ Read the focused reference for the current stage:
 - [ ] Server-authoritative actions remain server-authoritative.
 - [ ] Roblox classes/properties are checked against current docs and actual project support.
 - [ ] Studio/client validation is distinguished from browser preview and static inspection.
+
+## Referências de design aprovadas
+
+Consulte [curadoria visual](references/curated-references.md) e [manifesto estruturado](references/curated-references.json). Referências são documentação externa para estudo, não permissão para reutilização de terceiros nem evidência de resultados produzidos pela Skill.

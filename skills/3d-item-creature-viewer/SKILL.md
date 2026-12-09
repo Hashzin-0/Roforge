@@ -168,3 +168,7 @@ Roforge is an authoring/catalog application, not the Roblox runtime. Its current
 - [ ] Input/render connections and AnimationTracks are cleaned up.
 - [ ] Domain state remains server-authoritative and separate from preview state.
 - [ ] Desktop and mobile Studio tests are reported honestly.
+
+## Referências de design aprovadas
+
+Consulte [curadoria visual](references/curated-references.md) e [manifesto estruturado](references/curated-references.json). Referências são documentação externa para estudo, não permissão para reutilização de terceiros nem evidência de resultados produzidos pela Skill.

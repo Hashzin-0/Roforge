@@ -159,3 +159,7 @@ For every control, define semantic action and stable ID; accepted inputs and act
 - [ ] Server validates protected mutations independently of the UI.
 - [ ] Connections, bindings and tasks have owners and cleanup.
 - [ ] Studio tests and unverified engine behavior are reported accurately.
+
+## Referências de design aprovadas
+
+Consulte [curadoria visual](references/curated-references.md) e [manifesto estruturado](references/curated-references.json). Referências são documentação externa para estudo, não permissão para reutilização de terceiros nem evidência de resultados produzidos pela Skill.

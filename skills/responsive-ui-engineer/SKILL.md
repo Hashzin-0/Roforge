@@ -183,3 +183,7 @@ Prefer configuring properties and StyleQueries directly in Studio when designers
 - [ ] No competing layout/constraint/AutomaticSize ownership remains.
 - [ ] Device Emulator and Controller Emulator tests are recorded.
 - [ ] Unverified Engine behavior and unsupported cases are disclosed.
+
+## Referências de design aprovadas
+
+Consulte [curadoria visual](references/curated-references.md) e [manifesto estruturado](references/curated-references.json). Referências são documentação externa para estudo, não permissão para reutilização de terceiros nem evidência de resultados produzidos pela Skill.

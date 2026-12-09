@@ -6,8 +6,26 @@
   "description": "Architecture and modular design for maintainable Roblox UI systems: feature boundaries, layers, navigation, state ownership, client-server contracts, lifecycle and framework selection.",
   "entrypoint": "SKILL.md",
   "license": "MIT",
-  "compatibility": ["Roblox Studio", "Luau", "ScreenGui", "PlayerGui", "ModuleScript", "RemoteEvent", "optional Rojo"],
-  "tags": ["roblox", "ui", "architecture", "modularity", "components", "state-management", "navigation", "client-server", "lifecycle"],
+  "compatibility": [
+    "Roblox Studio",
+    "Luau",
+    "ScreenGui",
+    "PlayerGui",
+    "ModuleScript",
+    "RemoteEvent",
+    "optional Rojo"
+  ],
+  "tags": [
+    "roblox",
+    "ui",
+    "architecture",
+    "modularity",
+    "components",
+    "state-management",
+    "navigation",
+    "client-server",
+    "lifecycle"
+  ],
   "references": [
     "references/architecture-foundations.md",
     "references/layers-navigation-and-routing.md",
@@ -23,8 +41,15 @@
     "examples/imperative-to-modular-migration.md",
     "checklist.md",
     "SOURCES.md",
-    "evals/README.md"
+    "evals/README.md",
+    "references/curated-references.md",
+    "references/curated-references.json"
   ],
-  "evaluation": {"cases": "evals/cases.json", "runner": "scripts/evaluate.mjs"},
-  "validation": {"runner": "scripts/validate.mjs"}
+  "evaluation": {
+    "cases": "evals/cases.json",
+    "runner": "scripts/evaluate.mjs"
+  },
+  "validation": {
+    "runner": "scripts/validate.mjs"
+  }
 }

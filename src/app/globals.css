@@ -460,3 +460,22 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-3d-surface-content .roforge-vector-vertex,
 .roforge-3d-surface-content .roforge-vector-control-handle,
 .roforge-3d-surface-content .roforge-vector-edge-add { touch-action:none; }
+
+/* Galeria de referências externas, sem cópia/hotlink de imagens proprietárias. */
+.skill-curation-section{max-width:1050px;margin:0 auto;padding:30px 0 8px}
+.skill-curation-group{margin-top:18px}
+.skill-curation-group h3{font-size:14px;color:#dce9cf;margin:0 0 10px}
+.skill-curation-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:12px}
+.skill-curation-card{padding:17px;border:1px solid #35452e;border-radius:8px;background:#171f15;min-width:0;overflow-wrap:anywhere}
+.skill-curation-card h4{font-size:15px;color:#e9f2e2;margin:12px 0 5px}
+.skill-curation-card p{color:#b3bea9;font-size:12px;line-height:1.65;margin:8px 0}
+.skill-curation-card .skill-curation-author{color:#d4e2c8}
+.skill-curation-card .skill-curation-notice{font-size:10px;color:#d1b78e}
+.skill-curation-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#afc99e;font-size:11px}
+.skill-curation-meta>span:last-child{display:inline-flex;align-items:center;gap:5px}
+.skill-curation-card a{display:inline-flex;align-items:center;gap:7px;margin-top:12px;font-size:12px;color:#bee6a8;text-decoration:underline;text-underline-offset:3px}
+.skill-curation-card a:focus-visible{outline:2px solid #d0f1ad;outline-offset:4px}
+.skill-curation-pending{display:block;color:#a4b79b;font-size:11px;margin-top:12px}
+.skill-curation-empty{padding:25px;border:1px dashed #425438;border-radius:8px;background:#141a12}
+.skill-curation-empty strong{color:#dcead2;font-size:13px}
+.skill-curation-empty p{color:#abb9a2;font-size:12px;line-height:1.6;margin:9px 0 0}

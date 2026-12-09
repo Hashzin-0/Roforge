@@ -176,3 +176,7 @@ A panel is ready for review only when:
 - [ ] responsive behavior has been checked on more than one viewport;
 - [ ] assets have traceable provenance and permitted usage;
 - [ ] Studio/client validation and preview limitations are reported accurately.
+
+## Referências de design aprovadas
+
+Consulte [curadoria visual](references/curated-references.md) e [manifesto estruturado](references/curated-references.json). Referências são documentação externa para estudo, não permissão para reutilização de terceiros nem evidência de resultados produzidos pela Skill.

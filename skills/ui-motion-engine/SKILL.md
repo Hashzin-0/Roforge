@@ -120,3 +120,7 @@ For small isolated tasks, keep the output proportionate while retaining interrup
 ## Completion criteria
 
 The motion has a defined purpose, predictable state transitions, intentional interruption behavior, reduced-motion support, bounded runtime work, no leaked connections/instances, and verified behavior in Roblox Studio. If Studio testing is unavailable, state that limitation explicitly.
+
+## Referências de design aprovadas
+
+Consulte [curadoria visual](references/curated-references.md) e [manifesto estruturado](references/curated-references.json). Referências são documentação externa para estudo, não permissão para reutilização de terceiros nem evidência de resultados produzidos pela Skill. Se não houver referências especializadas, não inventar nem substituir por exemplos alheios ao domínio.
