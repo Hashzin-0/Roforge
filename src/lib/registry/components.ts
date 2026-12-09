@@ -460,6 +460,8 @@ const inheritedPropertyGroups: Record<string, RobloxComponent["properties"]> = {
     { name: "ImageColor3", type: "Color3", description: "Colorização aplicada à imagem." },
     { name: "ImageRectOffset", type: "Vector2", description: "Deslocamento da região exibida de uma spritesheet." },
     { name: "ImageRectSize", type: "Vector2", description: "Dimensão da região exibida de uma spritesheet." },
+    { name: "SliceCenter", type: "Rect", description: "Retângulo de corte que preserva os cantos da imagem em nove fatias." },
+    { name: "SliceScale", type: "number", description: "Escala das bordas preservadas pelo modo Slice.", defaultValue: 1 },
     { name: "ImageTransparency", type: "number", description: "Transparência da imagem." },
     { name: "ResampleMode", type: "Enum.ResamplerMode", description: "Modo de reamostragem da imagem." },
     { name: "ScaleType", type: "Enum.ScaleType", description: "Modo de ajuste da imagem ao retângulo." },

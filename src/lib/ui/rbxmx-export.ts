@@ -50,6 +50,8 @@ function propertyXml(name: string, value: RobloxPropertyValue): string {
         "</XO><YS>" + value.y.scale + "</YS><YO>" + Math.round(value.y.offset) + "</YO>");
     case "Vector2":
       return xmlValue("Vector2", name, "<X>" + value.x + "</X><Y>" + value.y + "</Y>");
+    case "Rect":
+      return xmlValue("Rect2D", name, "<min><X>" + value.min.x + "</X><Y>" + value.min.y + "</Y></min><max><X>" + value.max.x + "</X><Y>" + value.max.y + "</Y></max>");
     case "Color3":
       return xmlValue("Color3", name, "<R>" + value.r + "</R><G>" + value.g + "</G><B>" + value.b + "</B>");
     case "NumberSequence":

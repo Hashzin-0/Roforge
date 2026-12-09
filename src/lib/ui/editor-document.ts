@@ -60,7 +60,7 @@ export function getRobloxPropertyDefault(
       Thickness: 1, Transparency: 0, TweenTime: 1, Scale: 1,
       MinTextSize: 1, MaxTextSize: 100, AspectRatio: 1, DisplayOrder: 0,
       Volume: 1, TimePosition: 0, RollOffMaxDistance: 10000, RollOffMinDistance: 1,
-      ImageTransparency: 0, GrowRatio: 0, ShrinkRatio: 1
+      ImageTransparency: 0, GrowRatio: 0, ShrinkRatio: 1, SliceScale: 1
     };
     return defaults[name] ?? 0;
   }
@@ -72,6 +72,7 @@ export function getRobloxPropertyDefault(
     if (name === "Color" && className === "UIShadow") return color(0, 0, 0);
     return white;
   }
+  if (type === "Rect") return { type: "Rect", min: { x: 0, y: 0 }, max: { x: 0, y: 0 } };
   if (type === "Vector2") {
     if (name === "AnchorPoint") return vector2(0.5, 0.5);
     if (name === "MaxSize") return vector2(10000, 10000);
