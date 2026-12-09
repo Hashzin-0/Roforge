@@ -190,3 +190,7 @@ Roforge is a Roblox UI authoring/catalog application, not a running Roblox game 
 
 ## Completion criteria
 No client-authoritative item mutation; no ambiguous ownership; stable IDs; explicit stack/capacity/equip rules; persistence owned by one session layer; replay-safe grants; tested failure paths; migration and Studio validation plan. If Roblox Studio testing was not performed, state so.
+
+## Referências de design aprovadas
+
+Consulte [curadoria visual](references/curated-references.md) e [manifesto estruturado](references/curated-references.json). Referências são documentação externa para estudo, não permissão para reutilização de terceiros nem evidência de resultados produzidos pela Skill.

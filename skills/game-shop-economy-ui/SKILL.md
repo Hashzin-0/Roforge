@@ -79,3 +79,7 @@ The shop is a presentation/orchestration layer over authoritative commerce and e
 ## Deliverables
 
 Product taxonomy/source-of-truth map; screen map/hierarchy; offer DTO and client/server contract; purchase state machine/recovery; price/owned/unavailable/restricted variants; Luau examples; test matrix; and asset provenance.
+
+## Referências de design aprovadas
+
+Consulte [curadoria visual](references/curated-references.md) e [manifesto estruturado](references/curated-references.json). Referências são documentação externa para estudo, não permissão para reutilização de terceiros nem evidência de resultados produzidos pela Skill.
