@@ -480,7 +480,7 @@ function RenderNode({
     fontFamily: textFont.includes("Code") ? "monospace" : "system-ui, sans-serif",
     fontWeight: node.className === "TextButton" ? 600 : 400,
     textAlign: textXAlignment === "Left" ? "left" : textXAlignment === "Right" ? "right" : "center",
-    rotate: getNumber(renderedProperties.Rotation) + "deg",
+    rotate: (motionOverride?.Rotation ?? getNumber(renderedProperties.Rotation)) + "deg",
     cursor: gamePreviewEnabled ? (isGuiButton ? "pointer" : "default") : "move",
     userSelect: "none"
   };
