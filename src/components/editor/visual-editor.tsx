@@ -2141,7 +2141,7 @@ export default function VisualEditor() {
                   if (!gamePreviewEnabled && vectorTool === "select") addSpatialComponent(className, point);
                 }}
                 renderSecondary={(part,pointFromClient) => <>
-                  {part.nodes.map(node => <RenderNode key={node.id} node={node} selectedId={selectedId}
+                  {part.nodes.map(node => <RenderNode key={node.id} node={node} motionOverrides={motionOverrides} selectedId={selectedId}
                     selectedIds={selectedIds} onSelect={id=>{setSelectedPartId(part.id);setSelectedId(id);setSelectedIds([id]);}}
                     onPointerStart={(event,item,mode,handle) => {
                       if (spatialView !== "simulate") beginSecondaryPointer(event,part,item,mode,handle,pointFromClient);
