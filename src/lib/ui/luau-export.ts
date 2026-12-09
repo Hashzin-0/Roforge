@@ -74,7 +74,8 @@ function serializeNode(node: UiNode, variables: Map<string, string>, parent?: st
       `-- Import assets/${assetName} in Roblox Studio; then assign ${variable}.Image = "rbxassetid://<generated asset id>".`
     ] : []),
     `local ${variable} = Instance.new("${escapeLuau(node.className)}")`,
-    `${variable}.Name = "${escapeLuau(node.name)}"`
+    `${variable}.Name = "${escapeLuau(node.name)}"`,
+    `${variable}:SetAttribute("RoforgeNodeId", "${escapeLuau(node.id)}")`
   ];
 
   for (const [key, value] of Object.entries(node.properties)) {

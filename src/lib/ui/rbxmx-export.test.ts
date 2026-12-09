@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import { createDefaultDocument, createNodeForClass, addChild } from "./editor-document";
+import { UiDocumentSchema } from "./schema";
+import { exportRbxmx } from "./rbxmx-export";
+
+function sampleDocument() {
+  let doc = createDefaultDocument();
+  doc = addChild(doc, doc.root.id, {
+    ...createNodeForClass("Frame", "frame-1"),
+    name: "Painel <principal> & mais",
+    children: [{
+      ...createNodeForClass("TextButton", "button-1"),
+      name: "Comprar & voltar",
+      properties: {
+        Text: 'Abrir "interface" & voltar',
+        Size: { type: "UDim2", x: { scale: 0.5, offset: 8 }, y: { scale: 0.3, offset: 6 } }
+      },
+      children: []
+    }]
+  });
+  doc.motion = [{
+    nodeId: "button-1", trigger: "Activated", property: "BackgroundTransparency",
+    value: 0.4, duration: 0.2, soundId: "123456789", volume: 0.6
+  }];
+  return doc;
+}
+describe("RBXMX export", () => {
+  it("serializes a native ScreenGui hierarchy, scripts and installation folders into a single XML model", () => {
+    const doc = sampleDocument();
+    const result = exportRbxmx(doc, "static");
+    expect(result.xml).toMatch(/^<\?xml version="1.0"/);
+    expect(result.xml).toContain('<Item class="Folder" referent="RBX1">');
+    expect(result.xml).toContain("<string name=\"Name\">RoforgePackage</string>");
+    expect(result.xml).toContain('<Item class="ScreenGui"');
+    expect(result.xml).toContain('Painel &lt;principal&gt; &amp; mais');
+    expect(result.xml).toContain("Abrir &quot;interface&quot; &amp; voltar");
+    expect(result.xml).toContain('<UDim2 name="Size"><XS>0.5</XS><XO>8</XO><YS>0.3</YS><YO>6</YO></UDim2>');
+    expect(result.xml).toContain('<ProtectedString name="Source">');
+    expect(result.xml).toContain("ReplicatedStorage");
+    expect(result.xml).toContain("StarterPlayerScripts");
+    expect(result.xml).toContain("RoforgeUI.client");
+    expect(result.xml).toContain("MotionController");
+    expect(result.xml).toContain("rbxassetid://");
+    expect(result.files.find((file) => file.className === "ScreenGui")?.content).toContain('<Item class="ScreenGui"');
+    expect(result.files.some((file) => file.className === "ScreenGui")).toBe(true);
+    expect(result.xml).not.toContain('Instance.new(&quot;Frame&quot;)');
+    expect(UiDocumentSchema.safeParse(doc).success).toBe(true);
+  });
+
+  it("supports scripted UI construction packaged as native ModuleScripts", () => {
+    const result = exportRbxmx(sampleDocument(), "scripted");
+    expect(result.files.some((file) => file.path.endsWith("/PanelFactory"))).toBe(true);
+    expect(result.files.some((file) => file.className === "ScreenGui")).toBe(false);
+    expect(result.xml).toContain("PanelFactory");
+    expect(result.xml).toContain('Instance.new(&quot;ScreenGui&quot;)');
+    expect(result.xml).toContain("RoforgeNodeId");
+  });
+
+  it("rejects malformed motion payloads and unknown element references", () => {
+    const document = sampleDocument();
+    expect(UiDocumentSchema.safeParse({ ...document, motion: [
+      { nodeId: "missing", trigger: "Activated", property: "Rotation", value: 10, duration: 0.5 }
+    ] }).success).toBe(false);
+    expect(UiDocumentSchema.safeParse({ ...document, motion: [
+      { nodeId: "button-1", trigger: "Activated", property: "BackgroundTransparency", value: 2, duration: 0.5 }
+    ] }).success).toBe(false);
+    expect(UiDocumentSchema.safeParse({ ...document, motion: [
+      { nodeId: "button-1", trigger: "Activated", property: "Rotation", value: 360, duration: 10, soundId: "javascript:alert(1)" }
+    ] }).success).toBe(false);
+  });
+
+  it("writes exact enum tokens and sanitizes virtual paths", () => {
+    const doc = sampleDocument();
+    doc.root.name = "../my-panel";
+    doc.root.children[0].children[0].properties.TextXAlignment = {
+      type: "EnumItem", enumType: "TextXAlignment", value: "Center"
+    };
+    const result = exportRbxmx(doc, "static");
+    expect(result.xml).toContain('<token name="TextXAlignment">2</token>');
+    expect(result.files.find((file) => file.className === "ScreenGui")?.path).not.toContain("../");
+    expect(result.files.find((file) => file.className === "ScreenGui")?.content).toContain("ScreenGui");
+  });
+
+  it("refuses unsupported Roblox classes and script-property smuggling", () => {
+    const doc = sampleDocument();
+    doc.root.children.push({
+      id: "untrusted", name: "Something", className: "Script",
+      properties: {}, children: []
+    });
+    expect(() => exportRbxmx(doc, "static")).toThrow("Classe Roblox não permitida");
+    doc.root.children.pop();
+    doc.root.children[0].properties.Source = "print('malicious')";
+    expect(() => exportRbxmx(doc, "static")).toThrow("Propriedade inválida");
+  });
+
+  it("keeps published image IDs and shape metadata in native instances", () => {
+    const doc = sampleDocument();
+    const shape = createNodeForClass("ImageLabel", "shape-with-id");
+    shape.properties.Image = "rbxassetid://12345";
+    shape.editorData = { vectorShape: {
+      kind: "polygon",
+      points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }],
+      fill: "#ffffff", stroke: "#000000", strokeWidth: 0
+    } };
+    const result = exportRbxmx(addChild(doc, doc.root.id, shape), "static");
+    expect(result.warnings).toHaveLength(0);
+    expect(result.xml).toContain("<url>rbxassetid://12345</url>");
+    expect(result.xml).toContain("__RoforgeVectorShape");
+    expect(result.xml).toContain("&quot;kind&quot;:&quot;polygon&quot;");
+  });
+
+  it("flags external vector images instead of misrepresenting them as embedded Roblox assets", () => {
+    const doc = sampleDocument();
+    const node = createNodeForClass("ImageLabel", "vector-1");
+    node.editorData = { vectorShape: {
+      kind: "polygon",
+      points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }],
+      fill: "#ffffff", stroke: "#000000", strokeWidth: 1
+    } };
+    const result = exportRbxmx(addChild(doc, doc.root.id, node), "static");
+    expect(result.warnings).toHaveLength(1);
+    expect(result.xml).toContain("Asset externo pendente");
+  });
+});

@@ -143,3 +143,8 @@ O módulo `src/lib/catalog.ts` agrega os manifestos das Skills e as referências
 O domínio `capabilities` fica separado de UI, registry e utilitários de servidor. `src/lib/capabilities/platforms.ts` contém os adaptadores documentados e a resolução de destino; `converter.ts` concentra validação de pacote, triagem estática, transformação de frontmatter e orquestração de instalação. A rota `POST /api/v1/capabilities/install` audita sempre e converte somente quando a LLM informa o parâmetro `ide`; sem esse parâmetro, devolve os arquivos originais sem alteração. A seleção da IDE é explícita, sem endpoint de detecção.
 
 A API entrega o pacote pronto, mas não possui acesso ao filesystem local da IDE. A gravação efetiva cabe à LLM/IDE local, após aprovação explícita e verificação de conflitos. Skills têm adaptadores para Codex, Claude Code, VS Code/Copilot, Gemini CLI e OpenCode; agentes são limitados a Claude Code e VS Code/Copilot, com entrada Markdown autocontida. Plugins e MCPs ainda não têm adaptador de instalação genérico. A auditoria estática é heurística e não equivale a certificação de segurança.
+
+
+## Engines Editor2D/Motion e RBXMX
+
+Editor2D e Motion compartilham o UiDocument e o schema motion opcional. O exportador de modelo XML fica em src/lib/ui/rbxmx-export.ts e a tabela de tokens em src/lib/ui/roblox-enums.ts. A API /api/v1/ui/export/rbxmx retorna o modelo ou o manifesto de arquivos. Para instalação e limites de mídia, consulte [guia RBXMX](./rbxmx-export.md).

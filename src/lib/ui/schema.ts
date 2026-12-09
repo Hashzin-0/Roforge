@@ -74,10 +74,26 @@ export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy
   editorData: z.object({ vectorShape: VectorShapeSchema.optional(), uploadedImage: UploadedImageAssetSchema.optional() }).strict().optional()
 }).strict());
 
+export const UiMotionActionSchema = z.object({
+  nodeId: z.string().min(1).max(100),
+  trigger: z.enum(["Activated", "MouseEnter", "MouseLeave"]),
+  property: z.enum(["BackgroundTransparency", "ImageTransparency", "TextTransparency", "Rotation"]),
+  value: z.number().finite().min(-360).max(360),
+  duration: z.number().finite().min(0).max(30),
+  soundId: z.string().regex(/^\d{1,20}$/).optional(),
+  volume: z.number().finite().min(0).max(1).optional()
+}).strict().superRefine((action, ctx) => {
+  if (action.property !== "Rotation" && (action.value < 0 || action.value > 1)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["value"], message: "Transparência deve estar entre 0 e 1." });
+  }
+});
+export type UiMotionAction = z.infer<typeof UiMotionActionSchema>;
+
 export const UiDocumentSchema = z.object({
   schemaVersion: z.literal("1.0"),
   name: z.string().min(1).max(100),
-  root: UiNodeSchema
+  root: UiNodeSchema,
+  motion: z.array(UiMotionActionSchema).max(250).optional()
 }).strict().superRefine((document, context) => {
   const seen = new Set<string>();
   let uploadedImageCharacters = 0;
@@ -119,6 +135,27 @@ export const UiDocumentSchema = z.object({
   };
 
   visit(document.root, ["root"]);
+  const nodesById = new Map<string, UiNode>();
+  const collect = (node: UiNode) => { nodesById.set(node.id, node); node.children.forEach(collect); };
+  collect(document.root);
+  document.motion?.forEach((action, index) => {
+    const node = nodesById.get(action.nodeId);
+    if (!node) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["motion", index, "nodeId"], message: "A ação referencia um elemento inexistente." });
+      return;
+    }
+    const component = componentByClass.get(node.className.toLowerCase());
+    const inherited = component?.inherits ?? [];
+    const isGui = inherited.includes("GuiObject");
+    const isButton = inherited.includes("GuiButton");
+    if (!isGui || (action.trigger === "Activated" && !isButton)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["motion", index, "trigger"], message: "Evento incompatível com a classe de destino." });
+    }
+    if (action.property === "TextTransparency" && !inherited.includes("GuiText") ||
+        action.property === "ImageTransparency" && !inherited.includes("GuiImage")) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["motion", index, "property"], message: "Propriedade animada incompatível com o elemento." });
+    }
+  });
   if (uploadedImageCharacters > 32 * 1024 * 1024) {
     context.addIssue({
       code: z.ZodIssueCode.custom,

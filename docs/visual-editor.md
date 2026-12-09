@@ -39,7 +39,7 @@ A camada de operações de documento não depende de React. Componentes de inter
 7. **Layout e modificadores:** `UIListLayout`, `UICorner`, `UIStroke`, `UIShadow`, `UIGradient` e `UIPadding` possuem pré-visualização aproximada; `CanvasGroup` aplica agrupamento, recorte e transparência; constraints e `UIScale` ficam representados como instâncias reais, com cobertura visual parcial. `UIGridLayout` entra no preview como CSS Grid aproximado. `UIPageLayout` mantém a estrutura e as propriedades no documento, mas o preview não executa navegação de páginas, animações ou input de toque/gamepad.
 8. **Histórico:** desfazer/refazer local para operações feitas durante a sessão; atalhos Ctrl/Cmd+Z e Ctrl/Cmd+Shift+Z.
 9. **Validação:** o status do documento vem do `UiDocumentSchema`; a exportação fica indisponível quando o schema rejeita o documento.
-10. **Exportação:** JSON preserva o documento; Luau usa o exportador existente. O código deve ser revisado e testado no Roblox Studio.
+10. **Exportação:** o fluxo principal baixa um único arquivo RBXMX com a estrutura Roblox. O endpoint Luau legado permanece disponível.
 
 ## Convenções de coordenadas
 
@@ -114,7 +114,7 @@ A geometria é mantida em `editorData.vectorShape`, incluindo pontos, alças, es
 
 A barra também permite adicionar modificadores Roblox reais ao GuiObject selecionado: `UIGradient`, `UIStroke`, `UICorner` e `UIShadow`. O Inspetor edita os keypoints de `ColorSequence` e `NumberSequence` do gradiente, além das propriedades de contorno, cantos e sombra. Em formas vetoriais, o contorno é parte da geometria e é rasterizado junto ao PNG, pois um Frame/ImageLabel nativo continua retangular.
 
-O ZIP inclui `roforge-ui.lua`, `roforge-ui.json`, `assets-manifest.json`, PNGs transparentes e instruções de importação.
+O diálogo de exportação gera um RBXMX único. Imagens, vetores e sons externos precisam de asset IDs válidos. Consulte [o guia RBXMX](./rbxmx-export.md) para a estrutura, instalação e limitações.
 
 ## TextScaled no preview
 
