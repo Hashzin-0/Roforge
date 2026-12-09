@@ -80,7 +80,10 @@ export function robloxRichTextRuns(input: string, richText: boolean, maxVisibleG
     if (!shown.length) return;
     runs.push({ text: shown.join(""), style: Object.assign({}, ...stack.map((x) => x.style)) as Style });
   };
-  if (!richText) { push(source); return runs; }
+  if (!richText) {
+    const visible = graphemes(source).slice(0, remaining).join("");
+    return visible ? [{ text: visible, style: {} }] : [];
+  }
   const pattern = /<\s*(\/)?([a-z][a-z0-9-]*)\b([^>]*)>/gi;
   let previous = 0;
   for (const match of source.matchAll(pattern)) {
