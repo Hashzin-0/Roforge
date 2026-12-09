@@ -20,6 +20,9 @@ import { motionPreviewOverrides } from "@/lib/ui/motion-engine";
 import { DEVICE_PRESETS, responsiveOverrides, previewNode } from "@/lib/ui/responsive-engine";
 import { MotionTimeline } from "./motion-timeline";
 import { ResponsiveStudio } from "./responsive-studio";
+import { GameUiStudio } from "./game-ui-studio";
+import { insertGameUiPreset, type GameUiPresetId } from "@/lib/ui/game-ui-presets";
+import { applyUiInteractions, overlayUiInteractions, remapUiInteractions, type UiPreviewPatch } from "@/lib/ui/game-ui-interactions";
 import { ScaledText } from "./scaled-text";
 import { CompositionStudio } from "./composition-studio";
 import { unbindDesignToken } from "@/lib/ui/design-tokens";
@@ -27,7 +30,7 @@ import { SequencePropertyEditor } from "./sequence-editor";
 import { buildRoundedVectorPath } from "@/lib/ui/vector-geometry";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
-import type { UploadedImageAsset, UiDocument, UiNode, UiMotionAction, VectorShape } from "@/lib/ui/schema";
+import type { UploadedImageAsset, UiDocument, UiNode, UiMotionAction, UiInteractionAction, VectorShape } from "@/lib/ui/schema";
 
 type ResizeHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "center";
 
@@ -210,7 +213,7 @@ function alignment(value: string): "flex-start" | "center" | "flex-end" | "stret
 }
 
 function RenderNode({
-  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides
+  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides, gamePreviewEnabled = false, onActivate
 }: {
   node: UiNode;
   selectedId: string;
@@ -220,9 +223,12 @@ function RenderNode({
   managedByLayout?: boolean;
   showResizeHandle?: boolean;
   motionOverrides?: Map<string, { [key: string]: number }>;
+  gamePreviewEnabled?: boolean;
+  onActivate?: (nodeId: string) => void;
 }) {
   if (["UIListLayout", "UIGridLayout", "UIPageLayout", "UICorner", "UIStroke", "UIShadow", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale"].includes(node.className)) return null;
   const isSelected = selectedIds.includes(node.id);
+  const isGuiButton = node.className === "TextButton" || node.className === "ImageButton";
   const position = node.properties.Position;
   const size = node.properties.Size;
   const anchor = node.properties.AnchorPoint;
@@ -340,7 +346,7 @@ function RenderNode({
     fontWeight: node.className === "TextButton" ? 600 : 400,
     textAlign: textXAlignment === "Left" ? "left" : textXAlignment === "Right" ? "right" : "center",
     rotate: getNumber(renderedProperties.Rotation) + "deg",
-    cursor: "move",
+    cursor: gamePreviewEnabled ? (isGuiButton ? "pointer" : "default") : "move",
     userSelect: "none"
   };
 
@@ -355,12 +361,25 @@ function RenderNode({
       data-node-id={node.id}
       className={`roforge-canvas-node ${isSelected ? "is-selected" : ""}`}
       style={style}
-      onPointerDown={(event) => { if (!event.shiftKey && !selectedIds.includes(node.id)) onSelect(node.id); onPointerStart(event, node, "move"); }}
+      onPointerDown={(event) => {
+        if (gamePreviewEnabled) { event.stopPropagation(); return; }
+        if (!event.shiftKey && !selectedIds.includes(node.id)) onSelect(node.id);
+        onPointerStart(event, node, "move");
+      }}
+      onClick={(event) => {
+        if (gamePreviewEnabled && isGuiButton) { event.stopPropagation(); onActivate?.(node.id); }
+      }}
       
-      role="application"
+      role={gamePreviewEnabled && isGuiButton ? "button" : "application"}
       tabIndex={0}
       aria-label={`${node.name}, ${node.className}`}
-      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(node.id); } }}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (gamePreviewEnabled) { if (isGuiButton) onActivate?.(node.id); }
+        else onSelect(node.id);
+      }}
     >
       {isText ? <span className="roforge-text-layer" style={{
         display: "block", width: "100%", height: "100%",
@@ -415,9 +434,9 @@ function RenderNode({
         : <div className="flex flex-col items-center gap-2 text-[11px] text-white/45"><ImageIcon size={22} />ImageLabel</div>) : null}
       {node.className === "ScrollingFrame" ? <div className="pointer-events-none absolute left-2 top-2 text-[10px] text-white/40">ScrollingFrame</div> : null}
       {node.children.map((child) => (
-        <RenderNode motionOverrides={motionOverrides} key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onPointerStart={onPointerStart} managedByLayout={Boolean(listLayout || gridLayout || pageLayout)} showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
+        <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled} onActivate={onActivate} key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onPointerStart={onPointerStart} managedByLayout={Boolean(listLayout || gridLayout || pageLayout)} showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
       ))}
-      {isSelected ? (
+      {isSelected && !gamePreviewEnabled ? (
         <>
           {selectedId === node.id && selectedIds.length === 1 ? <span className="roforge-selection-tag">{node.name}</span> : null}
           {selectedId === node.id && showResizeHandle ? resizeHandles.map((handle) => (
@@ -539,7 +558,10 @@ export default function VisualEditor() {
   const [selectedId, setSelectedId] = useState("screen-root");
   const [query, setQuery] = useState("");
   const [activeLeftTab, setActiveLeftTab] = useState<"layers" | "assets">("assets");
-  const [activeEngine, setActiveEngine] = useState<"editor2d" | "motion" | "responsive">("editor2d");
+  const [activeEngine, setActiveEngine] = useState<"editor2d" | "motion" | "responsive" | "game-ui">("editor2d");
+  const [gamePreviewEnabled, setGamePreviewEnabled] = useState(false);
+  const [gamePreviewPatches, setGamePreviewPatches] = useState<Map<string, UiPreviewPatch>>(() => new Map());
+  const [gameUiError, setGameUiError] = useState<string | null>(null);
   const [devicePreset, setDevicePreset] = useState("desktop");
   const [motionProgress, setMotionProgress] = useState(0);
   const [motionDraft, setMotionDraft] = useState<UiMotionAction | null>(null);
@@ -558,6 +580,7 @@ export default function VisualEditor() {
   const [hasClipboard, setHasClipboard] = useState(false);
   const clipboardRef = useRef<UiNode[]>([]);
   const clipboardMotionRef = useRef<UiMotionAction[]>([]);
+  const clipboardInteractionRef = useRef<UiInteractionAction[]>([]);
   const spacePressedRef = useRef(false);
   const panRef = useRef<{ pointerId: number; x: number; y: number; scrollLeft: number; scrollTop: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -589,7 +612,9 @@ export default function VisualEditor() {
   const validation = useMemo(() => UiDocumentSchema.safeParse(document), [document]);
   const device = DEVICE_PRESETS.find((item) => item.id === devicePreset) ?? DEVICE_PRESETS[0];
   const responsivePreview = useMemo(() => responsiveOverrides(document, device.width, device.height), [document, device.width, device.height]);
-  const renderedRoot = useMemo(() => previewNode(document.root, responsivePreview), [document.root, responsivePreview]);
+  const renderedRoot = useMemo(() =>
+    overlayUiInteractions(previewNode(document.root, responsivePreview), gamePreviewPatches),
+    [document.root, responsivePreview, gamePreviewPatches]);
   const motionOverrides = useMemo(() => motionPreviewIndex === null ? undefined :
     motionPreviewOverrides({ ...document, motion: motionDraft ? [motionDraft] : document.motion }, motionProgress, motionDraft ? 0 : motionPreviewIndex), [document, motionDraft, motionPreviewIndex, motionProgress]);
   const previewDocument = useMemo(() => ({ ...document, root: renderedRoot }), [document, renderedRoot]);
@@ -648,7 +673,9 @@ export default function VisualEditor() {
     setFuture([]);
     const existingIds = new Set(flattenNodes(next.root).map((entry) => entry.node.id));
     setDocument({ ...next, motion: next.motion?.filter((action) => existingIds.has(action.nodeId)),
-      responsive: next.responsive?.filter((rule) => existingIds.has(rule.nodeId)) });
+      responsive: next.responsive?.filter((rule) => existingIds.has(rule.nodeId)),
+      interactions: next.interactions?.filter((action) => existingIds.has(action.nodeId) && existingIds.has(action.targetId)) });
+    setGamePreviewPatches(new Map());
     setMotionPreviewIndex(null);
   };
 
@@ -767,6 +794,23 @@ export default function VisualEditor() {
   };
 
   const addComponent = (className: string) => insertComponent(className);
+
+  const insertGamePreset = (presetId: GameUiPresetId) => {
+    try {
+      const parentId = findInsertionParentId(document, selectedId, ["Frame"]);
+      if (!parentId) throw new Error("Selecione um contêiner que aceite GuiObjects.");
+      const next = insertGameUiPreset(document, parentId, presetId,
+        () => "game-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)));
+      commit(next.document);
+      setSelectedId(next.rootId);
+      setSelectedIds([next.rootId]);
+      setActiveLeftTab("layers");
+      setGamePreviewEnabled(false);
+      setGameUiError(null);
+    } catch (error) {
+      setGameUiError(error instanceof Error ? error.message : "Não foi possível inserir o sistema.");
+    }
+  };
 
   const handleImageUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -912,6 +956,9 @@ export default function VisualEditor() {
     if (!nodes.length || nodes.some((node) => node.id === document.root.id)) return;
     clipboardRef.current = nodes;
     clipboardMotionRef.current = (document.motion ?? []).filter((action) => nodes.some((node) => node.id === action.nodeId || isDescendant(node, action.nodeId)));
+    clipboardInteractionRef.current = (document.interactions ?? []).filter((action) =>
+      nodes.some((node) => node.id === action.nodeId || isDescendant(node, action.nodeId)) &&
+      nodes.some((node) => node.id === action.targetId || isDescendant(node, action.targetId)));
     setHasClipboard(true);
     if (cut) {
       let next = document;
@@ -941,7 +988,9 @@ export default function VisualEditor() {
     let next = document;
     for (const node of pasted) next = addChild(next, target, node);
     const clonedMotions = remapMotionActions(clipboardRef.current, pasted, clipboardMotionRef.current);
-    next = { ...next, motion: [...(next.motion ?? []), ...clonedMotions] };
+    const clonedInteractions = remapUiInteractions(clipboardRef.current, pasted, clipboardInteractionRef.current);
+    next = { ...next, motion: [...(next.motion ?? []), ...clonedMotions],
+      interactions: [...(next.interactions ?? []), ...clonedInteractions] };
     commit(next);
     setSelectedId(pasted[0].id);
     setSelectedIds(pasted.map((node) => node.id));
@@ -969,7 +1018,9 @@ export default function VisualEditor() {
       next = addSibling(next, nodes[index].id, duplicated[index]);
     }
     const clonedMotions = remapMotionActions(nodes, duplicated, document.motion ?? []);
-    next = { ...next, motion: [...(next.motion ?? []), ...clonedMotions] };
+    const clonedInteractions = remapUiInteractions(nodes, duplicated, document.interactions ?? []);
+    next = { ...next, motion: [...(next.motion ?? []), ...clonedMotions],
+      interactions: [...(next.interactions ?? []), ...clonedInteractions] };
     commit(next);
     setSelectedId(duplicated[0].id);
     setSelectedIds(duplicated.map((node) => node.id));
@@ -982,6 +1033,7 @@ export default function VisualEditor() {
     setFuture((items) => [document, ...items]);
     setPast((items) => items.slice(0, -1));
     setDocument(previous);
+    setGamePreviewPatches(new Map());
     setSelectedId(previous.root.id);
     setSelectedIds([previous.root.id]);
   };
@@ -992,6 +1044,7 @@ export default function VisualEditor() {
     setPast((items) => [...items, document]);
     setFuture((items) => items.slice(1));
     setDocument(next);
+    setGamePreviewPatches(new Map());
     setSelectedId(next.root.id);
     setSelectedIds([next.root.id]);
   };
@@ -1000,6 +1053,7 @@ export default function VisualEditor() {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const editing = target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
+      if (gamePreviewEnabled) return;
       if (event.code === "Space" && !editing) { spacePressedRef.current = true; }
       if ((event.ctrlKey || event.metaKey) && !editing) {
         const key = event.key.toLowerCase();
@@ -1395,6 +1449,10 @@ export default function VisualEditor() {
             <option value={4}>4 px</option><option value={8}>8 px</option><option value={16}>16 px</option><option value={32}>32 px</option>
           </select>
           <button type="button" title="Mostrar/ocultar guias centrais e inteligentes" className={guidesEnabled ? "tool-active" : ""} onClick={() => setGuidesEnabled((value) => !value)}>Guias</button>
+          <button type="button" title="Prévia de ações de interface" className={gamePreviewEnabled ? "tool-active" : ""} aria-pressed={gamePreviewEnabled}
+            onClick={() => { setGamePreviewEnabled((current) => !current); setGamePreviewPatches(new Map()); }}>
+            {gamePreviewEnabled ? "Sair do teste" : "Testar UI"}
+          </button>
           <span className="roforge-divider" />
           <button type="button" className="roforge-export-button" disabled={!validation.success} onClick={() => { setExportMode("static"); setExportOpen(true); }}><Code2 size={15} /> Exportar</button>
         </div>
@@ -1412,6 +1470,7 @@ export default function VisualEditor() {
               <button type="button" role="tab" aria-selected={activeEngine === "editor2d"} className={activeEngine === "editor2d" ? "active" : ""} onClick={() => setActiveEngine("editor2d")}>Editor2D</button>
               <button type="button" role="tab" aria-selected={activeEngine === "motion"} className={activeEngine === "motion" ? "active" : ""} onClick={() => setActiveEngine("motion")}>Motion</button>
               <button type="button" role="tab" aria-selected={activeEngine === "responsive"} className={activeEngine === "responsive" ? "active" : ""} onClick={() => setActiveEngine("responsive")}>Responsive</button>
+              <button type="button" role="tab" aria-selected={activeEngine === "game-ui"} className={activeEngine === "game-ui" ? "active" : ""} onClick={() => setActiveEngine("game-ui")}>Game UI</button>
             </div>
             {activeEngine === "editor2d" ? <>
             <div className="roforge-panel-heading">Catálogo Roblox <span>{components.length}</span></div>
@@ -1435,6 +1494,12 @@ export default function VisualEditor() {
               </div> : null)}
               {!filteredComponents.length ? <p className="roforge-empty">Nenhum elemento encontrado.</p> : null}
             </div>
+            </> : activeEngine === "game-ui" ? <>
+              <GameUiStudio document={document} selected={selected} onInsert={insertGamePreset} onCommit={commit}
+                previewEnabled={gamePreviewEnabled}
+                onPreviewChange={(enabled) => { setGamePreviewEnabled(enabled); setGamePreviewPatches(new Map()); }}
+                onResetPreview={() => setGamePreviewPatches(new Map())} />
+              {gameUiError ? <p role="alert" className="roforge-image-error">{gameUiError}</p> : null}
             </> : activeEngine === "responsive" ?
               <ResponsiveStudio key={selected?.id ?? "root"} document={document} selected={selected} preset={devicePreset} onPreset={setDevicePreset} onCommit={commit} />
             : <div className="roforge-motion-panel">
@@ -1514,7 +1579,7 @@ export default function VisualEditor() {
                     scrollRef.current.scrollTop = pan.scrollTop - (event.clientY - pan.y);
                     return;
                   }
-                  if (devicePreset === "desktop") movePointer(event);
+                  if (devicePreset === "desktop" && !gamePreviewEnabled) movePointer(event);
                 }}
                 onPointerDownCapture={(event) => {
                   if (event.button === 1 || spacePressedRef.current) {
@@ -1532,21 +1597,23 @@ export default function VisualEditor() {
                   const className = event.dataTransfer.getData("application/x-roforge-class");
                   if (!className || className === "ScreenGui") return;
                   const rect = event.currentTarget.getBoundingClientRect();
-                  if (devicePreset === "desktop") insertComponent(className, { x: (event.clientX - rect.left) / zoom, y: (event.clientY - rect.top) / zoom });
+                  if (devicePreset === "desktop" && !gamePreviewEnabled) insertComponent(className, { x: (event.clientX - rect.left) / zoom, y: (event.clientY - rect.top) / zoom });
                 }}
                 role="application"
                 tabIndex={0}
                 onKeyDown={(event) => { if (event.key === "Escape") { setSelectedId(document.root.id); setSelectedIds([document.root.id]); setDynamicGuideX(null); setDynamicGuideY(null); } }}
-                aria-label="Canvas de edição da interface Roblox"
+                aria-label={gamePreviewEnabled ? "Prévia interativa da interface Roblox" : "Canvas de edição da interface Roblox"}
               >
                 <div className="roforge-artboard-label">SCREEN GUI · {device.width} × {device.height}</div>
                 {guidesEnabled ? <><div className="roforge-guide-x" /><div className="roforge-guide-y" /></> : null}
                 {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
                 {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
                 {renderedRoot.children.map((node) => (
-                  <RenderNode motionOverrides={motionOverrides} key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={(event, item, mode, handle) => { if (devicePreset === "desktop") beginPointer(event, item, mode, handle); }} showResizeHandle={devicePreset === "desktop" && !rootGroupBounds} />
+                  <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled}
+                    onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
+                    key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={(event, item, mode, handle) => { if (devicePreset === "desktop" && !gamePreviewEnabled) beginPointer(event, item, mode, handle); }} showResizeHandle={devicePreset === "desktop" && !gamePreviewEnabled && !rootGroupBounds} />
                 ))}
-                {devicePreset === "desktop" ? <VectorShapeOverlay activeTool={vectorTool} zoom={zoom} onCreate={createVectorShape}
+                {devicePreset === "desktop" && !gamePreviewEnabled ? <VectorShapeOverlay activeTool={vectorTool} zoom={zoom} onCreate={createVectorShape}
                   selectedShape={selected?.editorData?.vectorShape}
                   selectedBounds={selectedVectorRect ? {
                     left: selectedVectorRect.left, top: selectedVectorRect.top,
@@ -1554,7 +1621,7 @@ export default function VisualEditor() {
                     height: selectedVectorRect.bottom - selectedVectorRect.top
                   } : undefined}
                   onUpdateSelectedShape={updateSelectedVectorShape} onEditStart={beginVectorEdit} onEditEnd={endVectorEdit} /> : null}
-                {devicePreset === "desktop" && rootGroupBounds ? <div className="roforge-group-selection" style={{ left: rootGroupBounds.left, top: rootGroupBounds.top, width: rootGroupBounds.right - rootGroupBounds.left, height: rootGroupBounds.bottom - rootGroupBounds.top }}>
+                {devicePreset === "desktop" && !gamePreviewEnabled && rootGroupBounds ? <div className="roforge-group-selection" style={{ left: rootGroupBounds.left, top: rootGroupBounds.top, width: rootGroupBounds.right - rootGroupBounds.left, height: rootGroupBounds.bottom - rootGroupBounds.top }}>
                   <span>{rootGroupBounds.count} selecionados</span>
                   {resizeHandles.map((handle) => (
                     <button

@@ -1,6 +1,8 @@
 import type { UiDocument, UiNode, UiMotionAction, UiResponsiveRule } from "./schema";
 import { motionControllerSource } from "./motion-controller-source";
 import { responsiveControllerSource } from "./responsive-controller-source";
+import { gameUiControllerSource } from "./game-ui-controller-source";
+import type { UiInteractionAction } from "./schema";
 import type { RobloxPropertyValue } from "./roblox-values";
 import { exportLuau } from "./luau-export";
 import { robloxEnumToken } from "./roblox-enums";
@@ -135,6 +137,16 @@ function responsiveConfig(rules: UiResponsiveRule[]): string {
   ).join("\n") + "\n}\n";
 }
 
+function gameUiConfig(actions: UiInteractionAction[]): string {
+  return "return {\n" + actions.map((action) =>
+    "  { nodeId = " + luaString(action.nodeId) +
+    ", targetId = " + luaString(action.targetId) +
+    ", kind = " + luaString(action.kind) +
+    (action.kind === "setText" ? ", text = " + luaString(action.text ?? "") : "") +
+    " },"
+  ).join("\n") + "\n}\n";
+}
+
 function enumPatches(root: UiNode): string {
   const entries: string[] = [];
   for (const node of flatten(root)) {
@@ -211,7 +223,8 @@ function clientSource(mode: RbxmxExportMode, panelName: string): string {
     'require(package.Modules.RuntimeSupport).attachIds(gui)',
     'require(package.Modules.EnumProperties).apply(gui, require(package.Modules.EnumConfig))',
     'require(package.Modules.ResponsiveController).bind(gui, require(package.Modules.ResponsiveConfig))',
-    'require(package.Modules.MotionController).bind(gui, require(package.Modules.MotionConfig))'
+    'require(package.Modules.MotionController).bind(gui, require(package.Modules.MotionConfig))',
+    'require(package.Modules.GameUIController).bind(gui, require(package.Modules.GameUIConfig))'
   ].join("\n") + "\n";
 }
 export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "static"): RbxmxExportResult {
@@ -254,6 +267,8 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     moduleScript("ResponsiveController", responsiveControllerSource),
     moduleScript("ResponsiveConfig", responsiveConfig(document.responsive ?? [])),
     moduleScript("MotionConfig", motionConfig(actions)),
+    moduleScript("GameUIController", gameUiControllerSource),
+    moduleScript("GameUIConfig", gameUiConfig(document.interactions ?? [])),
     moduleScript("EnumProperties", propertyController),
     moduleScript("EnumConfig", enumPatches(document.root)),
     moduleScript("RuntimeSupport", runtimeSupport)
@@ -267,6 +282,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     instructions: "Importe a pasta RoforgePackage como modelo. Mova o conteúdo das pastas ReplicatedStorage e StarterPlayerScripts para os serviços de mesmo nome. Os scripts só funcionarão após a instalação.",
     responsiveRules: document.responsive?.length ?? 0,
     motionActions: document.motion?.length ?? 0,
+    uiInteractions: document.interactions?.length ?? 0,
     warnings, nodes: all.map((node) => ({ id: node.id, name: node.name, className: node.className,
       ...(node.editorData?.vectorShape ? { vectorShape: node.editorData.vectorShape } : {}),
       ...(node.editorData?.uploadedImage ? { imageFileName: node.editorData.uploadedImage.fileName } : {}) }))

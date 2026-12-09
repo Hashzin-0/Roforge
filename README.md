@@ -94,3 +94,6 @@ A API versionada exige Bearer API key configurada em ROFORGE_API_KEYS (mínimo d
 ## Licença
 
 MIT. Consulte LICENSE.
+
+### Fase 4: Game UI Studio
+A Engine Game UI oferece Stats Dashboard, Rewards, Inventory, Ability Dashboard, Progression e HUD Builder como interfaces Roblox nativas e editáveis. O modo Testar UI visualiza ações locais de botões: mostrar, ocultar, alternar ou modificar texto sem alterar o documento. A exportação .rbxmx inclui os módulos GameUIController/GameUIConfig; os exemplos não fazem transações nem concedem itens, moeda ou experiência. Consulte docs/visual-editor.md para detalhes.

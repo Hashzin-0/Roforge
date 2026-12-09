@@ -58,3 +58,8 @@ Os templates da biblioteca JSON portátil não são adicionados como instâncias
 ## Fase 3 — motion sequenciado e regras responsivas
 
 Em ambos os modos de exportação, MotionConfig aceita keyframes normalizados (time, value), easing, direction e delay com validação compartilhada. MotionController executa os trechos sequencialmente e cancela execuções anteriores ao receber novo evento no mesmo nó. ResponsiveConfig contém regras de largura/orientação e propriedades Roblox nativas materializadas em Luau; ResponsiveController reage a Workspace.CurrentCamera.ViewportSize sem polling. Configuração e controladores estão em módulos reais do pacote RBXMX. Os campos motion e responsive continuam opcionais para documentos legados de schema 1.0.
+
+## Fase 4 — Game UI e interações locais
+Os seis modelos editáveis são construídos com instâncias nativas Roblox, não imagens fixas. No modo estático preservam a ScreenGui e a hierarquia editável; no modo scripted, PanelFactory gera os mesmos componentes. O pacote inclui ReplicatedStorage/RoforgeUI/Modules/GameUIController e GameUIConfig. O cliente conecta o controlador após o RuntimeSupport atribuir os IDs. O manifesto conta as ações em uiInteractions.
+
+A configuração aceita somente show, hide, toggleVisible ou setText em destinos compatíveis, com trigger GuiButton.Activated. O Luau é gerado exclusivamente de dados validados e os eventos são desconectados ao destruir a interface. Recompensas, dados de inventário e habilidades dos exemplos são conteúdo visual, não transações de gameplay.

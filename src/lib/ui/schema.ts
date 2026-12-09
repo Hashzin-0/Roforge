@@ -170,12 +170,29 @@ export const UiResponsiveRuleSchema = z.object({
 });
 export type UiResponsiveRule = z.infer<typeof UiResponsiveRuleSchema>;
 
+// Local presentation-only bindings. Gameplay state, commerce and rewards remain server-authoritative.
+export const UiInteractionActionSchema = z.object({
+  nodeId: z.string().min(1).max(100),
+  targetId: z.string().min(1).max(100),
+  kind: z.enum(["show", "hide", "toggleVisible", "setText"]),
+  text: z.string().max(120).optional()
+}).strict().superRefine((action, ctx) => {
+  if (action.kind === "setText" && action.text === undefined) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["text"], message: "A ação setText exige conteúdo textual." });
+  }
+  if (action.kind !== "setText" && action.text !== undefined) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["text"], message: "Apenas setText aceita texto." });
+  }
+});
+export type UiInteractionAction = z.infer<typeof UiInteractionActionSchema>;
+
 export const UiDocumentSchema = z.object({
   schemaVersion: z.literal("1.0"),
   name: z.string().min(1).max(100),
   root: UiNodeSchema,
   motion: z.array(UiMotionActionSchema).max(250).optional(),
   responsive: z.array(UiResponsiveRuleSchema).max(250).optional(),
+  interactions: z.array(UiInteractionActionSchema).max(250).optional(),
   tokens: z.array(UiDesignTokenSchema).max(100).optional(),
   componentDefinitions: z.array(UiComponentDefinitionSchema).max(25).optional()
 }).strict().superRefine((document, context) => {
@@ -281,6 +298,16 @@ export const UiDocumentSchema = z.object({
       if (!getComponentProperties(node.className).some((definition) => definition.name === property)) {
         context.addIssue({ code: z.ZodIssueCode.custom, path: ["responsive", index, "properties", property], message: "Propriedade responsiva incompatível." });
       }
+    }
+  });
+  document.interactions?.forEach((action, index) => {
+    const source = nodesById.get(action.nodeId);
+    const target = nodesById.get(action.targetId);
+    if (!source || !componentByClass.get(source.className.toLowerCase())?.inherits?.includes("GuiButton")) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["interactions", index, "nodeId"], message: "A interação deve partir de um GuiButton existente." });
+    }
+    if (!target || !componentByClass.get(target.className.toLowerCase())?.inherits?.includes(action.kind === "setText" ? "GuiText" : "GuiObject")) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["interactions", index, "targetId"], message: "Destino da interação incompatível com a ação." });
     }
   });
   document.motion?.forEach((action, index) => {
