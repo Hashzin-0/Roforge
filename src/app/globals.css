@@ -366,3 +366,16 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .directive-text-panel{border:1px solid #35422f;border-radius:6px;background:#141b12;overflow:hidden}
 .directive-text-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:0;padding:21px 22px;color:#cbd9c1;font:inherit;font-size:13px;line-height:1.85;user-select:text}
 @media(max-width:700px){.directive-text-panel pre{padding:14px;font-size:12px}.directive-scope-tabs{overflow-x:auto}}
+
+
+/* Phase 3: device presets, motion timeline and responsive controls */
+.roforge-motion-timeline{padding:10px 0;border-top:1px solid #35442f;display:flex;flex-direction:column;gap:10px}
+.roforge-motion-timeline-track{height:25px;position:relative;border:1px solid #506841;border-radius:6px;background:linear-gradient(90deg,#192117,#425735);margin:6px 9px}
+.roforge-motion-timeline-track button{position:absolute;top:50%;height:14px;width:14px;padding:0;border:2px solid #1c2c15;border-radius:3px;transform:translate(-50%,-50%) rotate(45deg);background:#b4d98e;cursor:pointer}
+.roforge-motion-timeline-track button.active{background:#f0dda0;box-shadow:0 0 0 3px rgba(231,207,114,.24)}
+.roforge-motion-timeline-track button:focus-visible{outline:2px solid white;outline-offset:5px}
+.roforge-motion-timeline>label{display:flex;flex-direction:column;gap:5px;color:#b9c5b0;font-size:11px}
+.roforge-motion-timeline>label>input,.roforge-motion-timeline>label>select{width:100%;min-height:32px;background:#11170e;border:1px solid #35452f;color:#e0edd5;border-radius:5px;padding:5px 8px}
+.roforge-motion-panel .roforge-export-tabs{flex-wrap:wrap}
+.roforge-artboard{min-width:0;max-width:none}
+@media(prefers-reduced-motion:reduce){.roforge-motion-timeline-track button{transition:none}}

@@ -16,6 +16,10 @@ import {
 } from "@/lib/ui/editor-document";
 import { exportRbxmx } from "@/lib/ui/rbxmx-export";
 import { remapMotionActions } from "@/lib/ui/motion-clipboard";
+import { motionPreviewOverrides } from "@/lib/ui/motion-engine";
+import { DEVICE_PRESETS, responsiveOverrides, previewNode } from "@/lib/ui/responsive-engine";
+import { MotionTimeline } from "./motion-timeline";
+import { ResponsiveStudio } from "./responsive-studio";
 import { ScaledText } from "./scaled-text";
 import { CompositionStudio } from "./composition-studio";
 import { unbindDesignToken } from "@/lib/ui/design-tokens";
@@ -206,7 +210,7 @@ function alignment(value: string): "flex-start" | "center" | "flex-end" | "stret
 }
 
 function RenderNode({
-  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true
+  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides
 }: {
   node: UiNode;
   selectedId: string;
@@ -215,13 +219,16 @@ function RenderNode({
   onPointerStart: (event: PointerEvent<HTMLElement>, node: UiNode, mode: "move" | "resize", handle?: ResizeHandle) => void;
   managedByLayout?: boolean;
   showResizeHandle?: boolean;
+  motionOverrides?: Map<string, { [key: string]: number }>;
 }) {
   if (["UIListLayout", "UIGridLayout", "UIPageLayout", "UICorner", "UIStroke", "UIShadow", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale"].includes(node.className)) return null;
   const isSelected = selectedIds.includes(node.id);
   const position = node.properties.Position;
   const size = node.properties.Size;
   const anchor = node.properties.AnchorPoint;
-  const transparency = Math.min(1, Math.max(0, getNumber(node.properties.BackgroundTransparency)));
+  const motionOverride = motionOverrides?.get(node.id);
+  const renderedProperties = motionOverride ? { ...node.properties, ...motionOverride } : node.properties;
+  const transparency = Math.min(1, Math.max(0, getNumber(renderedProperties.BackgroundTransparency)));
   const corner = node.children.find((child) => child.className === "UICorner");
   const stroke = node.children.find((child) => child.className === "UIStroke");
   const shadow = node.children.filter((child) => child.className === "UIShadow" && getBoolean(child.properties.Enabled));
@@ -332,6 +339,7 @@ function RenderNode({
     fontFamily: textFont.includes("Code") ? "monospace" : "system-ui, sans-serif",
     fontWeight: node.className === "TextButton" ? 600 : 400,
     textAlign: textXAlignment === "Left" ? "left" : textXAlignment === "Right" ? "right" : "center",
+    rotate: getNumber(renderedProperties.Rotation) + "deg",
     cursor: "move",
     userSelect: "none"
   };
@@ -395,16 +403,16 @@ function RenderNode({
             backgroundImage: "url(" + JSON.stringify(imageSource) + ")",
             backgroundRepeat: "repeat",
             backgroundSize: String(Math.max(1, tileSize.x.offset || 64)) + "px " + String(Math.max(1, tileSize.y.offset || 64)) + "px",
-            opacity: 1 - getNumber(node.properties.ImageTransparency)
+            opacity: 1 - getNumber(renderedProperties.ImageTransparency)
           }} />
           : <img src={imageSource} alt="" draggable={false} className="h-full w-full" style={{
             objectFit: imageScaleMode === "Crop" ? "cover" : imageScaleMode === "Fit" ? "contain" : "fill",
-            opacity: 1 - getNumber(node.properties.ImageTransparency)
+            opacity: 1 - getNumber(renderedProperties.ImageTransparency)
           }} />
         : <div className="flex flex-col items-center gap-2 text-[11px] text-white/45"><ImageIcon size={22} />ImageLabel</div>) : null}
       {node.className === "ScrollingFrame" ? <div className="pointer-events-none absolute left-2 top-2 text-[10px] text-white/40">ScrollingFrame</div> : null}
       {node.children.map((child) => (
-        <RenderNode key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onPointerStart={onPointerStart} managedByLayout={Boolean(listLayout || gridLayout || pageLayout)} showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
+        <RenderNode motionOverrides={motionOverrides} key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onPointerStart={onPointerStart} managedByLayout={Boolean(listLayout || gridLayout || pageLayout)} showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
       ))}
       {isSelected ? (
         <>
@@ -528,7 +536,11 @@ export default function VisualEditor() {
   const [selectedId, setSelectedId] = useState("screen-root");
   const [query, setQuery] = useState("");
   const [activeLeftTab, setActiveLeftTab] = useState<"layers" | "assets">("assets");
-  const [activeEngine, setActiveEngine] = useState<"editor2d" | "motion">("editor2d");
+  const [activeEngine, setActiveEngine] = useState<"editor2d" | "motion" | "responsive">("editor2d");
+  const [devicePreset, setDevicePreset] = useState("desktop");
+  const [motionProgress, setMotionProgress] = useState(0);
+  const [motionDraft, setMotionDraft] = useState<UiMotionAction | null>(null);
+  const [motionPreviewIndex, setMotionPreviewIndex] = useState<number | null>(null);
   const [zoom, setZoom] = useState(0.8);
   const [selectedIds, setSelectedIds] = useState<string[]>(["screen-root"]);
   const [snapEnabled, setSnapEnabled] = useState(true);
@@ -568,6 +580,11 @@ export default function VisualEditor() {
     item.description.toLowerCase().includes(query.toLowerCase())
   ), [query]);
   const validation = useMemo(() => UiDocumentSchema.safeParse(document), [document]);
+  const device = DEVICE_PRESETS.find((item) => item.id === devicePreset) ?? DEVICE_PRESETS[0];
+  const responsivePreview = useMemo(() => responsiveOverrides(document, device.width, device.height), [document, device.width, device.height]);
+  const renderedRoot = useMemo(() => previewNode(document.root, responsivePreview), [document.root, responsivePreview]);
+  const motionOverrides = useMemo(() => motionPreviewIndex === null ? undefined :
+    motionPreviewOverrides({ ...document, motion: motionDraft ? [motionDraft] : document.motion }, motionProgress, motionDraft ? 0 : motionPreviewIndex), [document, motionDraft, motionPreviewIndex, motionProgress]);
   const rootGroupBounds = useMemo(() => {
     const nodes = selectedIds.filter((id) => id !== document.root.id)
       .map((id) => findNode(document.root, id))
@@ -594,7 +611,9 @@ export default function VisualEditor() {
     setPast((items) => [...items.slice(-49), document]);
     setFuture([]);
     const existingIds = new Set(flattenNodes(next.root).map((entry) => entry.node.id));
-    setDocument({ ...next, motion: next.motion?.filter((action) => existingIds.has(action.nodeId)) });
+    setDocument({ ...next, motion: next.motion?.filter((action) => existingIds.has(action.nodeId)),
+      responsive: next.responsive?.filter((rule) => existingIds.has(rule.nodeId)) });
+    setMotionPreviewIndex(null);
   };
 
   const saveMotionAction = () => {
@@ -620,7 +639,11 @@ export default function VisualEditor() {
       nodeId: selected.id, trigger: motionTrigger, property: motionProperty,
       value: motionValue, duration: motionDuration,
       ...(motionSoundId ? { soundId: motionSoundId } : {}),
-      volume: motionVolume
+      volume: motionVolume,
+      ...(motionDraft ? {
+        keyframes: motionDraft.keyframes,
+        easing: motionDraft.easing, direction: motionDraft.direction, delay: motionDraft.delay
+      } : {})
     };
     const existing = document.motion ?? [];
     const actions = motionEditIndex !== null && existing[motionEditIndex]
@@ -634,6 +657,7 @@ export default function VisualEditor() {
     }
     setMotionError(null);
     setMotionEditIndex(null);
+    setMotionDraft(null);
     commit(result.data);
   };
   const editMotionAction = (action: UiMotionAction, index: number) => {
@@ -646,6 +670,9 @@ export default function VisualEditor() {
     setMotionDuration(action.duration);
     setMotionSoundId(action.soundId ?? "");
     setMotionVolume(action.volume ?? 0.5);
+    setMotionDraft(action);
+    setMotionPreviewIndex(null);
+    setMotionProgress(0);
     setMotionError(null);
   };
 
@@ -1347,6 +1374,7 @@ export default function VisualEditor() {
             <div className="roforge-export-tabs" role="tablist" aria-label="Motores do editor">
               <button type="button" role="tab" aria-selected={activeEngine === "editor2d"} className={activeEngine === "editor2d" ? "active" : ""} onClick={() => setActiveEngine("editor2d")}>Editor2D</button>
               <button type="button" role="tab" aria-selected={activeEngine === "motion"} className={activeEngine === "motion" ? "active" : ""} onClick={() => setActiveEngine("motion")}>Motion</button>
+              <button type="button" role="tab" aria-selected={activeEngine === "responsive"} className={activeEngine === "responsive" ? "active" : ""} onClick={() => setActiveEngine("responsive")}>Responsive</button>
             </div>
             {activeEngine === "editor2d" ? <>
             <div className="roforge-panel-heading">Catálogo Roblox <span>{components.length}</span></div>
@@ -1370,7 +1398,9 @@ export default function VisualEditor() {
               </div> : null)}
               {!filteredComponents.length ? <p className="roforge-empty">Nenhum elemento encontrado.</p> : null}
             </div>
-            </> : <div className="roforge-motion-panel">
+            </> : activeEngine === "responsive" ?
+              <ResponsiveStudio document={document} selected={selected} preset={devicePreset} onPreset={setDevicePreset} onCommit={commit} />
+            : <div className="roforge-motion-panel">
               <div className="roforge-panel-heading">Motion e áudio <span>{document.motion?.length ?? 0}</span></div>
               <p className="roforge-inspector-description">Escolha um elemento no canvas ou nas Camadas e configure sua interação. O resultado é exportado no pacote .rbxmx.</p>
               <label>Gatilho
@@ -1392,6 +1422,11 @@ export default function VisualEditor() {
               <label>Duração (s) <input type="number" min="0" max="30" step="0.05" value={motionDuration} onChange={(event) => setMotionDuration(Number(event.target.value))} /></label>
               <label>Som Roblox (ID opcional) <input inputMode="numeric" value={motionSoundId} onChange={(event) => setMotionSoundId(event.target.value)} placeholder="Som de clique ou interação" /></label>
               <label>Volume <input type="number" min="0" max="1" step="0.1" value={motionVolume} onChange={(event) => setMotionVolume(Number(event.target.value))} /></label>
+              <MotionTimeline action={motionDraft ?? { nodeId: selected?.id ?? "", trigger: motionTrigger, property: motionProperty,
+                value: motionValue, duration: motionDuration, volume: motionVolume }}
+                onChange={setMotionDraft} progress={motionProgress} setProgress={setMotionProgress}
+                onPreview={() => setMotionPreviewIndex(motionEditIndex ?? 0)}
+                onResetPreview={() => setMotionPreviewIndex(null)} />
               {motionError ? <p role="alert" className="roforge-image-error">{motionError}</p> : null}
               <button type="button" className="roforge-image-import" onClick={saveMotionAction} disabled={!selected || selected.className === "ScreenGui"}>{motionEditIndex === null ? "Adicionar interação" : "Salvar interação"}</button>
               {(document.motion ?? []).map((action, index) => (
@@ -1413,13 +1448,13 @@ export default function VisualEditor() {
         <section className="roforge-canvas-area">
           <div className="roforge-canvas-toolbar">
             <div><MousePointer2 size={14} /><span>Design</span><span className="roforge-canvas-separator">/</span><span className="text-white/45">ScreenGui</span><VectorShapeToolbar activeTool={vectorTool} onChange={setVectorTool} onAddModifier={addModifier} canAddModifier={Boolean(getModifierTarget())} /></div>
-            <div><span className="roforge-dimension-label">960 × 540</span><span className="roforge-canvas-separator">·</span><span className="roforge-canvas-hint">Centro para mover · 8 alças para redimensionar</span></div>
+            <div><span className="roforge-dimension-label">{device.width} × {device.height}</span><span className="roforge-canvas-separator">·</span><span className="roforge-canvas-hint">Centro para mover · 8 alças para redimensionar</span></div>
           </div>
           <div className="roforge-canvas-scroll" ref={scrollRef}>
-            <div className="roforge-artboard-wrap" style={{ width: 960 * zoom, height: 540 * zoom }}>
+            <div className="roforge-artboard-wrap" style={{ width: device.width * zoom, height: device.height * zoom }}>
               <div
                 className={`roforge-artboard ${spacePressedRef.current ? "pan-ready" : ""}` }
-                style={{ transform: `scale(${zoom})` }}
+                style={{ transform: `scale(${zoom})`, width: device.width, height: device.height }}
                 onPointerMove={(event) => {
                   if (panRef.current && scrollRef.current) {
                     const pan = panRef.current;
@@ -1452,12 +1487,12 @@ export default function VisualEditor() {
                 onKeyDown={(event) => { if (event.key === "Escape") { setSelectedId(document.root.id); setSelectedIds([document.root.id]); setDynamicGuideX(null); setDynamicGuideY(null); } }}
                 aria-label="Canvas de edição da interface Roblox"
               >
-                <div className="roforge-artboard-label">SCREEN GUI · 960 × 540</div>
+                <div className="roforge-artboard-label">SCREEN GUI · {device.width} × {device.height}</div>
                 {guidesEnabled ? <><div className="roforge-guide-x" /><div className="roforge-guide-y" /></> : null}
                 {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
                 {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
-                {document.root.children.map((node) => (
-                  <RenderNode key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={beginPointer} showResizeHandle={!rootGroupBounds} />
+                {renderedRoot.children.map((node) => (
+                  <RenderNode motionOverrides={motionOverrides} key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={beginPointer} showResizeHandle={!rootGroupBounds} />
                 ))}
                 <VectorShapeOverlay activeTool={vectorTool} zoom={zoom} onCreate={createVectorShape}
                   selectedShape={selected?.editorData?.vectorShape}
