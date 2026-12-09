@@ -16,7 +16,8 @@ import {
 } from "@/lib/ui/editor-document";
 import { exportRbxmx } from "@/lib/ui/rbxmx-export";
 import { remapMotionActions } from "@/lib/ui/motion-clipboard";
-import { motionPreviewOverrides, motionSourceValue, type MotionPreviewValue } from "@/lib/ui/motion-engine";
+import { motionPreviewOverrides, motionSourceValue, type MotionPreviewValue, type MotionPointer } from "@/lib/ui/motion-engine";
+import { advanceMotionTest, dispatchMotionTestEvent, motionTestSummary, newMotionTest, type TestMotionResult, type TestMotionState } from "@/lib/ui/motion-test-runtime";
 import { MOTION_PRESETS, createPresetAction } from "@/lib/ui/motion-presets";
 import { DEVICE_PRESETS, responsiveOverrides, previewNode } from "@/lib/ui/responsive-engine";
 import { MotionTimeline } from "./motion-timeline";
@@ -272,7 +273,7 @@ function alignment(value: string): "flex-start" | "center" | "flex-end" | "stret
 }
 
 function RenderNode({
-  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides, onMotionPointer, gamePreviewEnabled = false, onActivate, layoutStyle
+  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides, onMotionPointer, onTestMotion, gamePreviewEnabled = false, onActivate, layoutStyle
 }: {
   node: UiNode;
   selectedId: string;
@@ -284,6 +285,7 @@ function RenderNode({
   showResizeHandle?: boolean;
   motionOverrides?: Map<string, MotionPreviewValue>;
   onMotionPointer?: (x: number, y: number) => void;
+  onTestMotion?: (nodeId: string, trigger: UiMotionAction["trigger"], pointer?: MotionPointer) => void;
   gamePreviewEnabled?: boolean;
   onActivate?: (nodeId: string) => void;
 }) {
@@ -505,7 +507,7 @@ function RenderNode({
   const renderedChildren = sortedChildren.filter((child) =>
     !pageLayout || !getComponentProperties(child.className).some((item) => item.name === "Size") ||
       child.id === layoutGuiChildren[currentPage]?.id).map((child) => (
-    <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled} onActivate={onActivate}
+    <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled} onActivate={onActivate} onTestMotion={onTestMotion}
       key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds}
       onSelect={onSelect} onPointerStart={onPointerStart}
       managedByLayout={Boolean(listLayout || pageLayout || tableLayout)}
@@ -527,19 +529,29 @@ function RenderNode({
         boxShadow: `0 0 0 ${Math.max(0, motionOverride.StrokeThickness ?? 1)}px ${colorCss(stroke?.properties.Color, motionOverride.StrokeTransparency ?? getNumber(stroke?.properties.Transparency))}`
       } : {}), ...(isScrolling ? { "--roforge-scrollbar-size": scrollThickness+"px", "--roforge-scrollbar-color": scrollColor } as CSSProperties : {}) }}
       onMouseMove={(event) => {
-        if (onMotionPointer && motionOverride && (motionOverride.PositionX !== undefined || motionOverride.PositionY !== undefined || motionOverride.Rotation !== undefined || motionOverride.Scale !== undefined)) {
-          const rect = event.currentTarget.getBoundingClientRect();
-          onMotionPointer(event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2);
+        const rect = event.currentTarget.getBoundingClientRect();
+        const point = { x: event.clientX - rect.left - rect.width / 2, y: event.clientY - rect.top - rect.height / 2 };
+        if (gamePreviewEnabled) onTestMotion?.(node.id, "PointerMove", point);
+        else if (onMotionPointer && motionOverride &&
+          (motionOverride.PositionX !== undefined || motionOverride.PositionY !== undefined ||
+           motionOverride.Rotation !== undefined || motionOverride.Scale !== undefined)) {
+          onMotionPointer(point.x, point.y);
         }
       }}
-      onMouseLeave={() => { if (motionOverride) onMotionPointer?.(0, 0); }}
+      onMouseEnter={() => { if (gamePreviewEnabled) onTestMotion?.(node.id, "MouseEnter"); }}
+      onMouseLeave={() => {
+        if (gamePreviewEnabled) {
+          onTestMotion?.(node.id, "MouseLeave");
+          onTestMotion?.(node.id, "PointerMove", { x: 0, y: 0 });
+        } else if (motionOverride) onMotionPointer?.(0, 0);
+      }}
       onPointerDown={(event) => {
         if (gamePreviewEnabled) { event.stopPropagation(); return; }
         if (!event.shiftKey && !selectedIds.includes(node.id)) onSelect(node.id);
         onPointerStart(event, node, "move");
       }}
       onClick={(event) => {
-        if (gamePreviewEnabled && isGuiButton) { event.stopPropagation(); onActivate?.(node.id); }
+        if (gamePreviewEnabled) { event.stopPropagation(); onTestMotion?.(node.id, "Activated"); if (isGuiButton) onActivate?.(node.id); }
       }}
       
       role={gamePreviewEnabled && isGuiButton ? "button" : "application"}
@@ -549,7 +561,7 @@ function RenderNode({
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
         event.stopPropagation();
-        if (gamePreviewEnabled) { if (isGuiButton) onActivate?.(node.id); }
+        if (gamePreviewEnabled) { onTestMotion?.(node.id, "Activated"); if (isGuiButton) onActivate?.(node.id); }
         else onSelect(node.id);
       }}
     >
