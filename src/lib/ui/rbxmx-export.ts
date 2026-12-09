@@ -1,6 +1,9 @@
 import type { UiDocument, UiNode, UiMotionAction } from "./schema";
 import type { RobloxPropertyValue } from "./roblox-values";
 import { exportLuau } from "./luau-export";
+import { robloxEnumToken } from "./roblox-enums";
+import { components } from "@/lib/registry/components";
+import { UiDocumentSchema } from "./schema";
 
 export type RbxmxExportMode = "static" | "scripted";
 export type RbxmxFile = { path: string; className: "ModuleScript" | "LocalScript" | "Script" | "ScreenGui" | "StringValue"; destination: string; source?: string };
@@ -17,8 +20,8 @@ function xmlValue(tag: string, name: string, value: string): string {
   return '<' + tag + ' name="' + xml(name) + '">' + value + '</' + tag + '>';
 }
 
-// Enum token values are not the index of an enum item. Defer enum writes to the
-// generated client controller rather than guessing their numeric IDs in the XML.
+// Enum token values are sourced from the Roblox API dump. Unknown enum members
+// remain in EnumConfig for the runtime fallback; they are never guessed.
 function propertyXml(name: string, value: RobloxPropertyValue): string {
   if (typeof value === "string") {
     if (["Image", "Video", "SoundId"].includes(name)) {
@@ -47,8 +50,10 @@ function propertyXml(name: string, value: RobloxPropertyValue): string {
     case "ColorSequence":
       return xmlValue("ColorSequence", name, value.keypoints.map((point) =>
         [point.time, point.color.r, point.color.g, point.color.b, 0].join(" ")).join(" ") + " ");
-    case "EnumItem":
-      return "";
+    case "EnumItem": {
+      const token = robloxEnumToken(value.enumType, value.value);
+      return token === undefined ? "" : xmlValue("token", name, String(token));
+    }
   }
 }
 function itemXml(item: Item, serial: { next: number }): string {
@@ -94,6 +99,7 @@ function motionConfig(actions: UiMotionAction[]): string {
   ).join("\n") + "\n}\n";
 }
 const motionController = String.raw`local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
 local Motion = {}
 local function indexById(gui)
     local nodes = {}
@@ -124,6 +130,7 @@ function Motion.bind(gui, actions)
                         sound.SoundId = "rbxassetid://" .. action.soundId
                         sound.Volume = action.volume
                         sound.Parent = gui
+                        Debris:AddItem(sound, 30)
                         sound.Ended:Once(function() sound:Destroy() end)
                         sound:Play()
                     end
@@ -170,8 +177,7 @@ end
 return Patch
 `;
 function attrIdProperty(id: string): string {
-  // The serialized StringAttributes member is decoded by Roblox's attribute parser.
-  // Referents are also kept in the manifest for tools that prefer explicit IDs.
+  // Keep a standard child StringValue: native AttributesSerialize uses an opaque binary format.
   return id;
 }
 function addIdAttributes(node: Item, source: UiNode): void {
@@ -219,7 +225,28 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
   if (document.root.className !== "ScreenGui") throw new Error("A raiz do documento precisa ser ScreenGui.");
   const all = flatten(document.root);
   const ids = new Set(all.map((node) => node.id));
+  const parsed = UiDocumentSchema.safeParse(document);
+  if (!parsed.success) throw new Error("Documento inválido: " + parsed.error.issues[0]?.message);
+  const supported = new Map(components.map((entry) => [entry.className, entry]));
+  for (const node of all) {
+    if (!supported.has(node.className)) throw new Error("Classe Roblox não permitida na UI: " + node.className);
+    for (const [propertyName, value] of Object.entries(node.properties)) {
+      if (typeof value === "object" && value.type === "EnumItem" &&
+          robloxEnumToken(value.enumType, value.value) === undefined) {
+        // The value will be applied by the installed LocalScript; no incorrect token is emitted.
+      }
+      if (!/^[A-Za-z][A-Za-z0-9]*$/.test(propertyName) || propertyName === "Source") {
+        throw new Error("Propriedade inválida para o pacote RBXMX: " + propertyName);
+      }
+    }
+  }
   const warnings = assetWarnings(document.root);
+  for (const node of all) for (const [name, value] of Object.entries(node.properties)) {
+    if (typeof value === "object" && value.type === "EnumItem" &&
+        robloxEnumToken(value.enumType, value.value) === undefined) {
+      warnings.push("Enum " + node.name + "." + name + " aplicado apenas em runtime: " + value.enumType + "." + value.value);
+    }
+  }
   const actions = (document.motion ?? []).filter((action) => ids.has(action.nodeId));
   const panels: Item[] = [];
   if (mode === "static") {
