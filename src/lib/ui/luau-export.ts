@@ -12,7 +12,7 @@ function escapeLuau(value: string): string {
   return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n").replace(/\r/g, "\\r");
 }
 
-function serializeValue(value: RobloxPropertyValue): string {
+export function serializeValue(value: RobloxPropertyValue): string {
   if (typeof value === "string") return `"${escapeLuau(value)}"`;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
 
