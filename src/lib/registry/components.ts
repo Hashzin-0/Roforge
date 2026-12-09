@@ -156,7 +156,19 @@ export const components: RobloxComponent[] = [
     properties: [
       { name: "CanvasSize", type: "UDim2", description: "Área total rolável." },
       { name: "AutomaticCanvasSize", type: "Enum.AutomaticSize", description: "Dimensionamento automático do canvas." },
-      { name: "ScrollBarThickness", type: "number", description: "Espessura da barra de rolagem." }
+      { name: "CanvasPosition", type: "Vector2", description: "Deslocamento atual de rolagem no canvas." },
+      { name: "ElasticBehavior", type: "Enum.ElasticBehavior", description: "Configura overscroll elástico em touch.", defaultValue: "WhenScrollable" },
+      { name: "HorizontalScrollBarInset", type: "Enum.ScrollBarInset", description: "Reserva espaço interno para barra horizontal.", defaultValue: "None" },
+      { name: "VerticalScrollBarInset", type: "Enum.ScrollBarInset", description: "Reserva espaço interno para barra vertical.", defaultValue: "None" },
+      { name: "VerticalScrollBarPosition", type: "Enum.VerticalScrollBarPosition", description: "Posição da barra vertical.", defaultValue: "Right" },
+      { name: "ScrollingDirection", type: "Enum.ScrollingDirection", description: "Eixos nos quais a rolagem é permitida.", defaultValue: "XY" },
+      { name: "ScrollingEnabled", type: "boolean", description: "Ativa a rolagem e suas barras.", defaultValue: true },
+      { name: "ScrollBarThickness", type: "number", description: "Espessura da barra de rolagem." },
+      { name: "ScrollBarImageColor3", type: "Color3", description: "Cor nativa dos segmentos da barra de rolagem." },
+      { name: "ScrollBarImageTransparency", type: "number", description: "Transparência nativa dos segmentos da barra de rolagem." },
+      { name: "TopImage", type: "string", description: "ID do asset de extremidade inicial da barra." },
+      { name: "MidImage", type: "string", description: "ID do asset central da barra." },
+      { name: "BottomImage", type: "string", description: "ID do asset de extremidade final da barra." }
     ],
     events: [],
     sourceUrl: uiBase + "ScrollingFrame"

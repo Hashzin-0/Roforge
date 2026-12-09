@@ -39,5 +39,6 @@ export function browserPreviewSupports(className: string, propertyName: string):
   if (textClasses.has(className) && textAppearance.has(propertyName)) return true;
   if (imageClasses.has(className) && imageAppearance.has(propertyName)) return true;
   if (className === "CanvasGroup" && ["GroupColor3", "GroupTransparency"].includes(propertyName)) return true;
+  if (className === "ScrollingFrame" && ["CanvasSize", "AutomaticCanvasSize", "CanvasPosition", "ScrollingDirection", "ScrollingEnabled", "ScrollBarImageColor3", "ScrollBarImageTransparency", "ScrollBarThickness"].includes(propertyName)) return true;
   return false;
 }

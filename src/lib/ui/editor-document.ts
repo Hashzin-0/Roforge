@@ -45,7 +45,7 @@ export function getRobloxPropertyDefault(
       Modal: false, Selected: false, Enabled: true, ResetOnSpawn: true,
       IgnoreGuiInset: false, ClipToDeviceSafeArea: true, TextEditable: true,
       ClearTextOnFocus: true, MultiLine: false, ShowNativeInput: false,
-      Looped: false, Playing: false, Wraps: false, FillEmptySpaceColumns: false,
+      Looped: false, Playing: false, Wraps: false, ScrollingEnabled: true, FillEmptySpaceColumns: false,
       FillEmptySpaceRows: false, Selectable: false, GamepadInputEnabled: true,
       ScrollWheelInputEnabled: true, TouchInputEnabled: true, Animated: true,
       Circular: false, Inset: false, ShowBehindParent: true
