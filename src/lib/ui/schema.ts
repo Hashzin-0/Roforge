@@ -135,8 +135,26 @@ export const UiDocumentSchema = z.object({
   };
 
   visit(document.root, ["root"]);
+  const nodesById = new Map<string, UiNode>();
+  const collect = (node: UiNode) => { nodesById.set(node.id, node); node.children.forEach(collect); };
+  collect(document.root);
   document.motion?.forEach((action, index) => {
-    if (!seen.has(action.nodeId)) context.addIssue({ code: z.ZodIssueCode.custom, path: ["motion", index, "nodeId"], message: "A ação referencia um elemento inexistente." });
+    const node = nodesById.get(action.nodeId);
+    if (!node) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["motion", index, "nodeId"], message: "A ação referencia um elemento inexistente." });
+      return;
+    }
+    const component = componentByClass.get(node.className.toLowerCase());
+    const inherited = component?.inherits ?? [];
+    const isGui = inherited.includes("GuiObject");
+    const isButton = inherited.includes("GuiButton");
+    if (!isGui || (action.trigger === "Activated" && !isButton)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["motion", index, "trigger"], message: "Evento incompatível com a classe de destino." });
+    }
+    if (action.property === "TextTransparency" && !inherited.includes("GuiText") ||
+        action.property === "ImageTransparency" && !inherited.includes("GuiImage")) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["motion", index, "property"], message: "Propriedade animada incompatível com o elemento." });
+    }
   });
   if (uploadedImageCharacters > 32 * 1024 * 1024) {
     context.addIssue({
