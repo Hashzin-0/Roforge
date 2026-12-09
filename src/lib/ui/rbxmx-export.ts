@@ -243,7 +243,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     format: "Roforge-RBXMX-v1", exportMode: mode, panelName: document.root.name,
     destinations: { ReplicatedStorage: "ReplicatedStorage/RoforgeUI", StarterPlayerScripts: "StarterPlayer/StarterPlayerScripts/RoforgeUI.client" },
     instructions: "Importe a pasta RoforgePackage como modelo. Mova o conteúdo das pastas ReplicatedStorage e StarterPlayerScripts para os serviços de mesmo nome. Os scripts só funcionarão após a instalação.",
-    warnings, document
+    warnings, nodes: all.map((node) => ({ id: node.id, name: node.name, className: node.className }))
   });
   const packageRoot = folder("RoforgePackage", [
     folder("ReplicatedStorage", [
