@@ -462,7 +462,7 @@ function RenderNode({
     scrollbarWidth: isScrolling && scrollThickness===0 ? "none" : undefined,
     backgroundColor: vectorShape ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
     backgroundImage: vectorShape ? undefined : gradientFillCss,
-    opacity: node.className === "CanvasGroup" ? 1 - getNumber(node.properties.GroupTransparency) : 1,
+    opacity: motionOverride?.Opacity ?? (node.className === "CanvasGroup" ? 1 - getNumber(node.properties.GroupTransparency) : 1),
     boxShadow: vectorShape
       ? (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none")
       : shadowCss || (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none"),
@@ -605,7 +605,7 @@ function RenderNode({
           strokeLinejoin={corner ? "round" : (isTyped(stroke?.properties.LineJoinMode, "EnumItem") ? stroke.properties.LineJoinMode.value.toLowerCase() as "round" | "bevel" | "miter" : "round")} strokeLinecap="round" />
       </svg> : null}
       {isImage && !vectorShape ? (validImageUrl
-        ? <RobloxPreviewImage source={imageSource} width={realSize.width} height={realSize.height}
+        ? <RobloxPreviewImage key={imageSource} source={imageSource} width={realSize.width} height={realSize.height}
             scaleType={imageScaleMode} rectOffset={node.properties.ImageRectOffset}
             rectSize={node.properties.ImageRectSize} sliceCenter={node.properties.SliceCenter}
             sliceScale={getNumber(node.properties.SliceScale, 1)}
@@ -1825,6 +1825,7 @@ export default function VisualEditor() {
                   <option value="PositionY">PositionY (offset)</option>
                   <option value="StrokeThickness">StrokeThickness (UIStroke)</option>
                   <option value="StrokeTransparency">StrokeTransparency (UIStroke)</option>
+                  <option value="Opacity">Opacity (elemento e filhos)</option>
                 </select>
               </label>
               <label>Valor final <input type="number" step="0.05" value={motionValue} onChange={(event) => {
