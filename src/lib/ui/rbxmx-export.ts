@@ -117,11 +117,11 @@ function responsiveConfig(rules: UiResponsiveRule[]): string {
   function propertyValue(name: string, value: unknown): string {
     if (typeof value === "boolean") return String(value);
     if (typeof value === "object" && value !== null && "type" in value && value.type === "Vector2") {
-      const v = value as { x: number; y: number };
+      const v = value as unknown as { x: number; y: number };
       return "Vector2.new(" + v.x + ", " + v.y + ")";
     }
     if (typeof value === "object" && value !== null && "type" in value && value.type === "UDim2") {
-      const v = value as { x: { scale: number; offset: number }; y: { scale: number; offset: number } };
+      const v = value as unknown as { x: { scale: number; offset: number }; y: { scale: number; offset: number } };
       return "UDim2.new(" + v.x.scale + ", " + v.x.offset + ", " + v.y.scale + ", " + v.y.offset + ")";
     }
     throw new Error("Propriedade responsiva não suportada: " + name);
