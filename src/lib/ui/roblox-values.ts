@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { robloxEnumToken } from "./roblox-enums";
 
 const finiteNumber = z.number().finite();
 const normalizedComponent = finiteNumber.min(0).max(1);
@@ -117,7 +118,8 @@ export function matchesRobloxPropertyType(
       if (enumMatch) {
         return typeof value === "object" &&
           value.type === "EnumItem" &&
-          value.enumType === enumMatch[1];
+          value.enumType === enumMatch[1] &&
+          robloxEnumToken(value.enumType, value.value) !== undefined;
       }
       // Unknown metadata types remain permissive until their serializers are implemented.
       return true;

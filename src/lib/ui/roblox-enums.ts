@@ -237,6 +237,10 @@ const enumTokens: Readonly<Record<string, Readonly<Record<string, number>>>> = {
   }
 };
 
+export function robloxEnumOptions(enumType: string): string[] {
+  return Object.keys(enumTokens[enumType] ?? {});
+}
+
 export function robloxEnumToken(enumType: string, member: string): number | undefined {
   return enumTokens[enumType]?.[member];
 }
