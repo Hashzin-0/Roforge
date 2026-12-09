@@ -66,7 +66,7 @@ export const MOTION_PRESETS: MotionPreset[] = [
   loop("jitter", "Jitter", "PositionX", 3, 0.12),
   loop("levitate", "Levitate", "PositionY", 18, 4),
   loop("micro-tilt", "Micro Tilt", "Rotation", 3, 4),
-  tween("fade-in", "Fade In", "Entrada", "BackgroundTransparency", 0, "Auto", 0.65, [1, 0]),
+  tween("fade-in", "Fade In", "Entrada", "Opacity", 1, "Auto", 0.65, [0, 1]),
   tween("slide-in-left", "Slide In Left", "Entrada", "PositionX", 0, "Auto", 0.55, [-120, 0]),
   tween("slide-in-right", "Slide In Right", "Entrada", "PositionX", 0, "Auto", 0.55, [120, 0]),
   tween("slide-in-top", "Slide In Top", "Entrada", "PositionY", 0, "Auto", 0.55, [-90, 0]),
@@ -75,7 +75,7 @@ export const MOTION_PRESETS: MotionPreset[] = [
   tween("rotate-in", "Rotate In", "Entrada", "Rotation", 0, "Auto", 0.6, [-45, 0]),
   tween("pop-in", "Pop In", "Entrada", "Scale", 1, "Auto", 0.6, [0.3, 1.16, 1]),
   tween("spring-in", "Spring In", "Entrada", "Scale", 1, "Auto", 0.75, [0.4, 1.25, 0.94, 1]),
-  tween("fade-out", "Fade Out", "Saída", "BackgroundTransparency", 1, "Activated", 0.5, [0, 1]),
+  tween("fade-out", "Fade Out", "Saída", "Opacity", 0, "Activated", 0.5, [1, 0]),
   tween("slide-out-left", "Slide Out Left", "Saída", "PositionX", -120, "Activated", 0.55, [0, -120]),
   tween("slide-out-right", "Slide Out Right", "Saída", "PositionX", 120, "Activated", 0.55, [0, 120]),
   tween("slide-out-up", "Slide Out Up", "Saída", "PositionY", -90, "Activated", 0.55, [0, -90]),
@@ -89,7 +89,7 @@ export const MOTION_PRESETS: MotionPreset[] = [
   tween("grow-on-hover", "Grow on Hover", "Interação", "Scale", 1.12, "MouseEnter", 0.2),
   tween("shrink-on-hover", "Shrink on Hover", "Interação", "Scale", 0.9, "MouseEnter", 0.2),
   tween("tap-pop", "Tap Pop", "Interação", "Scale", 1, "Activated", 0.35, [1, 1.2, 1]),
-  tween("fade-on-hover", "Fade on Hover", "Interação", "BackgroundTransparency", 0.5, "MouseEnter", 0.3),
+  tween("fade-on-hover", "Fade on Hover", "Interação", "Opacity", 0.5, "MouseEnter", 0.3),
   tween("wiggle-on-hover", "Wiggle on Hover", "Interação", "Rotation", 0, "MouseEnter", 0.5, [0, -10, 10, -5, 0])
 ];
 
