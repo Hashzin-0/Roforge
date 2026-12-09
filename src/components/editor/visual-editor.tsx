@@ -929,12 +929,7 @@ export default function VisualEditor() {
 
   const saveMotionAction = () => {
     if (!selected) return;
-    const isButton = ["TextButton", "ImageButton"].includes(selected.className);
-    if (motionTrigger === "Activated" && !isButton) {
-      setMotionError("Activated só funciona em TextButton e ImageButton.");
-      return;
-    }
-    if (!selected.properties.Size && !isButton && selected.className !== "ScreenGui") {
+    if (!selected.properties.Size && selected.className !== "ScreenGui") {
       setMotionError("Selecione um GuiObject para criar uma interação.");
       return;
     }
@@ -1802,7 +1797,7 @@ export default function VisualEditor() {
               </label>
               <label>Gatilho
                 <select value={motionTrigger} onChange={(event) => setMotionTrigger(event.target.value as UiMotionAction["trigger"])}>
-                  <option value="Activated">Activated (botões)</option>
+                  <option value="Activated">Activated (clique/toque)</option>
                   <option value="MouseEnter">MouseEnter</option>
                   <option value="MouseLeave">MouseLeave</option>
                   <option value="Auto">Auto (ao abrir)</option>
