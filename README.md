@@ -26,7 +26,7 @@ As entradas identificam a origem como **próprias**, **externas** ou **parceiros
 
 O catálogo de diretrizes usa arquivos versionados em `directives/`, com metadados de autoria, perfil, licença, origem e fonte. Os filtros de origem distinguem próprias, externas e parceiros; categorias Geral (menos de 5.000 caracteres) e Projeto (menos de 8.000). Apenas diretrizes efetivamente cadastradas são exibidas, sem criar referências fictícias.
 
-A API protegida por Bearer oferece `GET /api/v1/directives` (metadados, filtros `origin`, `scope`, `q`) e `GET /api/v1/directives/{slug}` (texto completo e metadados). O download público de arquivos versionados usa `/api/catalog/diretriz/{slug}/file`. Consulte `docs/openapi.yaml`.
+A API pública, sem autenticação, oferece `GET /api/v1/directives` (metadados, filtros `origin`, `scope`, `q`) e `GET /api/v1/directives/{slug}` (texto completo e metadados). O download público de arquivos versionados usa `/api/catalog/diretriz/{slug}/file`. Consulte `docs/openapi.yaml`.
 
 ## Biblioteca de Skills
 
@@ -89,7 +89,7 @@ A especificação OpenAPI principal é mantida em docs/openapi.yaml; os novos en
 
 ## Segurança e limites
 
-A API versionada exige Bearer API key configurada em ROFORGE_API_KEYS (mínimo de 32 caracteres por chave). Os corpos são limitados em streaming, schemas são estritos, filtros e identificadores usam allowlists e as rotas aplicam rate limits. A auditoria estática não é antivírus: binários/ZIPs/imagens são identificados e bloqueados como não inspecionáveis; a API de validação/exportação também recusa documentos UI com imagens anexadas até existir scanner isolado e re-encode. O rate limiter em memória exige proxy confiável e não substitui proteção distribuída em produção. Skills externas são conteúdo não confiável.
+A API versionada é pública e não exige chave Bearer. Os corpos são limitados em streaming, schemas são estritos, filtros e identificadores usam allowlists e as rotas aplicam rate limits. A auditoria faz triagem estática e, quando provisionado, ClamAV/YARA em microVM descartável; binários/ZIPs/imagens continuam bloqueados para instalação ou reutilização; a API de validação/exportação também recusa documentos UI com imagens anexadas até existir scanner isolado e re-encode. O rate limiter em memória exige proxy confiável e não substitui proteção distribuída em produção. Skills externas são conteúdo não confiável.
 
 ## Licença
 
@@ -97,3 +97,7 @@ MIT. Consulte LICENSE.
 
 ### Fase 4: Game UI Studio
 A Engine Game UI oferece Stats Dashboard, Rewards, Inventory, Ability Dashboard, Progression e HUD Builder como interfaces Roblox nativas e editáveis. O modo Testar UI visualiza ações locais de botões: mostrar, ocultar, alternar ou modificar texto sem alterar o documento. A exportação .rbxmx inclui os módulos GameUIController/GameUIConfig; os exemplos não fazem transações nem concedem itens, moeda ou experiência. Consulte docs/visual-editor.md para detalhes.
+
+## Scanner em sandbox
+
+Para ativar o scanner, um operador autorizado instala dependências (`npm install`), executa `npm run security:provision-sandbox` com credenciais Vercel OIDC e configura `ROFORGE_SANDBOX_SNAPSHOT_ID` exclusivamente no backend. O script instala ClamAV, atualiza assinaturas e instala regras YARA em um snapshot confiável. A auditoria usa uma microVM descartável, sem rede e sem executar o arquivo enviado. Se indisponível, tenta um ClamAV privado (`ROFORGE_CLAMAV_HOST`) quando configurado. Sem scanner, há apenas triagem estática inerte, com arquivos binários bloqueados. Consulte `docs/capability-installer.md`. Não existe garantia de detecção absoluta. Proteção de tráfego distribuída/WAF precisa ser configurada na borda.

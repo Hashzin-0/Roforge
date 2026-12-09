@@ -9,9 +9,7 @@ paths:
   /directives:
     get:
       summary: Lista metadados de diretrizes versionadas
-      description: Requer Bearer API key. Origem e tipo são filtros opcionais; o conteúdo completo fica disponível no endpoint de detalhe.
-      security:
-        - bearerAuth: []
+      description: Acesso público e anônimo. Origem e tipo são filtros opcionais; o conteúdo completo fica disponível no endpoint de detalhe.
       parameters:
         - in: query
           name: origin
@@ -40,13 +38,10 @@ paths:
                       count: { type: integer }
                       catalogStatus: { type: string }
         "400": { description: Filtro inválido }
-        "401": { description: Bearer API key inválida }
         "429": { description: Limite de consultas }
   /directives/{slug}:
     get:
       summary: Consulta o texto completo de uma diretriz
-      security:
-        - bearerAuth: []
       parameters:
         - in: path
           name: slug
@@ -63,14 +58,9 @@ paths:
                 properties:
                   data: { $ref: "#/components/schemas/DirectiveDetail" }
         "400": { description: Slug inválido }
-        "401": { description: Bearer API key inválida }
         "404": { description: Diretriz não encontrada }
         "429": { description: Limite de consultas }
   /components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
     get:
       summary: Lista componentes do catálogo inicial
       parameters:

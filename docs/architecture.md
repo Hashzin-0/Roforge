@@ -40,7 +40,7 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 
 ## Segurança
 
-- Todas as rotas /api/v1 exigem Bearer API key configurada em ROFORGE_API_KEYS; configuração ausente/fraca falha fechada. A comparação de chaves usa comparação em tempo constante.
+- Todas as rotas /api/v1 são públicas e anônimas. Mantêm limites de payload, schemas estritos e throttling. É necessário configurar WAF/rate limit distribuído na borda em produção.
 - Validar payload externo com Zod estrito no servidor; rejeitar campos extras, métodos, identificadores, formatos e parâmetros fora das allowlists.
 - Ler corpos em streaming e interromper quando o limite real de bytes for excedido; não confiar somente em Content-Length.
 - Aplicar rate limit por rota e limitar o crescimento do armazenamento em memória. Em produção multi-instância, substituir por armazenamento compartilhado/WAF.
@@ -182,3 +182,7 @@ src/lib/ui/motion-engine.ts calcula valores de prévia de keyframes puros; src/l
 - src/lib/ui/game-ui-controller-source.ts: controlador Luau client-only de GuiButton.Activated sem remotes de gameplay.
 - src/lib/ui/schema.ts: actions opcionais interactions com validação cruzada origem/destino.
 - src/lib/ui/rbxmx-export.ts: novos módulos em ambos os modos, preservando arquitetura e contrato existentes.
+
+## Quarentena e recuperação
+
+A auditoria opcional em Vercel Sandbox usa uma microVM descartável com `networkPolicy: deny-all`, ClamAV e YARA pré-instalados em snapshot confiável. O backend jamais executa scripts ou interpreta imagens fornecidas. Binários permanecem bloqueados para reutilização, mesmo quando o antivírus não encontra assinaturas. Ao esgotar cotas, usa ClamAV privado se disponível ou a análise estática inerte, com bloqueio de liberação quando scanner configurado não conclui. Limites em memória são locais à instância e não substituem WAF distribuído. Recuperação automática depende de instâncias efêmeras e releases íntegros; não se faz autoedição de código em produção.
