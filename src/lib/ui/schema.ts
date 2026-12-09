@@ -105,7 +105,7 @@ export const UiMotionKeyframeSchema = z.object({
   value: z.number().finite().min(-360).max(360)
 }).strict();
 
-const MotionProperties = ["BackgroundTransparency", "ImageTransparency", "TextTransparency", "Rotation", "Scale", "PositionX", "PositionY", "StrokeThickness", "StrokeTransparency"] as const;
+const MotionProperties = ["BackgroundTransparency", "ImageTransparency", "TextTransparency", "Rotation", "Scale", "PositionX", "PositionY", "StrokeThickness", "StrokeTransparency", "Opacity"] as const;
 const MotionEasings = ["Linear", "Sine", "Quad", "Cubic", "Quart", "Quint", "Back", "Bounce", "Elastic"] as const;
 const MotionDirections = ["In", "Out", "InOut"] as const;
 
@@ -143,7 +143,7 @@ export const UiMotionActionSchema = z.object({
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["keyframes", index], message: "Keyframes exigem tempos crescentes." });
       }
     }
-    if (["BackgroundTransparency", "ImageTransparency", "TextTransparency", "StrokeTransparency"].includes(action.property) && action.keyframes.some((frame) => frame.value < 0 || frame.value > 1)) {
+    if (["BackgroundTransparency", "ImageTransparency", "TextTransparency", "StrokeTransparency", "Opacity"].includes(action.property) && action.keyframes.some((frame) => frame.value < 0 || frame.value > 1)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["keyframes"], message: "Keyframes de transparência devem ficar entre 0 e 1." });
     }
     if (action.keyframes[action.keyframes.length - 1]?.value !== action.value) {
