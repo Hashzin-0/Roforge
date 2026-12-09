@@ -14,14 +14,13 @@ import {
   getRobloxPropertyDefault, removeNode, removeNodeProperty, renameNode, reorderNode, updateNodeProperty,
   updateNodeUploadedImage, updateNodeVectorShape
 } from "@/lib/ui/editor-document";
-import { exportLuau } from "@/lib/ui/luau-export";
-import { downloadRobloxPackage } from "@/lib/ui/vector-assets";
+import { exportRbxmx } from "@/lib/ui/rbxmx-export";
 import { ScaledText } from "./scaled-text";
 import { SequencePropertyEditor } from "./sequence-editor";
 import { buildRoundedVectorPath } from "@/lib/ui/vector-geometry";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
-import type { UploadedImageAsset, UiDocument, UiNode, VectorShape } from "@/lib/ui/schema";
+import type { UploadedImageAsset, UiDocument, UiNode, UiMotionAction, VectorShape } from "@/lib/ui/schema";
 
 type ResizeHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "center";
 
@@ -484,6 +483,7 @@ export default function VisualEditor() {
   const [selectedId, setSelectedId] = useState("screen-root");
   const [query, setQuery] = useState("");
   const [activeLeftTab, setActiveLeftTab] = useState<"layers" | "assets">("assets");
+  const [activeEngine, setActiveEngine] = useState<"editor2d" | "motion">("editor2d");
   const [zoom, setZoom] = useState(0.8);
   const [selectedIds, setSelectedIds] = useState<string[]>(["screen-root"]);
   const [snapEnabled, setSnapEnabled] = useState(true);
@@ -502,7 +502,15 @@ export default function VisualEditor() {
   const [imageImportMode, setImageImportMode] = useState<"selected" | "new">("new");
   const [imageImportError, setImageImportError] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
-  const [exportMode, setExportMode] = useState<"luau" | "json">("luau");
+  const [exportMode, setExportMode] = useState<"static" | "scripted">("static");
+  const [motionEditIndex, setMotionEditIndex] = useState<number | null>(null);
+  const [motionTrigger, setMotionTrigger] = useState<UiMotionAction["trigger"]>("Activated");
+  const [motionProperty, setMotionProperty] = useState<UiMotionAction["property"]>("BackgroundTransparency");
+  const [motionValue, setMotionValue] = useState(0.3);
+  const [motionDuration, setMotionDuration] = useState(0.25);
+  const [motionSoundId, setMotionSoundId] = useState("");
+  const [motionVolume, setMotionVolume] = useState(0.5);
+  const [motionError, setMotionError] = useState<string | null>(null);
   const [vectorTool, setVectorTool] = useState<VectorShapeTool>("select");
   const [past, setPast] = useState<UiDocument[]>([]);
   const [future, setFuture] = useState<UiDocument[]>([]);
@@ -526,17 +534,79 @@ export default function VisualEditor() {
       count: nodes.length
     };
   }, [document, selectedIds]);
-  const exportContent = exportMode === "luau" ? exportLuau(document) : JSON.stringify(document, null, 2);
+  const exportContent = exportOpen && validation.success ? exportRbxmx(document, exportMode).xml : "";
+  const groupedComponents = useMemo(() => ([
+    { name: "Containers", items: filteredComponents.filter((item) => item.category === "container") },
+    { name: "Texto e botões", items: filteredComponents.filter((item) => item.category === "text") },
+    { name: "Imagens e mídia", items: filteredComponents.filter((item) => item.category === "image") },
+    { name: "Layout e modificadores", items: filteredComponents.filter((item) => !["container", "text", "image"].includes(item.category)) }
+  ]), [filteredComponents]);
 
   const commit = (next: UiDocument) => {
     setPast((items) => [...items.slice(-49), document]);
     setFuture([]);
-    setDocument(next);
+    const existingIds = new Set(flattenNodes(next.root).map((entry) => entry.node.id));
+    setDocument({ ...next, motion: next.motion?.filter((action) => existingIds.has(action.nodeId)) });
   };
 
-  const insertComponent = (className: string, point?: { x: number; y: number }, uploadedImage?: UploadedImageAsset) => {
+  const saveMotionAction = () => {
+    if (!selected) return;
+    const isButton = ["TextButton", "ImageButton"].includes(selected.className);
+    if (motionTrigger === "Activated" && !isButton) {
+      setMotionError("Activated só funciona em TextButton e ImageButton.");
+      return;
+    }
+    if (!selected.properties.Size && !isButton && selected.className !== "ScreenGui") {
+      setMotionError("Selecione um GuiObject para criar uma interação.");
+      return;
+    }
+    if (selected.className === "ScreenGui") {
+      setMotionError("Selecione um elemento visual, não a ScreenGui.");
+      return;
+    }
+    if (motionSoundId && !/^\d{1,20}$/.test(motionSoundId)) {
+      setMotionError("Informe apenas o ID numérico do áudio Roblox.");
+      return;
+    }
+    const action: UiMotionAction = {
+      nodeId: selected.id, trigger: motionTrigger, property: motionProperty,
+      value: motionValue, duration: motionDuration,
+      ...(motionSoundId ? { soundId: motionSoundId } : {}),
+      volume: motionVolume
+    };
+    const existing = document.motion ?? [];
+    const actions = motionEditIndex !== null && existing[motionEditIndex]
+      ? existing.map((entry, index) => index === motionEditIndex ? action : entry)
+      : [...existing, action];
+    const next = { ...document, motion: actions };
+    const result = UiDocumentSchema.safeParse(next);
+    if (!result.success) {
+      setMotionError(result.error.issues[0]?.message ?? "Ação inválida.");
+      return;
+    }
+    setMotionError(null);
+    setMotionEditIndex(null);
+    commit(result.data);
+  };
+  const editMotionAction = (action: UiMotionAction, index: number) => {
+    setSelectedId(action.nodeId);
+    setSelectedIds([action.nodeId]);
+    setMotionEditIndex(index);
+    setMotionTrigger(action.trigger);
+    setMotionProperty(action.property);
+    setMotionValue(action.value);
+    setMotionDuration(action.duration);
+    setMotionSoundId(action.soundId ?? "");
+    setMotionVolume(action.volume ?? 0.5);
+    setMotionError(null);
+  };
+
+  const insertComponent = (className: string, point?: { x: number; y: number }, uploadedImage?: UploadedImageAsset, exactParentId?: string) => {
     if (className === "ScreenGui") return;
-    const target = findInsertionParentId(document, selectedId, [className]);
+    const exactParent = exactParentId ? findNode(document.root, exactParentId) : undefined;
+    const target = exactParentId
+      ? exactParent && canContainNodeClass(exactParent, className) ? exactParentId : undefined
+      : findInsertionParentId(document, selectedId, [className]);
     if (!target) return;
     const id = `node-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)}`;
     let node = createNodeForClass(className, id);
@@ -1097,6 +1167,14 @@ export default function VisualEditor() {
           }}>
           <GripVertical size={12} />
         </button>
+        {components.some((component) => component.className !== "ScreenGui" && canContainNodeClass(node, component.className)) ?
+          <select className="roforge-add-child" aria-label={"Adicionar filho em " + node.name} value="" title="Adicionar filho compatível" onChange={(event) => {
+            if (event.target.value) insertComponent(event.target.value, undefined, undefined, node.id);
+          }}>
+            <option value="">+ Filho</option>
+            {components.filter((component) => component.className !== "ScreenGui" && canContainNodeClass(node, component.className))
+              .map((component) => <option key={component.className} value={component.className}>{component.className}</option>)}
+          </select> : null}
       </div>
       {node.children.map((child) => renderTree(child, depth + 1))}
     </div>
@@ -1198,7 +1276,7 @@ export default function VisualEditor() {
           </select>
           <button type="button" title="Mostrar/ocultar guias centrais e inteligentes" className={guidesEnabled ? "tool-active" : ""} onClick={() => setGuidesEnabled((value) => !value)}>Guias</button>
           <span className="roforge-divider" />
-          <button type="button" className="roforge-export-button" disabled={!validation.success} onClick={() => { setExportMode("luau"); setExportOpen(true); }}><Code2 size={15} /> Exportar</button>
+          <button type="button" className="roforge-export-button" disabled={!validation.success} onClick={() => { setExportMode("static"); setExportOpen(true); }}><Code2 size={15} /> Exportar</button>
         </div>
       </header>
 
@@ -1206,10 +1284,15 @@ export default function VisualEditor() {
       <div className="roforge-workspace">
         <aside className="roforge-left-panel">
           <div className="roforge-panel-tabs">
-            <button type="button" className={activeLeftTab === "assets" ? "active" : ""} onClick={() => setActiveLeftTab("assets")}><Shapes size={14} /> Elementos</button>
+            <button type="button" className={activeLeftTab === "assets" ? "active" : ""} onClick={() => setActiveLeftTab("assets")}><Shapes size={14} /> Engines</button>
             <button type="button" className={activeLeftTab === "layers" ? "active" : ""} onClick={() => setActiveLeftTab("layers")}><Layers3 size={14} /> Camadas</button>
           </div>
           {activeLeftTab === "assets" ? <>
+            <div className="roforge-export-tabs" role="tablist" aria-label="Motores do editor">
+              <button type="button" role="tab" aria-selected={activeEngine === "editor2d"} className={activeEngine === "editor2d" ? "active" : ""} onClick={() => setActiveEngine("editor2d")}>Editor2D</button>
+              <button type="button" role="tab" aria-selected={activeEngine === "motion"} className={activeEngine === "motion" ? "active" : ""} onClick={() => setActiveEngine("motion")}>Motion</button>
+            </div>
+            {activeEngine === "editor2d" ? <>
             <div className="roforge-panel-heading">Catálogo Roblox <span>{components.length}</span></div>
             <button type="button" className="roforge-image-import" onClick={() => { setImageImportMode("new"); imageInputRef.current?.click(); }}>
               <ImageIcon size={14} /> Adicionar imagem como elemento
@@ -1217,15 +1300,53 @@ export default function VisualEditor() {
             {imageImportError ? <p className="roforge-image-error" role="alert">{imageImportError}</p> : null}
             <label className="roforge-search"><Search size={14} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar elemento..." /></label>
             <div className="roforge-assets-list">
-              {filteredComponents.map((item) => (
+              <div className="roforge-panel-heading">Formas (Shapes)</div>
+              <p className="roforge-inspector-description">Crie e edite polígonos, curvas e paths com as ferramentas de forma acima do canvas.</p>
+              {groupedComponents.map((group) => group.items.length ? <div key={group.name}>
+                <div className="roforge-panel-heading">{group.name} <span>{group.items.length}</span></div>
+                {group.items.map((item) => (
                 <button type="button" className="roforge-asset" key={item.className} draggable={item.className !== "ScreenGui"} onDragStart={(event) => { event.dataTransfer.setData("application/x-roforge-class", item.className); event.dataTransfer.effectAllowed = "copy"; }} onClick={() => addComponent(item.className)} disabled={item.className === "ScreenGui"} title={item.className === "ScreenGui" ? "ScreenGui é a raiz do documento" : item.description}>
                   <span className="roforge-asset-icon">{item.category === "text" ? <Type size={16} /> : item.category === "image" ? <ImageIcon size={16} /> : item.category === "layout" ? <AlignLeft size={16} /> : <Frame size={16} />}</span>
                   <span><strong>{item.className}</strong><small>{item.category}</small></span>
                   <Plus size={14} className="roforge-asset-add" />
                 </button>
-              ))}
+                ))}
+              </div> : null)}
               {!filteredComponents.length ? <p className="roforge-empty">Nenhum elemento encontrado.</p> : null}
             </div>
+            </> : <div className="roforge-motion-panel">
+              <div className="roforge-panel-heading">Motion e áudio <span>{document.motion?.length ?? 0}</span></div>
+              <p className="roforge-inspector-description">Escolha um elemento no canvas ou nas Camadas e configure sua interação. O resultado é exportado no pacote .rbxmx.</p>
+              <label>Gatilho
+                <select value={motionTrigger} onChange={(event) => setMotionTrigger(event.target.value as UiMotionAction["trigger"])}>
+                  <option value="Activated">Activated (botões)</option>
+                  <option value="MouseEnter">MouseEnter</option>
+                  <option value="MouseLeave">MouseLeave</option>
+                </select>
+              </label>
+              <label>Propriedade animada
+                <select value={motionProperty} onChange={(event) => setMotionProperty(event.target.value as UiMotionAction["property"])}>
+                  <option value="BackgroundTransparency">BackgroundTransparency</option>
+                  <option value="ImageTransparency">ImageTransparency</option>
+                  <option value="TextTransparency">TextTransparency</option>
+                  <option value="Rotation">Rotation</option>
+                </select>
+              </label>
+              <label>Valor final <input type="number" step="0.05" value={motionValue} onChange={(event) => setMotionValue(Number(event.target.value))} /></label>
+              <label>Duração (s) <input type="number" min="0" max="30" step="0.05" value={motionDuration} onChange={(event) => setMotionDuration(Number(event.target.value))} /></label>
+              <label>Som Roblox (ID opcional) <input inputMode="numeric" value={motionSoundId} onChange={(event) => setMotionSoundId(event.target.value)} placeholder="Som de clique ou interação" /></label>
+              <label>Volume <input type="number" min="0" max="1" step="0.1" value={motionVolume} onChange={(event) => setMotionVolume(Number(event.target.value))} /></label>
+              {motionError ? <p role="alert" className="roforge-image-error">{motionError}</p> : null}
+              <button type="button" className="roforge-image-import" onClick={saveMotionAction} disabled={!selected || selected.className === "ScreenGui"}>{motionEditIndex === null ? "Adicionar interação" : "Salvar interação"}</button>
+              {(document.motion ?? []).map((action, index) => (
+                <div className="roforge-motion-action" key={index}>
+                  <strong>{findNode(document.root, action.nodeId)?.name ?? action.nodeId}</strong>
+                  <small>{action.trigger} · {action.property}: {action.value} · {action.duration}s{action.soundId ? " · áudio" : ""}</small>
+                  <div><button type="button" onClick={() => editMotionAction(action, index)}>Editar</button>
+                    <button type="button" onClick={() => { commit({ ...document, motion: document.motion?.filter((_, i) => i !== index) }); setMotionEditIndex(null); }}>Remover</button></div>
+                </div>
+              ))}
+            </div>}
           </> : <>
             <div className="roforge-panel-heading">Hierarquia <span>{flattenNodes(document.root).length}</span></div>
             <div className="roforge-tree">{renderTree(document.root)}</div>
@@ -1392,13 +1513,15 @@ export default function VisualEditor() {
           <section className="roforge-export-modal" role="dialog" aria-modal="true" aria-label="Exportar documento" onClick={(event) => event.stopPropagation()}>
             <header><div><strong>Exportar interface</strong><span>Documento Roblox estruturado</span></div><button type="button" onClick={() => setExportOpen(false)} aria-label="Fechar"><X size={18} /></button></header>
             <div className="roforge-export-tabs">
-              <button type="button" className={exportMode === "luau" ? "active" : ""} onClick={() => setExportMode("luau")}><Code2 size={14} /> Luau</button>
-              <button type="button" className={exportMode === "json" ? "active" : ""} onClick={() => setExportMode("json")}><FileJson size={14} /> JSON</button>
+              <button type="button" className={exportMode === "static" ? "active" : ""} onClick={() => setExportMode("static")}><Layers3 size={14} /> UI estática + scripts</button>
+              <button type="button" className={exportMode === "scripted" ? "active" : ""} onClick={() => setExportMode("scripted")}><Code2 size={14} /> UI em Luau</button>
             </div>
+            <p className="roforge-inspector-description" style={{ padding: "0 14px" }}>
+              {exportMode === "static" ? "ScreenGui nativa e editável: todos os elementos são instâncias no arquivo .rbxmx." : "A interface será construída via Luau; scripts e pastas continuam dentro do mesmo .rbxmx."}
+            </p>
             <pre>{exportContent}</pre>
             <footer>
-              <button type="button" onClick={() => downloadFile(exportMode === "luau" ? "roforge-ui.lua" : "roforge-ui.json", exportContent, exportMode === "luau" ? "text/plain" : "application/json")}><ArrowDownToLine size={14} /> Baixar arquivo</button>
-              <button type="button" onClick={() => { void downloadRobloxPackage(document, exportLuau(document)); }}><ArrowDownToLine size={14} /> Pacote Roblox (.zip)</button>
+              <button type="button" onClick={() => downloadFile("RoforgePackage.rbxmx", exportContent, "application/xml")}><ArrowDownToLine size={14} /> Pacote Roblox (.rbxmx)</button>
               <button type="button" className="primary" onClick={() => { void navigator.clipboard?.writeText(exportContent); }}><Copy size={14} /> Copiar</button>
             </footer>
           </section>
