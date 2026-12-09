@@ -6,7 +6,71 @@ info:
 servers:
   - url: /api/v1
 paths:
+  /directives:
+    get:
+      summary: Lista metadados de diretrizes versionadas
+      description: Requer Bearer API key. Origem e tipo são filtros opcionais; o conteúdo completo fica disponível no endpoint de detalhe.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: origin
+          schema: { type: string, enum: [own, external, partner] }
+        - in: query
+          name: scope
+          schema: { type: string, enum: [geral, projeto] }
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 80 }
+      responses:
+        "200":
+          description: Metadados e proveniência das diretrizes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/DirectiveSummary" }
+                  meta:
+                    type: object
+                    properties:
+                      count: { type: integer }
+                      catalogStatus: { type: string }
+        "400": { description: Filtro inválido }
+        "401": { description: Bearer API key inválida }
+        "429": { description: Limite de consultas }
+  /directives/{slug}:
+    get:
+      summary: Consulta o texto completo de uma diretriz
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
+      responses:
+        "200":
+          description: Metadados e texto original
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/DirectiveDetail" }
+        "400": { description: Slug inválido }
+        "401": { description: Bearer API key inválida }
+        "404": { description: Diretriz não encontrada }
+        "429": { description: Limite de consultas }
   /components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
     get:
       summary: Lista componentes do catálogo inicial
       parameters:
@@ -80,6 +144,30 @@ paths:
         "400": { description: Documento inválido }
 components:
   schemas:
+    DirectiveSummary:
+      type: object
+      required: [slug, title, description, scope, origin, author, sourceUrl, sourceLabel, tags, characters, downloadUrl]
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        description: { type: string }
+        scope: { type: string, enum: [geral, projeto] }
+        origin: { type: string, enum: [own, external, partner] }
+        author: { type: string }
+        authorUrl: { type: string, format: uri }
+        sourceUrl: { type: string, format: uri }
+        sourceLabel: { type: string }
+        license: { type: string }
+        tags: { type: array, items: { type: string } }
+        characters: { type: integer, minimum: 0 }
+        downloadUrl: { type: string }
+    DirectiveDetail:
+      allOf:
+        - { $ref: "#/components/schemas/DirectiveSummary" }
+        - type: object
+          required: [content]
+          properties:
+            content: { type: string, maxLength: 7999 }
     UiDocument:
       type: object
       additionalProperties: false
