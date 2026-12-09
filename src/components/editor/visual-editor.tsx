@@ -31,6 +31,7 @@ import { unbindDesignToken } from "@/lib/ui/design-tokens";
 import { SequencePropertyEditor } from "./sequence-editor";
 import { buildRoundedVectorPath } from "@/lib/ui/vector-geometry";
 import { cornerRadii, isBorderStroke, legacyBorderOutward, roundedRectPath, strokeGeometry } from "@/lib/ui/roblox-appearance";
+import { browserPreviewSupports } from "@/lib/ui/property-preview-coverage";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import type { UploadedImageAsset, UiDocument, UiNode, UiMotionAction, UiInteractionAction, VectorShape } from "@/lib/ui/schema";
@@ -552,8 +553,14 @@ function RenderNode({
   );
 }
 
-function PropertyRow({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="roforge-property-row"><span>{label}</span><div>{children}</div></div>;
+function PropertyRow({ label, children, description, preview }: {
+  label: string; children: ReactNode; description?: string; preview?: boolean;
+}) {
+  const hint = description ? description + " " + (preview ? "Prévia web aproximada; Roblox Studio é a referência final." : "Configurável e exportável; efeito não simulado no preview web.") : undefined;
+  return <div className="roforge-property-row">
+    <span title={hint}>{label}{description && preview === false ? <small className="roforge-native-only" title={hint}>Studio</small> : null}</span>
+    <div>{children}</div>
+  </div>;
 }
 
 function UDim2PartInput({ value, label, onCommit }: { value: number; label: string; onCommit: (value: number) => void }) {
@@ -1872,9 +1879,9 @@ export default function VisualEditor() {
             {activeComponent ? (
               <section className="roforge-inspector-section">
                 <div className="roforge-section-title">Propriedades</div>
-                <p className="roforge-inspector-description">Propriedades da classe Roblox selecionada. Valores ainda não definidos podem ser configurados aqui.</p>
+                <p className="roforge-inspector-description">As propriedades seguem os tipos e enums do Roblox. Passe o cursor sobre o nome para ver o efeito. Os campos marcados Studio são exportados, mas não simulados no navegador.</p>
                 {getComponentProperties(activeComponent.className).map((property) => (
-                  <PropertyRow key={property.name} label={property.name}>
+                  <PropertyRow key={property.name} label={property.name} description={property.description} preview={browserPreviewSupports(selected.className, property.name)}>
                     {renderPropertyEditor(property.name, selected.properties[property.name] ?? getRobloxPropertyDefault(property, selected.className), property, selected.properties[property.name] !== undefined)}
                   </PropertyRow>
                 ))}
