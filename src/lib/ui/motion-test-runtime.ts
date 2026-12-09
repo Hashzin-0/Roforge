@@ -32,6 +32,10 @@ export function startMotionTestAction(state: TestMotionState, index: number, now
 export function dispatchMotionTestEvent(state: TestMotionState, actions: UiMotionAction[],
   nodeId: string, trigger: TestMotionEvent, now: number, pointer: MotionPointer = { x: 0, y: 0 }): void {
   actions.forEach((action, index) => {
+    if (trigger === "MouseLeave" && action.nodeId === nodeId && action.trigger === "PointerMove") {
+      const run = state.runs.get(index);
+      if (run) run.pointer = { x: 0, y: 0 };
+    }
     if (action.nodeId !== nodeId || action.trigger !== trigger) return;
     if (trigger === "PointerMove" && state.runs.has(index)) {
       state.runs.get(index)!.pointer = pointer;
