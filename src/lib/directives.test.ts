@@ -12,8 +12,8 @@ describe("catálogo de diretrizes",()=>{
   });
   it("carrega arquivos reais e metadados completos",async()=>{
     const items=await getDirectiveIndex();
-    expect(items).toHaveLength(2);
-    expect(items.map(item=>item.scope).sort()).toEqual(["geral","projeto"]);
+    expect(items).toHaveLength(6);
+    expect(items.map(item=>item.scope).sort()).toEqual(["geral","projeto","projeto","projeto","projeto","projeto"]);
     for(const item of items){
       const detail=await getDirectiveBySlug(item.slug);
       expect(detail?.content.length).toBeGreaterThan(50);
@@ -25,13 +25,15 @@ describe("catálogo de diretrizes",()=>{
       expect(item).not.toHaveProperty("content");
     }
     expect(await getDirectiveBySlug("inexistente")).toBeNull();
+    expect(await getDirectiveBySlug("operacao-geral")).toBeNull();
+    expect(await getDirectiveBySlug("desenvolvimento-pr")).toBeNull();
   });
   it("filtra origem, tipo, busca e recusa parâmetros inválidos",async()=>{
     const items=await getDirectiveIndex();
     expect(filterDirectives(items,{scope:"geral"})).toHaveLength(1);
-    expect(filterDirectives(items,{scope:"projeto"})).toHaveLength(1);
+    expect(filterDirectives(items,{scope:"projeto"})).toHaveLength(5);
     expect(filterDirectives(items,{origin:"external"})).toEqual([]);
-    expect(filterDirectives(items,{q:"PULL REQUEST"})).toHaveLength(1);
+    expect(filterDirectives(items,{q:"MicroProfiler"})).toHaveLength(1);
     expect(directiveFilterSchema.safeParse({scope:"outra"}).success).toBe(false);
     expect(directiveFilterSchema.safeParse({unknown:"x"}).success).toBe(false);
     expect(directiveFilterSchema.safeParse({q:"x".repeat(81)}).success).toBe(false);
