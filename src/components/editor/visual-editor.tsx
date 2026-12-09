@@ -1539,6 +1539,9 @@ export default function VisualEditor() {
   };
 
   const selectedVectorRect = selected?.editorData?.vectorShape ? getNodeRect(document, selected) : undefined;
+  const selectedStrokeParentId = selected?.className === "UIStroke" ? findParentId(document.root, selected.id) : undefined;
+  const strokeHasCorner = Boolean(selectedStrokeParentId &&
+    findNode(document.root, selectedStrokeParentId)?.children.some((child) => child.className === "UICorner"));
 
   return (
     <main className="roforge-editor">
@@ -1886,6 +1889,8 @@ export default function VisualEditor() {
               <section className="roforge-inspector-section">
                 <div className="roforge-section-title">Propriedades</div>
                 <p className="roforge-inspector-description">As propriedades seguem os tipos e enums do Roblox. Passe o cursor sobre o nome para ver o efeito. Os campos marcados Studio são exportados, mas não simulados no navegador.</p>
+                {strokeHasCorner ? <p className="roforge-inspector-description">Este GuiObject possui UICorner: o Roblox arredonda as junções do UIStroke mesmo quando LineJoinMode está definido como Miter ou Bevel. Remova UICorner para ver as junções quadradas.</p> : null}
+                {selected.className === "UICorner" ? <p className="roforge-inspector-description">CornerRadius define os quatro cantos ao mesmo tempo. Os raios individuais permitem ajustá-los separadamente; Miter/Bevel pertencem ao UIStroke, não ao UICorner.</p> : null}
                 {getComponentProperties(activeComponent.className).map((property) => (
                   <PropertyRow key={property.name} label={property.name} description={property.description} preview={browserPreviewSupports(selected.className, property.name)}>
                     {renderPropertyEditor(property.name, selected.properties[property.name] ?? getRobloxPropertyDefault(property, selected.className), property, selected.properties[property.name] !== undefined)}
