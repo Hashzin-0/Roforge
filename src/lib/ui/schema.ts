@@ -105,13 +105,25 @@ export const UiMotionKeyframeSchema = z.object({
   value: z.number().finite().min(-360).max(360)
 }).strict();
 
-const MotionProperties = ["BackgroundTransparency", "ImageTransparency", "TextTransparency", "Rotation"] as const;
+const MotionProperties = ["BackgroundTransparency", "ImageTransparency", "TextTransparency", "Rotation", "Scale", "PositionX", "PositionY", "StrokeThickness", "StrokeTransparency"] as const;
 const MotionEasings = ["Linear", "Sine", "Quad", "Cubic", "Quart", "Quint", "Back", "Bounce", "Elastic"] as const;
 const MotionDirections = ["In", "Out", "InOut"] as const;
 
 export const UiMotionActionSchema = z.object({
   nodeId: z.string().min(1).max(100),
-  trigger: z.enum(["Activated", "MouseEnter", "MouseLeave"]),
+  trigger: z.enum(["Activated", "MouseEnter", "MouseLeave", "Auto", "PointerMove"]),
+  preset: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/).optional(),
+  mode: z.enum(["keyframes", "loop", "pointer", "orbit", "shine"]).optional(),
+  repeat: z.boolean().optional(),
+  settings: z.object({
+    strength: z.number().finite().min(-2).max(2).optional(),
+    radius: z.number().finite().min(1).max(2000).optional(),
+    speed: z.number().finite().min(0.01).max(1).optional(),
+    angle: z.number().finite().min(-360).max(360).optional(),
+    width: z.number().finite().min(0.01).max(1).optional(),
+    opacity: z.number().finite().min(0).max(1).optional(),
+    wave: z.enum(["sine", "saw", "bounce", "heartbeat"]).optional()
+  }).strict().optional(),
   property: z.enum(MotionProperties),
   keyframes: z.array(UiMotionKeyframeSchema).min(2).max(16).optional(),
   easing: z.enum(MotionEasings).optional(),
@@ -131,15 +143,27 @@ export const UiMotionActionSchema = z.object({
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["keyframes", index], message: "Keyframes exigem tempos crescentes." });
       }
     }
-    if (action.property !== "Rotation" && action.keyframes.some((frame) => frame.value < 0 || frame.value > 1)) {
+    if (["BackgroundTransparency", "ImageTransparency", "TextTransparency", "StrokeTransparency"].includes(action.property) && action.keyframes.some((frame) => frame.value < 0 || frame.value > 1)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["keyframes"], message: "Keyframes de transparência devem ficar entre 0 e 1." });
     }
     if (action.keyframes[action.keyframes.length - 1]?.value !== action.value) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["value"], message: "Valor final deve coincidir com o último keyframe." });
     }
   }
-  if (action.property !== "Rotation" && (action.value < 0 || action.value > 1)) {
+  if (["BackgroundTransparency", "ImageTransparency", "TextTransparency", "StrokeTransparency"].includes(action.property) && (action.value < 0 || action.value > 1)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["value"], message: "Transparência deve estar entre 0 e 1." });
+  }
+  if (action.mode === "pointer" && action.trigger !== "PointerMove") {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["trigger"], message: "O efeito de cursor exige PointerMove." });
+  }
+  if (action.mode === "shine" && action.trigger !== "Auto") {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["trigger"], message: "Shine deve usar Auto." });
+  }
+  if (action.property === "Scale" && action.mode !== "loop" && action.mode !== "pointer" && (action.value < 0 || action.value > 10 || action.keyframes?.some((frame) => frame.value < 0 || frame.value > 10))) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["value"], message: "Scale deve estar entre 0 e 10." });
+  }
+  if (action.property === "StrokeThickness" && (action.value < 0 || action.value > 32 || action.keyframes?.some((frame) => frame.value < 0 || frame.value > 32))) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["value"], message: "Espessura de contorno deve ficar entre 0 e 32." });
   }
 });
 export type UiMotionAction = z.infer<typeof UiMotionActionSchema>;
