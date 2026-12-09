@@ -22,7 +22,7 @@ import { MotionTimeline } from "./motion-timeline";
 import { ResponsiveStudio } from "./responsive-studio";
 import { GameUiStudio } from "./game-ui-studio";
 import { Editor3DStudio, Editor3DViewport, type SpatialView } from "./editor3d-studio";
-import { DEFAULT_SPATIAL3D, surfaceDimensions } from "@/lib/ui/editor3d";
+import { DEFAULT_SPATIAL3D } from "@/lib/ui/editor3d";
 import { insertGameUiPreset, type GameUiPresetId } from "@/lib/ui/game-ui-presets";
 import { applyUiInteractions, overlayUiInteractions, remapUiInteractions, type UiPreviewPatch } from "@/lib/ui/game-ui-interactions";
 import { ScaledText } from "./scaled-text";
@@ -615,9 +615,10 @@ export default function VisualEditor() {
     item.description.toLowerCase().includes(query.toLowerCase())
   ), [query]);
   const validation = useMemo(() => UiDocumentSchema.safeParse(document), [document]);
-  const device = useMemo(() => activeEngine === "editor3d" ?
-    { ...DEVICE_PRESETS[0], ...surfaceDimensions(document.spatial3d ?? DEFAULT_SPATIAL3D) } :
-    (DEVICE_PRESETS.find((item) => item.id === devicePreset) ?? DEVICE_PRESETS[0]), [activeEngine, devicePreset, document.spatial3d]);
+  // Both editor projections author the same 960x540 document. The physical
+  // SurfaceGui resolution remains independently configurable on the PanelPart.
+  const device = useMemo(() => activeEngine === "editor3d" ? DEVICE_PRESETS[0] :
+    (DEVICE_PRESETS.find((item) => item.id === devicePreset) ?? DEVICE_PRESETS[0]), [activeEngine, devicePreset]);
   const responsivePreview = useMemo(() => responsiveOverrides(document, device.width, device.height), [document, device.width, device.height]);
   const renderedRoot = useMemo(() =>
     overlayUiInteractions(previewNode(document.root, responsivePreview), gamePreviewPatches),
