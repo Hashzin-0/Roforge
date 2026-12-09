@@ -1796,7 +1796,7 @@ export default function VisualEditor() {
                 </select>
               </label>
               <label>Gatilho
-                <select value={motionTrigger} onChange={(event) => setMotionTrigger(event.target.value as UiMotionAction["trigger"])}>
+                <select value={motionTrigger} onChange={(event) => { const trigger = event.target.value as UiMotionAction["trigger"]; setMotionTrigger(trigger); setMotionDraft((current) => current ? { ...current, trigger } : null); }}>
                   <option value="Activated">Activated (clique/toque)</option>
                   <option value="MouseEnter">MouseEnter</option>
                   <option value="MouseLeave">MouseLeave</option>
@@ -1832,9 +1832,9 @@ export default function VisualEditor() {
                       index === all.length - 1 ? { ...frame, value } : frame)
                   } : null);
                 }} /></label>
-              <label>Duração (s) <input type="number" min="0" max="30" step="0.05" value={motionDuration} onChange={(event) => setMotionDuration(Number(event.target.value))} /></label>
-              <label>Som Roblox (ID opcional) <input inputMode="numeric" value={motionSoundId} onChange={(event) => setMotionSoundId(event.target.value)} placeholder="Som de clique ou interação" /></label>
-              <label>Volume <input type="number" min="0" max="1" step="0.1" value={motionVolume} onChange={(event) => setMotionVolume(Number(event.target.value))} /></label>
+              <label>Duração (s) <input type="number" min="0" max="30" step="0.05" value={motionDuration} onChange={(event) => { const duration = Number(event.target.value); setMotionDuration(duration); setMotionDraft((current) => current ? { ...current, duration } : null); }} /></label>
+              <label>Som Roblox (ID opcional) <input inputMode="numeric" value={motionSoundId} onChange={(event) => { setMotionSoundId(event.target.value); setMotionDraft((current) => current ? { ...current, soundId: event.target.value || undefined } : null); }} placeholder="Som de clique ou interação" /></label>
+              <label>Volume <input type="number" min="0" max="1" step="0.1" value={motionVolume} onChange={(event) => { const volume = Number(event.target.value); setMotionVolume(volume); setMotionDraft((current) => current ? { ...current, volume } : null); }} /></label>
               <MotionTimeline action={motionDraft ?? { nodeId: selected?.id ?? "", trigger: motionTrigger, property: motionProperty,
                 value: motionValue, duration: motionDuration, volume: motionVolume }}
                 sourceValue={selected ? motionSourceValue(selected, motionProperty) : 0}
