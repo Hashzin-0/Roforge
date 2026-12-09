@@ -354,6 +354,13 @@ function RenderNode({
   const textConstraint = node.children.find((child) => child.className === "UITextSizeConstraint");
   const minTextSize = textConstraint ? getNumber(textConstraint.properties.MinTextSize, 1) : 1;
   const maxTextSize = textConstraint ? getNumber(textConstraint.properties.MaxTextSize, 100) : 100;
+  const originalText = getText(node.properties.Text, node.name);
+  const isPlaceholder = node.className === "TextBox" && originalText === "" && Boolean(getText(node.properties.PlaceholderText));
+  const text = isPlaceholder ? getText(node.properties.PlaceholderText) : originalText;
+  const textRuns = robloxRichTextRuns(text,
+    !isPlaceholder && getBoolean(node.properties.RichText, false),
+    getNumber(node.properties.MaxVisibleGraphemes, -1));
+  const renderedText = textRuns.map((run, index) => <span key={index} style={run.style}>{run.text}</span>);
   const style: CSSProperties = {
     position: managedByLayout ? "relative" : "absolute",
     left: managedByLayout ? 0 : dimension(position, "x") ?? "32px",
@@ -401,13 +408,6 @@ function RenderNode({
     userSelect: "none"
   };
 
-  const originalText = getText(node.properties.Text, node.name);
-  const isPlaceholder = node.className === "TextBox" && originalText === "" && Boolean(getText(node.properties.PlaceholderText));
-  const text = isPlaceholder ? getText(node.properties.PlaceholderText) : originalText;
-  const textRuns = robloxRichTextRuns(text,
-    !isPlaceholder && getBoolean(node.properties.RichText, false),
-    getNumber(node.properties.MaxVisibleGraphemes, -1));
-  const renderedText = textRuns.map((run, index) => <span key={index} style={run.style}>{run.text}</span>);
   const imageUrl = getText(node.properties.Image);
   const uploadedImageUrl = node.editorData?.uploadedImage?.dataUrl;
   const imageSource = uploadedImageUrl || imageUrl;
