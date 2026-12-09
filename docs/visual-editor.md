@@ -60,6 +60,21 @@ A camada de operações de documento não depende de React. Componentes de inter
 - Não há colaboração em tempo real nem páginas múltiplas. Seleções de irmãos podem ser movidas e redimensionadas em grupo; guias inteligentes alinham bordas e centros de irmãos diretos no artboard principal. O snapping pode ser desligado e configurado em 4, 8, 16 ou 32 px. Clipboard interno oferece copiar, recortar, colar e duplicar, gerando IDs novos para cada instância clonada.
 - O exportador gera código a partir do schema, mas a compatibilidade final precisa ser validada em Roblox Studio.
 
+
+## Motor Motion Engine: presets editáveis e runtime nativo
+
+- A biblioteca em `src/lib/ui/motion-presets.ts` define mais de 48 presets reais, agrupados por cursor, iluminação, movimento contínuo, entrada, saída e interação. Ao escolher um preset, o editor cria uma ação validada no documento, não código arbitrário.
+- As ações possuem `mode` (keyframes, loop, pointer, orbit ou shine), `preset`, `repeat`, `settings` e os campos legados, preservando documentos anteriores. Propriedades virtuais `Scale`, `Opacity`, `PositionX`, `PositionY`, `StrokeThickness` e `StrokeTransparency` são projetadas para equivalentes Roblox nativos; os números não são inseridos em nomes de propriedades arbitrários.
+- `src/lib/ui/motion-engine.ts` fornece interpolação, easing e avaliação matemática da prévia. O RBXMX serializa esses mesmos parâmetros no módulo `MotionConfig`, enquanto `MotionController` executa as fórmulas em Luau em um agendador único com `RunService.RenderStepped`, gerência de eventos e limpeza de conexões.
+- Magnetic, Repel, Follow e Parallax convertem movimento do ponteiro em deslocamentos relativos ao centro do objeto; Tilt aplica **rotação 2D** (a GuiObject não oferece transformação 3D perspective nativa); Scale usa `UIScale`, os contornos usam `UIStroke` e Shine utiliza um `UIGradient` sobre uma `Frame` decorativa. Opacity modula as transparências nativas do elemento e descendentes; não executa filtros CSS no Studio.
+- Os eventos nativos incluem `Auto`, `Activated` (GuiButton e, em outras GuiObjects, toque/clique por InputBegan), `MouseEnter`, `MouseLeave` e `PointerMove`. A resposta ao ponteiro depende da superfície e do dispositivo. Os modos para botões, teclado/gamepad e input por toque devem ser validados no Studio em layouts `ScreenGui` e `SurfaceGui`.
+- Animações de repetição e keyframes não dependem de renderizar `Instance.new` para construir o painel principal. O controlador cria apenas auxiliares de efeito quando necessários. Cada conexão e auxiliar criado é descartado na desmontagem do painel.
+- **Paridade:** tempos, funções e configurações são compartilhados por contrato, mas pixels, fontes, gradientes, efeitos de composição, responsividade, diferenças de mouse em superfícies 3D e comportamento do scheduler não podem ser garantidos idênticos em CSS versus Roblox. Faça comparação visual e validação Luau no Studio; a CI verifica schema, fórmulas e fonte gerada, não executa o engine Roblox.
+
+## Imagens importadas
+
+O editor agora verifica assinaturas binárias e permite PNG/JPEG diretamente; WebP, GIF e AVIF suportados pelo decodificador do navegador são rasterizados localmente para PNG estático (primeiro frame para imagens animadas). Mantém limite de 8 MB de entrada e 32 MB no documento. Não executa conteúdo do arquivo. A edição substitui imagens de ImageLabel/ImageButton e a criação insere ImageLabel na hierarquia. Os anexos locais continuam exigindo publicação de asset na importação para o Roblox Studio; um RBXMX não equivale ao envio de imagens pela API de assets.
+
 ## Próximos incrementos
 
 1. Expandir e verificar o registry: herança, propriedades herdadas, tipos, defaults, tags, permissões e enum members, sempre com proveniência.
