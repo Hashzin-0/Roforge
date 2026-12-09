@@ -30,6 +30,7 @@ import { RobloxPreviewImage } from "./roblox-preview-image";
 import { robloxRichTextRuns } from "@/lib/ui/roblox-rich-text";
 import { gradientCss as previewGradientCss } from "@/lib/ui/roblox-gradient-preview";
 import { previewCanvasDimensions, previewScrollAxes } from "@/lib/ui/roblox-scrolling-preview";
+import { previewGridCells } from "@/lib/ui/roblox-grid-preview";
 import { CompositionStudio } from "./composition-studio";
 import { unbindDesignToken } from "@/lib/ui/design-tokens";
 import { SequencePropertyEditor } from "./sequence-editor";
@@ -223,7 +224,7 @@ function alignment(value: string): "flex-start" | "center" | "flex-end" | "stret
 }
 
 function RenderNode({
-  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides, gamePreviewEnabled = false, onActivate
+  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides, gamePreviewEnabled = false, onActivate, layoutStyle
 }: {
   node: UiNode;
   selectedId: string;
@@ -231,6 +232,7 @@ function RenderNode({
   onSelect: (id: string) => void;
   onPointerStart: (event: PointerEvent<HTMLElement>, node: UiNode, mode: "move" | "resize", handle?: ResizeHandle) => void;
   managedByLayout?: boolean;
+  layoutStyle?: CSSProperties;
   showResizeHandle?: boolean;
   motionOverrides?: Map<string, { [key: string]: number }>;
   gamePreviewEnabled?: boolean;
@@ -238,6 +240,7 @@ function RenderNode({
 }) {
   const nodeRef = useRef<HTMLDivElement>(null);
   const [measuredSize, setMeasuredSize] = useState({ width: 0, height: 0 });
+  const [pageIndex, setPageIndex] = useState(0);
   const isRenderableGui = !["UIListLayout", "UIGridLayout", "UIPageLayout", "UITableLayout", "UIFlexItem", "UICorner", "UIStroke", "UIShadow", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale"].includes(node.className);
   useEffect(() => {
     if (!isRenderableGui || !nodeRef.current) return;
@@ -398,8 +401,8 @@ function RenderNode({
     gap: listLayout ? layoutPadding : 0,
     zIndex: isSelected && !gamePreviewEnabled ? 1000 : getNumber(node.properties.ZIndex, 1),
     flexShrink: 0,
-    overflowX: isScrolling ? scrollAxes.x ? "auto" : "hidden" : node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
-    overflowY: isScrolling ? scrollAxes.y ? "auto" : "hidden" : node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
+    overflowX: isScrolling ? scrollAxes.x ? "auto" : "hidden" : pageLayout || node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
+    overflowY: isScrolling ? scrollAxes.y ? "auto" : "hidden" : pageLayout || node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
     overscrollBehavior: isScrolling && isTyped(node.properties.ElasticBehavior,"EnumItem") && node.properties.ElasticBehavior.value==="Never" ? "contain" : undefined,
     scrollbarColor: isScrolling ? scrollColor+" transparent" : undefined,
     scrollbarWidth: isScrolling && scrollThickness===0 ? "none" : undefined,
@@ -429,11 +432,32 @@ function RenderNode({
   const uploadedImageUrl = node.editorData?.uploadedImage?.dataUrl;
   const imageSource = uploadedImageUrl || imageUrl;
   const validImageUrl = Boolean(uploadedImageUrl) || /^https?:\/\//i.test(imageUrl);
-  const renderedChildren = sortedChildren.map((child) => (
+  const layoutGuiChildren = sortedChildren.filter((child) => getComponentProperties(child.className).some((item) => item.name === "Size"));
+  const gridBounds = scrollCanvas ?? realSize;
+  const cell = gridLayout?.properties.CellSize;
+  const cellPadding = gridLayout?.properties.CellPadding;
+  const gridPositions = gridLayout ? previewGridCells({
+    width: gridBounds.width, height: gridBounds.height,
+    cellSize: isTyped(cell,"UDim2") ? cell : {x:{scale:0,offset:100},y:{scale:0,offset:100}},
+    cellPadding: isTyped(cellPadding,"UDim2") ? cellPadding : {x:{scale:0,offset:0},y:{scale:0,offset:0}},
+    fillDirection: isTyped(gridLayout.properties.FillDirection,"EnumItem") && gridLayout.properties.FillDirection.value === "Vertical" ? "Vertical" : "Horizontal",
+    startCorner: isTyped(gridLayout.properties.StartCorner,"EnumItem") &&
+      ["TopLeft","TopRight","BottomLeft","BottomRight"].includes(gridLayout.properties.StartCorner.value)
+      ? gridLayout.properties.StartCorner.value as "TopLeft"|"TopRight"|"BottomLeft"|"BottomRight" : "TopLeft",
+    maxCells: getNumber(gridLayout.properties.FillDirectionMaxCells)
+  },layoutGuiChildren.length) : [];
+  const currentPage = layoutGuiChildren.length ? Math.min(pageIndex, layoutGuiChildren.length-1) : 0;
+  const renderedChildren = sortedChildren.filter((child) =>
+    !pageLayout || !getComponentProperties(child.className).some((item) => item.name === "Size") ||
+      child.id === layoutGuiChildren[currentPage]?.id).map((child) => (
     <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled} onActivate={onActivate}
       key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds}
       onSelect={onSelect} onPointerStart={onPointerStart}
-      managedByLayout={Boolean(listLayout || gridLayout || pageLayout || tableLayout)}
+      managedByLayout={Boolean(listLayout || pageLayout || tableLayout)}
+      layoutStyle={gridLayout && layoutGuiChildren.includes(child) ? (() => {
+        const pos=gridPositions[layoutGuiChildren.indexOf(child)];
+        return pos ? {position:"absolute",left:pos.left,top:pos.top,width:pos.width,height:pos.height,transform:"none"} : undefined;
+      })() : undefined}
       showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
   ));
 
@@ -442,7 +466,7 @@ function RenderNode({
       ref={nodeRef}
       data-node-id={node.id}
       className={`roforge-canvas-node ${isScrolling ? "roforge-scrolling-frame" : ""} ${isSelected ? "is-selected" : ""}`}
-      style={{ ...style, ...(isScrolling ? { "--roforge-scrollbar-size": scrollThickness+"px", "--roforge-scrollbar-color": scrollColor } as CSSProperties : {}) }}
+      style={{ ...style, ...layoutStyle, ...(isScrolling ? { "--roforge-scrollbar-size": scrollThickness+"px", "--roforge-scrollbar-color": scrollColor } as CSSProperties : {}) }}
       onPointerDown={(event) => {
         if (gamePreviewEnabled) { event.stopPropagation(); return; }
         if (!event.shiftKey && !selectedIds.includes(node.id)) onSelect(node.id);
@@ -526,6 +550,16 @@ function RenderNode({
         gridAutoFlow:style.gridAutoFlow, gridTemplateColumns:style.gridTemplateColumns,
         gridAutoRows:style.gridAutoRows, columnGap:style.columnGap, rowGap:style.rowGap
       }}>{renderedChildren}</div> : renderedChildren}
+      {pageLayout && layoutGuiChildren.length > 1 && !vectorShape ? (
+        <div className="roforge-page-preview-controls" onPointerDown={(event) => event.stopPropagation()}>
+          <button type="button" aria-label="Página anterior" disabled={currentPage===0 && !getBoolean(pageLayout.properties.Circular,false)}
+            onClick={(event) => {event.stopPropagation();setPageIndex((index)=>
+              (Math.min(index,layoutGuiChildren.length-1)-1+layoutGuiChildren.length)%layoutGuiChildren.length);}}>‹</button>
+          <span>Página {currentPage+1}/{layoutGuiChildren.length}</span>
+          <button type="button" aria-label="Próxima página" disabled={currentPage===layoutGuiChildren.length-1 && !getBoolean(pageLayout.properties.Circular,false)}
+            onClick={(event) => {event.stopPropagation();setPageIndex((index)=>(index+1)%layoutGuiChildren.length);}}>›</button>
+        </div>
+      ) : null}
       {!vectorShape && measuredSize.width > 0 && measuredSize.height > 0 && (legacyBorder || borderStrokes.length > 0) ? (
         <svg aria-hidden="true" width="100%" height="100%" viewBox={"0 0 " + measuredSize.width + " " + measuredSize.height}
           style={{ position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none", zIndex: 1 }}>
