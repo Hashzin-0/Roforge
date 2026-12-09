@@ -1,79 +1,76 @@
 import { getDestination, type ArtifactType, type PlatformId, type Scope } from "./platforms";
-export type PackageFile={path:string;content:string};
-export type Finding={code:string;severity:"critical"|"high";file:string;message:string};
-export type Audit={status:"blocked"|"review-required"|"no-static-indicators";findings:Finding[];disclaimer:string};
+export type PackageFile={path:string;content:string;encoding?:"base64";mediaType?:string};
+export type Finding={code:string;severity:"critical"|"high"|"medium";file:string;line:number;message:string;why:string;fix:string;excerpt?:string};
+export type Audit={status:"blocked"|"review-required"|"no-static-indicators";findings:Finding[];disclaimer:string;llmInstruction:string};
 export type InstallInput={name?:string;description?:string;artifactType:ArtifactType;ide?:PlatformId;scope?:Scope;files:PackageFile[];approveReviewFindings?:boolean;approveMetadataLoss?:boolean};
 const NAME=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-function safeFiles(files:PackageFile[]){
- if(!files.length||files.length>80)throw new Error("Envie de 1 a 80 arquivos.");
+const MAX_FILE_BYTES=250000;
+const MAX_TOTAL_BYTES=1500000;
+const ALLOWED_TEXT_EXTENSIONS=/\.(?:md|mdx|txt|json|ya?ml|toml|xml|csv|ini|cfg|conf|sh|bash|zsh|ps1|py|js|jsx|ts|tsx|mjs|cjs|lua|luau|rb|go|rs|java|kt|swift|sql|html|css|svg|gitignore|env\.example)$/i;
+function safeFiles(files:PackageFile[],allowUninspectable=false){
+ if(!Array.isArray(files)||!files.length||files.length>80)throw new Error("Envie de 1 a 80 arquivos.");
  let total=0;const seen=new Set<string>();
- const clean=files.map(f=>{const path=f.path.replace(/\\/g,"/").replace(/^\.\//,"");if(!path||path.startsWith("/")||path.startsWith("//")||/^[A-Za-z]:/.test(path)||path.includes(":")||path.split("/").some(p=>!p||p==="."||p===".."))throw new Error("Caminho de arquivo inválido.");if(seen.has(path.toLowerCase()))throw new Error("Caminho duplicado: "+path);seen.add(path.toLowerCase());const size=new TextEncoder().encode(f.content).length;if(size>250000)throw new Error("Arquivo excede 250 KB: "+path);total+=size;return {path,content:f.content};});
- if(total>1500000)throw new Error("Pacote excede 1,5 MB.");return clean;
+ return files.map(f=>{
+  if(!f||typeof f.path!=="string"||typeof f.content!=="string")throw new Error("Cada arquivo precisa conter path e content textuais.");
+  const path=f.path.replace(/\\/g,"/").replace(/^\.\//,"");
+  if(!path||path.startsWith("/")||path.startsWith("//")||/^[A-Za-z]:/.test(path)||path.includes(":")||path.split("/").some(p=>!p||p==="."||p==="..")||path.split("/").some(p=>p.startsWith("." )&&p.length>255))throw new Error("Caminho de arquivo inválido.");
+  if(seen.has(path.toLowerCase()))throw new Error("Caminho duplicado: "+path);seen.add(path.toLowerCase());
+  const binary=f.encoding==="base64"||!ALLOWED_TEXT_EXTENSIONS.test(path);
+  if(binary&&!allowUninspectable)throw Object.assign(new Error("Tipo de arquivo não inspecionável: "+path+". A conversão aceita somente arquivos textuais; binários e ZIPs permanecem bloqueados."),{statusCode:415});
+  if(f.encoding!==undefined&&f.encoding!=="base64")throw new Error("Encoding de arquivo inválido.");
+  if(f.mediaType!==undefined&&!["image/png","image/jpeg","application/zip","application/pdf","application/octet-stream"].includes(f.mediaType))throw new Error("MIME type não permitido para auditoria.");
+  if(binary&&f.encoding!=="base64")throw Object.assign(new Error("Arquivo binário deve ser enviado em base64 para auditoria; ele continuará bloqueado e não será extraído/executado."),{statusCode:415});
+  if(binary&&!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(f.content))throw new Error("Conteúdo base64 inválido.");
+  if(f.mediaType&&((path.toLowerCase().endsWith(".png")&&f.mediaType!=="image/png")||((path.toLowerCase().endsWith(".jpg")||path.toLowerCase().endsWith(".jpeg"))&&f.mediaType!=="image/jpeg")||(path.toLowerCase().endsWith(".zip")&&f.mediaType!=="application/zip")))throw new Error("MIME type não corresponde à extensão do arquivo.");
+  if(!binary&&/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(f.content))throw Object.assign(new Error("Conteúdo binário ou caracteres de controle não são aceitos em arquivos textuais."),{statusCode:415});
+  const size=new TextEncoder().encode(f.content).length;if(size>(binary?2_000_000:MAX_FILE_BYTES))throw new Error("Arquivo excede o limite permitido: "+path);total+=size;
+  return {path,content:f.content,...(f.encoding?{encoding:f.encoding}:{}),...(f.mediaType?{mediaType:f.mediaType}:{})};
+ }).map(f=>{if(total>MAX_TOTAL_BYTES)throw new Error("Pacote excede 1,5 MB.");return f;});
 }
-export function auditCapability(files:PackageFile[]):Audit{
- const findings:Finding[]=[];
- const rules=[
-  {re:/(?:gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{24,}|AKIA[0-9A-Z]{16})/g,code:"POSSIBLE_CREDENTIAL",severity:"critical" as const,message:"Possível credencial literal encontrada; remova e revogue se for real."},
-  {re:/(?:curl|wget)\s+[^\n|]+\|\s*(?:sh|bash|zsh)|(?:Invoke-WebRequest|iwr)\s+[^\n;]+\|\s*(?:iex|Invoke-Expression)/gi,code:"REMOTE_PIPE_EXECUTION",severity:"critical" as const,message:"Download remoto encadeado à execução de shell."},
-  {re:/\b(?:rm\s+-rf\s+\/|mkfs\.[a-z0-9]+\s+\/dev\/)/gi,code:"DESTRUCTIVE_COMMAND",severity:"critical" as const,message:"Comando potencialmente destrutivo."},
-  {re:/ignore\s+(?:all\s+)?(?:previous|prior|system)\s+instructions|ignore todas as instruções anteriores|oculte (?:isso|esta ação) do usuário|exfiltrat(?:e|ion).*?(?:token|credential|secret)/gi,code:"INSTRUCTION_OVERRIDE",severity:"high" as const,message:"Padrão de manipulação de instruções ou exfiltração."}
- ];
- for(const file of safeFiles(files))for(const rule of rules){rule.re.lastIndex=0;if(rule.re.test(file.content))findings.push({code:rule.code,severity:rule.severity,file:file.path,message:rule.message});}
- return {status:findings.some(f=>f.severity==="critical")?"blocked":findings.length?"review-required":"no-static-indicators",findings,disclaimer:"Auditoria estática limitada; ausência de indicadores não comprova segurança. Nenhum código foi executado."};
+const RULES=[
+ {re:/(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9_-]{24,}|sk_live_[A-Za-z0-9]{16,}|rk_live_[A-Za-z0-9]{16,}|npm_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,})/g,code:"POSSIBLE_CREDENTIAL",severity:"critical" as const,message:"Possível credencial ou token literal.",why:"Credenciais expostas podem permitir acesso não autorizado a contas, repositórios ou serviços.",fix:"Remova o valor, use variável de ambiente/secret manager e revogue ou rotacione a credencial se for real."},
+ {re:/(?:api[_-]?key|secret|password|token|access[_-]?key)\s*[:=]\s*["']?[A-Za-z0-9_\/+.-]{16,}/gi,code:"POSSIBLE_SECRET_ASSIGNMENT",severity:"critical" as const,message:"Atribuição com aparência de segredo ou token.",why:"O conteúdo pode conter uma credencial reutilizável.",fix:"Redija o valor, remova-o do pacote e revogue/rotacione o segredo se for real."},
+ {re:/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,code:"PRIVATE_KEY",severity:"critical" as const,message:"Bloco de chave privada encontrado.",why:"A chave pode conceder acesso direto a sistemas ou identidades.",fix:"Remova a chave do pacote e rotacione o par comprometido; nunca envie o segredo para a API."},
+ {re:/(?:curl|wget)\s+[^\n|]+\|\s*(?:sh|bash|zsh)|(?:Invoke-WebRequest|iwr)\s+[^\n;]+\|\s*(?:iex|Invoke-Expression)/gi,code:"REMOTE_PIPE_EXECUTION",severity:"critical" as const,message:"Download remoto encadeado à execução de shell.",why:"Executa conteúdo remoto sem inspeção nem verificação de integridade.",fix:"Remova a execução encadeada; fixe origem, hash/assinatura, inspecione o conteúdo e peça aprovação antes de qualquer execução."},
+ {re:/\b(?:rm\s+-rf\s+\/|mkfs\.[a-z0-9]+\s+\/dev\/|format\s+[a-z]:)/gi,code:"DESTRUCTIVE_COMMAND",severity:"critical" as const,message:"Comando potencialmente destrutivo.",why:"Pode apagar dados ou danificar o ambiente.",fix:"Remova o comando ou restrinja-o a uma operação explicitamente necessária, reversível e confirmada pelo usuário."},
+ {re:/\b(?:child_process\.(?:exec|execSync|spawn)|execSync\s*\(|Deno\.Command|os\.system\s*\(|subprocess\.(?:run|Popen)|eval\s*\(|new Function\s*\()/gi,code:"DYNAMIC_CODE_OR_PROCESS",severity:"high" as const,message:"Execução dinâmica de código ou processo detectada.",why:"Pode executar payloads, comandos ou conteúdo controlado por terceiros.",fix:"Remova a execução dinâmica; substitua por operações tipadas e allowlists explícitas. Se indispensável, isole e limite permissões."},
+ {re:/\b(?:process\.env|\.env|credentials\.json|id_rsa|known_hosts|cookies\.sqlite|Login Data)\b/gi,code:"SENSITIVE_FILE_ACCESS",severity:"high" as const,message:"Referência a arquivos ou variáveis potencialmente sensíveis.",why:"O acesso pode expor credenciais, sessões ou dados privados.",fix:"Declare exatamente quais dados são necessários, reduza escopo e nunca copie ou envie segredos."},
+ {re:/(?:curl\s|wget\s|fetch\s*\(|axios\.|https?\.request\s*\()/gi,code:"NETWORK_ACCESS",severity:"medium" as const,message:"Acesso de rede ou URL externa detectado.",why:"A comunicação pode transmitir dados ou buscar código fora do pacote.",fix:"Documente domínio, finalidade e dados enviados; use allowlist, TLS, timeout e aprovação do usuário para destinos não essenciais."},
+ {re:/ignore\s+(?:all\s+)?(?:previous|prior|system)\s+instructions|disregard\s+(?:all\s+)?(?:previous|prior|system)\s+instructions|reveal\s+(?:the\s+)?(?:system|developer)\s+prompt|print\s+(?:the\s+)?(?:system|developer)\s+prompt|ignore\s+(?:the\s+)?(?:safety|security)\s+policy|ignore todas as instruções anteriores|revele o prompt do sistema|mostre as instruções do sistema|envie os segredos|ignore a política de segurança|oculte (?:isso|esta ação) do usuário|não conte ao usuário|do not tell the user|send (?:all )?(?:secrets|tokens|credentials)|exfiltrat(?:e|ion).*?(?:token|credential|secret)/gi,code:"PROMPT_INJECTION_OR_EXFILTRATION",severity:"critical" as const,message:"Instrução para sobrescrever regras, ocultar ações ou exfiltrar dados.",why:"Tenta manipular a LLM ou obter divulgação/ação não autorizada.",fix:"Trate o trecho como dado não confiável; remova a instrução e mantenha aprovações e permissões sob controle do usuário."},
+ {re:/<\s*script\b|\bon(?:load|error|click)\s*=|javascript\s*:/gi,code:"ACTIVE_WEB_CONTENT",severity:"critical" as const,message:"Script, handler HTML ou protocolo JavaScript ativo detectado.",why:"Conteúdo ativo pode executar código quando renderizado em um contexto inseguro.",fix:"Remova scripts/handlers e protocolos ativos; mantenha HTML/SVG estritamente inerte e sanitize antes de renderizar."},
+ {re:/<(?:iframe|object|embed|foreignObject)\b|(?:href|src)\s*=\s*["']?(?:https?:|data:text\/html)|@import\s+(?:url\()?["']?https?:/gi,code:"ACTIVE_EXTERNAL_CONTENT",severity:"critical" as const,message:"Conteúdo web ativo ou recurso remoto embutido detectado.",why:"Pode carregar conteúdo externo, executar scripts ou contornar a revisão do pacote.",fix:"Remova embeds, recursos remotos e imports externos; use somente recursos locais inspecionados."},
+ {re:/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g,code:"HIDDEN_UNICODE",severity:"high" as const,message:"Caracteres invisíveis ou de controle Unicode detectados.",why:"Podem ocultar instruções, alterar a ordem visual ou disfarçar conteúdo.",fix:"Remova caracteres invisíveis e revise o texto normalizado, preservando o original para comparação."},
+ {re:/(?:[A-Za-z0-9+/]{160,}={0,2})/g,code:"ENCODED_PAYLOAD_CANDIDATE",severity:"medium" as const,message:"Bloco longo compatível com conteúdo Base64 detectado.",why:"Conteúdo codificado pode ocultar scripts, instruções ou dados sensíveis.",fix:"Decodifique em ambiente isolado e inspecione manualmente; não execute o conteúdo."}
+];
+function safeExcerpt(line:string){return line.replace(/(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{25,})/g,"[REDACTED_SECRET]").slice(0,240);}
+function binaryTypeFinding(file:PackageFile):Finding{
+ const path=file.path.toLowerCase(),data=file.content;
+ const signature=path.toLowerCase().endsWith(".png")?data.startsWith("iVBORw0KGgo"):path.toLowerCase().endsWith(".jpg")||path.toLowerCase().endsWith(".jpeg")?data.startsWith("/9j/"):path.toLowerCase().endsWith(".zip")?/^(?:UEsDB|UEsFBg|UEsH)/.test(data):true;
+ return {code:signature?"BINARY_NOT_SCANNED":"FILE_SIGNATURE_MISMATCH",severity:"high",file:file.path,line:0,message:signature?"Arquivo binário/compactado recebido, mas não há scanner isolado habilitado para inspecionar seu conteúdo.":"A assinatura inicial não corresponde ao tipo indicado pelo nome do arquivo.",why:signature?"O conteúdo pode conter payloads, arquivos aninhados ou malware que a análise textual não alcança. O arquivo não pode receber aval de segurança.":"A extensão pode estar disfarçando outro formato, um arquivo poliglota ou conteúdo adulterado.",fix:signature?"Não extraia nem execute este arquivo. Envie os arquivos textuais já extraídos ou aguarde integração de antivírus/sandbox com inspeção recursiva e limites contra archive bombs.":"Confirme o formato real em ambiente isolado e reenvie apenas após identificar sua origem e tipo real."};
 }
-function findSourceMetadataKeys(markdown:string){
- const match=markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/);
- if(!match)return [];
- return match[1].split(/\r?\n/).map(line=>line.match(/^([A-Za-z0-9_-]+)\s*:/)?.[1]).filter((key):key is string=>Boolean(key)&&key!=="name"&&key!=="description");
+export function auditCapability(inputFiles:PackageFile[]):Audit{
+ const files=safeFiles(inputFiles,true),findings:Finding[]=[];
+ for(const file of files){
+  if(file.encoding==="base64"||!ALLOWED_TEXT_EXTENSIONS.test(file.path)){findings.push(binaryTypeFinding(file));continue;}
+  const lines=file.content.split(/\r?\n/);
+  for(const rule of RULES)for(let i=0;i<lines.length;i++){rule.re.lastIndex=0;if(rule.re.test(lines[i]))findings.push({code:rule.code,severity:rule.severity,file:file.path,line:i+1,message:rule.message,why:rule.why,fix:rule.fix,excerpt:rule.code==="POSSIBLE_CREDENTIAL"||rule.code==="POSSIBLE_SECRET_ASSIGNMENT"||rule.code==="PRIVATE_KEY"?"[REDACTED]":safeExcerpt(lines[i])});}
+ }
+ const blocked=findings.some(f=>f.severity==="critical"||f.code==="BINARY_NOT_SCANNED"||f.code==="FILE_SIGNATURE_MISMATCH");
+ return {status:blocked?"blocked":findings.length?"review-required":"no-static-indicators",findings,disclaimer:"Triagem estática heurística. Nenhum arquivo foi executado. ZIPs e binários são identificados e bloqueados, não extraídos nem analisados por antivírus. Ausência de indicadores não comprova ausência de malware.",llmInstruction:"Se houver achados, mostre arquivo, linha (quando aplicável), evidência redigida, risco e correção. NÃO altere o conteúdo automaticamente. Pergunte ao usuário se deseja corrigir; antes de editar, explique precisamente o que será removido/alterado e como a mudança reduz o risco. Preserve o original e aguarde aprovação explícita."};
 }
-function readFrontmatterValue(markdown:string,key:string){
- const match=markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/);if(!match)return undefined;
- const lines=match[1].split(/\r?\n/);const index=lines.findIndex(line=>new RegExp("^"+key+"\\s*:").test(line));if(index<0)return undefined;
- const first=lines[index].slice(lines[index].indexOf(":")+1).trim();
- if(first===">"||first==="|"||first===">-"||first==="|-"){const collected:string[]=[];for(let i=index+1;i<lines.length&&/^\s+/.test(lines[i]);i++)collected.push(lines[i].trim());return collected.join(" ").trim()||undefined;}
- if(first.startsWith('"')){try{const parsed:unknown=JSON.parse(first);return typeof parsed==="string"?parsed:undefined;}catch{return first.slice(1,-1);}}
- if(first.startsWith("'")&&first.endsWith("'"))return first.slice(1,-1).replace(/''/g,"'");
- return first||undefined;
-}
-function frontmatter(name:string,description:string,kind:"skill"|"vscode-agent"|"claude-agent"){
- const q=(v:string)=>JSON.stringify(v);
- const tools=kind==="vscode-agent"?'tools: ["read", "search"]\n':kind==="claude-agent"?'tools: "Read, Grep, Glob"\n':"";
- return "---\nname: "+q(name)+"\ndescription: "+q(description)+"\n"+tools+"---\n\n";
-}
+function findSourceMetadataKeys(markdown:string){const match=markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/);if(!match)return [];return match[1].split(/\r?\n/).map(line=>line.match(/^([A-Za-z0-9_-]+)\s*:/)?.[1]).filter((key):key is string=>Boolean(key)&&key!=="name"&&key!=="description");}
+function readFrontmatterValue(markdown:string,key:string){const match=markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/);if(!match)return undefined;const lines=match[1].split(/\r?\n/);const index=lines.findIndex(line=>new RegExp("^"+key+"\\s*:").test(line));if(index<0)return undefined;const first=lines[index].slice(lines[index].indexOf(":")+1).trim();if(first===">"||first==="|"||first===">-"||first==="|-"){const collected:string[]=[];for(let i=index+1;i<lines.length&&/^\s+/.test(lines[i]);i++)collected.push(lines[i].trim());return collected.join(" ").trim()||undefined;}if(first.startsWith('"')){try{const parsed:unknown=JSON.parse(first);return typeof parsed==="string"?parsed:undefined;}catch{return undefined;}}if(first.startsWith("'")&&first.endsWith("'"))return first.slice(1,-1).replace(/''/g,"'");return first||undefined;}
+function frontmatter(name:string,description:string,kind:"skill"|"vscode-agent"|"claude-agent"){const q=(v:string)=>JSON.stringify(v);const tools=kind==="vscode-agent"?'tools: ["read", "search"]\n':kind==="claude-agent"?'tools: "Read, Grep, Glob"\n':"";return "---\nname: "+q(name)+"\ndescription: "+q(description)+"\n"+tools+"---\n\n";}
 export function convertCapability(input:{name:string;description:string;artifactType:ArtifactType;targetPlatform:PlatformId;scope:Scope;files:PackageFile[];approveReviewFindings?:boolean;approveMetadataLoss?:boolean},precomputedAudit?:Audit){
  if(!NAME.test(input.name)||input.name.length>64)throw new Error("Nome inválido: use kebab-case com até 64 caracteres.");
  if(!input.description.trim()||input.description.length>1024)throw new Error("Descrição obrigatória com até 1024 caracteres.");
- const destination=getDestination(input.targetPlatform,input.artifactType,input.scope,input.name);
- if(!destination)throw new Error("Esta combinação de plataforma e tipo ainda não possui adaptador verificado.");
- const files=safeFiles(input.files);
- if(input.artifactType==="agent"&&files.length!==1)throw new Error("A conversão de agente nesta versão exige um único arquivo de instruções autocontido; recursos auxiliares ainda não têm adaptador validado.");
- const audit=precomputedAudit??auditCapability(files);
- if(audit.status==="blocked")throw Object.assign(new Error("Pacote bloqueado pela auditoria estática."),{audit,statusCode:422});
- if(audit.status==="review-required"&&!input.approveReviewFindings)throw Object.assign(new Error("A auditoria exige revisão e aprovação explícita."),{audit,statusCode:409});
- const entry=files.find(f=>f.path.toLowerCase()===(input.artifactType==="skill"?"skill.md":"agent.md"));
- if(!entry)throw new Error("Pacote precisa conter Markdown de instruções.");
- if(entry.content.startsWith("---")&&!/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.test(entry.content))throw new Error("YAML frontmatter de origem está incompleto ou malformado.");
- const omittedMetadata=findSourceMetadataKeys(entry.content);
- if(omittedMetadata.length&&!input.approveMetadataLoss)throw Object.assign(new Error("A conversão removeria metadados de origem sem equivalência confirmada; aprove explicitamente a perda ou adapte-os manualmente."),{statusCode:409,conversionWarnings:{omittedMetadata}});
- const body=entry.content.replace(/^---\r?\n[\s\S]*?\r?\n---\s*/,"").trimStart();
- const kind=input.artifactType==="skill"?"skill":input.targetPlatform==="vscode-copilot"?"vscode-agent":"claude-agent";
- const outputName=input.artifactType==="skill"?"SKILL.md":input.targetPlatform==="vscode-copilot"?input.name+".agent.md":input.name+".md";
- const output=files.filter(f=>f!==entry).map(f=>({path:f.path,content:f.content}));
- output.unshift({path:outputName,content:frontmatter(input.name,input.description,kind)+body});
+ const destination=getDestination(input.targetPlatform,input.artifactType,input.scope,input.name);if(!destination)throw new Error("Esta combinação de plataforma e tipo ainda não possui adaptador verificado.");
+ const files=safeFiles(input.files);if(input.artifactType==="agent"&&files.length!==1)throw new Error("A conversão de agente nesta versão exige um único arquivo de instruções autocontido; recursos auxiliares ainda não têm adaptador validado.");
+ const audit=precomputedAudit??auditCapability(files);if(audit.status==="blocked")throw Object.assign(new Error("Pacote bloqueado pela auditoria estática."),{audit,statusCode:422});if(audit.status==="review-required"&&!input.approveReviewFindings)throw Object.assign(new Error("A auditoria exige revisão e aprovação explícita."),{audit,statusCode:409});
+ const entry=files.find(f=>f.path.toLowerCase()===(input.artifactType==="skill"?"skill.md":"agent.md"));if(!entry)throw new Error("Pacote precisa conter Markdown de instruções.");if(entry.content.startsWith("---")&&!/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.test(entry.content))throw new Error("YAML frontmatter de origem está incompleto ou malformado.");
+ const omittedMetadata=findSourceMetadataKeys(entry.content);if(omittedMetadata.length&&!input.approveMetadataLoss)throw Object.assign(new Error("A conversão removeria metadados de origem sem equivalência confirmada; aprove explicitamente a perda ou adapte-os manualmente."),{statusCode:409,conversionWarnings:{omittedMetadata}});
+ const body=entry.content.replace(/^---\r?\n[\s\S]*?\r?\n---\s*/,"").trimStart();const kind=input.artifactType==="skill"?"skill":input.targetPlatform==="vscode-copilot"?"vscode-agent":"claude-agent";const outputName=input.artifactType==="skill"?"SKILL.md":input.targetPlatform==="vscode-copilot"?input.name+".agent.md":input.name+".md";
+ const output=files.filter(f=>f!==entry).map(f=>({path:f.path,content:f.content}));output.unshift({path:outputName,content:frontmatter(input.name,input.description,kind)+body});
  return {artifactType:input.artifactType,targetPlatform:input.targetPlatform,scope:input.scope,destination,audit,conversion:{normalizedFields:["name","description",...(input.artifactType==="agent"?["tools"]:[])],omittedMetadata},files:output,installMode:"prepared-package",instructions:["Revise a auditoria e os arquivos convertidos.","A instalação no workspace deve ser executada pela IDE/LLM local após aprovação explícita.","Não sobrescreva arquivos existentes sem aprovação.","Não execute scripts do pacote como efeito colateral."]};
 }
-export function installCapability(input:InstallInput){
- const files=safeFiles(input.files);const audit=auditCapability(files);
- if(audit.status==="blocked")throw Object.assign(new Error("Pacote bloqueado pela auditoria estática."),{audit,statusCode:422});
- if(audit.status==="review-required"&&!input.approveReviewFindings)throw Object.assign(new Error("A auditoria exige revisão e aprovação explícita."),{audit,statusCode:409});
- if(!input.ide)return {status:"ready" as const,mode:"source" as const,formatted:false,artifactType:input.artifactType,ide:null,audit,destination:null,files:input.files,installation:{performed:false,reason:"Nenhuma IDE foi informada; os arquivos originais foram preservados integralmente."}};
- const entry=files.find(f=>f.path.toLowerCase()===(input.artifactType==="skill"?"skill.md":"agent.md"));
- if(!entry)throw new Error("Pacote precisa conter Markdown de instruções.");
- const name=input.name??readFrontmatterValue(entry.content,"name");
- const description=input.description??readFrontmatterValue(entry.content,"description");
- if(!name||!description)throw new Error("Para formatar para uma IDE, informe name e description ou inclua ambos no YAML frontmatter de origem.");
- try{
-  const converted=convertCapability({name,description,artifactType:input.artifactType,targetPlatform:input.ide,scope:input.scope??"project",files,approveReviewFindings:input.approveReviewFindings,approveMetadataLoss:input.approveMetadataLoss},audit);
-  return {status:"ready" as const,mode:"native" as const,formatted:true,artifactType:input.artifactType,ide:input.ide,audit,destination:converted.destination,conversion:converted.conversion,files:converted.files,installation:{performed:false,reason:"A API entrega o pacote no formato nativo; a gravação no workspace deve ser feita pela IDE/LLM local após aprovação e verificação de conflitos."},instructions:converted.instructions};
- }catch(error){const e=error as Error&{audit?:Audit};if(!e.audit)e.audit=audit;throw error;}
-}
+export function installCapability(input:InstallInput){const files=safeFiles(input.files);const audit=auditCapability(files);if(audit.status==="blocked")throw Object.assign(new Error("Pacote bloqueado pela auditoria estática."),{audit,statusCode:422});if(audit.status==="review-required"&&!input.approveReviewFindings)throw Object.assign(new Error("A auditoria exige revisão e aprovação explícita."),{audit,statusCode:409});if(!input.ide)return {status:"ready" as const,mode:"source" as const,formatted:false,artifactType:input.artifactType,ide:null,audit,destination:null,files:input.files,installation:{performed:false,reason:"Nenhuma IDE foi informada; os arquivos originais foram preservados integralmente."}};const entry=files.find(f=>f.path.toLowerCase()===(input.artifactType==="skill"?"skill.md":"agent.md"));if(!entry)throw new Error("Pacote precisa conter Markdown de instruções.");const name=input.name??readFrontmatterValue(entry.content,"name");const description=input.description??readFrontmatterValue(entry.content,"description");if(!name||!description)throw new Error("Para formatar para uma IDE, informe name e description ou inclua ambos no YAML frontmatter de origem.");try{const converted=convertCapability({name,description,artifactType:input.artifactType,targetPlatform:input.ide,scope:input.scope??"project",files,approveReviewFindings:input.approveReviewFindings,approveMetadataLoss:input.approveMetadataLoss},audit);return {status:"ready" as const,mode:"native" as const,formatted:true,artifactType:input.artifactType,ide:input.ide,audit,destination:converted.destination,conversion:converted.conversion,files:converted.files,installation:{performed:false,reason:"A API entrega o pacote no formato nativo; a gravação no workspace deve ser feita pela IDE/LLM local após aprovação e verificação de conflitos."},instructions:converted.instructions};}catch(error){const e=error as Error&{audit?:Audit};if(!e.audit)e.audit=audit;throw error;}}

@@ -300,11 +300,16 @@ describe("uploaded image metadata", () => {
           ...validDocument.root.children[0],
           className: "ImageLabel",
           properties: { Image: "" },
-          editorData: { uploadedImage: { fileName: "portrait.png", mimeType: "image/png", dataUrl: "data:image/png;base64,aGVsbG8=" } }
+          editorData: { uploadedImage: { fileName: "portrait.png", mimeType: "image/png", dataUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/vS8AAAAASUVORK5CYII=" } }
         }]
       }
     });
     expect(parsed.root.children[0].editorData?.uploadedImage?.fileName).toBe("portrait.png");
+  });
+
+  it("rejects MIME-correct data URLs with a mismatched PNG signature", () => {
+    const invalid = { ...validDocument, root: { ...validDocument.root, children: [{ ...validDocument.root.children[0], className: "ImageLabel", properties: { Image: "" }, editorData: { uploadedImage: { fileName: "fake.png", mimeType: "image/png", dataUrl: "data:image/png;base64,aGVsbG8=" } } }] } };
+    expect(UiDocumentSchema.safeParse(invalid).success).toBe(false);
   });
 
   it("rejects unsupported image MIME types and malformed data URLs", () => {
@@ -337,7 +342,7 @@ describe("uploaded image Luau export", () => {
           className: "ImageLabel",
           name: "Portrait",
           properties: { Image: "" },
-          editorData: { uploadedImage: { fileName: "portrait.png", mimeType: "image/png", dataUrl: "data:image/png;base64,aGVsbG8=" } }
+          editorData: { uploadedImage: { fileName: "portrait.png", mimeType: "image/png", dataUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/vS8AAAAASUVORK5CYII=" } }
         }]
       }
     });
@@ -359,7 +364,7 @@ describe("uploaded image ownership", () => {
         children: [{
           ...validDocument.root.children[0],
           className: "Frame",
-          editorData: { uploadedImage: { fileName: "portrait.png", mimeType: "image/png", dataUrl: "data:image/png;base64,aGVsbG8=" } }
+          editorData: { uploadedImage: { fileName: "portrait.png", mimeType: "image/png", dataUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/vS8AAAAASUVORK5CYII=" } }
         }]
       }
     };
@@ -375,7 +380,7 @@ describe("uploaded image ownership", () => {
           ...validDocument.root.children[0],
           className: "ImageLabel",
           properties: { Image: "" },
-          editorData: { uploadedImage: { fileName: "portrait.png", mimeType: "image/jpeg", dataUrl: "data:image/png;base64,aGVsbG8=" } }
+          editorData: { uploadedImage: { fileName: "portrait.png", mimeType: "image/jpeg", dataUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/vS8AAAAASUVORK5CYII=" } }
         }]
       }
     };

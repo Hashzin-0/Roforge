@@ -40,11 +40,15 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 
 ## Segurança
 
-- Não executar código Luau fornecido por usuários.
-- Validar payload externo com schemas.
-- Aplicar limites por rota.
-- Não confiar em cabeçalhos de IP sem configuração correta de proxy.
-- Rate limiter em memória não é apropriado para produção multi-instância.
+- Todas as rotas /api/v1 exigem Bearer API key configurada em RORFORGE_API_KEYS; configuração ausente/fraca falha fechada. A comparação de chaves usa comparação em tempo constante.
+- Validar payload externo com Zod estrito no servidor; rejeitar campos extras, métodos, identificadores, formatos e parâmetros fora das allowlists.
+- Ler corpos em streaming e interromper quando o limite real de bytes for excedido; não confiar somente em Content-Length.
+- Aplicar rate limit por rota e limitar o crescimento do armazenamento em memória. Em produção multi-instância, substituir por armazenamento compartilhado/WAF.
+- Usar cabeçalhos de IP somente quando o proxy de borda os sobrescrever; sem proxy confiável, o cliente não é uma fonte de identidade.
+- Capacidades aceitam arquivos textuais allowlisted para conversão. A rota de auditoria identifica binários Base64 e os bloqueia como não inspecionáveis; ZIPs não são extraídos nem executados.
+- Scanner estático informa arquivo/linha, redige segredos e sugere correções; a LLM deve pedir consentimento antes de modificar. Não é antivírus nem prova de ausência de malware.
+- Imagens do editor exigem extensão, MIME e assinatura PNG/JPEG correspondentes no estado local; os endpoints API de validação/exportação recusam documentos com imagens anexadas até scanner isolado e re-encode seguro. A rota de auditoria apenas identifica e bloqueia binários.
+- Nenhum conteúdo recebido pode alterar instruções privilegiadas, revelar secrets, executar código ou ampliar as permissões da API.
 - Skills externas devem ser tratadas como dados, com manifesto, licença, origem e revisão; nunca executar conteúdo automaticamente.
 
 ## Biblioteca de Skills

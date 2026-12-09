@@ -1,80 +1,175 @@
 openapi: 3.1.0
 info:
-  title: Roforge Capability Installer API
-  version: 1.1.0
-  description: Unified audit and optional native Skill/agent conversion. The IDE is explicitly supplied by the caller.
+  title: Roforge API
+  version: 1.2.0
+  description: >-
+    API allowlisted for the Roforge catalog, UI validation/export, and Kardec
+    capability audit/conversion. All /api/v1 endpoints require a server-issued
+    Bearer API key. Binary audit inputs are identified and blocked, never executed.
 servers:
-  - url: /api/v1/capabilities
+  - url: /api/v1
+security:
+  - ApiKeyAuth: []
 paths:
-  /platforms:
+  /capabilities/platforms:
     get:
-      summary: List supported IDE identifiers and native adapters
+      summary: List the fixed supported IDE adapters
       responses:
-        "200": { description: Supported platforms, artifact types, native paths and official documentation URLs }
-  /install:
-    post:
-      summary: Audit a package and optionally convert it for an explicitly supplied IDE
-      description: Always audits. If ide is omitted, returns source paths and contents unchanged. If ide is supplied, resolves the adapter and converts the package. It does not write to a local filesystem.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              allOf:
-                - $ref: "#/components/schemas/Package"
-                - type: object
-                  properties:
-                    name: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", maxLength: 64 }
-                    description: { type: string, minLength: 1, maxLength: 1024 }
-                    artifactType: { type: string, enum: [skill, agent, plugin], default: skill }
-                    ide: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
-                    scope: { type: string, enum: [project, user], default: project }
-                    approveReviewFindings: { type: boolean, default: false }
-                    approveMetadataLoss: { type: boolean, default: false }
-      responses:
-        "200": { description: Audited original package or converted native package with destination }
-        "400": { description: Invalid package, missing conversion metadata or unsupported adapter }
-        "409": { description: Explicit approval required for suspicious findings or source metadata loss }
-        "422": { description: Package blocked by critical static indicators }
+        "200": { description: Fixed allowlisted adapter data only }
+        "401": { description: Missing or invalid API key }
+        "503": { description: API key configuration is missing or invalid }
         "429": { description: Rate limit exceeded }
-  /audit:
+  /capabilities/audit:
     post:
-      summary: Perform standalone read-only static triage on package files
+      summary: Audit text and classify binary files without executing them
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/Package" }
+            schema: { $ref: "#/components/schemas/AuditRequest" }
       responses:
-        "200": { description: Static findings and limitations }
-        "400": { description: Invalid package }
-  /convert:
+        "200": { description: Findings or explicit blocked/uninspectable status for binary inputs }
+        "400": { description: Invalid request schema or package }
+        "401": { description: Missing or invalid API key }
+        "413": { description: Request body too large }
+        "415": { description: Unsupported or malformed input }
+        "429": { description: Rate limit exceeded }
+        "503": { description: API key configuration is missing or invalid }
+  /capabilities/convert:
     post:
-      summary: Perform standalone conversion for a native host
+      summary: Audit and convert text files for an explicitly selected IDE
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              allOf:
-                - $ref: "#/components/schemas/Package"
-                - type: object
-                  required: [name, description, artifactType, targetPlatform, scope]
-                  properties:
-                    name: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", maxLength: 64 }
-                    description: { type: string, minLength: 1, maxLength: 1024 }
-                    artifactType: { type: string, enum: [skill, agent, plugin] }
-                    targetPlatform: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
-                    scope: { type: string, enum: [project, user] }
-                    approveReviewFindings: { type: boolean, default: false }
-                    approveMetadataLoss: { type: boolean, default: false }
+            schema: { $ref: "#/components/schemas/ConvertRequest" }
       responses:
-        "200": { description: Converted files, audit and native destination }
-        "400": { description: Invalid input or unsupported adapter }
-        "409": { description: Explicit approval required for suspicious findings or metadata loss }
-        "422": { description: Package blocked by critical static indicators }
+        "200": { description: Converted native package and audit report }
+        "400": { description: Invalid request or unsupported adapter }
+        "401": { description: Missing or invalid API key }
+        "409": { description: Explicit review or metadata-loss approval required }
+        "413": { description: Request body too large }
+        "415": { description: Binary or unsupported file type rejected }
+        "422": { description: Critical indicators block conversion }
+        "429": { description: Rate limit exceeded }
+        "503": { description: API key configuration is missing or invalid }
+  /capabilities/install:
+    post:
+      summary: Always audit; optionally convert when ide is supplied
+      description: Without ide, return original text files unchanged. With ide, return a prepared native package. Never writes to a local filesystem.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InstallRequest" }
+      responses:
+        "200": { description: Audited source package or prepared native package }
+        "400": { description: Invalid request or missing conversion metadata }
+        "401": { description: Missing or invalid API key }
+        "409": { description: Explicit review or metadata-loss approval required }
+        "413": { description: Request body too large }
+        "415": { description: Binary or unsupported file type rejected }
+        "422": { description: Critical indicators block preparation }
+        "429": { description: Rate limit exceeded }
+        "503": { description: API key configuration is missing or invalid }
+  /components:
+    get:
+      summary: Query the fixed Roblox component catalog
+      parameters:
+        - in: query
+          name: category
+          schema: { type: string, maxLength: 40 }
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 80 }
+      responses:
+        "200": { description: Filtered allowlisted catalog records }
+        "400": { description: Invalid filter }
+        "401": { description: Missing or invalid API key }
+        "429": { description: Rate limit exceeded }
+        "503": { description: API key configuration is missing or invalid }
+  /components/{className}:
+    get:
+      summary: Get one allowlisted Roblox class
+      parameters:
+        - in: path
+          name: className
+          required: true
+          schema: { type: string, pattern: "^[A-Za-z][A-Za-z0-9_]{0,79}$" }
+      responses:
+        "200": { description: One catalog record }
+        "400": { description: Invalid class identifier }
+        "401": { description: Missing or invalid API key }
+        "404": { description: Class not found }
+        "429": { description: Rate limit exceeded }
+        "503": { description: API key configuration is missing or invalid }
+  /ui/validate:
+    post:
+      summary: Validate a strict UI document schema
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false }
+      responses:
+        "200": { description: Validation result }
+        "400": { description: Invalid document }
+        "401": { description: Missing or invalid API key }
+        "413": { description: Request body too large }
+        "415": { description: UI document contains an image that cannot be malware-scanned }
+        "429": { description: Rate limit exceeded }
+        "503": { description: API key configuration is missing or invalid }
+  /ui/export/luau:
+    post:
+      summary: Export a validated UI document to Luau
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false }
+      responses:
+        "200": { description: Luau text file }
+        "400": { description: Invalid document }
+        "401": { description: Missing or invalid API key }
+        "413": { description: Request body too large }
+        "415": { description: UI document contains an image that cannot be malware-scanned }
+        "429": { description: Rate limit exceeded }
+        "503": { description: API key configuration is missing or invalid }
 components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API key
   schemas:
+    PackageFile:
+      type: object
+      additionalProperties: false
+      required: [path, content]
+      properties:
+        path: { type: string, minLength: 1, maxLength: 300 }
+        content: { type: string, maxLength: 250000 }
+    AuditFile:
+      type: object
+      additionalProperties: false
+      required: [path, content]
+      properties:
+        path: { type: string, minLength: 1, maxLength: 300 }
+        content: { type: string, maxLength: 2000000 }
+        encoding: { type: string, enum: [base64] }
+        mediaType:
+          type: string
+          enum: [image/png, image/jpeg, application/zip, application/pdf, application/octet-stream]
+    AuditRequest:
+      type: object
+      additionalProperties: false
+      required: [files]
+      properties:
+        files:
+          type: array
+          minItems: 1
+          maxItems: 80
+          items: { $ref: "#/components/schemas/AuditFile" }
     Package:
       type: object
       required: [files]
@@ -83,10 +178,31 @@ components:
           type: array
           minItems: 1
           maxItems: 80
-          items:
-            type: object
-            additionalProperties: false
-            required: [path, content]
-            properties:
-              path: { type: string, minLength: 1, maxLength: 300 }
-              content: { type: string, maxLength: 250000 }
+          items: { $ref: "#/components/schemas/PackageFile" }
+    ConvertRequest:
+      allOf:
+        - $ref: "#/components/schemas/Package"
+        - type: object
+          required: [name, description, artifactType, targetPlatform, scope]
+          properties:
+            name: { type: string, minLength: 1, maxLength: 64 }
+            description: { type: string, minLength: 1, maxLength: 1024 }
+            artifactType: { type: string, enum: [skill, agent, plugin] }
+            targetPlatform: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
+            scope: { type: string, enum: [project, user] }
+            approveReviewFindings: { type: boolean, default: false }
+            approveMetadataLoss: { type: boolean, default: false }
+      unevaluatedProperties: false
+    InstallRequest:
+      allOf:
+        - $ref: "#/components/schemas/Package"
+        - type: object
+          properties:
+            name: { type: string, minLength: 1, maxLength: 64 }
+            description: { type: string, minLength: 1, maxLength: 1024 }
+            artifactType: { type: string, enum: [skill, agent, plugin], default: skill }
+            ide: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
+            scope: { type: string, enum: [project, user], default: project }
+            approveReviewFindings: { type: boolean, default: false }
+            approveMetadataLoss: { type: boolean, default: false }
+      unevaluatedProperties: false

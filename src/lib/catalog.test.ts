@@ -3,7 +3,7 @@ import {getCatalogEntry,getCatalogIndex} from "./catalog";
 describe("catálogo Roforge",()=>{
  it("classifica Skills próprias, externas e parceiras",async()=>{
   const items=await getCatalogIndex("skill");
-  expect(items.filter(item=>item.origin==="own")).toHaveLength(11);
+  expect(items.filter(item=>item.origin==="own")).toHaveLength(12);
   expect(items.filter(item=>item.origin==="partner")).toHaveLength(56);
   expect(items.some(item=>item.slug==="deepwork-2-5"&&item.origin==="partner")).toBe(true);
   expect(items.some(item=>item.slug==="rbxui-studio"&&item.origin==="external")).toBe(true);

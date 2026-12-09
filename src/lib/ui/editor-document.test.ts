@@ -206,7 +206,7 @@ describe("unset numeric properties and image assets", () => {
 
   it("stores an uploaded image as editor metadata without corrupting the Roblox Image property", () => {
     const base = addChild(createDefaultDocument(), "screen-root", createNodeForClass("ImageLabel", "image"));
-    const asset = { fileName: "portrait.png", mimeType: "image/png" as const, dataUrl: "data:image/png;base64,aGVsbG8=" };
+    const asset = { fileName: "portrait.png", mimeType: "image/png" as const, dataUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/vS8AAAAASUVORK5CYII=" };
     const next = updateNodeUploadedImage(base, "image", asset);
     expect(findNode(next.root, "image")?.editorData?.uploadedImage).toEqual(asset);
     expect(findNode(next.root, "image")?.properties.Image).toBe("");

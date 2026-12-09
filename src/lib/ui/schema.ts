@@ -34,7 +34,15 @@ const UploadedImageAssetSchema = z.object({
 }).strict().superRefine((asset, context) => {
   if (!asset.dataUrl.startsWith(`data:${asset.mimeType};base64,`)) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["dataUrl"], message: "O MIME type deve corresponder ao conteúdo da imagem." });
+    return;
   }
+  const extension = asset.fileName.toLowerCase().split(".").pop();
+  if ((asset.mimeType === "image/png" && extension !== "png") || (asset.mimeType === "image/jpeg" && !["jpg", "jpeg"].includes(extension ?? ""))) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ["fileName"], message: "A extensão do arquivo deve corresponder ao MIME type." });
+  }
+  const encoded = asset.dataUrl.slice(asset.dataUrl.indexOf(",") + 1);
+  const signatureMatches = asset.mimeType === "image/png" ? encoded.startsWith("iVBORw0KGgo") : encoded.startsWith("/9j/");
+  if (!signatureMatches) context.addIssue({ code: z.ZodIssueCode.custom, path: ["dataUrl"], message: "A assinatura binária não corresponde a um PNG/JPEG válido." });
 });
 
 export type UploadedImageAsset = z.infer<typeof UploadedImageAssetSchema>;

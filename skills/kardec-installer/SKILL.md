@@ -1,6 +1,6 @@
 ---
 name: kardec-installer
-version: 1.0.0
+version: 1.2.0
 description: Use whenever the user asks to find, audit, convert, install, configure, package or integrate an AI Skill, custom agent, MCP or plugin into an IDE or agent platform. Use the explicitly supplied IDE identifier, map native metadata and YAML frontmatter, audit exact files read-only, return a safe project/user package, preserve supporting files and verify host discovery. Never assume platform paths or execute untrusted scripts.
 license: MIT
 compatibility:
@@ -54,7 +54,7 @@ The calling LLM must pass the explicit `ide` identifier from GET /platforms (for
 Do not convert one artifact kind into another just because the target lacks support. Map every feature as Exact, Equivalent, Partial, Unsupported or Unknown.
 
 ### 3. Audit
-Inventory all files, nested archives, symlinks, manifests, hooks, dependencies, remote URLs and encoded content. Inspect without execution. Compute SHA-256 when available. Block critical findings; pause on suspicious findings and explain the exact file and risk. Never call an unknown artifact safe.
+Inventory all files, archives, symlinks, manifests, hooks, dependencies, remote URLs and encoded content. Inspect without execution. Compute SHA-256 when available. Roforge /audit accepts text and Base64 binary inputs for type triage; binary files (PNG/JPEG/ZIP/PDF/executables) are marked uninspected and blocked because no malware sandbox is available. Do not treat MIME/signature checks as antivirus. Block critical findings; pause on suspicious findings and explain file, line, evidence, risk and remediation. Never call an unknown artifact safe.
 
 ### 4. Choose the native adapter
 Read references/platform-adapters.md and confirm current official documentation. Recheck if docs are older than six calendar months or platform version/surface changed.
@@ -79,7 +79,7 @@ Base: /api/v1/capabilities
 - POST /audit: read-only static triage of package files.
 - POST /convert: converted files and native destination; no host writes.
 - POST /install: audits the package and, when `ide` is supplied, converts it to the native format; without `ide`, returns the original files unchanged.
-The install endpoint performs its own audit; never trust a client-supplied audit result. Validate responses.
+The install endpoint performs its own audit; never trust a client-supplied audit result. All /api/v1 endpoints require Authorization: Bearer API_KEY configured server-side in RORFORGE_API_KEYS. /audit may identify binary Base64 uploads but blocks them; /convert and /install accept only allowlisted text files. UI validate/export endpoints reject documents containing images until isolated scanning is available. Never claim a binary is safe based on MIME or magic bytes.
 
 ## Report
 State artifact kind, source/version, audit findings, platform/version/surface, conversion map, unsupported features, project/user scope, exact destination, approvals, checks, rollback and residual risks. Never claim installed or working before host-side verification.
