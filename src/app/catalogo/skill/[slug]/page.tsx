@@ -6,6 +6,7 @@ import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {SkillDownloadActions} from "@/components/catalog/skill-download-actions";
 import {CatalogInstallCommands} from "@/components/catalog/catalog-install-commands";
 import {MarkdownContent} from "@/components/catalog/markdown-content";
+import {SkillReferenceGallery} from "@/components/catalog/skill-reference-gallery";
 import type {CatalogFile} from "@/lib/catalog";
 import {getCatalogEntry,getCatalogIndex} from "@/lib/catalog";
 type Props={params:Promise<{slug:string}>};
@@ -27,6 +28,7 @@ export default async function SkillDetail({params}:Props){
  </div><aside className="detail-meta"><div><small>Origem</small><strong>{item.origin==="own"?"Própria":item.origin==="partner"?"Parceiro":"Externa"}</strong></div><div><small>Autor / mantenedor</small><strong>{item.authorUrl?<a className="skill-author-link" href={item.authorUrl} target="_blank" rel="noreferrer">{item.author}</a>:item.author}</strong></div><div><small>Categoria</small><strong>{item.category}</strong></div>{item.note&&<p>{item.note}</p>}</aside></section>
  <CatalogInstallCommands commands={item.installCommands}/>
  {item.files&&item.files.length>0&&<section className="skill-files-section"><div className="skill-files-heading"><div><span className="eyebrow">PACOTE DA SKILL</span><h2>Arquivos e estrutura</h2><p>Explore e baixe os arquivos textuais que compõem esta Skill.</p></div><span>{item.files.length} arquivos</span></div><div className="skill-file-tree-panel"><div className="skill-file-tree-root"><FolderOpen size={15}/>{slug}/</div><FileTree nodes={fileTree}/></div></section>}
+ {item.origin==="own"&&<SkillReferenceGallery references={item.references??[]} results={item.showcaseResults??[]}/>}
  <section className="detail-content"><div className="detail-content-heading"><div><span className="eyebrow">DOCUMENTAÇÃO</span><h2>Conteúdo da Skill</h2></div><span><FileText size={15}/>{item.content?"Conteúdo disponível":"Conteúdo mantido na origem"}</span></div>{item.content?<MarkdownContent content={item.content}/>:<div className="external-reference-panel"><BookOpen size={25}/><h3>Esta referência não é reproduzida localmente.</h3><p>O catálogo mantém metadados e proveniência. Para respeitar a política de redistribuição desta fonte, o conteúdo integral permanece no repositório original.</p>{item.sourceUrl&&<a href={item.sourceUrl} target="_blank" rel="noreferrer">Abrir fonte original<ArrowUpRight size={15}/></a>}</div>}</section>
  <footer className="site-footer"><Link href="/catalogo/skill"><ArrowLeft size={14}/>Todas as Skills</Link><Link href="/catalogo">Catálogo completo</Link></footer></main>;
 }

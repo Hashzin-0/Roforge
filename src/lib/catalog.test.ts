@@ -54,6 +54,15 @@ describe("catálogo Roforge",()=>{
   expect(archive?.readUInt32LE(0)).toBe(0x04034b50);
   expect(await getCatalogArchive("agent","council-chair")).toBeNull();
  });
+ it("publica curadoria somente para Skills próprias, sem inventar resultados",async()=>{
+  const own=await getCatalogEntry("skill","3d-interactive-ui");
+  expect(own?.references?.some(ref=>ref.id==="R23")).toBe(true);
+  expect(own?.references?.some(ref=>ref.id==="R21")).toBe(false);
+  expect(own?.showcaseResults).toEqual([]);
+  expect(own?.files?.some(file=>file.path==="references/curated-references.json")).toBe(true);
+  expect((await getCatalogEntry("skill","kardec-installer"))?.references).toEqual([]);
+  expect((await getCatalogEntry("skill","lihfolk-ui"))?.references).toBeUndefined();
+ });
  it("mantém slugs únicos dentro de cada tipo",async()=>{
   const all=await Promise.all((["skill","agent","mcp","api"] as const).map(kind=>getCatalogIndex(kind)));
   for(const items of all)expect(new Set(items.map(item=>item.slug)).size).toBe(items.length);

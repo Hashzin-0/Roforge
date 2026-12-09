@@ -2,12 +2,13 @@ import { cache } from "react";
 import { lstat, readFile, readdir, stat } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import {createZipArchive} from "./zip-archive";
+import {loadSkillCuration,type CuratedSkillReference,type SkillShowcaseResult} from "./skill-curation";
 type Manifest = { name:string; displayName:string; description?:string; entrypoint?:string; license?:string; tags?:string[]; upstream?:{author?:string;repository?:string;skill?:string;redistributionStatus?:string;referenceCommit?:string}; skills?:Array<{id:string;name:string;category:string;path:string}>; catalog?:{directSkills?:string[];adjacentSkills?:string[];agents?:string[]} };
 export type CatalogKind = "skill"|"agent"|"mcp"|"api";
 export type CatalogOrigin = "own"|"external"|"partner";
 export type CatalogFile = {path:string;url?:string;size:number;downloadable:boolean};
 export type CatalogInstallCommand = {label:string;command:string;environment:string;sourceUrl:string};
-export type CatalogItem = {slug:string;title:string;description:string;category:string;author:string;authorUrl?:string;origin:CatalogOrigin;kind:CatalogKind;tags:string[];sourceUrl?:string;sourceLabel:string;downloadUrl?:string;packageUrl?:string;files?:CatalogFile[];installCommands?:CatalogInstallCommand[];note?:string;method?:"GET"|"POST"|"PATCH"|"DELETE";endpoint?:string;content?:string};
+export type CatalogItem = {slug:string;title:string;description:string;category:string;author:string;authorUrl?:string;origin:CatalogOrigin;kind:CatalogKind;tags:string[];sourceUrl?:string;sourceLabel:string;downloadUrl?:string;packageUrl?:string;files?:CatalogFile[];references?:CuratedSkillReference[];showcaseResults?:SkillShowcaseResult[];installCommands?:CatalogInstallCommand[];note?:string;method?:"GET"|"POST"|"PATCH"|"DELETE";endpoint?:string;content?:string};
 type CatalogRecord = CatalogItem & {contentPath?:string;packageRoot?:string;entrypointPath?:string};
 const ROOT=process.cwd(), SKILLS_ROOT=join(ROOT,"skills");
 const REPOSITORY="https://github.com/Hashzin-0/Roforge";
@@ -82,9 +83,10 @@ export async function getCatalogEntry(kind:CatalogKind,slug:string):Promise<Cata
  const record=(await getCatalogRecords()).find(item=>item.kind===kind&&item.slug===slug);if(!record)return null;
  const {contentPath,packageRoot,entrypointPath,...item}=record;
  const files=packageRoot?await collectPackageFiles(packageRoot,slug):undefined;
+ const curated=kind==="skill"&&item.origin==="own"&&packageRoot?await loadSkillCuration(slug,packageRoot):undefined;
  const downloadUrl=item.downloadUrl??(packageRoot&&entrypointPath?"/api/catalog/skill/"+encodeURIComponent(slug)+"/file?path="+encodeURIComponent(entrypointPath):undefined);
- if(!contentPath)return {...item,files,downloadUrl};
- try{return {...item,files,downloadUrl,content:await readFile(contentPath,"utf8")};}catch{return {...item,files,downloadUrl};}
+ if(!contentPath)return {...item,files,downloadUrl,...curated};
+ try{return {...item,files,downloadUrl,...curated,content:await readFile(contentPath,"utf8")};}catch{return {...item,files,downloadUrl,...curated};}
 }
 export async function getCatalogFile(kind:CatalogKind,slug:string,path:string):Promise<{content:string;fileName:string}|null>{
  const record=(await getCatalogRecords()).find(item=>item.kind===kind&&item.slug===slug);
