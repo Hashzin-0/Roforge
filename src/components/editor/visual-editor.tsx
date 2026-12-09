@@ -16,7 +16,8 @@ import {
 } from "@/lib/ui/editor-document";
 import { exportRbxmx } from "@/lib/ui/rbxmx-export";
 import { remapMotionActions } from "@/lib/ui/motion-clipboard";
-import { motionPreviewOverrides, motionSourceValue, type MotionPreviewValue } from "@/lib/ui/motion-engine";
+import { motionPreviewOverrides, motionSourceValue, type MotionPreviewValue, type MotionPointer } from "@/lib/ui/motion-engine";
+import { advanceMotionTest, dispatchMotionTestEvent, motionTestSummary, newMotionTest, type TestMotionResult, type TestMotionState } from "@/lib/ui/motion-test-runtime";
 import { MOTION_PRESETS, createPresetAction } from "@/lib/ui/motion-presets";
 import { DEVICE_PRESETS, responsiveOverrides, previewNode } from "@/lib/ui/responsive-engine";
 import { MotionTimeline } from "./motion-timeline";
@@ -272,7 +273,7 @@ function alignment(value: string): "flex-start" | "center" | "flex-end" | "stret
 }
 
 function RenderNode({
-  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides, onMotionPointer, gamePreviewEnabled = false, onActivate, layoutStyle
+  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides, onMotionPointer, onTestMotion, gamePreviewEnabled = false, onActivate, layoutStyle
 }: {
   node: UiNode;
   selectedId: string;
@@ -284,6 +285,7 @@ function RenderNode({
   showResizeHandle?: boolean;
   motionOverrides?: Map<string, MotionPreviewValue>;
   onMotionPointer?: (x: number, y: number) => void;
+  onTestMotion?: (nodeId: string, trigger: UiMotionAction["trigger"], pointer?: MotionPointer) => void;
   gamePreviewEnabled?: boolean;
   onActivate?: (nodeId: string) => void;
 }) {
@@ -478,7 +480,7 @@ function RenderNode({
     fontFamily: textFont.includes("Code") ? "monospace" : "system-ui, sans-serif",
     fontWeight: node.className === "TextButton" ? 600 : 400,
     textAlign: textXAlignment === "Left" ? "left" : textXAlignment === "Right" ? "right" : "center",
-    rotate: getNumber(renderedProperties.Rotation) + "deg",
+    rotate: (motionOverride?.Rotation ?? getNumber(renderedProperties.Rotation)) + "deg",
     cursor: gamePreviewEnabled ? (isGuiButton ? "pointer" : "default") : "move",
     userSelect: "none"
   };
@@ -505,7 +507,7 @@ function RenderNode({
   const renderedChildren = sortedChildren.filter((child) =>
     !pageLayout || !getComponentProperties(child.className).some((item) => item.name === "Size") ||
       child.id === layoutGuiChildren[currentPage]?.id).map((child) => (
-    <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled} onActivate={onActivate}
+    <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled} onActivate={onActivate} onTestMotion={onTestMotion}
       key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds}
       onSelect={onSelect} onPointerStart={onPointerStart}
       managedByLayout={Boolean(listLayout || pageLayout || tableLayout)}
@@ -527,19 +529,28 @@ function RenderNode({
         boxShadow: `0 0 0 ${Math.max(0, motionOverride.StrokeThickness ?? 1)}px ${colorCss(stroke?.properties.Color, motionOverride.StrokeTransparency ?? getNumber(stroke?.properties.Transparency))}`
       } : {}), ...(isScrolling ? { "--roforge-scrollbar-size": scrollThickness+"px", "--roforge-scrollbar-color": scrollColor } as CSSProperties : {}) }}
       onMouseMove={(event) => {
-        if (onMotionPointer && motionOverride && (motionOverride.PositionX !== undefined || motionOverride.PositionY !== undefined || motionOverride.Rotation !== undefined || motionOverride.Scale !== undefined)) {
-          const rect = event.currentTarget.getBoundingClientRect();
-          onMotionPointer(event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2);
+        const rect = event.currentTarget.getBoundingClientRect();
+        const point = { x: event.clientX - rect.left - rect.width / 2, y: event.clientY - rect.top - rect.height / 2 };
+        if (gamePreviewEnabled) onTestMotion?.(node.id, "PointerMove", point);
+        else if (onMotionPointer && motionOverride &&
+          (motionOverride.PositionX !== undefined || motionOverride.PositionY !== undefined ||
+           motionOverride.Rotation !== undefined || motionOverride.Scale !== undefined)) {
+          onMotionPointer(point.x, point.y);
         }
       }}
-      onMouseLeave={() => { if (motionOverride) onMotionPointer?.(0, 0); }}
+      onMouseEnter={() => { if (gamePreviewEnabled) onTestMotion?.(node.id, "MouseEnter"); }}
+      onMouseLeave={() => {
+        if (gamePreviewEnabled) {
+          onTestMotion?.(node.id, "MouseLeave");
+        } else if (motionOverride) onMotionPointer?.(0, 0);
+      }}
       onPointerDown={(event) => {
         if (gamePreviewEnabled) { event.stopPropagation(); return; }
         if (!event.shiftKey && !selectedIds.includes(node.id)) onSelect(node.id);
         onPointerStart(event, node, "move");
       }}
       onClick={(event) => {
-        if (gamePreviewEnabled && isGuiButton) { event.stopPropagation(); onActivate?.(node.id); }
+        if (gamePreviewEnabled) { event.stopPropagation(); onTestMotion?.(node.id, "Activated"); if (isGuiButton) onActivate?.(node.id); }
       }}
       
       role={gamePreviewEnabled && isGuiButton ? "button" : "application"}
@@ -549,7 +560,7 @@ function RenderNode({
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
         event.stopPropagation();
-        if (gamePreviewEnabled) { if (isGuiButton) onActivate?.(node.id); }
+        if (gamePreviewEnabled) { onTestMotion?.(node.id, "Activated"); if (isGuiButton) onActivate?.(node.id); }
         else onSelect(node.id);
       }}
     >
@@ -806,6 +817,10 @@ export default function VisualEditor() {
   const [selectedPartId, setSelectedPartId] = useState("main");
   const [gamePreviewEnabled, setGamePreviewEnabled] = useState(false);
   const [gamePreviewPatches, setGamePreviewPatches] = useState<Map<string, UiPreviewPatch>>(() => new Map());
+  const [testMotionOverrides, setTestMotionOverrides] = useState<Map<string, MotionPreviewValue>>(() => new Map());
+  const [testMotionResults, setTestMotionResults] = useState<Map<number, TestMotionResult>>(() => new Map());
+  const testMotionStateRef = useRef<TestMotionState | null>(null);
+  const testingUi = gamePreviewEnabled || (activeEngine === "editor3d" && spatialView === "simulate");
   const [gameUiError, setGameUiError] = useState<string | null>(null);
   const [devicePreset, setDevicePreset] = useState("desktop");
   const [motionProgress, setMotionProgress] = useState(0);
@@ -871,8 +886,46 @@ export default function VisualEditor() {
   const renderedRoot = useMemo(() =>
     overlayUiInteractions(previewNode(document.root, responsivePreview), gamePreviewPatches),
     [document.root, responsivePreview, gamePreviewPatches]);
-  const motionOverrides = useMemo(() => motionPreviewIndex === null ? undefined :
-    motionPreviewOverrides({ ...document, motion: motionDraft ? [motionDraft] : document.motion }, motionProgress, motionDraft ? 0 : motionPreviewIndex, motionPointer), [document, motionDraft, motionPreviewIndex, motionProgress, motionPointer]);
+  const motionOverrides = useMemo(() => testingUi ? testMotionOverrides : motionPreviewIndex === null ? undefined :
+    motionPreviewOverrides({ ...document, motion: motionDraft ? [motionDraft] : document.motion }, motionProgress, motionDraft ? 0 : motionPreviewIndex, motionPointer),
+    [testingUi, testMotionOverrides, document, motionDraft, motionPreviewIndex, motionProgress, motionPointer]);
+  useEffect(() => {
+    if (!testingUi) {
+      testMotionStateRef.current = null;
+      return;
+    }
+    const state = newMotionTest(document, performance.now());
+    testMotionStateRef.current = state;
+    setTestMotionResults(new Map(state.results));
+    setTestMotionOverrides(new Map());
+    let frameId = 0;
+    let lastResults = "";
+    const animate = (now: number) => {
+      if (testMotionStateRef.current !== state) return;
+      const overrides = advanceMotionTest(document, state, now, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (state.runs.size) setTestMotionOverrides(overrides);
+      const signature = [...state.results].map(([index, result]) => index + ":" + result.status + ":" + (result.message ?? "")).join("|");
+      if (signature !== lastResults) {
+        lastResults = signature;
+        setTestMotionResults(new Map(state.results));
+      }
+      frameId = requestAnimationFrame(animate);
+    };
+    frameId = requestAnimationFrame(animate);
+    return () => {
+      cancelAnimationFrame(frameId);
+      if (testMotionStateRef.current === state) testMotionStateRef.current = null;
+    };
+  }, [testingUi, document]);
+  const dispatchTestMotion = (nodeId: string, trigger: UiMotionAction["trigger"], pointer?: MotionPointer) => {
+    if (!testingUi || !testMotionStateRef.current) return;
+    const state = testMotionStateRef.current;
+    const before = [...state.results].map(([index, result]) => index + ":" + result.status).join("|");
+    dispatchMotionTestEvent(state, document.motion ?? [], nodeId, trigger, performance.now(), pointer);
+    const after = [...state.results].map(([index, result]) => index + ":" + result.status).join("|");
+    if (before !== after) setTestMotionResults(new Map(state.results));
+  };
+  const testMotionStatus = motionTestSummary(testMotionResults);
   const previewDocument = useMemo(() => ({ ...document, root: renderedRoot }), [document, renderedRoot]);
   const rootGroupBounds = useMemo(() => {
     const nodes = selectedIds.filter((id) => id !== document.root.id)
@@ -1893,7 +1946,14 @@ export default function VisualEditor() {
           </select>
           <button type="button" title="Mostrar/ocultar guias centrais e inteligentes" className={guidesEnabled ? "tool-active" : ""} onClick={() => setGuidesEnabled((value) => !value)}>Guias</button>
           <button type="button" title="Prévia de ações de interface" className={gamePreviewEnabled ? "tool-active" : ""} aria-pressed={gamePreviewEnabled}
-            onClick={() => { setGamePreviewEnabled((current) => !current); setGamePreviewPatches(new Map()); }}>
+            onClick={() => {
+              setGamePreviewEnabled((current) => !current);
+              setGamePreviewPatches(new Map());
+              stopMotionPlayback();
+              setMotionPreviewIndex(null);
+              setTestMotionResults(new Map());
+              setTestMotionOverrides(new Map());
+            }}>
             {gamePreviewEnabled ? "Sair do teste" : "Testar UI"}
           </button>
           <span className="roforge-divider" />
@@ -2047,6 +2107,23 @@ export default function VisualEditor() {
         </aside>
 
         <section className={"roforge-canvas-area" + (activeEngine === "editor3d" && spatialView === "split" ? " roforge-3d-split" : "")}>
+          {testingUi ? <div className="roforge-test-report" role="status" aria-live="polite">
+            <strong>{testMotionStatus === "ok" ? "OK — Todas as animações testadas funcionaram" :
+              testMotionStatus === "error" ? "Erro — Uma ou mais animações falharam" :
+              testMotionStatus === "empty" ? "Nenhuma animação configurada" : "Testando UI — Interaja com os elementos"}</strong>
+            <span>{[...testMotionResults.values()].filter((result) => result.status === "ok").length}/{testMotionResults.size} animações verificadas</span>
+            {testMotionResults.size ? <details>
+              <summary>Diagnóstico individual</summary>
+              <ul>{[...testMotionResults.entries()].map(([index, result]) => {
+                const action = document.motion?.[index];
+                const name = action ? findNode(document.root, action.nodeId)?.name ?? action.nodeId : "Ação desconhecida";
+                return <li key={index}>{name}: {action?.property ?? "Motion"} · {action?.trigger ?? "Evento"} — {
+                  result.status === "ok" ? "OK" : result.status === "error" ? "Erro" :
+                  result.status === "running" ? "Executando" : "Não testado"
+                }{result.message ? " — " + result.message : ""}</li>;
+              })}</ul>
+            </details> : null}
+          </div> : null}
           <div className="roforge-canvas-toolbar">
             <div><MousePointer2 size={14} /><span>Design</span><span className="roforge-canvas-separator">/</span><span className="text-white/45">{activeEngine === "editor3d" ? "PanelPart / SurfaceGui" : "ScreenGui"}</span><VectorShapeToolbar activeTool={vectorTool} onChange={setVectorTool} onAddModifier={addModifier} canAddModifier={Boolean(getModifierTarget())} /></div>
             <div><span className="roforge-dimension-label">{device.width} × {device.height}</span><span className="roforge-canvas-separator">·</span><span className="roforge-canvas-hint">{devicePreset === "desktop" ? "Centro para mover · 8 alças para redimensionar" : "Prévia adaptativa · geometria somente leitura"}</span></div>
@@ -2064,13 +2141,13 @@ export default function VisualEditor() {
                   if (!gamePreviewEnabled && vectorTool === "select") addSpatialComponent(className, point);
                 }}
                 renderSecondary={(part,pointFromClient) => <>
-                  {part.nodes.map(node => <RenderNode key={node.id} node={node} selectedId={selectedId}
+                  {part.nodes.map(node => <RenderNode key={node.id} node={node} motionOverrides={motionOverrides} selectedId={selectedId}
                     selectedIds={selectedIds} onSelect={id=>{setSelectedPartId(part.id);setSelectedId(id);setSelectedIds([id]);}}
                     onPointerStart={(event,item,mode,handle) => {
                       if (spatialView !== "simulate") beginSecondaryPointer(event,part,item,mode,handle,pointFromClient);
                     }}
                     showResizeHandle={spatialView!=="simulate"} gamePreviewEnabled={spatialView==="simulate"}
-                    onActivate={id=>setGamePreviewPatches(current=>applyUiInteractions(document,current,id))} />)}
+                    onActivate={id=>setGamePreviewPatches(current=>applyUiInteractions(document,current,id))} onTestMotion={dispatchTestMotion} />)}
                 </>}>
                 {(pointFromClient) => <>
                   {guidesEnabled ? <><div className="roforge-guide-x" /><div className="roforge-guide-y" /></> : null}
@@ -2078,7 +2155,7 @@ export default function VisualEditor() {
                   {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
                   {renderedRoot.children.map((node) => (
                     <RenderNode key={node.id} node={node} onMotionPointer={(x, y) => { motionPointerGoalRef.current = { x, y }; }} selectedId={selectedId} selectedIds={selectedIds}
-                      motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled || spatialView === "simulate"}
+                      motionOverrides={motionOverrides} onTestMotion={dispatchTestMotion} gamePreviewEnabled={gamePreviewEnabled || spatialView === "simulate"}
                       onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
                       onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }}
                       onPointerStart={(event, item, mode, handle) => {
@@ -2157,7 +2234,7 @@ export default function VisualEditor() {
                 {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
                 {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
                 {renderedRoot.children.map((node) => (
-                  <RenderNode motionOverrides={motionOverrides} onMotionPointer={(x, y) => { motionPointerGoalRef.current = { x, y }; }} gamePreviewEnabled={gamePreviewEnabled}
+                  <RenderNode motionOverrides={motionOverrides} onTestMotion={dispatchTestMotion} onMotionPointer={(x, y) => { motionPointerGoalRef.current = { x, y }; }} gamePreviewEnabled={gamePreviewEnabled}
                     onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
                     key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={(event, item, mode, handle) => { if (devicePreset === "desktop" && !gamePreviewEnabled) beginPointer(event, item, mode, handle); }} showResizeHandle={devicePreset === "desktop" && !gamePreviewEnabled && !rootGroupBounds} />
                 ))}

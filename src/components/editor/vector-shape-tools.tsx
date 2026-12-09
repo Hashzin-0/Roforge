@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import type { VectorShape } from "@/lib/ui/schema";
 import { buildVectorPath } from "@/lib/ui/vector-geometry";
+import { moveVectorControl, type VectorControlKind } from "@/lib/ui/vector-control-edit";
 
 export type VectorShapeTool =
   | "select" | "edit" | "rect" | "ellipse" | "triangle" | "trapezoid"
@@ -180,7 +181,7 @@ export function VectorShapeOverlay({ activeTool, zoom, onCreate, selectedShape, 
   const [draft, setDraft] = useState<Draft | null>(null);
   const draftRef = useRef<Draft | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const vertexDragRef = useRef<{ kind: "vertex" | "inHandle" | "outHandle"; index: number; shape: VectorShape } | null>(null);
+  const vertexDragRef = useRef<{ pointerId: number; kind: VectorControlKind; index: number; shape: VectorShape } | null>(null);
 
   useEffect(() => {
     draftRef.current = null;
@@ -322,29 +323,40 @@ export function VectorShapeOverlay({ activeTool, zoom, onCreate, selectedShape, 
       return point ? { x: clamp((point.x - bounds.left) / bounds.width, 0, 1),
         y: clamp((point.y - bounds.top) / bounds.height, 0, 1) } : null;
     };
-    const startHandle = (event: PointerEvent<HTMLButtonElement>, kind: "vertex" | "inHandle" | "outHandle", index: number) => {
-      event.preventDefault(); event.stopPropagation(); onEditStart?.();
-      vertexDragRef.current = { kind, index, shape };
+    const startHandle = (event: PointerEvent<HTMLButtonElement>, kind: VectorControlKind, index: number) => {
+      event.preventDefault();
+      event.stopPropagation();
+      onEditStart?.();
+      vertexDragRef.current = { pointerId: event.pointerId, kind, index, shape };
       event.currentTarget.setPointerCapture(event.pointerId);
     };
     const moveHandle = (event: PointerEvent<HTMLButtonElement>) => {
       const drag = vertexDragRef.current;
-      if (!drag) return;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      event.stopPropagation();
       const point = pointOnShape(event.clientX, event.clientY);
       if (!point) return;
-      const points = drag.shape.points.map((item, index) => {
-        if (index !== drag.index) return item;
-        if (drag.kind === "vertex") {
-          const dx = point.x - item.x, dy = point.y - item.y;
-          return { ...item, x: point.x, y: point.y,
-            inHandle: item.inHandle ? { x: clamp(item.inHandle.x + dx, 0, 1), y: clamp(item.inHandle.y + dy, 0, 1) } : undefined,
-            outHandle: item.outHandle ? { x: clamp(item.outHandle.x + dx, 0, 1), y: clamp(item.outHandle.y + dy, 0, 1) } : undefined };
-        }
-        return { ...item, [drag.kind]: point };
-      });
-      onUpdateSelectedShape?.({ ...drag.shape, points });
+      onUpdateSelectedShape?.(moveVectorControl(drag.shape, drag.index, drag.kind, point));
     };
-    const finishHandle = () => { if (vertexDragRef.current) { vertexDragRef.current = null; onEditEnd?.(); } };
+    const finishHandle = (event: PointerEvent<HTMLButtonElement>) => {
+      if (vertexDragRef.current?.pointerId !== event.pointerId) return;
+      event.stopPropagation();
+      vertexDragRef.current = null;
+      onEditEnd?.();
+    };
+    const nudgeHandle = (event: KeyboardEvent<HTMLButtonElement>, kind: VectorControlKind, index: number) => {
+      const delta = (event.shiftKey ? 10 : 1) / Math.max(1, bounds.width);
+      const dy = (event.shiftKey ? 10 : 1) / Math.max(1, bounds.height);
+      const current = kind === "vertex" ? shape.points[index] : shape.points[index][kind];
+      if (!current || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+      event.preventDefault(); event.stopPropagation();
+      onEditStart?.();
+      onUpdateSelectedShape?.(moveVectorControl(shape, index, kind, {
+        x: current.x + (event.key === "ArrowRight" ? delta : event.key === "ArrowLeft" ? -delta : 0),
+        y: current.y + (event.key === "ArrowDown" ? dy : event.key === "ArrowUp" ? -dy : 0)
+      }));
+      onEditEnd?.();
+    };
     const edgeCount = shape.closed === false ? shape.points.length - 1 : shape.points.length;
     return <div ref={rootRef} className="roforge-vector-overlay is-editing" aria-label="Editar vértices e arestas">
       <svg viewBox="0 0 960 540" className="roforge-vector-edit-guides" aria-hidden="true">
@@ -362,6 +374,7 @@ export function VectorShapeOverlay({ activeTool, zoom, onCreate, selectedShape, 
           title="Arraste para mover; clique com o botão direito para remover" aria-label={"Vértice " + (index + 1)}
           onPointerDown={(event) => startHandle(event, "vertex", index)} onPointerMove={moveHandle}
           onPointerUp={finishHandle} onPointerCancel={finishHandle}
+          onKeyDown={(event) => nudgeHandle(event, "vertex", index)}
           onContextMenu={(event) => {
             event.preventDefault();
             const minimum = shape.closed === false ? 2 : 3;
@@ -377,7 +390,8 @@ export function VectorShapeOverlay({ activeTool, zoom, onCreate, selectedShape, 
           style={{ left: handle.x, top: handle.y }} title={key === "inHandle" ? "Alça de curva de entrada" : "Alça de curva de saída"}
           aria-label={"Editar alça " + key + " do vértice " + (index + 1)}
           onPointerDown={(event) => startHandle(event, key, index)} onPointerMove={moveHandle}
-          onPointerUp={finishHandle} onPointerCancel={finishHandle} />;
+          onPointerUp={finishHandle} onPointerCancel={finishHandle}
+          onKeyDown={(event) => nudgeHandle(event, key, index)} />;
       }))}
       {Array.from({ length: edgeCount }, (_, index) => {
         const nextIndex = (index + 1) % shape.points.length;
