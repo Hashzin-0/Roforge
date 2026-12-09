@@ -194,7 +194,7 @@ describe("Editor3D multipart and gameplay camera export", () => {
     expect(rig).toContain('session.camera.CameraSubject = session.previousSubject');
     expect(rig).toContain('session.camera.FieldOfView = session.previousFov');
     expect(rig).toContain('effects.parallax.enabled');
-    expect(rig).toContain('effects.idleSway.enabled');
+    expect(rig).toContain('if sway.enabled then');
     expect(config).toContain('enabled = true');
     expect(config).toContain('fieldOfView = 70');
     const noCamera=spatialDocument();

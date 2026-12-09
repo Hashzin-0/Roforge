@@ -304,8 +304,11 @@ export function Editor3DViewport({
         const selected = parts.find(p => p.id === partGesture.partId);
         const size = { ...partGesture.original };
         const delta = (partGesture.axis === "y" ? partGesture.startY - event.clientY : event.clientX - partGesture.startX) / (units * zoom);
-        const maximum = 4096 / (selected?.pixelsPerStud ?? config.pixelsPerStud);
-        size[partGesture.axis] = Math.min(partGesture.axis === "z" ? 512 : maximum, clampSpatialSize(partGesture.original[partGesture.axis] + delta));
+        const active = selected ?? config;
+        const canvasAxes = active.face === "Left" || active.face === "Right" ? ["y","z"] :
+          active.face === "Top" || active.face === "Bottom" ? ["x","z"] : ["x","y"];
+        const maximum = canvasAxes.includes(partGesture.axis) ? 4096 / active.pixelsPerStud : 512;
+        size[partGesture.axis] = Math.min(maximum, clampSpatialSize(partGesture.original[partGesture.axis] + delta));
         if (selected) onChangePart?.(partGesture.partId, { ...selected, size });
         else onChangePart?.("main", { ...config, size });
         return;

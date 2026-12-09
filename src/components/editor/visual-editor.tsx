@@ -24,7 +24,7 @@ import { ResponsiveStudio } from "./responsive-studio";
 import { GameUiStudio } from "./game-ui-studio";
 import { Editor3DStudio, Editor3DViewport, type SpatialView } from "./editor3d-studio";
 import { DEFAULT_SPATIAL3D, DEFAULT_GAMEPLAY_CAMERA } from "@/lib/ui/editor3d";
-import type { UiSpatialPart } from "@/lib/ui/schema";
+import type { UiSpatialPart, UiSpatial3D } from "@/lib/ui/schema";
 import { insertGameUiPreset, type GameUiPresetId } from "@/lib/ui/game-ui-presets";
 import { applyUiInteractions, overlayUiInteractions, remapUiInteractions, type UiPreviewPatch } from "@/lib/ui/game-ui-interactions";
 import { ScaledText } from "./scaled-text";
