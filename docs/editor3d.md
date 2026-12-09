@@ -51,3 +51,19 @@ O script do servidor cria a geometria que precisa ser compartilhada. Cada client
 Os testes automatizados verificam projeção perspectiva/homografia (incluindo faces espelhadas, pontos externos, geometria degenerada), schema e limites, dimensões das seis faces, a separação entre saídas estática/por script, o XML, controladores e a preservação do modo 2D. Ainda requer verificação manual de importação no Roblox Studio e execução de sincronização, ativação de botões, materiais, geometria, ângulos e iluminação em dispositivos compatíveis.
 
 Fontes oficiais: [SurfaceGui](https://create.roblox.com/docs/reference/engine/classes/SurfaceGui), [containers in-experience](https://create.roblox.com/docs/ui/in-experience-containers), [NormalId](https://create.roblox.com/docs/reference/engine/enums/NormalId), [SurfaceGuiSizingMode](https://create.roblox.com/docs/reference/engine/enums/SurfaceGuiSizingMode), [plugins do Studio](https://create.roblox.com/docs/studio/plugins).
+
+## Composição 3D com múltiplas Parts
+
+A PanelPart principal permanece a raiz da composição. O campo opcional spatialParts contém até 32 Parts com posição e orientação relativas à principal, tamanho, face SurfaceGui, cor e nós visuais próprios. Cada Part adicional cria uma SurfaceGui e uma fonte ScreenGui individual, cujo conteúdo pode ser editado pelo catálogo de componentes. O documento principal ScreenGui permanece editável, mantendo retrocompatibilidade.
+
+Use Nova Part para acrescentar banners e placas em diferentes profundidades. Selecione qualquer Part na árvore espacial, ajuste seus eixos e arraste os indicadores X, Y e Z de redimensionamento. A montagem em Roblox usa WeldConstraint para manter as Parts vinculadas à principal. O modo estático exporta instâncias nativas em Workspace e ScreenGuis em StarterGui, além do Script de vínculo físico; o modo por código cria todas as instâncias com Luau, sem ScreenGui intermediária. O plugin opcional de sincronização do Studio acompanha as fontes das Parts.
+
+## Câmera de gameplay e efeitos
+
+Os modos Enquadramento e Simulação usam uma câmera separada da câmera livre de edição. A configuração gameplayCamera inclui offset de posição, orientação, FieldOfView, duração da transição e efeitos independentes: Cursor Parallax, Cursor Tilt, Idle Sway, Click Impulse e Dynamic FOV, com controles de intensidade, suavização e velocidade.
+
+Ao habilitar a câmera, a exportação inclui ProximityPrompt na Part principal, CameraController e CameraConfig nos Modules do pacote. O jogador abre e fecha a interação acionando o Prompt; Esc também fecha. O cliente utiliza CameraType.Scriptable e restaura CameraType, CameraSubject e FieldOfView anteriores ao encerrar. O jogador também sai da câmera durante respawn. Os efeitos são gerados como Luau funcional, independente do preview web.
+
+## Verificação e limites
+
+O preview usa CSS 3D e aproxima os efeitos de câmera; não simula raycast, física ou iluminação do Roblox Studio. O limite de até 4096 pixels por eixo vale para todas as SurfaceGuis. Testes automatizados verificam esquemas, hierarquias estáticas, builders Luau, câmera, vínculo de Parts e compatibilidade 2D. O pacote ainda exige QA manual de importação, geometria, entrada mobile, ProximityPrompt e materiais no Studio.

@@ -73,3 +73,7 @@ Para substituir a tela inicial padrão do Roblox, o criador deve instalar separa
 ## Editor3D e exportação espacial
 
 Quando `spatial3d` está presente, o modo estático inclui Workspace/PanelPart/SurfaceGui nativas, ScreenGui original em StarterGui, controller client-only para espelhar o original durante Play e Script de plugin local opt-in para sincronizar alterações no modo Edit. Os elementos nativos são clonados, não reconstruídos por Instance.new. No modo por script, só há código Luau de construção: ServerScript para Part compartilhada e PanelFactory/client para SurfaceGui interativa no PlayerGui; não existem instâncias nativas ScreenGui, Part ou SurfaceGui no pacote. Instruções e limites em `docs/editor3d.md`.
+
+## Editor3D multipart
+
+Estático: Workspace contém PanelPart e Parts filhas, cada qual com SurfaceGui nativa, StarterGui mantém ScreenGuis originais individuais, StudioSync sincroniza as fontes e ServerScriptService instala WeldConstraints. Por script: ServerScript constrói Parts e WeldConstraints; PanelFactory e SpatialFactory geram SurfaceGuis diretamente no PlayerGui. Com gameplayCamera.enabled também são exportados ProximityPrompt, CameraController e CameraConfig. Consulte docs/editor3d.md.

@@ -107,3 +107,7 @@ Os nove modelos da Engine Game UI também incluem Rebirth Panel, Notification Sy
 ## Editor3D — painéis SurfaceGui espaciais
 
 A Engine Editor3D trabalha com PanelPart, SurfaceGui, escolha de face, câmera orbital, transformações espaciais, Inspector compartilhado e edição direta dos elementos na superfície em perspectiva (arrasto, alças de redimensionamento, snapping, grupos, vetores e vértices) ou no canvas plano. No RBXMX estático, StarterGui mantém a ScreenGui original e Workspace recebe a Part com SurfaceGui nativa; a sincronização no modo Edit requer instalar o plugin local incluído. No modo por script, o servidor cria a Part e o cliente constrói a SurfaceGui sem ScreenGui intermediária. Consulte [o guia da Editor3D](docs/editor3d.md).
+
+### Editor3D multipart
+
+Crie várias Parts com SurfaceGuis e profundidades próprias, redimensione Parts por indicadores espaciais e configure uma câmera de gameplay com Parallax, Tilt, Idle Sway, Click Impulse e Dynamic FOV. A exportação RBXMX suporta interfaces estáticas e totalmente geradas em Luau; consulte docs/editor3d.md.

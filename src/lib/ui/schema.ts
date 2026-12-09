@@ -243,11 +243,58 @@ export const UiSpatial3DSchema = z.object({
 });
 export type UiSpatial3D = z.infer<typeof UiSpatial3DSchema>;
 
+export const UiSpatialPartSchema = z.object({
+  id: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/),
+  name: z.string().regex(/^[A-Za-z][A-Za-z0-9 _-]{0,79}$/),
+  position: SpatialVectorSchema,
+  rotation: SpatialVectorSchema,
+  size: SpatialSizeSchema,
+  face: z.enum(["Front", "Back", "Left", "Right", "Top", "Bottom"]),
+  pixelsPerStud: z.number().int().min(8).max(256),
+  anchored: z.boolean(),
+  canCollide: z.boolean(),
+  transparency: z.number().finite().min(0).max(1),
+  alwaysOnTop: z.boolean(),
+  lightInfluence: z.number().finite().min(0).max(1),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  label: z.string().max(120),
+  nodes: z.array(UiNodeSchema).max(100).default([])
+}).strict().superRefine((config, ctx) => {
+  const width = (config.face === "Left" || config.face === "Right" ? config.size.z : config.size.x) * config.pixelsPerStud;
+  const height = (config.face === "Top" || config.face === "Bottom" ? config.size.z : config.size.y) * config.pixelsPerStud;
+  if (width > 4096 || height > 4096) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["size"],
+    message: "A SurfaceGui secundária deve ter no máximo 4096 pixels por eixo." });
+});
+export type UiSpatialPart = z.infer<typeof UiSpatialPartSchema>;
+
+export const UiCameraEffectSchema = z.object({
+  enabled: z.boolean(),
+  intensity: z.number().finite().min(0).max(10),
+  smoothing: z.number().finite().min(0.01).max(2),
+  speed: z.number().finite().min(0).max(10)
+}).strict();
+export const UiGameplayCameraSchema = z.object({
+  enabled: z.boolean(),
+  offset: SpatialVectorSchema,
+  rotation: SpatialVectorSchema,
+  fieldOfView: z.number().finite().min(20).max(100),
+  transition: z.number().finite().min(0).max(5),
+  parallax: UiCameraEffectSchema,
+  tilt: UiCameraEffectSchema,
+  idleSway: UiCameraEffectSchema,
+  clickImpulse: UiCameraEffectSchema,
+  dynamicFov: UiCameraEffectSchema
+}).strict();
+export type UiGameplayCamera = z.infer<typeof UiGameplayCameraSchema>;
+
+
 export const UiDocumentSchema = z.object({
   schemaVersion: z.literal("1.0"),
   name: z.string().min(1).max(100),
   root: UiNodeSchema,
   spatial3d: UiSpatial3DSchema.optional(),
+  spatialParts: z.array(UiSpatialPartSchema).max(32).optional(),
+  gameplayCamera: UiGameplayCameraSchema.optional(),
   motion: z.array(UiMotionActionSchema).max(250).optional(),
   responsive: z.array(UiResponsiveRuleSchema).max(250).optional(),
   interactions: z.array(UiInteractionActionSchema).max(250).optional(),
@@ -294,6 +341,29 @@ export const UiDocumentSchema = z.object({
   };
 
   visit(document.root, ["root"]);
+  if (document.spatialParts?.length && !document.spatial3d) context.addIssue({
+    code: z.ZodIssueCode.custom, path: ["spatialParts"], message: "Parts secundárias exigem uma PanelPart principal." });
+  const partIds = new Set<string>();
+  const partNames = new Set<string>(document.spatial3d ? [document.spatial3d.partName] : []);
+  document.spatialParts?.forEach((part, index) => {
+    if (partIds.has(part.id)) context.addIssue({ code: z.ZodIssueCode.custom,
+      path: ["spatialParts", index, "id"], message: "ID de Part duplicado." });
+    if (partNames.has(part.name)) context.addIssue({ code: z.ZodIssueCode.custom,
+      path: ["spatialParts", index, "name"], message: "Nome de Part duplicado." });
+    if (part.name + "UI" === document.root.name) context.addIssue({
+      code: z.ZodIssueCode.custom, path: ["spatialParts",index,"name"],
+      message: "Nome de ScreenGui secundária colide com o painel principal."
+    });
+    partIds.add(part.id);
+    partNames.add(part.name);
+    part.nodes.forEach((node, nodeIndex) => {
+      if (!getComponentProperties(node.className).some(property => property.name === "Position")) context.addIssue({
+        code: z.ZodIssueCode.custom, path: ["spatialParts", index, "nodes", nodeIndex],
+        message: "Somente GuiObjects podem ser filhos diretos da SurfaceGui." });
+      visit(node, ["spatialParts", index, "nodes", nodeIndex]);
+    });
+  });
+
   const tokenIds = new Set<string>();
   for (const [index, token] of (document.tokens ?? []).entries()) {
     if (tokenIds.has(token.id)) context.addIssue({ code: z.ZodIssueCode.custom, path: ["tokens", index, "id"], message: "Token duplicado." });
@@ -346,6 +416,7 @@ export const UiDocumentSchema = z.object({
   const nodesById = new Map<string, UiNode>();
   const collect = (node: UiNode) => { nodesById.set(node.id, node); node.children.forEach(collect); };
   collect(document.root);
+  document.spatialParts?.forEach(part => part.nodes.forEach(collect));
   document.responsive?.forEach((rule, index) => {
     const node = nodesById.get(rule.nodeId);
     if (!node || node.className === "ScreenGui") {

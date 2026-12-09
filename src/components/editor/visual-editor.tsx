@@ -23,7 +23,8 @@ import { MotionTimeline } from "./motion-timeline";
 import { ResponsiveStudio } from "./responsive-studio";
 import { GameUiStudio } from "./game-ui-studio";
 import { Editor3DStudio, Editor3DViewport, type SpatialView } from "./editor3d-studio";
-import { DEFAULT_SPATIAL3D } from "@/lib/ui/editor3d";
+import { DEFAULT_SPATIAL3D, DEFAULT_GAMEPLAY_CAMERA } from "@/lib/ui/editor3d";
+import type { UiSpatialPart, UiSpatial3D } from "@/lib/ui/schema";
 import { insertGameUiPreset, type GameUiPresetId } from "@/lib/ui/game-ui-presets";
 import { applyUiInteractions, overlayUiInteractions, remapUiInteractions, type UiPreviewPatch } from "@/lib/ui/game-ui-interactions";
 import { ScaledText } from "./scaled-text";
@@ -802,6 +803,7 @@ export default function VisualEditor() {
   const [activeLeftTab, setActiveLeftTab] = useState<"layers" | "assets">("assets");
   const [activeEngine, setActiveEngine] = useState<"editor2d" | "editor3d" | "motion" | "responsive" | "game-ui">("editor2d");
   const [spatialView, setSpatialView] = useState<SpatialView>("spatial");
+  const [selectedPartId, setSelectedPartId] = useState("main");
   const [gamePreviewEnabled, setGamePreviewEnabled] = useState(false);
   const [gamePreviewPatches, setGamePreviewPatches] = useState<Map<string, UiPreviewPatch>>(() => new Map());
   const [gameUiError, setGameUiError] = useState<string | null>(null);
@@ -848,6 +850,12 @@ export default function VisualEditor() {
   const [past, setPast] = useState<UiDocument[]>([]);
   const [future, setFuture] = useState<UiDocument[]>([]);
   const dragRef = useRef<DragState | null>(null);
+  const spatialResizeHistoryRef = useRef<UiDocument | null>(null);
+  const secondaryDragRef = useRef<{
+    id: number; partId: string; nodeId: string; original: UiNode; document: UiDocument;
+    start: { x: number; y: number }; mode: "move" | "resize"; handle: ResizeHandle;
+    pointFromClient: (x: number, y: number) => { x: number; y: number } | null;
+  } | null>(null);
   const selected = useMemo(() => findNode(document.root, selectedId), [document, selectedId]);
   const activeComponent = components.find((item) => item.className === selected?.className);
   const filteredComponents = useMemo(() => components.filter((item) =>
@@ -1081,22 +1089,62 @@ export default function VisualEditor() {
     if (!file) return;
     try {
       const asset = await prepareUploadedImage(file);
-      const existingImageCharacters = flattenNodes(document.root).reduce((total, entry) => total + (entry.node.editorData?.uploadedImage?.dataUrl.length ?? 0), 0);
-      const replacedImageCharacters = imageImportMode === "selected" ? selected?.editorData?.uploadedImage?.dataUrl.length ?? 0 : 0;
-      if (existingImageCharacters - replacedImageCharacters + asset.dataUrl.length > 32 * 1024 * 1024) {
+      const extraNodes = (document.spatialParts ?? []).flatMap(part => part.nodes.flatMap(node => flattenNodes(node)));
+      const existingImageCharacters = [
+        ...flattenNodes(document.root), ...extraNodes
+      ].reduce((total, entry) => total + (entry.node.editorData?.uploadedImage?.dataUrl.length ?? 0), 0);
+      const selectedExtraPart = document.spatialParts?.find(part =>
+        part.nodes.some(root => Boolean(findNode(root,selectedId))));
+      const selectedExtra = selectedExtraPart?.nodes
+        .map(root => findNode(root,selectedId)).find((node):node is UiNode => Boolean(node));
+      const replaced = imageImportMode === "selected" ?
+        (selected?.editorData?.uploadedImage?.dataUrl.length ??
+          selectedExtra?.editorData?.uploadedImage?.dataUrl.length ?? 0) : 0;
+      if (existingImageCharacters - replaced + asset.dataUrl.length > 32 * 1024 * 1024) {
         setImageImportError("O total de imagens do documento não pode ultrapassar 32 MB.");
         return;
       }
-      setImageImportError(null);
-      if (imageImportMode === "selected" && selected && ["ImageLabel", "ImageButton"].includes(selected.className)) {
-        const next = UiDocumentSchema.safeParse(updateNodeUploadedImage(document, selected.id, asset));
-        if (!next.success) throw new Error(next.error.issues[0]?.message ?? "Imagem inválida.");
-        commit(next.data);
-        setSelectedId(selected.id);
-        setSelectedIds([selected.id]);
+      let next: UiDocument;
+      let selectedNodeId: string;
+      if (imageImportMode === "selected" && selected && ["ImageLabel","ImageButton"].includes(selected.className)) {
+        next = updateNodeUploadedImage(document,selected.id,asset);
+        selectedNodeId=selected.id;
+      } else if (imageImportMode === "selected" && selectedExtraPart && selectedExtra &&
+          ["ImageLabel","ImageButton"].includes(selectedExtra.className)) {
+        next = { ...document, spatialParts:(document.spatialParts ?? []).map(part =>
+          part.id === selectedExtraPart.id ?
+            { ...part, nodes:mapSpatialNodes(part.nodes,selectedExtra.id,node => ({
+              ...node, editorData: { ...node.editorData, uploadedImage:asset }
+            })) } : part) };
+        selectedNodeId=selectedExtra.id;
+      } else if (activeEngine === "editor3d" && selectedPartId !== "main") {
+        const part = document.spatialParts?.find(item => item.id === selectedPartId);
+        if (!part || part.nodes.length >= 100) {
+          setImageImportError("A SurfaceGui atingiu o limite de 100 elementos.");
+          return;
+        }
+        const id="spatial-image-"+(globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36));
+        const base=createNodeForClass("ImageLabel",id);
+        const node:UiNode={ ...base,
+          name:asset.fileName.replace(/\.[^.]+$/,"").slice(0,100) || "Imagem",
+          editorData:{...base.editorData,uploadedImage:asset},
+          properties:{...base.properties,BackgroundTransparency:1,
+            ScaleType:{type:"EnumItem",enumType:"ScaleType",value:"Fit"}}
+        };
+        next={...document,spatialParts:(document.spatialParts ?? []).map(item =>
+          item.id===part.id ? {...item,nodes:[...item.nodes,node]} : item)};
+        selectedNodeId=id;
       } else {
-        insertComponent("ImageLabel", undefined, asset);
+        insertComponent("ImageLabel",undefined,asset);
+        setImageImportError(null);
+        return;
       }
+      const parsed=UiDocumentSchema.safeParse(next);
+      if(!parsed.success)throw new Error(parsed.error.issues[0]?.message ?? "Imagem inválida.");
+      commit(parsed.data);
+      setSelectedId(selectedNodeId);
+      setSelectedIds([selectedNodeId]);
+      setImageImportError(null);
     } catch (error) {
       setImageImportError(error instanceof Error ? error.message : "Não foi possível importar a imagem.");
     }
@@ -1701,6 +1749,118 @@ export default function VisualEditor() {
     return <span className="text-[10px] text-white/35">Tipo avançado · edição estruturada pendente</span>;
   };
 
+
+  const selectSpatialPart = (partId: string) => {
+    setSelectedPartId(partId);
+    setSelectedId(document.root.id);
+    setSelectedIds([document.root.id]);
+  };
+  const changeSpatialPart = (partId: string, next: UiSpatial3D | UiSpatialPart) => {
+    const update = (current: UiDocument) => partId === "main" ?
+      { ...current, spatial3d: next as UiSpatial3D } :
+      { ...current, spatialParts: (current.spatialParts ?? []).map(p => p.id === partId ? next as UiSpatialPart : p) };
+    if (spatialResizeHistoryRef.current) setDocument(update);
+    else commit(update(document));
+  };
+  const beginSpatialPartResize = () => { if (!spatialResizeHistoryRef.current) spatialResizeHistoryRef.current = document; };
+  const endSpatialPartResize = () => {
+    if (!spatialResizeHistoryRef.current) return;
+    setPast(items => [...items.slice(-49), spatialResizeHistoryRef.current!]);
+    setFuture([]);
+    spatialResizeHistoryRef.current = null;
+  };
+  const mapSpatialNodes = (nodes: UiNode[], id: string, next: (node: UiNode) => UiNode): UiNode[] =>
+    nodes.map(node => node.id === id ? next(node) : {
+      ...node, children: mapSpatialNodes(node.children,id,next)
+    });
+  const updateSpatialNode = (partId: string, updated: UiNode) => {
+    commit({ ...document, spatialParts: (document.spatialParts ?? []).map(part =>
+      part.id !== partId ? part : { ...part, nodes: mapSpatialNodes(part.nodes, updated.id, () => updated) }) });
+  };
+  const addSpatialComponent = (className: string, point?: {x:number;y:number}) => {
+    if (selectedPartId === "main") { addComponent(className); return; }
+    const part = document.spatialParts?.find(p => p.id === selectedPartId);
+    const initial = createNodeForClass(className, "spatial-node-"+(globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)));
+    const node = point && initial.properties.Position ? {
+      ...initial, properties: {
+        ...initial.properties, Position: { type:"UDim2" as const,
+          x:{scale:Math.max(-4,Math.min(4,point.x/960)),offset:0},
+          y:{scale:Math.max(-4,Math.min(4,point.y/540)),offset:0}}
+      }
+    } : initial;
+    if (!part || part.nodes.length >= 100 || !node.properties.Position || !node.properties.Size) return;
+    commit({ ...document, spatialParts: (document.spatialParts ?? []).map(p =>
+      p.id === part.id ? { ...p, nodes: [...p.nodes, node] } : p) });
+    setSelectedId(node.id);
+    setSelectedIds([node.id]);
+  };
+  const beginSecondaryPointer = (event: PointerEvent<HTMLElement>, part: UiSpatialPart, node: UiNode,
+    mode: "move" | "resize", handle: ResizeHandle = "se",
+    pointFromClient: (x: number, y: number) => { x: number; y: number } | null) => {
+    const start = pointFromClient(event.clientX,event.clientY);
+    if (!start) return;
+    event.stopPropagation();
+    setSelectedPartId(part.id);
+    setSelectedId(node.id);
+    setSelectedIds([node.id]);
+    secondaryDragRef.current = { id: event.pointerId, partId: part.id, nodeId: node.id,
+      original: node, document, start, mode, handle, pointFromClient };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveSecondaryPointer = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = secondaryDragRef.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    const point = drag.pointFromClient(event.clientX,event.clientY);
+    if (!point) return;
+    const original = drag.original;
+    const position = getUdim2(original.properties.Position,"position");
+    const size = getUdim2(original.properties.Size,"size");
+    const anchor = isTyped(original.properties.AnchorPoint,"Vector2") ? original.properties.AnchorPoint : { x:0.5,y:0.5 };
+    const px = position.x.scale * 960 + position.x.offset, py = position.y.scale * 540 + position.y.offset;
+    const sx = size.x.scale * 960 + size.x.offset, sy = size.y.scale * 540 + size.y.offset;
+    let dx = point.x - drag.start.x, dy = point.y - drag.start.y;
+    if (snapEnabled && snapStep > 0) {
+      dx = Math.round(dx / snapStep) * snapStep;
+      dy = Math.round(dy / snapStep) * snapStep;
+    }
+    let nextPx = px + dx, nextPy = py + dy, nextSx = sx, nextSy = sy;
+    if (drag.mode === "resize") {
+      const left = px - sx * anchor.x, top = py - sy * anchor.y;
+      const right = left + sx, bottom = top + sy;
+      const nextLeft = drag.handle.includes("w") ? Math.min(right-8,left+dx) : left;
+      const nextRight = drag.handle.includes("e") ? Math.max(left+8,right+dx) : right;
+      const nextTop = drag.handle.includes("n") ? Math.min(bottom-8,top+dy) : top;
+      const nextBottom = drag.handle.includes("s") ? Math.max(top+8,bottom+dy) : bottom;
+      nextSx = nextRight-nextLeft;
+      nextSy = nextBottom-nextTop;
+      nextPx = nextLeft + nextSx*anchor.x;
+      nextPy = nextTop + nextSy*anchor.y;
+    }
+    const updated = {
+      ...original, properties: {
+        ...original.properties,
+        Position: { type:"UDim2" as const,
+          x: { ...position.x, scale:(nextPx-position.x.offset)/960 },
+          y: { ...position.y, scale:(nextPy-position.y.offset)/540 } },
+        ...(drag.mode === "resize" ? {
+          Size: { type:"UDim2" as const,
+            x: {scale:nextSx/960,offset:0}, y:{scale:nextSy/540,offset:0} }
+        } : {})
+      }
+    };
+    setDocument(current => ({
+      ...current, spatialParts: (current.spatialParts ?? []).map(part => part.id === drag.partId ?
+        { ...part, nodes: mapSpatialNodes(part.nodes, drag.nodeId, () => updated) } : part)
+    }));
+  };
+  const endSecondaryPointer = () => {
+    const drag = secondaryDragRef.current;
+    if (!drag) return;
+    secondaryDragRef.current = null;
+    setPast(items => [...items.slice(-49), drag.document]);
+    setFuture([]);
+  };
+
   const selectedVectorRect = selected?.editorData?.vectorShape ? getNodeRect(document, selected) : undefined;
   const selectedStrokeParentId = selected?.className === "UIStroke" ? findParentId(document.root, selected.id) : undefined;
   const strokeHasCorner = Boolean(selectedStrokeParentId &&
@@ -1780,7 +1940,20 @@ export default function VisualEditor() {
             </div>
             </> : activeEngine === "editor3d" ? <Editor3DStudio config={document.spatial3d}
                 onChange={(next) => commit({ ...document, spatial3d: next })}
-                onAddComponent={addComponent}
+                parts={document.spatialParts ?? []}
+                onPartsChange={parts => commit({ ...document, spatialParts: parts })}
+                selectedPartId={selectedPartId} onSelectPart={selectSpatialPart}
+                camera={document.gameplayCamera ?? DEFAULT_GAMEPLAY_CAMERA}
+                onCameraChange={camera => commit({ ...document, gameplayCamera: camera })}
+                selectedNodeId={selectedId} onSelectNode={id => {setSelectedId(id);setSelectedIds([id]);}}
+                onUpdatePartNode={updateSpatialNode}
+                onRemovePartNode={(partId,nodeId) => {
+                  commit({ ...document, spatialParts:(document.spatialParts ?? []).map(part =>
+                    part.id === partId ? { ...part, nodes:part.nodes.filter(node => node.id !== nodeId) } : part) });
+                  setSelectedId(document.root.id);
+                  setSelectedIds([document.root.id]);
+                }}
+                onAddComponent={addSpatialComponent}
                 onImportImage={() => { setImageImportMode("new"); imageInputRef.current?.click(); }}
                 view={spatialView} onViewChange={setSpatialView} />
             : activeEngine === "game-ui" ? <>
@@ -1881,22 +2054,35 @@ export default function VisualEditor() {
           {activeEngine === "editor3d" && spatialView !== "surface" ? (
             <div className="roforge-3d-preview-shell">
               <Editor3DViewport config={document.spatial3d ?? DEFAULT_SPATIAL3D}
-                onMove={(position) => commit({ ...document, spatial3d: { ...(document.spatial3d ?? DEFAULT_SPATIAL3D), position } })}
-                onSurfacePointerMove={movePointer} onSurfacePointerEnd={endPointer}
+                onMove={(position) => changeSpatialPart("main", { ...(document.spatial3d ?? DEFAULT_SPATIAL3D), position })}
+                parts={document.spatialParts ?? []} selectedPartId={selectedPartId} onSelectPart={selectSpatialPart}
+                onChangePart={changeSpatialPart} onPartChangeStart={beginSpatialPartResize} onPartChangeEnd={endSpatialPartResize}
+                camera={document.gameplayCamera ?? DEFAULT_GAMEPLAY_CAMERA} mode={spatialView}
+                onSurfacePointerMove={event=>{ movePointer(event); moveSecondaryPointer(event); }}
+                onSurfacePointerEnd={()=>{ endPointer(); endSecondaryPointer(); }}
                 onSurfaceDrop={(className, point) => {
-                  if (!gamePreviewEnabled && vectorTool === "select") insertComponent(className, point);
-                }}>
+                  if (!gamePreviewEnabled && vectorTool === "select") addSpatialComponent(className, point);
+                }}
+                renderSecondary={(part,pointFromClient) => <>
+                  {part.nodes.map(node => <RenderNode key={node.id} node={node} selectedId={selectedId}
+                    selectedIds={selectedIds} onSelect={id=>{setSelectedPartId(part.id);setSelectedId(id);setSelectedIds([id]);}}
+                    onPointerStart={(event,item,mode,handle) => {
+                      if (spatialView !== "simulate") beginSecondaryPointer(event,part,item,mode,handle,pointFromClient);
+                    }}
+                    showResizeHandle={spatialView!=="simulate"} gamePreviewEnabled={spatialView==="simulate"}
+                    onActivate={id=>setGamePreviewPatches(current=>applyUiInteractions(document,current,id))} />)}
+                </>}>
                 {(pointFromClient) => <>
                   {guidesEnabled ? <><div className="roforge-guide-x" /><div className="roforge-guide-y" /></> : null}
                   {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
                   {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
                   {renderedRoot.children.map((node) => (
                     <RenderNode key={node.id} node={node} onMotionPointer={(x, y) => { motionPointerGoalRef.current = { x, y }; }} selectedId={selectedId} selectedIds={selectedIds}
-                      motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled}
+                      motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled || spatialView === "simulate"}
                       onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
                       onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }}
                       onPointerStart={(event, item, mode, handle) => {
-                        if (!gamePreviewEnabled && vectorTool === "select") beginPointer(event, item, mode, handle, pointFromClient);
+                        if (!gamePreviewEnabled && spatialView !== "simulate" && vectorTool === "select") beginPointer(event, item, mode, handle, pointFromClient);
                       }}
                       showResizeHandle={!gamePreviewEnabled && !rootGroupBounds} />
                   ))}

@@ -492,3 +492,23 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-page-preview-controls { position:absolute; z-index:1005; bottom:5px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:5px; padding:3px 5px; border-radius:5px; color:#e6eddc; font-size:10px; background:rgba(17,22,16,.85); backdrop-filter:blur(5px); }
 .roforge-page-preview-controls button { display:grid; place-items:center; width:22px; height:22px; border-radius:4px; border:1px solid #556746; font-size:17px; color:#d9efc6; cursor:pointer; }
 .roforge-page-preview-controls button:disabled { opacity:.35; cursor:default; }
+
+/* Editor3D: modular spatial Parts, dimension gizmos and camera settings. */
+.roforge-3d-part-panel,.roforge-3d-camera-settings{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #425747;border-radius:8px;}
+.roforge-3d-part-panel>button,.roforge-3d-part-row button{background:#21362b;border:1px solid #45614d;border-radius:6px;padding:7px;color:#e3efe3;text-align:left;}
+.roforge-3d-part-row{display:flex;align-items:center;gap:4px;}
+.roforge-3d-part-row button:first-child{flex:1;min-width:0;overflow-wrap:anywhere;}
+.roforge-3d-part-row button:last-child{min-width:32px;text-align:center;}
+.roforge-3d-part-row button:hover,.roforge-3d-part-panel button.roforge-3d-active-part{border-color:#a6d391;background:#334f3b;}
+.roforge-3d-secondary-part{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none;}
+.roforge-3d-secondary-face{position:absolute;left:0;top:0;display:grid;place-items:center;overflow:visible;border:2px solid #a3c09b;box-shadow:0 0 0 2px #5c9d6599;pointer-events:auto;backface-visibility:hidden;transform-style:preserve-3d;}
+.roforge-3d-secondary-part.is-selected>.roforge-3d-secondary-face{outline:2px solid #cee5a8;outline-offset:4px;}
+.roforge-3d-secondary-face>span{font-weight:700;color:#f6fff4;letter-spacing:.05em;}
+.roforge-3d-secondary-canvas{position:absolute;inset:0;transform-origin:top left;pointer-events:auto;}
+.roforge-3d-size-gizmo{position:absolute;left:0;top:0;display:grid;place-items:center;width:23px;height:23px;margin:-12px;cursor:ew-resize;pointer-events:auto;touch-action:none;border:2px solid #18291f;border-radius:4px;color:#162a16;background:#afdc93;font-weight:700;font-size:11px;z-index:10;box-shadow:0 3px 9px #0007;}
+.roforge-3d-size-gizmo.roforge-size-y,.roforge-3d-size-gizmo.roforge-size-main-y{cursor:ns-resize;background:#85ccdb;}
+.roforge-3d-size-gizmo.roforge-size-z,.roforge-3d-size-gizmo.roforge-size-main-z{cursor:nesw-resize;background:#c7a7ec;}
+.roforge-3d-camera-settings label{display:flex;flex-direction:column;gap:4px;font-size:12px;}
+.roforge-3d-camera-settings .roforge-3d-checkbox{flex-direction:row;align-items:center;}
+.roforge-3d-secondary-canvas .roforge-canvas-node{touch-action:none;}
+@media(max-width:700px){.roforge-3d-size-gizmo{width:30px;height:30px;margin:-15px;}}

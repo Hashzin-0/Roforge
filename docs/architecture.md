@@ -217,3 +217,7 @@ As factories rebirth, notifications e loading reutilizam as operações de const
 ## Editor3D — subsistema espacial
 
 `UiDocument.spatial3d` é opcional e validado por Zod; a árvore raiz segue ScreenGui, compartilhada por Editor2D, Editor3D, composição, Motion, Responsive e Game UI. `src/lib/ui/editor3d.ts` trata geometria/dimensões; `src/components/editor/editor3d-studio.tsx` oferece painel e preview espacial CSS; `src/lib/ui/rbxmx-export.ts` gera a instalação estática (Part+SurfaceGui nativas, original StarterGui e plugin edit-mode opt-in) ou a construção por script (Part no servidor e SurfaceGui no cliente). A sincronização em tempo de execução observa a ScreenGui do PlayerGui sem executar código de usuário. Consulte `docs/editor3d.md` para instalação, segurança e limitações da prévia.
+
+## Editor3D multipart e câmera de gameplay
+
+O campo opcional spatialParts armazena Parts secundárias com transforms locais e UI nativa independente; gameplayCamera configura efeitos. editor3d.ts preserva geometria, editor3d-studio.tsx é a UI, spatial-camera-source.ts emite controlador Luau, fábrica de Parts e WeldConstraints. RBXMX exporta os dois modos sem alterar o contrato dos documentos 2D. Consulte docs/editor3d.md.
