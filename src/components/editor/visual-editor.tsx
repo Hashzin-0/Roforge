@@ -2154,7 +2154,7 @@ export default function VisualEditor() {
                   {renderedRoot.children.map((node) => (
                     <RenderNode key={node.id} node={node} onMotionPointer={(x, y) => { motionPointerGoalRef.current = { x, y }; }} selectedId={selectedId} selectedIds={selectedIds}
                       motionOverrides={motionOverrides} onTestMotion={dispatchTestMotion} gamePreviewEnabled={gamePreviewEnabled || spatialView === "simulate"}
-                      onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))} onTestMotion={dispatchTestMotion}
+                      onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
                       onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }}
                       onPointerStart={(event, item, mode, handle) => {
                         if (!gamePreviewEnabled && spatialView !== "simulate" && vectorTool === "select") beginPointer(event, item, mode, handle, pointFromClient);
@@ -2232,7 +2232,7 @@ export default function VisualEditor() {
                 {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
                 {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
                 {renderedRoot.children.map((node) => (
-                  <RenderNode motionOverrides={motionOverrides} onMotionPointer={(x, y) => { motionPointerGoalRef.current = { x, y }; }} gamePreviewEnabled={gamePreviewEnabled}
+                  <RenderNode motionOverrides={motionOverrides} onTestMotion={dispatchTestMotion} onMotionPointer={(x, y) => { motionPointerGoalRef.current = { x, y }; }} gamePreviewEnabled={gamePreviewEnabled}
                     onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
                     key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={(event, item, mode, handle) => { if (devicePreset === "desktop" && !gamePreviewEnabled) beginPointer(event, item, mode, handle); }} showResizeHandle={devicePreset === "desktop" && !gamePreviewEnabled && !rootGroupBounds} />
                 ))}
