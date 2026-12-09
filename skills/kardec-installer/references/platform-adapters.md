@@ -21,8 +21,8 @@ The .agent.md format has a separate agent frontmatter. The converter emits name,
 ## Claude Code subagent
 The .claude/agents/<name>.md format is distinct from a Skill. The converter emits name, description and a read-only tools list (Read, Grep, Glob). Add write/network tools only after explicit review.
 
-## Detection
-Configuration files and directory markers are hints, not proof of the active IDE. Resolve ties using host metadata or user confirmation. Do not infer local IDE access from a browser session.
+## Explicit IDE selection
+The calling LLM must pass the platform ID returned by GET /api/v1/capabilities/platforms in the `ide` parameter. The API does not infer or detect the active IDE. When `ide` is omitted, POST /install returns the source package unchanged after audit. Do not infer local IDE access from a browser session.
 
 ## Unsupported
 Cursor, Windsurf, Antigravity, Roo Code, Cline, Devin and other targets are not assigned guessed paths. MCP servers require transport/auth/schema/runtime checks. Plugins have host-specific package and lifecycle semantics; no generic plugin adapter is implemented. Codex custom agents and OpenCode agents use separate config mechanisms not emitted by this converter.

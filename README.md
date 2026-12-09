@@ -24,7 +24,7 @@ As entradas identificam a origem como **próprias**, **externas** ou **parceiros
 ## Biblioteca de Skills
 
 ### Skills próprias
-- [Kardec — Skill & Agent Installer](skills/kardec-installer/SKILL.md): detecta IDEs, audita pacotes, converte metadados nativos e prepara planos de instalação reversíveis.
+- [Kardec — Skill & Agent Installer](skills/kardec-installer/SKILL.md): audita pacotes e entrega Skills/agentes no formato nativo quando a IDE é informada; sem IDE, preserva os arquivos originais.
 - [UI Motion Engine](skills/ui-motion-engine/SKILL.md): motion design, TweenService, easing, spring motion, microinterações, sequências, cancelamento, acessibilidade e desempenho.
 - [Responsive UI Engineer](skills/responsive-ui-engineer/SKILL.md): interfaces adaptativas, StyleQuery, breakpoints, layouts, safe areas, texto, input e testes por dispositivo.
 - [Game Inventory Architect](skills/game-inventory-architect/SKILL.md): domínio de inventário, itens, coleções, criaturas, ovos, equipamentos, persistência, transações e segurança.
@@ -74,10 +74,9 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 - POST /api/v1/ui/validate
 - POST /api/v1/ui/export/luau
 - GET /api/v1/capabilities/platforms
-- POST /api/v1/capabilities/detect
 - POST /api/v1/capabilities/audit
 - POST /api/v1/capabilities/convert
-- POST /api/v1/capabilities/install-plan
+- POST /api/v1/capabilities/install
 
 A especificação OpenAPI principal é mantida em docs/openapi.yaml; os novos endpoints estão em docs/capabilities-openapi.yaml. Consulte docs/capability-installer.md.
 

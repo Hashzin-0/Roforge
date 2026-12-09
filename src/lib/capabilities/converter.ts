@@ -2,11 +2,11 @@ import { getDestination, type ArtifactType, type PlatformId, type Scope } from "
 export type PackageFile={path:string;content:string};
 export type Finding={code:string;severity:"critical"|"high";file:string;message:string};
 export type Audit={status:"blocked"|"review-required"|"no-static-indicators";findings:Finding[];disclaimer:string};
+export type InstallInput={name?:string;description?:string;artifactType:ArtifactType;ide?:PlatformId;scope?:Scope;files:PackageFile[];approveReviewFindings?:boolean;approveMetadataLoss?:boolean};
 const NAME=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function safeFiles(files:PackageFile[]){
  if(!files.length||files.length>80)throw new Error("Envie de 1 a 80 arquivos.");
- let total=0;
- const seen=new Set<string>();
+ let total=0;const seen=new Set<string>();
  const clean=files.map(f=>{const path=f.path.replace(/\\/g,"/").replace(/^\.\//,"");if(!path||path.startsWith("/")||path.startsWith("//")||/^[A-Za-z]:/.test(path)||path.includes(":")||path.split("/").some(p=>!p||p==="."||p===".."))throw new Error("Caminho de arquivo inválido.");if(seen.has(path.toLowerCase()))throw new Error("Caminho duplicado: "+path);seen.add(path.toLowerCase());const size=new TextEncoder().encode(f.content).length;if(size>250000)throw new Error("Arquivo excede 250 KB: "+path);total+=size;return {path,content:f.content};});
  if(total>1500000)throw new Error("Pacote excede 1,5 MB.");return clean;
 }
@@ -26,19 +26,28 @@ function findSourceMetadataKeys(markdown:string){
  if(!match)return [];
  return match[1].split(/\r?\n/).map(line=>line.match(/^([A-Za-z0-9_-]+)\s*:/)?.[1]).filter((key):key is string=>Boolean(key)&&key!=="name"&&key!=="description");
 }
+function readFrontmatterValue(markdown:string,key:string){
+ const match=markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/);if(!match)return undefined;
+ const lines=match[1].split(/\r?\n/);const index=lines.findIndex(line=>new RegExp("^"+key+"\\s*:").test(line));if(index<0)return undefined;
+ const first=lines[index].slice(lines[index].indexOf(":")+1).trim();
+ if(first===">"||first==="|"||first===">-"||first==="|-"){const collected:string[]=[];for(let i=index+1;i<lines.length&&/^\s+/.test(lines[i]);i++)collected.push(lines[i].trim());return collected.join(" ").trim()||undefined;}
+ if(first.startsWith('"')){try{const parsed:unknown=JSON.parse(first);return typeof parsed==="string"?parsed:undefined;}catch{return first.slice(1,-1);}}
+ if(first.startsWith("'")&&first.endsWith("'"))return first.slice(1,-1).replace(/''/g,"'");
+ return first||undefined;
+}
 function frontmatter(name:string,description:string,kind:"skill"|"vscode-agent"|"claude-agent"){
  const q=(v:string)=>JSON.stringify(v);
  const tools=kind==="vscode-agent"?'tools: ["read", "search"]\n':kind==="claude-agent"?'tools: "Read, Grep, Glob"\n':"";
  return "---\nname: "+q(name)+"\ndescription: "+q(description)+"\n"+tools+"---\n\n";
 }
-export function convertCapability(input:{name:string;description:string;artifactType:ArtifactType;targetPlatform:PlatformId;scope:Scope;files:PackageFile[];approveReviewFindings?:boolean;approveMetadataLoss?:boolean}){
+export function convertCapability(input:{name:string;description:string;artifactType:ArtifactType;targetPlatform:PlatformId;scope:Scope;files:PackageFile[];approveReviewFindings?:boolean;approveMetadataLoss?:boolean},precomputedAudit?:Audit){
  if(!NAME.test(input.name)||input.name.length>64)throw new Error("Nome inválido: use kebab-case com até 64 caracteres.");
  if(!input.description.trim()||input.description.length>1024)throw new Error("Descrição obrigatória com até 1024 caracteres.");
  const destination=getDestination(input.targetPlatform,input.artifactType,input.scope,input.name);
  if(!destination)throw new Error("Esta combinação de plataforma e tipo ainda não possui adaptador verificado.");
  const files=safeFiles(input.files);
  if(input.artifactType==="agent"&&files.length!==1)throw new Error("A conversão de agente nesta versão exige um único arquivo de instruções autocontido; recursos auxiliares ainda não têm adaptador validado.");
- const audit=auditCapability(files);
+ const audit=precomputedAudit??auditCapability(files);
  if(audit.status==="blocked")throw Object.assign(new Error("Pacote bloqueado pela auditoria estática."),{audit,statusCode:422});
  if(audit.status==="review-required"&&!input.approveReviewFindings)throw Object.assign(new Error("A auditoria exige revisão e aprovação explícita."),{audit,statusCode:409});
  const entry=files.find(f=>f.path.toLowerCase()===(input.artifactType==="skill"?"skill.md":"agent.md"));
@@ -51,16 +60,20 @@ export function convertCapability(input:{name:string;description:string;artifact
  const outputName=input.artifactType==="skill"?"SKILL.md":input.targetPlatform==="vscode-copilot"?input.name+".agent.md":input.name+".md";
  const output=files.filter(f=>f!==entry).map(f=>({path:f.path,content:f.content}));
  output.unshift({path:outputName,content:frontmatter(input.name,input.description,kind)+body});
- return {artifactType:input.artifactType,targetPlatform:input.targetPlatform,scope:input.scope,destination,audit,conversion:{normalizedFields:["name","description",...(input.artifactType==="agent"?["tools"]:[])],omittedMetadata},files:output,installMode:"prepare-only",instructions:["Revise auditoria e arquivos convertidos.","Confirme a versão e o destino na documentação oficial.","Não sobrescreva arquivos existentes sem aprovação.","Copie para o diretório nativo somente após aprovação local.","Não execute scripts do pacote como efeito colateral."]};
+ return {artifactType:input.artifactType,targetPlatform:input.targetPlatform,scope:input.scope,destination,audit,conversion:{normalizedFields:["name","description",...(input.artifactType==="agent"?["tools"]:[])],omittedMetadata},files:output,installMode:"prepared-package",instructions:["Revise a auditoria e os arquivos convertidos.","A instalação no workspace deve ser executada pela IDE/LLM local após aprovação explícita.","Não sobrescreva arquivos existentes sem aprovação.","Não execute scripts do pacote como efeito colateral."]};
 }
-export function createInstallPlan(input:{name:string;artifactType:ArtifactType;targetPlatform:PlatformId;scope:Scope;files:PackageFile[];approveReviewFindings?:boolean}){
- const files=safeFiles(input.files);
- if(input.artifactType==="agent"&&files.length!==1)throw new Error("O plano de agente nesta versão exige um único arquivo autocontido.");
- const audit=auditCapability(files);
- if(audit.status==="blocked")throw Object.assign(new Error("Instalação bloqueada pela auditoria."),{audit,statusCode:422});
- if(audit.status==="review-required"&&!input.approveReviewFindings)throw Object.assign(new Error("Aprovação explícita necessária."),{audit,statusCode:409});
- const destination=getDestination(input.targetPlatform,input.artifactType,input.scope,input.name);
- if(!destination)throw new Error("Adaptador não verificado.");
- const writes=[{operation:"create-directory",path:destination.directory,overwrite:false},...files.map(file=>({operation:"create-file",path:input.artifactType==="skill"?destination.directory+"/"+file.path:destination.filePath,overwrite:false}))];
- return {status:"ready-for-local-approval",destination,audit,writes,permissions:[],networkCalls:[],commands:[],execution:"none",requiresLocalAgentApproval:true,rollback:"Remova somente os arquivos criados nesta operação; preserve tudo que já existia.",note:"A API prepara o plano, mas não grava no computador do usuário. A IDE/LLM local executa a cópia após aprovação."};
+export function installCapability(input:InstallInput){
+ const files=safeFiles(input.files);const audit=auditCapability(files);
+ if(audit.status==="blocked")throw Object.assign(new Error("Pacote bloqueado pela auditoria estática."),{audit,statusCode:422});
+ if(audit.status==="review-required"&&!input.approveReviewFindings)throw Object.assign(new Error("A auditoria exige revisão e aprovação explícita."),{audit,statusCode:409});
+ if(!input.ide)return {status:"ready" as const,mode:"source" as const,formatted:false,artifactType:input.artifactType,ide:null,audit,destination:null,files:input.files,installation:{performed:false,reason:"Nenhuma IDE foi informada; os arquivos originais foram preservados integralmente."}};
+ const entry=files.find(f=>f.path.toLowerCase()===(input.artifactType==="skill"?"skill.md":"agent.md"));
+ if(!entry)throw new Error("Pacote precisa conter Markdown de instruções.");
+ const name=input.name??readFrontmatterValue(entry.content,"name");
+ const description=input.description??readFrontmatterValue(entry.content,"description");
+ if(!name||!description)throw new Error("Para formatar para uma IDE, informe name e description ou inclua ambos no YAML frontmatter de origem.");
+ try{
+  const converted=convertCapability({name,description,artifactType:input.artifactType,targetPlatform:input.ide,scope:input.scope??"project",files,approveReviewFindings:input.approveReviewFindings,approveMetadataLoss:input.approveMetadataLoss},audit);
+  return {status:"ready" as const,mode:"native" as const,formatted:true,artifactType:input.artifactType,ide:input.ide,audit,destination:converted.destination,conversion:converted.conversion,files:converted.files,installation:{performed:false,reason:"A API entrega o pacote no formato nativo; a gravação no workspace deve ser feita pela IDE/LLM local após aprovação e verificação de conflitos."},instructions:converted.instructions};
+ }catch(error){const e=error as Error&{audit?:Audit};if(!e.audit)e.audit=audit;throw error;}
 }

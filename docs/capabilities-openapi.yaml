@@ -1,39 +1,45 @@
 openapi: 3.1.0
 info:
   title: Roforge Capability Installer API
-  version: 1.0.0
-  description: Platform detection, read-only audit, Skill/agent conversion and non-destructive local install planning.
+  version: 1.1.0
+  description: Unified audit and optional native Skill/agent conversion. The IDE is explicitly supplied by the caller.
 servers:
   - url: /api/v1/capabilities
 paths:
   /platforms:
     get:
-      summary: List verified platform adapters
+      summary: List supported IDE identifiers and native adapters
       responses:
-        "200": { description: Supported platforms, artifacts, native paths and official documentation URLs }
-  /detect:
+        "200": { description: Supported platforms, artifact types, native paths and official documentation URLs }
+  /install:
     post:
-      summary: Detect platform from explicit environment evidence
+      summary: Audit a package and optionally convert it for an explicitly supplied IDE
+      description: Always audits. If ide is omitted, returns source paths and contents unchanged. If ide is supplied, resolves the adapter and converts the package. It does not write to a local filesystem.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: false
-              required: [evidence]
-              properties:
-                evidence:
-                  type: array
-                  minItems: 1
-                  maxItems: 20
-                  items: { type: string, minLength: 1, maxLength: 500 }
+              allOf:
+                - $ref: "#/components/schemas/Package"
+                - type: object
+                  properties:
+                    name: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", maxLength: 64 }
+                    description: { type: string, minLength: 1, maxLength: 1024 }
+                    artifactType: { type: string, enum: [skill, agent, plugin], default: skill }
+                    ide: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
+                    scope: { type: string, enum: [project, user], default: project }
+                    approveReviewFindings: { type: boolean, default: false }
+                    approveMetadataLoss: { type: boolean, default: false }
       responses:
-        "200": { description: Detected platform, confidence and candidate list }
-        "400": { description: Invalid input }
+        "200": { description: Audited original package or converted native package with destination }
+        "400": { description: Invalid package, missing conversion metadata or unsupported adapter }
+        "409": { description: Explicit approval required for suspicious findings or source metadata loss }
+        "422": { description: Package blocked by critical static indicators }
+        "429": { description: Rate limit exceeded }
   /audit:
     post:
-      summary: Perform read-only static triage on package files
+      summary: Perform standalone read-only static triage on package files
       requestBody:
         required: true
         content:
@@ -44,7 +50,7 @@ paths:
         "400": { description: Invalid package }
   /convert:
     post:
-      summary: Convert Skill or supported custom agent metadata for a native host
+      summary: Perform standalone conversion for a native host
       requestBody:
         required: true
         content:
@@ -66,29 +72,6 @@ paths:
         "200": { description: Converted files, audit and native destination }
         "400": { description: Invalid input or unsupported adapter }
         "409": { description: Explicit approval required for suspicious findings or metadata loss }
-        "422": { description: Package blocked by critical static indicators }
-  /install-plan:
-    post:
-      summary: Re-audit exact files and prepare a non-destructive local install plan
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              allOf:
-                - $ref: "#/components/schemas/Package"
-                - type: object
-                  required: [name, artifactType, targetPlatform, scope]
-                  properties:
-                    name: { type: string }
-                    artifactType: { type: string, enum: [skill, agent, plugin] }
-                    targetPlatform: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
-                    scope: { type: string, enum: [project, user] }
-                    approveReviewFindings: { type: boolean, default: false }
-      responses:
-        "200": { description: Plan requiring local agent approval; no filesystem writes are performed by the API }
-        "400": { description: Invalid input or unsupported adapter }
-        "409": { description: Explicit approval required for suspicious findings }
         "422": { description: Package blocked by critical static indicators }
 components:
   schemas:
