@@ -1,5 +1,6 @@
 import type { UiDocument, UiNode } from "./schema";
 import type { RobloxPropertyValue } from "./roblox-values";
+import { studioProperties } from "./roblox-appearance";
 
 const reservedWords = new Set([
   "and", "break", "do", "else", "elseif", "end", "false", "for", "function",
@@ -78,7 +79,7 @@ function serializeNode(node: UiNode, variables: Map<string, string>, parent?: st
     `${variable}:SetAttribute("RoforgeNodeId", "${escapeLuau(node.id)}")`
   ];
 
-  for (const [key, value] of Object.entries(node.properties)) {
+  for (const [key, value] of Object.entries(studioProperties(node))) {
     if (!/^[A-Za-z][A-Za-z0-9]*$/.test(key) || key === "Parent" || key === "Name") continue;
     if (uploadedImage && key === "Image") continue;
     lines.push(`${variable}.${key} = ${serializeValue(value)}`);

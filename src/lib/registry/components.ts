@@ -1,4 +1,5 @@
 import type { RobloxComponent } from "./types";
+import { robloxEnumOptions } from "@/lib/ui/roblox-enums";
 
 const uiBase = "https://create.roblox.com/docs/reference/engine/classes/";
 
@@ -216,7 +217,7 @@ export const components: RobloxComponent[] = [
     properties: [
       { name: "BottomLeftRadius", type: "UDim", description: "Raio independente do canto inferior esquerdo. Requer New UI Capabilities no Studio." },
       { name: "BottomRightRadius", type: "UDim", description: "Raio independente do canto inferior direito. Requer New UI Capabilities no Studio." },
-      { name: "CornerRadius", type: "UDim", description: "Atalho que define os quatro raios com o mesmo valor." },
+      { name: "CornerRadius", type: "UDim", description: "Atalho de edição: altera os quatro raios; Studio serializa cada raio individual." },
       { name: "TopLeftRadius", type: "UDim", description: "Raio independente do canto superior esquerdo. Requer New UI Capabilities no Studio." },
       { name: "TopRightRadius", type: "UDim", description: "Raio independente do canto superior direito. Requer New UI Capabilities no Studio." }
     ],
@@ -231,7 +232,7 @@ export const components: RobloxComponent[] = [
     properties: [
       { name: "ApplyStrokeMode", type: "Enum.ApplyStrokeMode", description: "Define se o contorno é aplicado à borda ou ao texto.", defaultValue: "Contextual" },
       { name: "BorderOffset", type: "UDim", description: "Deslocamento adicional em relação à borda." },
-      { name: "BorderStrokePosition", type: "Enum.BorderStrokePosition", description: "Posiciona o contorno dentro, no centro ou fora da borda.", defaultValue: "Center" },
+      { name: "BorderStrokePosition", type: "Enum.BorderStrokePosition", description: "Posiciona o contorno dentro, no centro ou fora da borda.", defaultValue: "Outer" },
       { name: "Color", type: "Color3", description: "Cor do contorno." },
       { name: "Enabled", type: "boolean", description: "Ativa ou desativa o contorno.", defaultValue: true },
       { name: "LineJoinMode", type: "Enum.LineJoinMode", description: "Define o acabamento dos vértices: Round, Bevel ou Miter.", defaultValue: "Round" },
@@ -302,7 +303,7 @@ export const components: RobloxComponent[] = [
       { name: "Color", type: "Color3", description: "Cor da sombra." },
       { name: "Enabled", type: "boolean", description: "Ativa a sombra.", defaultValue: true },
       { name: "Inset", type: "boolean", description: "Renderiza a sombra dentro do pai.", defaultValue: false },
-      { name: "Mode", type: "Enum.ApplyShadowMode", description: "Define sombra de forma ou texto." },
+      { name: "Mode", type: "Enum.ApplyShadowMode", description: "Define sombra de forma ou texto.", defaultValue: "Shape" },
       { name: "Offset", type: "UDim2", description: "Deslocamento relativo ao pai." },
       { name: "ShowBehindParent", type: "boolean", description: "Controla a máscara da sombra atrás do pai.", defaultValue: true },
       { name: "Spread", type: "UDim2", description: "Expansão relativa da sombra." },
@@ -466,43 +467,6 @@ const inheritedPropertyGroups: Record<string, RobloxComponent["properties"]> = {
   ]
 };
 
-// Opções conferidas nas referências oficiais de enums do Roblox Creator Hub.
-const enumOptionsByType: Record<string, string[]> = {
-  SafeAreaCompatibility: ["None","FullscreenExtension"],
-  ScreenInsets: ["None","DeviceSafeInsets","CoreUISafeInsets","TopbarSafeInsets"],
-  ScaleType: ["Stretch","Slice","Tile","Fit","Crop"],
-  RollOffMode: ["Inverse","Linear","LinearSquare","InverseTapered"],
-  AutomaticSize: ["None","X","Y","XY"],
-  FillDirection: ["Horizontal","Vertical"],
-  UIFlexAlignment: ["None","Fill","SpaceAround","SpaceBetween","SpaceEvenly"],
-  ItemLineAlignment: ["Automatic","Start","Center","End","Stretch"],
-  HorizontalAlignment: ["Center","Left","Right"],
-  VerticalAlignment: ["Center","Top","Bottom"],
-  UIFlexMode: ["None","Grow","Shrink","Fill","Custom"],
-  TableMajorAxis: ["RowMajor","ColumnMajor"],
-  ApplyStrokeMode: ["Contextual","Border"],
-  BorderStrokePosition: ["Outer","Center","Inner"],
-  LineJoinMode: ["Round","Bevel","Miter"],
-  StrokeSizingMode: ["FixedSize","ScaledSize"],
-  StartCorner: ["TopLeft","TopRight","BottomLeft","BottomRight"],
-  EasingDirection: ["In","Out","InOut"],
-  EasingStyle: ["Linear","Sine","Back","Quad","Quart","Quint","Bounce","Elastic","Exponential","Circular","Cubic"],
-  ApplyShadowMode: ["Shape","Text"],
-  AspectType: ["FitWithinMaxSize","ScaleWithParentSize"],
-  DominantAxis: ["Width","Height"],
-  ZIndexBehavior: ["Global","Sibling"],
-  SortOrder: ["Name","Custom","LayoutOrder"],
-  BorderMode: ["Outline","Middle","Inset"],
-  SizeConstraint: ["RelativeXY","RelativeXX","RelativeYY"],
-  ButtonStyle: ["Custom","RobloxButtonDefault","RobloxButton","RobloxRoundButton","RobloxRoundDefaultButton","RobloxRoundDropdownButton"],
-  Font: ["Legacy","Arial","ArialBold","SourceSans","SourceSansBold","SourceSansLight","SourceSansItalic","Bodoni","Garamond","Cartoon","Code","Highway","SciFi","Arcade","Fantasy","Antique","SourceSansSemibold","Gotham","GothamMedium","GothamBold","GothamBlack","AmaticSC","Bangers","Creepster","DenkOne","Fondamento","FredokaOne","GrenzeGotisch","IndieFlower","JosefinSans","Jura","Kalam","LuckiestGuy","Merriweather","Michroma","Nunito","Oswald","PatrickHand","PermanentMarker","Roboto","RobotoCondensed","RobotoMono","Sarpanch","SpecialElite","TitilliumWeb","Ubuntu","BuilderSans","BuilderSansMedium","BuilderSansBold","BuilderSansExtraBold","Arimo","ArimoBold","Unknown"],
-  TextDirection: ["Auto","LeftToRight","RightToLeft"],
-  TextTruncate: ["None","AtEnd","SplitWord"],
-  TextXAlignment: ["Left","Right","Center"],
-  TextYAlignment: ["Top","Center","Bottom"],
-  ResamplerMode: ["Default","Pixelated"],
-};
-
 export function getComponentProperties(className: string): RobloxComponent["properties"] {
   const component = components.find((item) => item.className === className);
   if (!component) return [];
@@ -518,6 +482,6 @@ export function getComponentProperties(className: string): RobloxComponent["prop
   }
   return [...merged.values()].map((property) => {
     const enumMatch = /^Enum\.([A-Za-z_][A-Za-z0-9_]*)$/.exec(property.type);
-    return enumMatch ? { ...property, enumOptions: enumOptionsByType[enumMatch[1]] ?? [] } : property;
+    return enumMatch ? { ...property, enumOptions: robloxEnumOptions(enumMatch[1]) } : property;
   });
 }

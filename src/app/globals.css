@@ -82,6 +82,7 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-section-title { margin-bottom: 10px; color: #9daa8d; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .roforge-property-row { display: grid; grid-template-columns: 90px minmax(0,1fr); align-items: center; gap: 8px; min-height: 29px; margin: 4px 0; color: #899481; font-size: 10px; }
 .roforge-property-row > div { min-width: 0; }
+.roforge-native-only { display:block; color:#7d9173; font-size:9px; font-weight:500; line-height:1.4; letter-spacing:.025em; }
 .roforge-property-row input:not([type="checkbox"]):not([type="color"]):not([type="range"]), .roforge-property-row textarea, .roforge-xy-grid input { width: 100%; min-width: 0; padding: 6px 7px; color: #d5ddca; border: 1px solid #343d30; border-radius: 4px; outline: none; background: #11140f; font-size: 10px; }
 .roforge-property-row input:focus, .roforge-property-row textarea:focus, .roforge-xy-grid input:focus { border-color: #708d57; }
 .roforge-property-row input[type="color"] { width: 100%; height: 25px; padding: 2px; border: 1px solid #343d30; border-radius: 4px; background: #11140f; }
