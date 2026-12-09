@@ -426,7 +426,7 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-3d-part { position:absolute; top:0; left:0; background:#456455; border:1px solid #77957e; box-shadow:0 0 0 2px #729c8244; backface-visibility:visible; pointer-events:none; }
 .roforge-3d-surface-plane { position:absolute; top:0; left:0; transform-style:preserve-3d; background:#101d16; border:2px solid #8ab39b; box-shadow:0 0 0 3px #79d58f33,0 12px 40px #0008; backface-visibility:hidden; pointer-events:auto; }
 .roforge-3d-surface-content { position:absolute; top:0; left:0; transform-origin:top left; overflow:hidden; pointer-events:auto; }
-.roforge-3d-surface-content .roforge-canvas-node { touch-action:manipulation; }
+.roforge-3d-surface-content .roforge-canvas-node { touch-action:none; }
 .roforge-3d-move-gizmo { position:absolute; top:-23px; left:-23px; width:46px; height:46px; border:2px solid #b3e5b1; color:#e2ffe2; background:#2c513bcc; border-radius:50%; font-size:32px; line-height:40px; text-align:center; cursor:move; pointer-events:auto; touch-action:none; z-index:2; }
 .roforge-3d-scene-controls { position:absolute; display:flex; align-items:center; gap:10px; left:12px; top:12px; z-index:5; color:#dee9df; font-size:12px; }
 .roforge-3d-scene-controls button { border:1px solid #738d74; padding:6px 9px; border-radius:5px; background:#22392c; color:#e5f6e5; }
@@ -453,3 +453,10 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-3d-component-item strong { font-size:11px; overflow-wrap:anywhere; }
 .roforge-3d-component-item small { font-size:10px; color:#aabcb0; }
 .roforge-3d-component-item:hover { border-color:#9bd79f; background:#2e4c38; }
+
+/* Untransformed canvas corner probes for exact pointer projection onto CSS 3D surfaces. */
+.roforge-3d-corner-probe { position:absolute; display:block; width:0; height:0; pointer-events:none; opacity:0; }
+.roforge-3d-surface-content .roforge-group-selection .roforge-transform-handle { pointer-events:auto; touch-action:none; }
+.roforge-3d-surface-content .roforge-vector-vertex,
+.roforge-3d-surface-content .roforge-vector-control-handle,
+.roforge-3d-surface-content .roforge-vector-edge-add { touch-action:none; }

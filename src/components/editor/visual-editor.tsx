@@ -22,7 +22,7 @@ import { MotionTimeline } from "./motion-timeline";
 import { ResponsiveStudio } from "./responsive-studio";
 import { GameUiStudio } from "./game-ui-studio";
 import { Editor3DStudio, Editor3DViewport, type SpatialView } from "./editor3d-studio";
-import { DEFAULT_SPATIAL3D, surfaceDimensions } from "@/lib/ui/editor3d";
+import { DEFAULT_SPATIAL3D } from "@/lib/ui/editor3d";
 import { insertGameUiPreset, type GameUiPresetId } from "@/lib/ui/game-ui-presets";
 import { applyUiInteractions, overlayUiInteractions, remapUiInteractions, type UiPreviewPatch } from "@/lib/ui/game-ui-interactions";
 import { ScaledText } from "./scaled-text";
@@ -48,6 +48,8 @@ type DragState = {
   startDocument: UiDocument;
   startNodes: Record<string, UiNode>;
   bounds: { left: number; top: number; right: number; bottom: number };
+  surfaceStart?: { x: number; y: number };
+  surfacePointFromClient?: (clientX: number, clientY: number) => { x: number; y: number } | null;
 };
 
 function canContainNodeClass(parent: UiNode, childClassName: string): boolean {
@@ -613,9 +615,10 @@ export default function VisualEditor() {
     item.description.toLowerCase().includes(query.toLowerCase())
   ), [query]);
   const validation = useMemo(() => UiDocumentSchema.safeParse(document), [document]);
-  const device = useMemo(() => activeEngine === "editor3d" ?
-    { ...DEVICE_PRESETS[0], ...surfaceDimensions(document.spatial3d ?? DEFAULT_SPATIAL3D) } :
-    (DEVICE_PRESETS.find((item) => item.id === devicePreset) ?? DEVICE_PRESETS[0]), [activeEngine, devicePreset, document.spatial3d]);
+  // Both editor projections author the same 960x540 document. The physical
+  // SurfaceGui resolution remains independently configurable on the PanelPart.
+  const device = useMemo(() => activeEngine === "editor3d" ? DEVICE_PRESETS[0] :
+    (DEVICE_PRESETS.find((item) => item.id === devicePreset) ?? DEVICE_PRESETS[0]), [activeEngine, devicePreset]);
   const responsivePreview = useMemo(() => responsiveOverrides(document, device.width, device.height), [document, device.width, device.height]);
   const renderedRoot = useMemo(() =>
     overlayUiInteractions(previewNode(document.root, responsivePreview), gamePreviewPatches),
@@ -1079,8 +1082,11 @@ export default function VisualEditor() {
     return () => { window.removeEventListener("keydown", onKeyDown); window.removeEventListener("keyup", onKeyUp); };
   });
 
-  const beginPointer = (event: PointerEvent<HTMLElement>, node: UiNode, mode: "move" | "resize", resizeHandle: ResizeHandle = "se") => {
+  const beginPointer = (event: PointerEvent<HTMLElement>, node: UiNode, mode: "move" | "resize", resizeHandle: ResizeHandle = "se",
+    surfacePointFromClient?: (clientX: number, clientY: number) => { x: number; y: number } | null) => {
     if (node.id === document.root.id) return;
+    const surfaceStart = surfacePointFromClient?.(event.clientX, event.clientY);
+    if (surfacePointFromClient && !surfaceStart) return;
     event.preventDefault();
     event.stopPropagation();
     const toggledOff = event.shiftKey && selectedIds.includes(node.id);
@@ -1105,7 +1111,9 @@ export default function VisualEditor() {
       resizeHandle,
       startX: event.clientX,
       startY: event.clientY,
-      zoom,
+      zoom: surfacePointFromClient ? 1 : zoom,
+      surfaceStart: surfaceStart ?? undefined,
+      surfacePointFromClient,
       startDocument: document,
       startNodes,
       bounds
@@ -1118,8 +1126,10 @@ export default function VisualEditor() {
   const movePointer = (event: PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
-    let dx = (event.clientX - drag.startX) / drag.zoom;
-    let dy = (event.clientY - drag.startY) / drag.zoom;
+    const projected = drag.surfacePointFromClient?.(event.clientX, event.clientY);
+    if (drag.surfacePointFromClient && !projected) return;
+    let dx = drag.surfaceStart && projected ? projected.x - drag.surfaceStart.x : (event.clientX - drag.startX) / drag.zoom;
+    let dy = drag.surfaceStart && projected ? projected.y - drag.surfaceStart.y : (event.clientY - drag.startY) / drag.zoom;
     setDynamicGuideX(null);
     setDynamicGuideY(null);
 
@@ -1575,21 +1585,57 @@ export default function VisualEditor() {
 
         <section className={"roforge-canvas-area" + (activeEngine === "editor3d" && spatialView === "split" ? " roforge-3d-split" : "")}>
           <div className="roforge-canvas-toolbar">
-            <div><MousePointer2 size={14} /><span>Design</span><span className="roforge-canvas-separator">/</span><span className="text-white/45">{activeEngine === "editor3d" ? "PanelPart / SurfaceGui" : "ScreenGui"}</span>{activeEngine !== "editor3d" || spatialView === "surface" ? <VectorShapeToolbar activeTool={vectorTool} onChange={setVectorTool} onAddModifier={addModifier} canAddModifier={Boolean(getModifierTarget())} /> : null}</div>
+            <div><MousePointer2 size={14} /><span>Design</span><span className="roforge-canvas-separator">/</span><span className="text-white/45">{activeEngine === "editor3d" ? "PanelPart / SurfaceGui" : "ScreenGui"}</span><VectorShapeToolbar activeTool={vectorTool} onChange={setVectorTool} onAddModifier={addModifier} canAddModifier={Boolean(getModifierTarget())} /></div>
             <div><span className="roforge-dimension-label">{device.width} × {device.height}</span><span className="roforge-canvas-separator">·</span><span className="roforge-canvas-hint">{devicePreset === "desktop" ? "Centro para mover · 8 alças para redimensionar" : "Prévia adaptativa · geometria somente leitura"}</span></div>
           </div>
           {activeEngine === "editor3d" && spatialView !== "surface" ? (
             <div className="roforge-3d-preview-shell">
               <Editor3DViewport config={document.spatial3d ?? DEFAULT_SPATIAL3D}
-                onMove={(position) => commit({ ...document, spatial3d: { ...(document.spatial3d ?? DEFAULT_SPATIAL3D), position } })}>
-                {renderedRoot.children.map((node) => (
-                  <RenderNode key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds}
-                    motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled}
-                    onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
-                    onSelect={(id) => { setSelectedId(id); setSelectedIds([id]); }}
-                    onPointerStart={() => { /* Spatial view selects; precise transforms are in Surface Edit. */ }}
-                    showResizeHandle={false} />
-                ))}
+                onMove={(position) => commit({ ...document, spatial3d: { ...(document.spatial3d ?? DEFAULT_SPATIAL3D), position } })}
+                onSurfacePointerMove={movePointer} onSurfacePointerEnd={endPointer}
+                onSurfaceDrop={(className, point) => {
+                  if (!gamePreviewEnabled && vectorTool === "select") insertComponent(className, point);
+                }}>
+                {(pointFromClient) => <>
+                  {guidesEnabled ? <><div className="roforge-guide-x" /><div className="roforge-guide-y" /></> : null}
+                  {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
+                  {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
+                  {renderedRoot.children.map((node) => (
+                    <RenderNode key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds}
+                      motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled}
+                      onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
+                      onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }}
+                      onPointerStart={(event, item, mode, handle) => {
+                        if (!gamePreviewEnabled && vectorTool === "select") beginPointer(event, item, mode, handle, pointFromClient);
+                      }}
+                      showResizeHandle={!gamePreviewEnabled && !rootGroupBounds} />
+                  ))}
+                  {!gamePreviewEnabled ? <VectorShapeOverlay activeTool={vectorTool} zoom={1}
+                    pointFromClient={pointFromClient} onCreate={createVectorShape}
+                    selectedShape={selected?.editorData?.vectorShape}
+                    selectedBounds={selectedVectorRect ? {
+                      left: selectedVectorRect.left, top: selectedVectorRect.top,
+                      width: selectedVectorRect.right - selectedVectorRect.left,
+                      height: selectedVectorRect.bottom - selectedVectorRect.top
+                    } : undefined}
+                    onUpdateSelectedShape={updateSelectedVectorShape} onEditStart={beginVectorEdit}
+                    onEditEnd={endVectorEdit} /> : null}
+                  {!gamePreviewEnabled && rootGroupBounds && vectorTool === "select" ?
+                    <div className="roforge-group-selection" style={{
+                      left: rootGroupBounds.left, top: rootGroupBounds.top,
+                      width: rootGroupBounds.right - rootGroupBounds.left,
+                      height: rootGroupBounds.bottom - rootGroupBounds.top
+                    }}>
+                      <span>{rootGroupBounds.count} selecionados</span>
+                      {resizeHandles.map((handle) => <button key={handle} type="button"
+                        aria-label={handle === "center" ? "Mover grupo em 3D" : "Redimensionar grupo em 3D: " + handle}
+                        className={"roforge-transform-handle roforge-handle-" + handle}
+                        onPointerDown={(event) => {
+                          const primary = findNode(document.root, selectedId);
+                          if (primary) beginPointer(event, primary, handle === "center" ? "move" : "resize", handle, pointFromClient);
+                        }} onClick={(event) => event.stopPropagation()} />)}
+                    </div> : null}
+                </>}
               </Editor3DViewport>
             </div>
           ) : null}

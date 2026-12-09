@@ -4,6 +4,7 @@ import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNod
 import type { UiSpatial3D } from "@/lib/ui/schema";
 import { components } from "@/lib/registry/components";
 import { DEFAULT_SPATIAL3D, SURFACE_FACES, faceTransform, surfaceDimensions } from "@/lib/ui/editor3d";
+import { clientPointOnSurface, type SurfacePoint, type SurfaceQuad } from "@/lib/ui/surface-projection";
 
 export type SpatialView = "spatial" | "surface" | "split";
 
@@ -106,12 +107,16 @@ export function Editor3DStudio({
 }
 
 export function Editor3DViewport({
-  config, children, onMove
+  config, children, onMove, onSurfacePointerMove, onSurfacePointerEnd, onSurfaceDrop
 }: {
   config: UiSpatial3D;
-  children: ReactNode;
+  children: (pointFromClient: (clientX: number, clientY: number) => SurfacePoint | null) => ReactNode;
   onMove: (position: UiSpatial3D["position"]) => void;
+  onSurfacePointerMove?: (event: ReactPointerEvent<HTMLDivElement>) => void;
+  onSurfacePointerEnd?: () => void;
+  onSurfaceDrop?: (className: string, point: SurfacePoint) => void;
 }) {
+  const cornerRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [orbit, setOrbit] = useState({ x: -14, y: -22 });
   const [zoom, setZoom] = useState(0.72);
   const [focus, setFocus] = useState(() => ({ ...config.position }));
@@ -121,7 +126,15 @@ export function Editor3DViewport({
   const width = dims.studsWidth * units;
   const height = dims.studsHeight * units;
   const depth = config.size.z * units;
-  const panelSize = { width: dims.width, height: dims.height };
+  // The shared Editor2D document is authored in a 960x540 local coordinate system.
+  // Map those coordinates onto the physical face; do not base editing on a projected bounding box.
+  const panelSize = { width: 960, height: 540 };
+  const pointFromClient = (clientX: number, clientY: number): SurfacePoint | null => {
+    const corners = cornerRefs.current.map((element) => element?.getBoundingClientRect());
+    if (corners.length !== 4 || corners.some((rect) => !rect)) return null;
+    const quad = corners.map((rect) => ({ x: rect!.left, y: rect!.top })) as unknown as SurfaceQuad;
+    return clientPointOnSurface(quad, { x: clientX, y: clientY }, panelSize);
+  };
   const onDown = (event: ReactPointerEvent<HTMLDivElement>, kind: "orbit" | "move" | "moveZ") => {
     if (event.button !== 0 && event.pointerType !== "touch") return;
     gesture.current = {
@@ -170,7 +183,17 @@ export function Editor3DViewport({
   ];
   return <div className="roforge-3d-scene" role="application" aria-label="Viewport espacial Editor3D: arraste o fundo para orbitar e use o gizmo para mover a Part"
     onPointerDown={(event) => { if (event.target === event.currentTarget) onDown(event, "orbit"); }}
-    onPointerMove={onMovePointer} onPointerUp={done} onPointerCancel={done}
+    onPointerMove={(event) => { onMovePointer(event); onSurfacePointerMove?.(event); }}
+    onPointerUp={(event) => { done(event); onSurfacePointerEnd?.(); }}
+    onPointerCancel={(event) => { done(event); onSurfacePointerEnd?.(); }}
+    onDragOver={(event) => { if (onSurfaceDrop) event.preventDefault(); }}
+    onDrop={(event) => {
+      event.preventDefault();
+      const className = event.dataTransfer.getData("application/x-roforge-class");
+      if (!className || className === "ScreenGui") return;
+      const point = pointFromClient(event.clientX, event.clientY);
+      if (point) onSurfaceDrop?.(className, point);
+    }}
     onWheel={(event) => { setZoom((value) => Math.min(1.5, Math.max(0.25, value - Math.sign(event.deltaY) * 0.06))); }}>
     <div className="roforge-3d-background" onPointerDown={(event) => onDown(event, "orbit")} />
     <div className="roforge-3d-axis" aria-hidden="true"><span>X</span><span>Y</span><span>Z</span></div>
@@ -185,7 +208,13 @@ export function Editor3DViewport({
           opacity: 1 - config.transparency, transform: face.transform }} />)}
         <div className="roforge-3d-surface-plane" style={{ width, height, marginLeft: -width / 2, marginTop: -height / 2, transform: surfaceTransform }}>
           <div className="roforge-3d-surface-content" style={{ width: panelSize.width, height: panelSize.height, transform: "scale(" + width / panelSize.width + ", " + height / panelSize.height + ")" }}>
-            {children}
+            {[
+              { left: 0, top: 0 }, { left: panelSize.width, top: 0 },
+              { left: panelSize.width, top: panelSize.height }, { left: 0, top: panelSize.height }
+            ].map((corner, index) => <span key={index} aria-hidden="true" className="roforge-3d-corner-probe"
+              ref={(element) => { cornerRefs.current[index] = element; }}
+              style={{ left: corner.left, top: corner.top }} />)}
+            {children(pointFromClient)}
           </div>
         </div>
         <div className="roforge-3d-move-gizmo" role="button" tabIndex={0} aria-label="Mover Part nos eixos X e Y"
