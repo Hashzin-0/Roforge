@@ -121,7 +121,8 @@ paths:
         "400": { description: Invalid document }
         "413": { description: Request body too large }
         "415": { description: UI document contains an image that cannot be malware-scanned }
-        "429": { description: Rate limit exceeded }  /directives:
+        "429": { description: Rate limit exceeded }
+  /directives:
     get:
       summary: Lista diretrizes versionadas com filtros origin, scope e q
       responses:
