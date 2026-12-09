@@ -32,6 +32,10 @@ export function startMotionTestAction(state: TestMotionState, index: number, now
 export function dispatchMotionTestEvent(state: TestMotionState, actions: UiMotionAction[],
   nodeId: string, trigger: TestMotionEvent, now: number, pointer: MotionPointer = { x: 0, y: 0 }): void {
   actions.forEach((action, index) => {
+    if (trigger === "MouseLeave" && action.nodeId === nodeId && action.trigger === "MouseEnter") {
+      state.runs.delete(index);
+      if (state.results.get(index)?.status === "running") state.results.set(index, { status: "pending" });
+    }
     if (trigger === "MouseLeave" && action.nodeId === nodeId && action.trigger === "PointerMove") {
       const run = state.runs.get(index);
       if (run) run.pointer = { x: 0, y: 0 };
@@ -67,6 +71,7 @@ export function advanceMotionTest(document: UiDocument, state: TestMotionState, 
   const nodes = new Map<string, UiNode>();
   flatten(document.root, nodes);
   const overrides = new Map<string, MotionPreviewValue>();
+  const priorities = new Map<string, Map<string, { startedAt: number; index: number }>>();
   for (const [index, run] of state.runs) {
     const action = document.motion?.[index];
     const node = action ? nodes.get(action.nodeId) : undefined;
@@ -87,7 +92,16 @@ export function advanceMotionTest(document: UiDocument, state: TestMotionState, 
       const value = motionValuesAtTime(action, progress, motionSourceValue(node, action.property), run.pointer);
       if (!isValid(value)) throw new Error("A animação produziu valores inválidos.");
       const previous = overrides.get(action.nodeId) ?? {};
-      overrides.set(action.nodeId, { ...previous, ...value });
+      const winners = priorities.get(action.nodeId) ?? new Map<string, { startedAt: number; index: number }>();
+      for (const [property, channelValue] of Object.entries(value)) {
+        const winner = winners.get(property);
+        if (!winner || run.startedAt > winner.startedAt || (run.startedAt === winner.startedAt && index > winner.index)) {
+          Object.assign(previous, { [property]: channelValue });
+          winners.set(property, { startedAt: run.startedAt, index });
+        }
+      }
+      priorities.set(action.nodeId, winners);
+      overrides.set(action.nodeId, previous);
       if (reducedMotion || cycles >= 1 || (continuous && elapsed >= 100)) {
         state.results.set(index, { status: "ok" });
         run.completed = true;
