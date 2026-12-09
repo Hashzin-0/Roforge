@@ -61,6 +61,13 @@ A camada de operações de documento não depende de React. Componentes de inter
 - O exportador gera código a partir do schema, mas a compatibilidade final precisa ser validada em Roblox Studio.
 
 
+## Testar UI e edição vetorial independente
+
+- No modo **Testar UI**, todos os motions salvos são inicializados como **Não testado**; `Auto` começa na entrada. Eventos reais `Activated`, `MouseEnter`, `MouseLeave` e `PointerMove` acionam as ações correspondentes ao elemento que recebeu o evento (sem editar o documento).
+- O motor de teste calcula os valores a cada frame com o mesmo interpolador da prévia e combina os canais para o mesmo elemento. Cada ação tem estado pendente, executando, OK (após um ciclo sem valores inválidos) ou erro com motivo. O resumo geral só indica **OK** quando todas as animações cadastradas foram verificadas; não indica sucesso para ações pendentes, documento sem motion ou avaliações inválidas.
+- Os modos 2D e simulação 3D compartilham a mesma execução e relatórios. O diagnóstico verifica a matemática e a execução web, não constitui teste nativo dentro do Roblox Studio.
+- No modo **Editar vértices**, cada ponto ou alça Bézier é editável de forma independente e possui captura de ponteiro com ID próprio. Mover uma âncora conserva as demais âncoras e apenas acompanha suas duas alças locais; mover uma alça não altera a outra. As setas movem o controle selecionado em 1 px; Shift+seta move 10 px. Coordenadas são normalizadas ao retângulo da forma e mantidas em intervalo válido.
+
 ## Motor Motion Engine: presets editáveis e runtime nativo
 
 - A biblioteca em `src/lib/ui/motion-presets.ts` define mais de 48 presets reais, agrupados por cursor, iluminação, movimento contínuo, entrada, saída e interação. Ao escolher um preset, o editor cria uma ação validada no documento, não código arbitrário.
