@@ -45,10 +45,13 @@ export function roundedRectPath(width: number, height: number, radii: CornerRadi
   const w = Math.max(0, width + 2 * outward);
   const h = Math.max(0, height + 2 * outward);
   const maxRadius = Math.min(w, h) / 2;
-  const tl = clamp(radii.topLeft + outward, 0, maxRadius);
-  const tr = clamp(radii.topRight + outward, 0, maxRadius);
-  const br = clamp(radii.bottomRight + outward, 0, maxRadius);
-  const bl = clamp(radii.bottomLeft + outward, 0, maxRadius);
+  // A square parent must remain square when its stroke moves outward.
+  // Only a pre-existing UICorner arc gains radius from the offset.
+  const adjustedRadius = (radius: number) => radius > 0 ? clamp(radius + outward, 0, maxRadius) : 0;
+  const tl = adjustedRadius(radii.topLeft);
+  const tr = adjustedRadius(radii.topRight);
+  const br = adjustedRadius(radii.bottomRight);
+  const bl = adjustedRadius(radii.bottomLeft);
   // Zero-radius corners need direct path segment junctions, otherwise SVG's
   // degenerate A 0 0 arcs can suppress the Miter/Bevel join.
   return [
