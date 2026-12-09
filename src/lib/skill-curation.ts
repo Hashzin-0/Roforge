@@ -4,7 +4,7 @@ import {z} from "zod";
 
 const externalUrl=z.string().url().refine(url=>{try{const parsed=new URL(url);return parsed.protocol==="https:"&&["devforum.roblox.com","create.roblox.com","github.com"].includes(parsed.hostname);}catch{return false;}}, "Fonte externa não permitida");
 const source=z.object({
- id:z.string().regex(/^[RV]\\d{2}$/),title:z.string().min(2).max(160),author:z.string().min(1).max(160),
+ id:z.string().regex(/^[RV]\d{2}$/),title:z.string().min(2).max(160),author:z.string().min(1).max(160),
  sourceUrl:externalUrl.nullable(),mediaType:z.enum(["portfolio","image","video","documentation","concept"]),
  studyFocus:z.string().min(5).max(1000),sourceStatus:z.string().min(1).max(80),
  permissionStatus:z.literal("redistribution-not-verified"),reusePolicy:z.literal("external-reference-only")
