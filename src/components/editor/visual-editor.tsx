@@ -310,7 +310,7 @@ function RenderNode({
     return `drop-shadow(${offset.x.offset}px ${offset.y.offset}px ${Math.max(0, blur)}px color-mix(in srgb, ${color} ${Math.round(alpha * 100)}%, transparent))`;
   }).join(" ");
   const gradientCss = gradient && isTyped(gradient.properties.Color, "ColorSequence")
-    ? `linear-gradient(${90 + getNumber(gradient.properties.Rotation)}deg, ${gradient.properties.Color.keypoints.map((point) => `rgba(${Math.round(point.color.r * 255)}, ${Math.round(point.color.g * 255)}, ${Math.round(point.color.b * 255)}, ${gradientOpacityAt(point.time)}) ${Math.round(point.time * 100)}%`).join(", ")})`
+    ? `linear-gradient(${90 + getNumber(gradient.properties.Rotation)}deg, ${gradient.properties.Color.keypoints.map((point) => `rgba(${Math.round(point.color.r * 255)}, ${Math.round(point.color.g * 255)}, ${Math.round(point.color.b * 255)}, ${gradientOpacityAt(point.time) * (1 - transparency)}) ${Math.round(point.time * 100)}%`).join(", ")})`
     : undefined;
   const vectorGradientId = "roforge-vector-gradient-" + node.id.replace(/[^a-zA-Z0-9_-]/g, "");
   const vectorClipId = "roforge-vector-clip-" + node.id.replace(/[^a-zA-Z0-9_-]/g, "");
@@ -335,7 +335,8 @@ function RenderNode({
   const textYAlignment = isTyped(node.properties.TextYAlignment, "EnumItem") ? node.properties.TextYAlignment.value : "Center";
   const textFont = isTyped(node.properties.Font, "EnumItem") ? node.properties.Font.value : "Legacy";
   const vectorShape = node.editorData?.vectorShape;
-  const legacyBorder = !vectorShape && !borderStrokes.length && legacyThickness > 0;
+  // GuiObject.BorderSizePixel and child UIStroke are separate native outlines.
+  const legacyBorder = !vectorShape && legacyThickness > 0;
   const sortOrder = listLayout ?? gridLayout ?? pageLayout ?? tableLayout;
   const sortMode = isTyped(sortOrder?.properties.SortOrder, "EnumItem") ? sortOrder.properties.SortOrder.value : "LayoutOrder";
   const sortedChildren = sortOrder && sortMode !== "Custom" ? [...node.children].sort((a, b) =>
