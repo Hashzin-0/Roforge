@@ -133,3 +133,7 @@ For a small question, answer only the relevant subset. Do not create a large arc
 A good Roblox UI architecture has clear feature ownership, a predictable startup path, explicit state authority, composable components, stable contracts, bounded dependencies, recoverable view transitions and deterministic cleanup. It should remain understandable in Studio's Explorer and be testable without requiring every screen to run.
 
 Read the relevant references progressively; do not dump the entire package into every response.
+
+## Referências de design aprovadas
+
+Consulte [curadoria visual](references/curated-references.md) e [manifesto estruturado](references/curated-references.json). Referências são documentação externa para estudo, não permissão para reutilização de terceiros nem evidência de resultados produzidos pela Skill. Se não houver referências especializadas, não inventar nem substituir por exemplos alheios ao domínio.

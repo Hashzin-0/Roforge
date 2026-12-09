@@ -83,3 +83,7 @@ The install endpoint performs its own audit; never trust a client-supplied audit
 
 ## Report
 State artifact kind, source/version, audit findings, platform/version/surface, conversion map, unsupported features, project/user scope, exact destination, approvals, checks, rollback and residual risks. Never claim installed or working before host-side verification.
+
+## Referências de design aprovadas
+
+Consulte [curadoria visual](references/curated-references.md) e [manifesto estruturado](references/curated-references.json). Referências são documentação externa para estudo, não permissão para reutilização de terceiros nem evidência de resultados produzidos pela Skill. Se não houver referências especializadas, não inventar nem substituir por exemplos alheios ao domínio.

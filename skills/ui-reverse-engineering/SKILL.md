@@ -171,3 +171,7 @@ Do not expand the persisted Roforge schema merely to support one reference. Keep
 - [ ] Comparison uses the same viewport and state as the reference.
 - [ ] Asset rights and provenance are recorded.
 - [ ] Studio verification and remaining limitations are reported honestly.
+
+## Referências de design aprovadas
+
+Consulte [curadoria visual](references/curated-references.md) e [manifesto estruturado](references/curated-references.json). Referências são documentação externa para estudo, não permissão para reutilização de terceiros nem evidência de resultados produzidos pela Skill. Se não houver referências especializadas, não inventar nem substituir por exemplos alheios ao domínio.

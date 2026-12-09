@@ -34,7 +34,9 @@
     "references/conversion-contract.md",
     "SOURCES.md",
     "checklist.md",
-    "evals/README.md"
+    "evals/README.md",
+    "references/curated-references.md",
+    "references/curated-references.json"
   ],
   "evaluation": {
     "cases": "evals/cases.json",
