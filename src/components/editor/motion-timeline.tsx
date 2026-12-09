@@ -18,15 +18,17 @@ export function MotionTimeline({ action, onChange, onPreview, onResetPreview, pr
   const [selectedKeyframe, setSelectedKeyframe] = useState(0);
   const points = action.keyframes ?? [{ time: 0, value: sourceValue }, { time: 1, value: action.value }];
   const selected = points[Math.min(selectedKeyframe, points.length - 1)];
-  const transparency = action.property !== "Rotation";
-  const minimum = transparency ? 0 : -360;
-  const maximum = transparency ? 1 : 360;
+  const transparency = ["BackgroundTransparency", "TextTransparency", "ImageTransparency", "StrokeTransparency"].includes(action.property);
+  const minimum = transparency || action.property === "Scale" || action.property === "StrokeThickness" ? 0 : -360;
+  const maximum = transparency ? 1 : action.property === "Scale" ? 10 : action.property === "StrokeThickness" ? 32 : 360;
+  const isKeyframes = !action.mode || action.mode === "keyframes";
   const changeFrames = (frames: typeof points) => {
     const sorted = [...frames].sort((a, b) => a.time - b.time);
     onChange({ ...action, keyframes: sorted, value: sorted[sorted.length - 1].value });
   };
   return <section className="roforge-motion-timeline" aria-label="Timeline de animação">
     <div className="roforge-section-title">Timeline · keyframes</div>
+    {isKeyframes ? <>
     <div className="roforge-motion-timeline-track" role="group" aria-label="Quadros-chave">
       {points.map((point, index) => <button type="button" key={index} className={selectedKeyframe === index ? "active" : ""}
         style={{ left: point.time * 100 + "%" }} aria-label={"Keyframe " + (index + 1) + ", " + Math.round(point.time * 100) + "%"}
@@ -59,6 +61,25 @@ export function MotionTimeline({ action, onChange, onPreview, onResetPreview, pr
       <button type="button" disabled={selectedKeyframe === 0 || selectedKeyframe >= points.length - 1}
         onClick={() => { changeFrames(points.filter((_, index) => index !== selectedKeyframe)); setSelectedKeyframe(0); }}>Remover</button>
     </div>
+    </> : <p className="roforge-inspector-description">Este modo usa a função matemática nativa do preset. O tempo controla um ciclo completo; não necessita keyframes.</p>}
+    <label>Modo<select aria-label="Modo de motion" value={action.mode ?? "keyframes"} onChange={(event) => onChange({ ...action, mode: event.target.value as UiMotionAction["mode"], keyframes: undefined, preset: undefined })}>
+      <option value="keyframes">Keyframes</option><option value="loop">Loop procedural</option>
+      <option value="pointer">Cursor dinâmico</option><option value="orbit">Órbita</option><option value="shine">Brilho direcional</option>
+    </select></label>
+    <label>Repetir <input aria-label="Repetir animação" type="checkbox" checked={action.repeat ?? false} onChange={(event) => onChange({ ...action, repeat: event.target.checked })} /></label>
+    {action.mode === "loop" ? <label>Forma de onda<select value={action.settings?.wave ?? "sine"} onChange={(event) => onChange({ ...action, settings: { ...action.settings, wave: event.target.value as "sine" | "saw" | "bounce" | "heartbeat" } })}>
+      <option value="sine">Senoidal</option><option value="saw">Progressiva</option><option value="bounce">Bounce</option><option value="heartbeat">Heartbeat</option>
+    </select></label> : null}
+    {action.mode === "pointer" ? <>
+      <label>Força <input aria-label="Força de atração" type="number" min="-2" max="2" step="0.05" value={action.settings?.strength ?? 0.65} onChange={(event) => onChange({ ...action, settings: { ...action.settings, strength: Number(event.target.value) } })} /></label>
+      <label>Raio (px) <input aria-label="Raio de influência" type="number" min="1" max="2000" value={action.settings?.radius ?? 140} onChange={(event) => onChange({ ...action, settings: { ...action.settings, radius: Number(event.target.value) } })} /></label>
+      <label>Resposta <input aria-label="Velocidade de resposta" type="range" min="0.01" max="1" step="0.01" value={action.settings?.speed ?? 0.45} onChange={(event) => onChange({ ...action, settings: { ...action.settings, speed: Number(event.target.value) } })} /></label>
+    </> : null}
+    {action.mode === "shine" ? <>
+      <label>Ângulo (°) <input aria-label="Direção do brilho" type="number" min="-360" max="360" value={action.settings?.angle ?? 35} onChange={(event) => onChange({ ...action, settings: { ...action.settings, angle: Number(event.target.value) } })} /></label>
+      <label>Largura <input aria-label="Largura do brilho" type="range" min="0.01" max="1" step="0.01" value={action.settings?.width ?? 0.18} onChange={(event) => onChange({ ...action, settings: { ...action.settings, width: Number(event.target.value) } })} /></label>
+      <label>Opacidade <input aria-label="Intensidade do brilho" type="range" min="0" max="1" step="0.01" value={action.settings?.opacity ?? 0.7} onChange={(event) => onChange({ ...action, settings: { ...action.settings, opacity: Number(event.target.value) } })} /></label>
+    </> : null}
     <label>Easing<select aria-label="Easing" value={action.easing ?? "Quad"} onChange={(event) => onChange({ ...action, easing: event.target.value as UiMotionAction["easing"] })}>
       {MOTION_EASINGS.map((option) => <option key={option} value={option}>{option}</option>)}
     </select></label>
@@ -73,6 +94,6 @@ export function MotionTimeline({ action, onChange, onPreview, onResetPreview, pr
       <button type="button" onClick={onPreview}>Reproduzir prévia</button>
       <button type="button" onClick={onResetPreview}>Limpar prévia</button>
     </div>
-    <p className="roforge-inspector-description">Os valores da prévia não modificam o documento. A exportação cria os tweens sequenciais no Roblox Studio.</p>
+    <p className="roforge-inspector-description">Prévia não destrutiva. A exportação usa o mesmo contrato de tempo, easing e parâmetros no controlador Luau; diferenças de rasterização devem ser verificadas no Studio.</p>
   </section>;
 }
