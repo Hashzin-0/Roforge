@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { lstat, readFile, readdir, stat } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
+import {createZipArchive} from "./zip-archive";
 type Manifest = { name:string; displayName:string; description?:string; entrypoint?:string; license?:string; tags?:string[]; upstream?:{author?:string;repository?:string;skill?:string;redistributionStatus?:string;referenceCommit?:string}; skills?:Array<{id:string;name:string;category:string;path:string}>; catalog?:{directSkills?:string[];adjacentSkills?:string[];agents?:string[]} };
 export type CatalogKind = "skill"|"agent"|"mcp"|"api";
 export type CatalogOrigin = "own"|"external"|"partner";
@@ -80,4 +81,23 @@ export async function getCatalogFile(kind:CatalogKind,slug:string,path:string):P
  if(!relativePath||relativePath===".."||relativePath.startsWith(".."+sep))return null;
  if(!DOWNLOADABLE_EXTENSIONS.has(extname(absolute).toLowerCase()))return null;
  try{const info=await lstat(absolute);if(!info.isFile()||info.isSymbolicLink()||info.size>2_000_000)return null;return {content:await readFile(absolute,"utf8"),fileName:basename(absolute)};}catch{return null;}
+}
+
+export async function getCatalogArchive(kind:"skill"|"agent",slug:string):Promise<Buffer|null>{
+ const record=(await getCatalogRecords()).find(item=>item.kind===kind&&item.slug===slug);
+ if(!record?.packageRoot)return null;
+ const files=await collectPackageFiles(record.packageRoot,slug);
+ if(files.length<=1)return null;
+ if(files.length>250)throw new Error("Quantidade de arquivos excede o limite do pacote.");
+ const entries:{path:string;content:Buffer}[]=[];let totalBytes=0;
+ for(const file of files){
+  const absolute=resolve(record.packageRoot,file.path),relativePath=relative(record.packageRoot,absolute);
+  if(!relativePath||relativePath===".."||relativePath.startsWith(".."+sep))return null;
+  const info=await lstat(absolute);
+  if(!info.isFile()||info.isSymbolicLink())return null;
+  totalBytes+=info.size;
+  if(info.size>5_000_000||totalBytes>20_000_000)throw new Error("Pacote excede o limite de tamanho.");
+  entries.push({path:slug+"/"+file.path,content:await readFile(absolute)});
+ }
+ return createZipArchive(entries);
 }
