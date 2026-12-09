@@ -113,7 +113,6 @@ paths:
       responses:
         "200": { description: Modelo RBXMX (application/xml) ou manifesto JSON com fontes e destinos }
         "400": { description: Documento inválido }
-        "401": { description: Bearer API key ausente ou inválida }
         "415": { description: Imagem não inspecionada }
         "429": { description: Limite de uso }
   /ui/export/luau:

@@ -101,5 +101,5 @@ export async function auditCapabilityWithAntivirus(inputFiles:PackageFile[]):Pro
  const enriched=findings.map(f=>({...f,affects:impactFor(f.code),
   fixWhy:"A alteração visa restringir o comportamento suspeito; reauditoria é necessária."}));
  const blocked=enriched.some(f=>f.severity==="critical"||f.code==="BINARY_NOT_SCANNED"||f.code==="FILE_SIGNATURE_MISMATCH");
- return {...base,status:blocked?"blocked":enriched.length?"review-required":"no-static-indicators",findings:enriched,antivirus};
+ return {...base,status:blocked?"blocked":enriched.length?"review-required":"no-static-indicators",findings:enriched,antivirus,disclaimer:antivirus.isolation==="static-only"?base.disclaimer:"Triagem estática e varredura de assinaturas ClamAV"+(antivirus.engine==="clamav+yara"?"/YARA":"")+" concluídas ou tentadas. Nunca foi executado conteúdo do pacote. Binários continuam bloqueados para uso, mesmo quando a assinatura é limpa; não há garantia de detecção absoluta."};
 }

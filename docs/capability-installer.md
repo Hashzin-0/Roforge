@@ -60,7 +60,7 @@ Para binários, o cliente pode enviar Base64 apenas à rota de auditoria:
 }
 ```
 
-PNG/JPEG/ZIP/PDF e outros binários continuam bloqueados para uso e instalação, mesmo que o scanner não detecte assinaturas de ameaça. A API verifica a correspondência básica entre extensão, MIME informado e assinatura inicial quando conhecida; não extrai ZIPs, não percorre arquivos aninhados e não executa binários. A integração de um antivírus/sandbox isolado é necessária antes de liberar aprovação real desses formatos.
+PNG/JPEG/ZIP/PDF e outros binários continuam bloqueados para uso e instalação, mesmo que o scanner não detecte assinaturas de ameaça. A API verifica a correspondência básica entre extensão, MIME informado e assinatura inicial quando conhecida; não extrai ZIPs, não percorre arquivos aninhados e não executa binários. A varredura opcional em ClamAV/YARA detecta assinaturas, mas não libera binários até que haja uma transformação segura verificada.
 
 ## Relatório e aprovação humana
 
