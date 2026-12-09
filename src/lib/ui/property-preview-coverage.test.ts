@@ -32,7 +32,8 @@ describe("Roblox property and enum contracts", () => {
     expect(browserPreviewSupports("UIGradient", "Offset")).toBe(true);
     expect(browserPreviewSupports("UIGradient", "Type")).toBe(true);
     expect(browserPreviewSupports("UIGridLayout", "StartCorner")).toBe(false);
-    expect(browserPreviewSupports("ScrollingFrame", "AutomaticCanvasSize")).toBe(false);
+    expect(browserPreviewSupports("ScrollingFrame", "AutomaticCanvasSize")).toBe(true);
+    expect(browserPreviewSupports("ScrollingFrame", "ScrollingDirection")).toBe(true);
     expect(browserPreviewSupports("Frame", "Interactable")).toBe(false);
   });
 
