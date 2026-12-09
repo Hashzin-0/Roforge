@@ -487,3 +487,8 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-scrolling-frame::-webkit-scrollbar-track { background: transparent; }
 .roforge-scrolling-frame::-webkit-scrollbar-thumb { background: var(--roforge-scrollbar-color,#b5c0a6); border-radius: 0; }
 .roforge-scrolling-frame::-webkit-scrollbar-corner { background: transparent; }
+
+
+.roforge-page-preview-controls { position:absolute; z-index:1005; bottom:5px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:5px; padding:3px 5px; border-radius:5px; color:#e6eddc; font-size:10px; background:rgba(17,22,16,.85); backdrop-filter:blur(5px); }
+.roforge-page-preview-controls button { display:grid; place-items:center; width:22px; height:22px; border-radius:4px; border:1px solid #556746; font-size:17px; color:#d9efc6; cursor:pointer; }
+.roforge-page-preview-controls button:disabled { opacity:.35; cursor:default; }
