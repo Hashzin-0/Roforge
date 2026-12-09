@@ -63,5 +63,5 @@ export function gradientCss(node:UiNode,alpha=1):string|undefined{
   if(mode==="Radial"||mode==="Elliptical")
     return (repeated?"repeating-radial":"radial")+"-gradient("+(mode==="Radial"?"circle":"ellipse")+" at "+x+"% "+y+"%, "+list+")";
   if(mode==="Conical") return (repeated?"repeating-conic":"conic")+"-gradient(from "+rotation+"deg at "+x+"% "+y+"%, "+list+")";
-  return (repeated?"repeating-linear":"linear")+"-gradient("+(90+rotation)+"deg, "+list+");
+  return (repeated?"repeating-linear":"linear")+"-gradient("+(90+rotation)+"deg, "+list+")";
 }
