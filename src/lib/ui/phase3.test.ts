@@ -73,12 +73,14 @@ describe("phase 3 responsive", () => {
 });
 
 describe("phase 3 client controllers", () => {
-  it("owns tweens per property, cleans up on GUI destruction and responds to reduced motion", () => {
-    expect(motionControllerSource).toContain('generations[target][action.property] == serial');
-    expect(motionControllerSource).toContain('active[target][action.property] = tween');
-    expect(motionControllerSource).toContain('Enum.PlaybackState.Completed');
-    expect(motionControllerSource).toContain('GuiService:GetPropertyChangedSignal("ReducedMotionEnabled")');
-    expect(motionControllerSource).toContain('gui.Destroying:Connect(cleanup)');
+  it("runs a single frame scheduler, resets cancelled effects and honors reduced motion", () => {
+    expect(motionControllerSource).toContain("local frame = RunService.RenderStepped:Connect(tick)");
+    expect(motionControllerSource).toContain("state.elapsed = 0");
+    expect(motionControllerSource).toContain("state.hasValue = false");
+    expect(motionControllerSource).toContain("byTarget[target] = byTarget[target] or {}");
+    expect(motionControllerSource).toContain("if GuiService.ReducedMotionEnabled then");
+    expect(motionControllerSource).toContain("for _, connection in ipairs(connections) do connection:Disconnect() end");
+    expect(motionControllerSource).toContain("gui.Destroying:Connect(cleanup)");
   });
   it("tracks viewport changes and restores original values when rules stop matching", () => {
     expect(responsiveControllerSource).toContain('GetPropertyChangedSignal("ViewportSize")');
