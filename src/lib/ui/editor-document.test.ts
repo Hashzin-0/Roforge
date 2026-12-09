@@ -159,10 +159,10 @@ describe("native ScreenGui and UICorner defaults", () => {
     expect(screen.properties.SafeAreaCompatibility).toEqual({ type: "EnumItem", enumType: "SafeAreaCompatibility", value: "FullscreenExtension" });
     expect(screen.properties.ZIndexBehavior).toEqual({ type: "EnumItem", enumType: "ZIndexBehavior", value: "Sibling" });
   });
-  it("does not add UICorner automatically and uses its native zero default", () => {
+  it("does not add UICorner automatically and uses its native eight-pixel default", () => {
     const frame = createNodeForClass("Frame", "plain-frame");
     expect(frame.children.some((child) => child.className === "UICorner")).toBe(false);
-    expect(createNodeForClass("UICorner", "corner").properties.CornerRadius).toBeUndefined();
+    expect(createNodeForClass("UICorner", "corner").properties.CornerRadius).toEqual({ type: "UDim", scale: 0, offset: 8 });
     expect(createNodeForClass("Frame", "frame").properties.Rotation).toBeUndefined();
     expect(createNodeForClass("UIStroke", "stroke").properties.Transparency).toBeUndefined();
   });
@@ -194,7 +194,7 @@ describe("unset numeric properties and image assets", () => {
     const frame = createNodeForClass("Frame", "zero-defaults");
     expect(frame.properties.Rotation).toBeUndefined();
     expect(frame.properties.BackgroundTransparency).toBeUndefined();
-    expect(createNodeForClass("UICorner", "corner").properties.CornerRadius).toBeUndefined();
+    expect(createNodeForClass("UICorner", "corner").properties.CornerRadius).toEqual({ type: "UDim", scale: 0, offset: 8 });
   });
 
   it("clears an unset numeric property without writing zero", () => {
