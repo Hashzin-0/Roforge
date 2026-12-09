@@ -74,7 +74,7 @@ export function CompositionStudio({ document, selected, selectedIds, commit, sel
       getRobloxPropertyDefault(tokenPropertyDefinition, selected.className);
     apply(bindDesignToken(createDesignToken(document, { id, name: tokenName.trim(), value }), selected.id, tokenPropertyDefinition.name, id), "Token criado e vinculado.");
   };
-  const useToken = (tokenId: string) => {
+  const applyTokenBinding = (tokenId: string) => {
     if (!tokenPropertyDefinition) return;
     apply(tokenId ? bindDesignToken(document, selected.id, tokenPropertyDefinition.name, tokenId) :
       unbindDesignToken(document, selected.id, tokenPropertyDefinition.name), "Vínculo de token atualizado.");
@@ -179,7 +179,7 @@ export function CompositionStudio({ document, selected, selectedIds, commit, sel
         <input aria-label="Nome do novo token" value={tokenName} maxLength={80} onChange={(event) => setTokenName(event.target.value)} />
         <button type="button" disabled={!tokenPropertyDefinition} onClick={makeToken}>Criar token</button>
       </div>
-      {tokenPropertyDefinition ? <select aria-label="Aplicar token" value={token?.id ?? ""} onChange={(event) => useToken(event.target.value)}>
+      {tokenPropertyDefinition ? <select aria-label="Aplicar token" value={token?.id ?? ""} onChange={(event) => applyTokenBinding(event.target.value)}>
         <option value="">Sem token vinculado</option>
         {tokenCandidates.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
       </select> : null}

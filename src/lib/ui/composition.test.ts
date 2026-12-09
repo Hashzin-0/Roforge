@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { alignNodes, distributeNodes } from "./composition";
-import { addChild, createDefaultDocument, createNodeForClass, findNode, updateNodeProperty } from "./editor-document";
+import { addChild, createDefaultDocument, createNodeForClass, findNode } from "./editor-document";
 import { UiDocumentSchema } from "./schema";
 
 function setup() {
