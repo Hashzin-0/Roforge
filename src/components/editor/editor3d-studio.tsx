@@ -2,18 +2,22 @@
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import type { UiSpatial3D } from "@/lib/ui/schema";
+import { components } from "@/lib/registry/components";
 import { DEFAULT_SPATIAL3D, SURFACE_FACES, faceTransform, surfaceDimensions } from "@/lib/ui/editor3d";
 
 export type SpatialView = "spatial" | "surface" | "split";
 
 export function Editor3DStudio({
-  config, onChange, view, onViewChange
+  config, onChange, view, onViewChange, onAddComponent, onImportImage
 }: {
   config: UiSpatial3D | undefined;
   onChange: (value: UiSpatial3D) => void;
   view: SpatialView;
   onViewChange: (view: SpatialView) => void;
+  onAddComponent: (className: string) => void;
+  onImportImage: () => void;
 }) {
+  const [componentQuery, setComponentQuery] = useState("");
   const spatial = config ?? DEFAULT_SPATIAL3D;
   const dims = surfaceDimensions(spatial);
   const vector = (key: "position" | "rotation" | "size", label: string, step: number) => (
@@ -40,6 +44,26 @@ export function Editor3DStudio({
     <div className="roforge-panel-heading">Editor3D <span>SurfaceGui</span></div>
     <p className="roforge-inspector-description">A Part define a superfície física. A mesma hierarquia de componentes da ScreenGui é projetada na face selecionada.</p>
     {!config ? <button type="button" className="roforge-image-import" onClick={() => onChange({ ...DEFAULT_SPATIAL3D })}>Criar PanelPart + SurfaceGui</button> : null}
+
+    <div className="roforge-3d-component-panel">
+      <div className="roforge-panel-heading">Elementos da SurfaceGui <span>nativos</span></div>
+      <button type="button" className="roforge-image-import" onClick={onImportImage}>Importar imagem</button>
+      <label>Buscar componente
+        <input value={componentQuery} onChange={(event) => setComponentQuery(event.target.value)}
+          placeholder="Frame, TextButton, UICorner..." aria-label="Buscar componente da Editor3D" />
+      </label>
+      <div className="roforge-3d-component-list">
+        {components.filter((item) => item.className !== "ScreenGui" &&
+          (item.className.toLowerCase().includes(componentQuery.toLowerCase()) ||
+            item.category.toLowerCase().includes(componentQuery.toLowerCase())))
+          .map((item) => <button key={item.className} type="button" onClick={() => onAddComponent(item.className)}
+            className="roforge-3d-component-item" title={item.description}>
+            <strong>{item.className}</strong><small>{item.category}</small>
+          </button>)}
+      </div>
+      <p className="roforge-inspector-description">Selecione o contêiner na superfície ou na árvore Camadas para inserir elementos filhos. Para arrasto preciso, utilize Superfície 2D.</p>
+    </div>
+
     <div className="roforge-export-tabs" role="group" aria-label="Visualização Editor3D">
       <button type="button" className={view === "spatial" ? "active" : ""} onClick={() => onViewChange("spatial")}>Espacial</button>
       <button type="button" className={view === "surface" ? "active" : ""} onClick={() => onViewChange("surface")}>Superfície 2D</button>

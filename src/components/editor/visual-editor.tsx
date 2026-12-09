@@ -1502,6 +1502,8 @@ export default function VisualEditor() {
             </div>
             </> : activeEngine === "editor3d" ? <Editor3DStudio config={document.spatial3d}
                 onChange={(next) => commit({ ...document, spatial3d: next })}
+                onAddComponent={addComponent}
+                onImportImage={() => { setImageImportMode("new"); imageInputRef.current?.click(); }}
                 view={spatialView} onViewChange={setSpatialView} />
             : activeEngine === "game-ui" ? <>
               <GameUiStudio document={document} selected={selected} onInsert={insertGamePreset} onCommit={commit}
