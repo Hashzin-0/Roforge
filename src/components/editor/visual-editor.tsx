@@ -93,6 +93,51 @@ function readImageDataUrl(file: File): Promise<string> {
   });
 }
 
+
+/** Inspect magic bytes instead of trusting file extensions or browser-supplied MIME types.
+ * Animated/modern browser formats are decoded into a safe, static PNG for Studio. */
+async function prepareUploadedImage(file: File): Promise<UploadedImageAsset> {
+  if (!file.size || file.size > 8 * 1024 * 1024) throw new Error("A imagem deve ter entre 1 byte e 8 MB.");
+  const bytes = new Uint8Array(await file.slice(0, 32).arrayBuffer());
+  const text = String.fromCharCode(...bytes);
+  const isPng = bytes.length >= 8 && [137, 80, 78, 71, 13, 10, 26, 10].every((item, index) => bytes[index] === item);
+  const isJpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+  const isWebp = text.startsWith("RIFF") && text.slice(8, 12) === "WEBP";
+  const isGif = text.startsWith("GIF87a") || text.startsWith("GIF89a");
+  const isAvif = text.slice(4, 8) === "ftyp" && ["avif", "avis"].includes(text.slice(8, 12));
+  if (!isPng && !isJpeg && !isWebp && !isGif && !isAvif) {
+    throw new Error("Formato não reconhecido. Selecione PNG, JPEG, WebP, GIF ou AVIF.");
+  }
+  const prefix = file.name.replace(/\.[^.]+$/, "").replace(/[\\/\x00-\x1f]/g, "_").slice(0, 235) || "Image";
+  if (isPng || isJpeg) {
+    const encoded = await readImageDataUrl(file);
+    const base64 = encoded.slice(encoded.indexOf(",") + 1);
+    const mimeType = isPng ? "image/png" : "image/jpeg";
+    return { fileName: prefix + (isPng ? ".png" : ".jpg"), mimeType, dataUrl: "data:" + mimeType + ";base64," + base64 };
+  }
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error("O navegador não conseguiu decodificar a imagem. Converta-a para PNG e tente novamente.");
+  }
+  try {
+    if (!bitmap.width || !bitmap.height || bitmap.width > 16384 || bitmap.height > 16384) throw new Error("Dimensões de imagem inválidas.");
+    const scale = Math.min(1, 4096 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Não foi possível criar a prévia da imagem.");
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/png");
+    if (dataUrl.length > 11_185_000) throw new Error("O PNG convertido ultrapassou 8 MB. Reduza a resolução.");
+    return { fileName: prefix + ".png", mimeType: "image/png", dataUrl };
+  } finally {
+    bitmap.close();
+  }
+}
+
 const resizeHandles: ResizeHandle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w", "center"];
 const colorDefault = { type: "Color3" as const, r: 0.2, g: 0.25, b: 0.2 };
 
@@ -950,8 +995,8 @@ export default function VisualEditor() {
     const exactParent = exactParentId ? findNode(document.root, exactParentId) : undefined;
     const target = exactParentId
       ? exactParent && canContainNodeClass(exactParent, className) ? exactParentId : undefined
-      : findInsertionParentId(document, selectedId, [className]);
-    if (!target) return;
+      : (findInsertionParentId(document, selectedId, [className]) ?? (uploadedImage ? document.root.id : undefined));
+    if (!target) { if (uploadedImage) setImageImportError("Não foi encontrado um contêiner compatível para a imagem."); return; }
     const id = `node-${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)}`;
     let node = createNodeForClass(className, id);
     if (uploadedImage) {
@@ -992,7 +1037,12 @@ export default function VisualEditor() {
         }
       };
     }
-    commit(addChild(document, target, node));
+    const next = addChild(document, target, node);
+    if (uploadedImage) {
+      const checked = UiDocumentSchema.safeParse(next);
+      if (!checked.success) { setImageImportError(checked.error.issues[0]?.message ?? "Imagem inválida."); return; }
+      commit(checked.data);
+    } else commit(next);
     setSelectedId(id);
     setSelectedIds([id]);
     setActiveLeftTab("layers");
@@ -1021,16 +1071,8 @@ export default function VisualEditor() {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (!["image/png", "image/jpeg"].includes(file.type)) {
-      setImageImportError("Use um arquivo PNG ou JPEG.");
-      return;
-    }
-    if (file.size > 8 * 1024 * 1024) {
-      setImageImportError("A imagem deve ter no máximo 8 MB.");
-      return;
-    }
     try {
-      const asset: UploadedImageAsset = { fileName: file.name.slice(0, 255), mimeType: file.type as UploadedImageAsset["mimeType"], dataUrl: await readImageDataUrl(file) };
+      const asset = await prepareUploadedImage(file);
       const existingImageCharacters = flattenNodes(document.root).reduce((total, entry) => total + (entry.node.editorData?.uploadedImage?.dataUrl.length ?? 0), 0);
       const replacedImageCharacters = imageImportMode === "selected" ? selected?.editorData?.uploadedImage?.dataUrl.length ?? 0 : 0;
       if (existingImageCharacters - replacedImageCharacters + asset.dataUrl.length > 32 * 1024 * 1024) {
@@ -1039,7 +1081,9 @@ export default function VisualEditor() {
       }
       setImageImportError(null);
       if (imageImportMode === "selected" && selected && ["ImageLabel", "ImageButton"].includes(selected.className)) {
-        commit(updateNodeUploadedImage(document, selected.id, asset));
+        const next = UiDocumentSchema.safeParse(updateNodeUploadedImage(document, selected.id, asset));
+        if (!next.success) throw new Error(next.error.issues[0]?.message ?? "Imagem inválida.");
+        commit(next.data);
         setSelectedId(selected.id);
         setSelectedIds([selected.id]);
       } else {
@@ -1689,7 +1733,7 @@ export default function VisualEditor() {
         </div>
       </header>
 
-      <input ref={imageInputRef} type="file" accept="image/png,image/jpeg" className="sr-only" onChange={handleImageUpload} />
+      <input ref={imageInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,.png,.jpg,.jpeg,.webp,.gif,.avif" className="sr-only" onChange={handleImageUpload} />
       <div className="roforge-workspace">
         <aside className="roforge-left-panel">
           <div className="roforge-panel-tabs">
