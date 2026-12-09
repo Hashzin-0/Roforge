@@ -29,6 +29,18 @@ describe("Roblox Studio appearance semantics", () => {
     expect(geometry.outward).toBe(18);
   });
 
+  it("does not introduce rounded arcs on square Outer/Bevel/Miter strokes", () => {
+    const stroke = createNodeForClass("UIStroke", "stroke");
+    stroke.properties.Thickness = 12;
+    stroke.properties.LineJoinMode = enumItem("LineJoinMode", "Miter");
+    const geometry = strokeGeometry(stroke, undefined, 120, 60);
+    expect(geometry.outward).toBe(6);
+    expect(geometry.join).toBe("miter");
+    expect(geometry.path).not.toMatch(/(?:^| )A /);
+    stroke.properties.LineJoinMode = enumItem("LineJoinMode", "Bevel");
+    expect(strokeGeometry(stroke, undefined, 120, 60).join).toBe("bevel");
+  });
+
   it("honors joins only without UICorner, as documented in the Roblox release", () => {
     const stroke = createNodeForClass("UIStroke", "stroke");
     stroke.properties.LineJoinMode = enumItem("LineJoinMode", "Bevel");
