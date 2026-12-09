@@ -267,6 +267,8 @@ function RenderNode({
   const listLayout = node.children.find((child) => child.className === "UIListLayout");
   const gridLayout = node.children.find((child) => child.className === "UIGridLayout");
   const pageLayout = node.children.find((child) => child.className === "UIPageLayout");
+  const tableLayout = node.children.find((child) => child.className === "UITableLayout");
+  const sizeConstraint = node.children.find((child) => child.className === "UISizeConstraint");
   const realSize = { width: measuredSize.width || 240, height: measuredSize.height || 140 };
   const radii = corner ? cornerRadii(corner, realSize.width, realSize.height) : undefined;
   const cornerRadius = radii ? [radii.topLeft, radii.topRight, radii.bottomRight, radii.bottomLeft].map((value) => value + "px").join(" ") : undefined;
@@ -329,9 +331,19 @@ function RenderNode({
   const imageScaleMode = isTyped(node.properties.ScaleType, "EnumItem") ? node.properties.ScaleType.value : "Stretch";
   const tileSize = getUdim2(node.properties.TileSize, "zero");
   const textXAlignment = isTyped(node.properties.TextXAlignment, "EnumItem") ? node.properties.TextXAlignment.value : "Center";
+  const textYAlignment = isTyped(node.properties.TextYAlignment, "EnumItem") ? node.properties.TextYAlignment.value : "Center";
   const textFont = isTyped(node.properties.Font, "EnumItem") ? node.properties.Font.value : "Legacy";
   const vectorShape = node.editorData?.vectorShape;
   const legacyBorder = !vectorShape && !borderStrokes.length && legacyThickness > 0;
+  const sortOrder = listLayout ?? gridLayout ?? pageLayout ?? tableLayout;
+  const sortMode = isTyped(sortOrder?.properties.SortOrder, "EnumItem") ? sortOrder.properties.SortOrder.value : "LayoutOrder";
+  const sortedChildren = sortOrder && sortMode !== "Custom" ? [...node.children].sort((a, b) =>
+    sortMode === "Name" ? a.name.localeCompare(b.name) :
+      getNumber(a.properties.LayoutOrder) - getNumber(b.properties.LayoutOrder)) : node.children;
+  const minSize = sizeConstraint && isTyped(sizeConstraint.properties.MinSize, "Vector2") ? sizeConstraint.properties.MinSize : undefined;
+  const maxSize = sizeConstraint && isTyped(sizeConstraint.properties.MaxSize, "Vector2") ? sizeConstraint.properties.MaxSize : undefined;
+  const autoSize = isTyped(node.properties.AutomaticSize, "EnumItem") ? node.properties.AutomaticSize.value : "None";
+  const imageResampling = isTyped(node.properties.ResampleMode, "EnumItem") ? node.properties.ResampleMode.value : "Default";
   const textConstraint = node.children.find((child) => child.className === "UITextSizeConstraint");
   const minTextSize = textConstraint ? getNumber(textConstraint.properties.MinTextSize, 1) : 1;
   const maxTextSize = textConstraint ? getNumber(textConstraint.properties.MaxTextSize, 100) : 100;
@@ -339,11 +351,16 @@ function RenderNode({
     position: managedByLayout ? "relative" : "absolute",
     left: managedByLayout ? 0 : dimension(position, "x") ?? "32px",
     top: managedByLayout ? 0 : dimension(position, "y") ?? "32px",
-    width: dimension(size, "x") ?? "240px",
-    height: dimension(size, "y") ?? "140px",
+    width: autoSize === "X" || autoSize === "XY" ? "max-content" : dimension(size, "x") ?? "240px",
+    height: autoSize === "Y" || autoSize === "XY" ? "max-content" : dimension(size, "y") ?? "140px",
+    minWidth: minSize?.x,
+    minHeight: minSize?.y,
+    maxWidth: maxSize?.x,
+    maxHeight: maxSize?.y,
     transform: managedByLayout ? "none" : `translate(${-anchorX * 100}%, ${-anchorY * 100}%)`,
-    display: getBoolean(node.properties.Visible) ? (gridLayout ? "grid" : "flex") : "none",
+    display: getBoolean(node.properties.Visible) ? (gridLayout || tableLayout ? "grid" : "flex") : "none",
     flexDirection: layoutDirection,
+    flexWrap: listLayout && getBoolean(listLayout.properties.Wraps, false) ? "wrap" : "nowrap",
     gridAutoFlow: gridLayout && isTyped(gridLayout.properties.FillDirection, "EnumItem") && gridLayout.properties.FillDirection.value === "Vertical" ? "column" : "row",
     gridTemplateColumns: gridLayout ? `repeat(${getNumber(gridLayout.properties.FillDirectionMaxCells) > 0 ? getNumber(gridLayout.properties.FillDirectionMaxCells) : "auto-fit"}, ${dimension(gridLayout.properties.CellSize, "x") ?? "100px"})` : undefined,
     gridAutoRows: gridLayout ? dimension(gridLayout.properties.CellSize, "y") ?? "100px" : undefined,
@@ -352,6 +369,7 @@ function RenderNode({
     alignItems: layoutDirection === "row" ? alignment(verticalAlignment) : alignment(horizontalAlignment),
     justifyContent: layoutDirection === "row" ? alignment(horizontalAlignment) : alignment(verticalAlignment),
     gap: listLayout ? layoutPadding : 0,
+    zIndex: isSelected && !gamePreviewEnabled ? 1000 : getNumber(node.properties.ZIndex, 1),
     flexShrink: 0,
     overflow: node.className === "ScrollingFrame" ? "auto" : node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
     backgroundColor: vectorShape ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
@@ -409,7 +427,8 @@ function RenderNode({
       }}
     >
       {isText ? <span className="roforge-text-layer" style={{
-        display: "block", width: "100%", height: "100%",
+        display: "flex", width: "100%", height: "100%",
+        justifyContent: alignment(textXAlignment), alignItems: alignment(textYAlignment),
         opacity: 1 - Math.max(0, Math.min(1, getNumber(renderedProperties.TextTransparency))),
         WebkitTextStrokeWidth: contextualStroke ? strokeGeometry(contextualStroke, corner, realSize.width, realSize.height).thickness : (1 - getNumber(node.properties.TextStrokeTransparency, 1) > 0 ? 1 : undefined),
         WebkitTextStrokeColor: contextualStroke ? "color-mix(in srgb, " + colorToHex(contextualStroke.properties.Color) + " " + Math.round((1 - getNumber(contextualStroke.properties.Transparency)) * 100) + "%, transparent)" : "color-mix(in srgb, " + colorToHex(node.properties.TextStrokeColor3) + " " + Math.round((1 - getNumber(node.properties.TextStrokeTransparency, 1)) * 100) + "%, transparent)",
@@ -458,7 +477,8 @@ function RenderNode({
             backgroundImage: "url(" + JSON.stringify(imageSource) + ")",
             backgroundRepeat: "repeat",
             backgroundSize: String(Math.max(1, tileSize.x.offset || 64)) + "px " + String(Math.max(1, tileSize.y.offset || 64)) + "px",
-            opacity: 1 - getNumber(renderedProperties.ImageTransparency)
+            opacity: 1 - getNumber(renderedProperties.ImageTransparency),
+            imageRendering: imageResampling === "Pixelated" ? "pixelated" : "auto"
           }} />
           : <img src={imageSource} alt="" draggable={false} className="h-full w-full" style={{
             objectFit: imageScaleMode === "Crop" ? "cover" : imageScaleMode === "Fit" ? "contain" : "fill",
@@ -466,8 +486,8 @@ function RenderNode({
           }} />
         : <div className="flex flex-col items-center gap-2 text-[11px] text-white/45"><ImageIcon size={22} />ImageLabel</div>) : null}
       {node.className === "ScrollingFrame" ? <div className="pointer-events-none absolute left-2 top-2 text-[10px] text-white/40">ScrollingFrame</div> : null}
-      {node.children.map((child) => (
-        <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled} onActivate={onActivate} key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onPointerStart={onPointerStart} managedByLayout={Boolean(listLayout || gridLayout || pageLayout)} showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
+      {sortedChildren.map((child) => (
+        <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled} onActivate={onActivate} key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds} onSelect={onSelect} onPointerStart={onPointerStart} managedByLayout={Boolean(listLayout || gridLayout || pageLayout || tableLayout)} showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
       ))}
       {!vectorShape && measuredSize.width > 0 && measuredSize.height > 0 && (legacyBorder || borderStrokes.length > 0) ? (
         <svg aria-hidden="true" width="100%" height="100%" viewBox={"0 0 " + measuredSize.width + " " + measuredSize.height}
