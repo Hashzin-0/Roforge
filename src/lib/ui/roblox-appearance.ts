@@ -49,16 +49,18 @@ export function roundedRectPath(width: number, height: number, radii: CornerRadi
   const tr = clamp(radii.topRight + outward, 0, maxRadius);
   const br = clamp(radii.bottomRight + outward, 0, maxRadius);
   const bl = clamp(radii.bottomLeft + outward, 0, maxRadius);
+  // Zero-radius corners need direct path segment junctions, otherwise SVG's
+  // degenerate A 0 0 arcs can suppress the Miter/Bevel join.
   return [
     "M", x + tl, y,
     "H", x + w - tr,
-    "A", tr, tr, 0, 0, 1, x + w, y + tr,
+    ...(tr > 0 ? ["A", tr, tr, 0, 0, 1, x + w, y + tr] : []),
     "V", y + h - br,
-    "A", br, br, 0, 0, 1, x + w - br, y + h,
+    ...(br > 0 ? ["A", br, br, 0, 0, 1, x + w - br, y + h] : []),
     "H", x + bl,
-    "A", bl, bl, 0, 0, 1, x, y + h - bl,
+    ...(bl > 0 ? ["A", bl, bl, 0, 0, 1, x, y + h - bl] : []),
     "V", y + tl,
-    "A", tl, tl, 0, 0, 1, x + tl, y,
+    ...(tl > 0 ? ["A", tl, tl, 0, 0, 1, x + tl, y] : []),
     "Z"
   ].join(" ");
 }
