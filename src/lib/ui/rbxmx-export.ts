@@ -227,6 +227,7 @@ function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpat
     if (mode === "static") {
       return [...common,
         'local source = playerGui:WaitForChild(' + luaString(panelName) + ')',
+        'source.Enabled = false',
         'local part = Workspace:WaitForChild(' + luaString(spatial.partName) + ')',
         'local nativeSurface = part:WaitForChild("SurfaceGui")',
         'local surface = nativeSurface:Clone()',

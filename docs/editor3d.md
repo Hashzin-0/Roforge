@@ -25,9 +25,9 @@ O pacote único RoforgePackage possui:
 - StudioPlugin/RoforgeStudioSync.plugin (Script **para instalação manual como plugin local**);
 - InstallationManifest com instruções/destinos.
 
-Mova o conteúdo das pastas com nomes de serviços para os serviços correspondentes no Explorer do Studio. A ScreenGui original mantém-se visível e editável. Em modo Play, Roblox copia StarterGui para PlayerGui. O cliente clona a SurfaceGui nativa da Part para PlayerGui, liga Adornee à Part e desativa a cópia visual de Workspace somente no cliente. Isso evita renderização duplicada e permite ativação de GuiButtons na SurfaceGui conforme a documentação Roblox.
+Mova o conteúdo das pastas com nomes de serviços para os serviços correspondentes no Explorer do Studio. A ScreenGui original mantém-se visível e editável **no modo Edit do Studio**. Em modo Play, Roblox copia StarterGui para PlayerGui, mas o cliente desabilita apenas essa cópia 2D para evitar sobreposição com a interface espacial. O cliente clona a SurfaceGui nativa da Part para PlayerGui, liga Adornee à Part e desativa a cópia visual de Workspace somente no cliente. Isso evita renderização duplicada e permite ativação de GuiButtons na SurfaceGui conforme a documentação Roblox.
 
-O módulo SurfaceController observa alterações de propriedades e estrutura na **ScreenGui original do PlayerGui** e refaz a hierarquia projetada, reconectando os controllers. Não altera a ScreenGui nem faz processamento server-authoritative de gameplay. Como a sincronização é unidirecional, alterações feitas na projeção não são reproduzidas automaticamente no original.
+O módulo SurfaceController observa alterações de propriedades e estrutura na **ScreenGui original do PlayerGui**: propriedades são atualizadas incrementalmente nos nós correspondentes; apenas mudanças estruturais reconstruem a hierarquia projetada e reconectam os controllers. Não altera a ScreenGui nem faz processamento server-authoritative de gameplay. Como a sincronização é unidirecional, alterações feitas na projeção não são reproduzidas automaticamente no original.
 
 ### Sincronização durante o modo Edit do Studio
 

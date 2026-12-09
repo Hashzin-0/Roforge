@@ -63,6 +63,7 @@ describe("Editor3D surface document", () => {
     expect(installer?.source).toContain('local targetName = "PanelPart"');
     const runtime = result.files.find((file) => file.path === "StarterPlayerScripts/RoforgeUI.client");
     expect(runtime?.source).toContain('nativeSurface.Enabled = false');
+    expect(runtime?.source).toContain('source.Enabled = false');
     expect(runtime?.source).toContain('SurfaceController).bind(source, surface, bindControllers)');
     expect(runtime?.source).toContain("surface.Adornee = part");
     expect(result.files.find((file) => file.path.endsWith("/SurfaceController"))?.source).toContain("source.DescendantAdded");
