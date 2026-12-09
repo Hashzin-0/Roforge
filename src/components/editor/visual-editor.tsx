@@ -808,6 +808,7 @@ export default function VisualEditor() {
   const [devicePreset, setDevicePreset] = useState("desktop");
   const [motionProgress, setMotionProgress] = useState(0);
   const [motionPointer, setMotionPointer] = useState({ x: 0, y: 0 });
+  const motionPointerGoalRef = useRef({ x: 0, y: 0 });
   const [motionDraft, setMotionDraft] = useState<UiMotionAction | null>(null);
   const [motionPreviewIndex, setMotionPreviewIndex] = useState<number | null>(null);
   const motionAnimationRef = useRef<number | null>(null);
@@ -901,10 +902,22 @@ export default function VisualEditor() {
     setMotionDraft(action);
     setMotionProgress(0);
     setMotionPointer({ x: 0, y: 0 });
+    motionPointerGoalRef.current = { x: 0, y: 0 };
     setMotionPreviewIndex(motionEditIndex ?? 0);
     let startedAt: number | null = null;
+    let lastFrameAt: number | null = null;
+    let cursor = { x: 0, y: 0 };
     const frame = (now: number) => {
       if (startedAt === null) startedAt = now;
+      const dt = lastFrameAt === null ? 1 / 60 : Math.min(0.1, (now - lastFrameAt) / 1000);
+      lastFrameAt = now;
+      if (action.mode === "pointer") {
+        const speed = action.settings?.speed ?? 0.45;
+        const blend = 1 - Math.exp(-Math.max(dt, 0) * (2 + speed * 18));
+        cursor = { x: cursor.x + (motionPointerGoalRef.current.x - cursor.x) * blend,
+          y: cursor.y + (motionPointerGoalRef.current.y - cursor.y) * blend };
+        setMotionPointer(cursor);
+      }
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const elapsed = now - startedAt - (action.delay ?? 0) * 1000;
       const progress = reduced ? 1 : action.duration <= 0 ? (elapsed >= 0 ? 1 : 0)
@@ -1878,7 +1891,7 @@ export default function VisualEditor() {
                   {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
                   {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
                   {renderedRoot.children.map((node) => (
-                    <RenderNode key={node.id} node={node} onMotionPointer={(x, y) => setMotionPointer({ x, y })} selectedId={selectedId} selectedIds={selectedIds}
+                    <RenderNode key={node.id} node={node} onMotionPointer={(x, y) => { motionPointerGoalRef.current = { x, y }; }} selectedId={selectedId} selectedIds={selectedIds}
                       motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled}
                       onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
                       onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }}
@@ -1958,7 +1971,7 @@ export default function VisualEditor() {
                 {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
                 {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
                 {renderedRoot.children.map((node) => (
-                  <RenderNode motionOverrides={motionOverrides} onMotionPointer={(x, y) => setMotionPointer({ x, y })} gamePreviewEnabled={gamePreviewEnabled}
+                  <RenderNode motionOverrides={motionOverrides} onMotionPointer={(x, y) => { motionPointerGoalRef.current = { x, y }; }} gamePreviewEnabled={gamePreviewEnabled}
                     onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
                     key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={(event, item, mode, handle) => { if (devicePreset === "desktop" && !gamePreviewEnabled) beginPointer(event, item, mode, handle); }} showResizeHandle={devicePreset === "desktop" && !gamePreviewEnabled && !rootGroupBounds} />
                 ))}
