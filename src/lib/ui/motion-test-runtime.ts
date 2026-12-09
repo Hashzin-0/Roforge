@@ -70,6 +70,7 @@ export function advanceMotionTest(document: UiDocument, state: TestMotionState, 
   reducedMotion = false): Map<string, MotionPreviewValue> {
   const nodes = new Map<string, UiNode>();
   flatten(document.root, nodes);
+  document.spatialParts?.forEach((part) => part.nodes.forEach((node) => flatten(node, nodes)));
   const overrides = new Map<string, MotionPreviewValue>();
   const priorities = new Map<string, Map<string, { startedAt: number; index: number }>>();
   for (const [index, run] of state.runs) {
