@@ -16,7 +16,8 @@ import {
 } from "@/lib/ui/editor-document";
 import { exportRbxmx } from "@/lib/ui/rbxmx-export";
 import { remapMotionActions } from "@/lib/ui/motion-clipboard";
-import { motionPreviewOverrides } from "@/lib/ui/motion-engine";
+import { motionPreviewOverrides, motionSourceValue, type MotionPreviewValue } from "@/lib/ui/motion-engine";
+import { MOTION_PRESETS, createPresetAction } from "@/lib/ui/motion-presets";
 import { DEVICE_PRESETS, responsiveOverrides, previewNode } from "@/lib/ui/responsive-engine";
 import { MotionTimeline } from "./motion-timeline";
 import { ResponsiveStudio } from "./responsive-studio";
@@ -225,7 +226,7 @@ function alignment(value: string): "flex-start" | "center" | "flex-end" | "stret
 }
 
 function RenderNode({
-  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides, gamePreviewEnabled = false, onActivate, layoutStyle
+  node, selectedId, selectedIds, onSelect, onPointerStart, managedByLayout = false, showResizeHandle = true, motionOverrides, onMotionPointer, gamePreviewEnabled = false, onActivate, layoutStyle
 }: {
   node: UiNode;
   selectedId: string;
@@ -235,7 +236,8 @@ function RenderNode({
   managedByLayout?: boolean;
   layoutStyle?: CSSProperties;
   showResizeHandle?: boolean;
-  motionOverrides?: Map<string, { [key: string]: number }>;
+  motionOverrides?: Map<string, MotionPreviewValue>;
+  onMotionPointer?: (x: number, y: number) => void;
   gamePreviewEnabled?: boolean;
   onActivate?: (nodeId: string) => void;
 }) {
@@ -392,7 +394,9 @@ function RenderNode({
     minHeight: minSize?.y,
     maxWidth: maxSize?.x ?? (aspect ? dimension(size, "x") : undefined),
     maxHeight: maxSize?.y ?? (aspect ? dimension(size, "y") : undefined),
-    transform: managedByLayout ? "none" : `translate(${-anchorX * 100}%, ${-anchorY * 100}%)`,
+    transform: (managedByLayout ? "" : `translate(${-anchorX * 100}%, ${-anchorY * 100}%)`) +
+      (motionOverride && (motionOverride.PositionX !== undefined || motionOverride.PositionY !== undefined)
+        ? ` translate(${motionOverride.PositionX ?? 0}px, ${motionOverride.PositionY ?? 0}px)` : ""),
     display: getBoolean(node.properties.Visible) ? (isScrolling ? "block" : gridLayout || tableLayout ? "grid" : "flex") : "none",
     flexDirection: layoutDirection,
     flexWrap: listLayout && getBoolean(listLayout.properties.Wraps, false) ? "wrap" : "nowrap",
@@ -419,7 +423,7 @@ function RenderNode({
       : shadowCss || (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none"),
     padding: padding ? `${udimCss(padding.properties.PaddingTop, "y")} ${udimCss(padding.properties.PaddingRight, "x")} ${udimCss(padding.properties.PaddingBottom, "y")} ${udimCss(padding.properties.PaddingLeft, "x")}` : undefined,
     aspectRatio: aspect ? aspectValue : undefined,
-    scale: scaleModifier ? getNumber(scaleModifier.properties.Scale, 1) : undefined,
+    scale: motionOverride?.Scale ?? (scaleModifier ? getNumber(scaleModifier.properties.Scale, 1) : undefined),
     borderRadius: vectorShape ? undefined : cornerRadius,
     border: "none",
     color: colorToHex(isPlaceholder ? node.properties.PlaceholderColor3 : node.properties.TextColor3),
@@ -465,7 +469,7 @@ function RenderNode({
         const pos=gridPositions[layoutGuiChildren.indexOf(child)];
         return pos ? {position:"absolute",left:pos.left,top:pos.top,width:pos.width,height:pos.height,transform:"none"} : undefined;
       })() : undefined}
-      showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} />
+      showResizeHandle={showResizeHandle && (selectedIds.length === 1 || selectedId === child.id)} onMotionPointer={onMotionPointer} />
   ));
 
   return (
@@ -473,7 +477,16 @@ function RenderNode({
       ref={nodeRef}
       data-node-id={node.id}
       className={`roforge-canvas-node ${isScrolling ? "roforge-scrolling-frame" : ""} ${isSelected ? "is-selected" : ""}`}
-      style={{ ...style, ...layoutStyle, ...(isScrolling ? { "--roforge-scrollbar-size": scrollThickness+"px", "--roforge-scrollbar-color": scrollColor } as CSSProperties : {}) }}
+      style={{ ...style, ...layoutStyle, ...(motionOverride?.StrokeThickness !== undefined || motionOverride?.StrokeTransparency !== undefined ? {
+        boxShadow: `0 0 0 ${Math.max(0, motionOverride.StrokeThickness ?? 1)}px ${colorCss(stroke?.properties.Color, motionOverride.StrokeTransparency ?? getNumber(stroke?.properties.Transparency))}`
+      } : {}), ...(isScrolling ? { "--roforge-scrollbar-size": scrollThickness+"px", "--roforge-scrollbar-color": scrollColor } as CSSProperties : {}) }}
+      onMouseMove={(event) => {
+        if (onMotionPointer && motionOverride && (motionOverride.PositionX !== undefined || motionOverride.PositionY !== undefined || motionOverride.Rotation !== undefined || motionOverride.Scale !== undefined)) {
+          const rect = event.currentTarget.getBoundingClientRect();
+          onMotionPointer(event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2);
+        }
+      }}
+      onMouseLeave={() => { if (motionOverride) onMotionPointer?.(0, 0); }}
       onPointerDown={(event) => {
         if (gamePreviewEnabled) { event.stopPropagation(); return; }
         if (!event.shiftKey && !selectedIds.includes(node.id)) onSelect(node.id);
@@ -494,6 +507,13 @@ function RenderNode({
         else onSelect(node.id);
       }}
     >
+      {motionOverride?.ShineProgress !== undefined ? <div aria-hidden="true" style={{
+        position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none",
+        borderRadius: cornerRadius, zIndex: 2
+      }}><div style={{
+        position: "absolute", inset: 0, transform: `translateX(${(-1.5 + 3 * motionOverride.ShineProgress) * 100}%)`,
+        background: `linear-gradient(${motionOverride.ShineAngle ?? 35}deg, transparent ${(0.5 - (motionOverride.ShineWidth ?? 0.18) / 2) * 100}%, rgba(255,255,255,${motionOverride.ShineOpacity ?? 0.7}) 50%, transparent ${(0.5 + (motionOverride.ShineWidth ?? 0.18) / 2) * 100}%)`
+      }} /></div> : null}
       {isText ? <span className="roforge-text-layer" style={{
         display: "flex", width: "100%", height: "100%",
         justifyContent: alignment(textXAlignment), alignItems: alignment(textYAlignment),
@@ -742,6 +762,7 @@ export default function VisualEditor() {
   const [gameUiError, setGameUiError] = useState<string | null>(null);
   const [devicePreset, setDevicePreset] = useState("desktop");
   const [motionProgress, setMotionProgress] = useState(0);
+  const [motionPointer, setMotionPointer] = useState({ x: 0, y: 0 });
   const [motionDraft, setMotionDraft] = useState<UiMotionAction | null>(null);
   const [motionPreviewIndex, setMotionPreviewIndex] = useState<number | null>(null);
   const motionAnimationRef = useRef<number | null>(null);
@@ -797,7 +818,7 @@ export default function VisualEditor() {
     overlayUiInteractions(previewNode(document.root, responsivePreview), gamePreviewPatches),
     [document.root, responsivePreview, gamePreviewPatches]);
   const motionOverrides = useMemo(() => motionPreviewIndex === null ? undefined :
-    motionPreviewOverrides({ ...document, motion: motionDraft ? [motionDraft] : document.motion }, motionProgress, motionDraft ? 0 : motionPreviewIndex), [document, motionDraft, motionPreviewIndex, motionProgress]);
+    motionPreviewOverrides({ ...document, motion: motionDraft ? [motionDraft] : document.motion }, motionProgress, motionDraft ? 0 : motionPreviewIndex, motionPointer), [document, motionDraft, motionPreviewIndex, motionProgress, motionPointer]);
   const previewDocument = useMemo(() => ({ ...document, root: renderedRoot }), [document, renderedRoot]);
   const rootGroupBounds = useMemo(() => {
     const nodes = selectedIds.filter((id) => id !== document.root.id)
@@ -834,6 +855,7 @@ export default function VisualEditor() {
     };
     setMotionDraft(action);
     setMotionProgress(0);
+    setMotionPointer({ x: 0, y: 0 });
     setMotionPreviewIndex(motionEditIndex ?? 0);
     let startedAt: number | null = null;
     const frame = (now: number) => {
@@ -841,9 +863,9 @@ export default function VisualEditor() {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const elapsed = now - startedAt - (action.delay ?? 0) * 1000;
       const progress = reduced ? 1 : action.duration <= 0 ? (elapsed >= 0 ? 1 : 0)
-        : Math.max(0, Math.min(1, elapsed / (action.duration * 1000)));
+        : action.repeat ? Math.max(0, elapsed / (action.duration * 1000)) % 1 : Math.max(0, Math.min(1, elapsed / (action.duration * 1000)));
       setMotionProgress(progress);
-      if (progress < 1) motionAnimationRef.current = requestAnimationFrame(frame);
+      if (!reduced && (action.repeat || progress < 1)) motionAnimationRef.current = requestAnimationFrame(frame);
       else motionAnimationRef.current = null;
     };
     motionAnimationRef.current = requestAnimationFrame(frame);
@@ -886,7 +908,9 @@ export default function VisualEditor() {
       volume: motionVolume,
       ...(motionDraft ? {
         keyframes: motionDraft.keyframes,
-        easing: motionDraft.easing, direction: motionDraft.direction, delay: motionDraft.delay
+        easing: motionDraft.easing, direction: motionDraft.direction, delay: motionDraft.delay,
+        mode: motionDraft.mode, preset: motionDraft.preset, repeat: motionDraft.repeat,
+        settings: motionDraft.settings
       } : {})
     };
     const existing = document.motion ?? [];
@@ -1718,11 +1742,27 @@ export default function VisualEditor() {
             : <div className="roforge-motion-panel">
               <div className="roforge-panel-heading">Motion e áudio <span>{document.motion?.length ?? 0}</span></div>
               <p className="roforge-inspector-description">Escolha um elemento no canvas ou nas Camadas e configure sua interação. O resultado é exportado no pacote .rbxmx.</p>
+              <label>Preset
+                <select aria-label="Preset de animação" value={motionDraft?.preset ?? ""} onChange={(event) => {
+                  if (!selected || !event.target.value) { setMotionDraft(null); return; }
+                  const preset = createPresetAction(selected.id, event.target.value);
+                  setMotionDraft(preset); setMotionTrigger(preset.trigger); setMotionProperty(preset.property);
+                  setMotionValue(preset.value); setMotionDuration(preset.duration);
+                }}>
+                  <option value="">Personalizado</option>
+                  {(["Cursor", "Luz", "Contínuo", "Entrada", "Saída", "Interação"] as const).map((category) => <optgroup key={category} label={category}>
+                    {MOTION_PRESETS.filter((preset) => preset.category === category).map((preset) =>
+                      <option value={preset.id} key={preset.id}>{preset.label}</option>)}
+                  </optgroup>)}
+                </select>
+              </label>
               <label>Gatilho
                 <select value={motionTrigger} onChange={(event) => setMotionTrigger(event.target.value as UiMotionAction["trigger"])}>
                   <option value="Activated">Activated (botões)</option>
                   <option value="MouseEnter">MouseEnter</option>
                   <option value="MouseLeave">MouseLeave</option>
+                  <option value="Auto">Auto (ao abrir)</option>
+                  <option value="PointerMove">PointerMove (cursor/touch)</option>
                 </select>
               </label>
               <label>Propriedade animada
@@ -1736,6 +1776,11 @@ export default function VisualEditor() {
                   <option value="ImageTransparency">ImageTransparency</option>
                   <option value="TextTransparency">TextTransparency</option>
                   <option value="Rotation">Rotation</option>
+                  <option value="Scale">Scale (UIScale)</option>
+                  <option value="PositionX">PositionX (offset)</option>
+                  <option value="PositionY">PositionY (offset)</option>
+                  <option value="StrokeThickness">StrokeThickness (UIStroke)</option>
+                  <option value="StrokeTransparency">StrokeTransparency (UIStroke)</option>
                 </select>
               </label>
               <label>Valor final <input type="number" step="0.05" value={motionValue} onChange={(event) => {
@@ -1752,7 +1797,7 @@ export default function VisualEditor() {
               <label>Volume <input type="number" min="0" max="1" step="0.1" value={motionVolume} onChange={(event) => setMotionVolume(Number(event.target.value))} /></label>
               <MotionTimeline action={motionDraft ?? { nodeId: selected?.id ?? "", trigger: motionTrigger, property: motionProperty,
                 value: motionValue, duration: motionDuration, volume: motionVolume }}
-                sourceValue={getNumber(selected?.properties[motionProperty])}
+                sourceValue={selected ? motionSourceValue(selected, motionProperty) : 0}
                 key={motionEditIndex === null ? "new" : "motion-" + motionEditIndex}
                 onChange={setMotionDraft} progress={motionProgress} setProgress={setMotionProgress}
                 onPreview={playMotionPreview}
@@ -1793,7 +1838,7 @@ export default function VisualEditor() {
                   {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
                   {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
                   {renderedRoot.children.map((node) => (
-                    <RenderNode key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds}
+                    <RenderNode key={node.id} node={node} onMotionPointer={(x, y) => setMotionPointer({ x, y })} selectedId={selectedId} selectedIds={selectedIds}
                       motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled}
                       onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
                       onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }}
@@ -1873,7 +1918,7 @@ export default function VisualEditor() {
                 {dynamicGuideX !== null ? <div className="roforge-smart-guide-x" style={{ left: dynamicGuideX }} /> : null}
                 {dynamicGuideY !== null ? <div className="roforge-smart-guide-y" style={{ top: dynamicGuideY }} /> : null}
                 {renderedRoot.children.map((node) => (
-                  <RenderNode motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled}
+                  <RenderNode motionOverrides={motionOverrides} onMotionPointer={(x, y) => setMotionPointer({ x, y })} gamePreviewEnabled={gamePreviewEnabled}
                     onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
                     key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds} onSelect={(id) => { setSelectedId(id); setSelectedIds((ids) => ids.includes(id) ? ids : [id]); }} onPointerStart={(event, item, mode, handle) => { if (devicePreset === "desktop" && !gamePreviewEnabled) beginPointer(event, item, mode, handle); }} showResizeHandle={devicePreset === "desktop" && !gamePreviewEnabled && !rootGroupBounds} />
                 ))}
