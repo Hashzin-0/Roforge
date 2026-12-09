@@ -204,10 +204,6 @@ function Motion.bind(gui, actions)
             Rotation = target.Rotation,
             Scale = scale and scale.Scale or 1,
             BackgroundTransparency = target.BackgroundTransparency,
-            ImageTransparency = target:IsA("ImageLabel") or target:IsA("ImageButton")
-                and target.ImageTransparency or nil,
-            TextTransparency = target:IsA("TextLabel") or target:IsA("TextButton") or target:IsA("TextBox")
-                and target.TextTransparency or nil,
             StrokeThickness = stroke and stroke.Thickness or 1,
             StrokeTransparency = stroke and stroke.Transparency or 0,
         }
