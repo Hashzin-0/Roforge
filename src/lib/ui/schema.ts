@@ -377,8 +377,7 @@ export const UiDocumentSchema = z.object({
     const component = componentByClass.get(node.className.toLowerCase());
     const inherited = component?.inherits ?? [];
     const isGui = inherited.includes("GuiObject");
-    const isButton = inherited.includes("GuiButton");
-    if (!isGui || (action.trigger === "Activated" && !isButton)) {
+    if (!isGui) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["motion", index, "trigger"], message: "Evento incompatível com a classe de destino." });
     }
     if (action.property === "TextTransparency" && !inherited.includes("GuiText") ||
