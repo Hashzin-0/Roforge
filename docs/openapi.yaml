@@ -131,6 +131,41 @@ paths:
             text/plain:
               schema: { type: string }
         "400": { description: Documento inválido }
+  # Endpoints adicionais implementados na API versionada. O contrato de capacidades
+  # é detalhado em docs/capabilities-openapi.yaml.
+  /capabilities/platforms:
+    get:
+      summary: Lista adaptadores IDE disponíveis
+      description: Consulte docs/capabilities-openapi.yaml para limites e schemas completos.
+      responses:
+        "200": { description: Operação concluída }
+        "400": { description: Entrada inválida }
+        "429": { description: Limite de uso }
+  /capabilities/audit:
+    post:
+      summary: Audita pacote e permite remediação textual conservadora opcional
+      description: Consulte docs/capabilities-openapi.yaml para limites e schemas completos.
+      responses:
+        "200": { description: Operação concluída }
+        "400": { description: Entrada inválida }
+        "429": { description: Limite de uso }
+  /capabilities/convert:
+    post:
+      summary: Converte um pacote textual auditado para plataforma selecionada
+      description: Consulte docs/capabilities-openapi.yaml para limites e schemas completos.
+      responses:
+        "200": { description: Operação concluída }
+        "400": { description: Entrada inválida }
+        "429": { description: Limite de uso }
+  /capabilities/install:
+    post:
+      summary: Audita ou prepara pacote para instalação sem escrever no dispositivo
+      description: Consulte docs/capabilities-openapi.yaml para limites e schemas completos.
+      responses:
+        "200": { description: Operação concluída }
+        "400": { description: Entrada inválida }
+        "429": { description: Limite de uso }
+
 components:
   schemas:
     DirectiveSummary:
