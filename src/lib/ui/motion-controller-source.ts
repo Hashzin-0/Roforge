@@ -259,8 +259,17 @@ function Motion.bind(gui, actions)
             if action.mode == "shine" then state.gradient = getShine(target, action, created) end
             table.insert(states, state)
             if action.trigger == "Auto" or action.trigger == "PointerMove" then activate(state) end
-            if action.trigger == "Activated" and target:IsA("GuiButton") then
-                table.insert(connections, target.Activated:Connect(function() activate(state) end))
+            if action.trigger == "Activated" then
+                if target:IsA("GuiButton") then
+                    table.insert(connections, target.Activated:Connect(function() activate(state) end))
+                else
+                    table.insert(connections, target.InputBegan:Connect(function(input)
+                        if input.UserInputType == Enum.UserInputType.MouseButton1 or
+                            input.UserInputType == Enum.UserInputType.Touch then
+                            activate(state)
+                        end
+                    end))
+                end
             elseif action.trigger == "MouseEnter" then
                 table.insert(connections, target.MouseEnter:Connect(function() activate(state) end))
                 table.insert(connections, target.MouseLeave:Connect(function()
