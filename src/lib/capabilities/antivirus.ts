@@ -49,6 +49,11 @@ export async function auditCapabilityWithAntivirus(inputFiles:PackageFile[]):Pro
  // Preflight rejects traversal, masqueraded content and oversized uploads before any VM work.
  const base=auditCapability(inputFiles);
  const findings:Finding[]=[...base.findings];
+ // Do not launch expensive scanners for inputs already rejected by complexity caps.
+ if(base.findings.some(f=>f.code==="INPUT_RESOURCE_LIMIT"||f.code==="INCOMPLETE_ANALYSIS")){
+  return {...base,antivirus:{engine:"clamav",status:"disabled",scannedFiles:0,totalFiles:inputFiles.length,
+   isolation:"static-only",note:"Pacote bloqueado por limite de complexidade; scanners não foram iniciados."}};
+ }
  const snapshotConfigured=Boolean(process.env.ROFORGE_SANDBOX_SNAPSHOT_ID?.trim());
  const clamdConfigured=Boolean(process.env.ROFORGE_CLAMAV_HOST?.trim());
  const antivirus:AntivirusSummary={engine:"clamav",status:"disabled",scannedFiles:0,

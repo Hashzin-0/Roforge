@@ -121,3 +121,5 @@ Regras inspiradas nos riscos públicos relatados no NVIDIA SkillSpector incluem 
 O fallback **não executa nem abre arquivos em interpretadores no host** e portanto não constitui um segundo sandbox. O rate limit por instância e a concorrência limitada a duas varreduras por instância não protegem contra DDoS distribuído: configure WAF e limitação global na borda. O GitHub Actions executa apenas testes do código revisado, nunca uploads anônimos.
 
 **Limitações explícitas:** scanner não garante ausência de malware, não oferece análise comportamental, não higieniza/reencoda imagens, não instala automaticamente a implementação completa do NVIDIA SkillSpector e não pode garantir disponibilidade absoluta. O snapshot depende de configuração operacional externa ao repositório. A recuperação é baseada em instâncias isoladas e releases íntegros, não em autoreescrita do código.
+
+A auditoria também limita linhas individuais a 8.192 caracteres e o pacote a 10.000 linhas; entradas mais complexas retornam `INPUT_RESOURCE_LIMIT`, bloqueando a análise custosa. Isto reduz risco de CPU exhaustion/ReDoS em endpoints anônimos.

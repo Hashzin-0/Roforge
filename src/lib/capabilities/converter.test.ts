@@ -43,3 +43,16 @@ describe("auditoria reforçada e correção determinística",()=>{
   expect(report.findings.some(f=>f.code==="INCOMPLETE_ANALYSIS")).toBe(true);
  });
 });
+
+describe("hard CPU limits for anonymous audit",()=>{
+ it("blocks giant lines before expensive regex scanning",()=>{
+  const result=auditCapability([{path:"SKILL.md",content:"x".repeat(8193)}]);
+  expect(result.status).toBe("blocked");
+  expect(result.findings.some(item=>item.code==="INPUT_RESOURCE_LIMIT")).toBe(true);
+ });
+ it("blocks huge line counts",()=>{
+  const result=auditCapability([{path:"SKILL.md",content:Array.from({length:10001},()=>"#").join("\n")}]);
+  expect(result.status).toBe("blocked");
+  expect(result.findings.some(item=>item.code==="INPUT_RESOURCE_LIMIT")).toBe(true);
+ });
+});

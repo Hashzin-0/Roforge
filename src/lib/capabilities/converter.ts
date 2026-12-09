@@ -56,9 +56,18 @@ function binaryTypeFinding(file:PackageFile):Finding{
 export function auditCapability(inputFiles:PackageFile[]):Audit{
  const files=safeFiles(inputFiles,true),findings:Finding[]=[];
  let incomplete=false;
+ let scannedLines=0;
  scan: for(const file of files){
   if(file.encoding==="base64"||!ALLOWED_TEXT_EXTENSIONS.test(file.path)){findings.push(binaryTypeFinding(file));continue;}
   const lines=file.content.split(/\r?\n/);
+  scannedLines+=lines.length;
+  if(scannedLines>10_000||lines.some(line=>line.length>8192)){
+   findings.push({code:"INPUT_RESOURCE_LIMIT",severity:"critical",file:file.path,line:0,
+    message:"O arquivo excede limites de complexidade da análise estática.",
+    why:"Linhas enormes ou excessivamente numerosas podem consumir CPU e provocar indisponibilidade.",
+    fix:"Divida o arquivo em linhas menores e pacotes mais curtos, sem executar seu conteúdo."});
+   break scan;
+  }
   for(const rule of RULES)for(let i=0;i<lines.length;i++){rule.re.lastIndex=0;if(rule.re.test(lines[i])){findings.push({code:rule.code,severity:rule.severity,file:file.path,line:i+1,message:rule.message,why:rule.why,fix:rule.fix,excerpt:rule.code==="POSSIBLE_CREDENTIAL"||rule.code==="POSSIBLE_SECRET_ASSIGNMENT"||rule.code==="PRIVATE_KEY"?"[REDACTED]":safeExcerpt(lines[i])});if(findings.length>=1000){incomplete=true;break scan;}}}
  }
  if(incomplete)findings.push({code:"INCOMPLETE_ANALYSIS",severity:"critical",file:"(package)",line:0,message:"A auditoria atingiu o limite de 1.000 achados e está incompleta.",why:"Cobertura parcial não permite concluir que o pacote é seguro.",fix:"Divida o pacote em unidades menores e audite todas as partes."});
