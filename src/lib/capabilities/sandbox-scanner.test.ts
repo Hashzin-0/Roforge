@@ -11,7 +11,7 @@ describe("disposable sandbox malware scan",()=>{
  });
  it("runs only the scanner binaries in a network-denied disposable VM",async()=>{
   vi.stubEnv("ROFORGE_SANDBOX_SNAPSHOT_ID","snap-test");
-  const runCommand=vi.fn(async()=>({exitCode:0,stdout:async()=>""}));
+  const runCommand=vi.fn(async(_command:{cmd:string})=>({exitCode:0,stdout:async()=>""}));
   const stop=vi.fn(async()=>{});
   mockCreate.mockResolvedValue({runCommand,writeFiles:async()=>{},stop});
   expect((await scanInSandbox([{path:"SKILL.md",content:"untrusted input"}])).status).toBe("clean");
