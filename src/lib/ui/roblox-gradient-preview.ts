@@ -46,14 +46,22 @@ export function gradientCss(node:UiNode,alpha=1):string|undefined{
     ? node.properties.Offset:{x:0,y:0};
   const x=50+position.x*100,y=50+position.y*100;
   const colorStops=gradientStops(node);
-  const list=colorStops.map(stop=>{
-    const time=clamp(50+(stop.time-0.5)*100/scale,0,100);
+  // Scale is a multiplier of the gradient extent: 0.5 occupies half its
+  // normal range, whereas 2 extends over twice the range.
+  const startPercent=50-50*scale;
+  const spanPercent=100*scale;
+  const repeated=tile==="Repeat"||tile==="Mirror";
+  const stops=tile==="Mirror" ? [
+    ...colorStops.map(stop=>({stop,progress:stop.time})),
+    ...[...colorStops].reverse().slice(1).map(stop=>({stop,progress:2-stop.time}))
+  ] : colorStops.map(stop=>({stop,progress:stop.time}));
+  const list=stops.map(({stop,progress})=>{
+    const position=startPercent+progress*spanPercent;
     return "rgba("+Math.round(stop.color.r*255)+","+Math.round(stop.color.g*255)+","+Math.round(stop.color.b*255)+","+
-      (clamp(1-stop.transparency,0,1)*clamp(alpha,0,1)).toFixed(4)+") "+time.toFixed(3)+"%";
+      (clamp(1-stop.transparency,0,1)*clamp(alpha,0,1)).toFixed(4)+") "+position.toFixed(3)+"%";
   }).join(", ");
-  const repeated=tile==="Repeat";
   if(mode==="Radial"||mode==="Elliptical")
     return (repeated?"repeating-radial":"radial")+"-gradient("+(mode==="Radial"?"circle":"ellipse")+" at "+x+"% "+y+"%, "+list+")";
-  if(mode==="Conical") return "conic-gradient(from "+rotation+"deg at "+x+"% "+y+"%, "+list+")";
-  return (repeated?"repeating-linear":"linear")+"-gradient("+(90+rotation)+"deg, "+list+")";
+  if(mode==="Conical") return (repeated?"repeating-conic":"conic")+"-gradient(from "+rotation+"deg at "+x+"% "+y+"%, "+list+")";
+  return (repeated?"repeating-linear":"linear")+"-gradient("+(90+rotation)+"deg, "+list+");
 }
