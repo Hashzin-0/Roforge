@@ -26,6 +26,8 @@ import { DEFAULT_SPATIAL3D } from "@/lib/ui/editor3d";
 import { insertGameUiPreset, type GameUiPresetId } from "@/lib/ui/game-ui-presets";
 import { applyUiInteractions, overlayUiInteractions, remapUiInteractions, type UiPreviewPatch } from "@/lib/ui/game-ui-interactions";
 import { ScaledText } from "./scaled-text";
+import { RobloxPreviewImage } from "./roblox-preview-image";
+import { robloxRichTextRuns } from "@/lib/ui/roblox-rich-text";
 import { CompositionStudio } from "./composition-studio";
 import { unbindDesignToken } from "@/lib/ui/design-tokens";
 import { SequencePropertyEditor } from "./sequence-editor";
@@ -333,7 +335,6 @@ function RenderNode({
   const legacyBorderMode = isTyped(node.properties.BorderMode, "EnumItem") ? node.properties.BorderMode.value : "Outline";
   const isImage = node.className === "ImageLabel" || node.className === "ImageButton";
   const imageScaleMode = isTyped(node.properties.ScaleType, "EnumItem") ? node.properties.ScaleType.value : "Stretch";
-  const tileSize = getUdim2(node.properties.TileSize, "zero");
   const textXAlignment = isTyped(node.properties.TextXAlignment, "EnumItem") ? node.properties.TextXAlignment.value : "Center";
   const textYAlignment = isTyped(node.properties.TextYAlignment, "EnumItem") ? node.properties.TextYAlignment.value : "Center";
   const textFont = isTyped(node.properties.Font, "EnumItem") ? node.properties.Font.value : "Legacy";
@@ -390,7 +391,7 @@ function RenderNode({
     scale: scaleModifier ? getNumber(scaleModifier.properties.Scale, 1) : undefined,
     borderRadius: vectorShape ? undefined : cornerRadius,
     border: "none",
-    color: colorToHex(node.properties.TextColor3),
+    color: colorToHex(isPlaceholder ? node.properties.PlaceholderColor3 : node.properties.TextColor3),
     fontSize: String(getNumber(node.properties.TextSize, 16)) + "px",
     lineHeight: getNumber(node.properties.LineHeight, 1),
     fontFamily: textFont.includes("Code") ? "monospace" : "system-ui, sans-serif",
@@ -401,7 +402,13 @@ function RenderNode({
     userSelect: "none"
   };
 
-  const text = getText(node.properties.Text, node.name);
+  const originalText = getText(node.properties.Text, node.name);
+  const isPlaceholder = node.className === "TextBox" && originalText === "" && Boolean(getText(node.properties.PlaceholderText));
+  const text = isPlaceholder ? getText(node.properties.PlaceholderText) : originalText;
+  const textRuns = robloxRichTextRuns(text,
+    !isPlaceholder && getBoolean(node.properties.RichText, false),
+    getNumber(node.properties.MaxVisibleGraphemes, -1));
+  const renderedText = textRuns.map((run, index) => <span key={index} style={run.style}>{run.text}</span>);
   const imageUrl = getText(node.properties.Image);
   const uploadedImageUrl = node.editorData?.uploadedImage?.dataUrl;
   const imageSource = uploadedImageUrl || imageUrl;
@@ -443,9 +450,9 @@ function RenderNode({
         textOverflow: isTyped(node.properties.TextTruncate, "EnumItem") && node.properties.TextTruncate.value === "AtEnd" ? "ellipsis" : undefined,
         direction: isTyped(node.properties.TextDirection, "EnumItem") && node.properties.TextDirection.value === "RightToLeft" ? "rtl" : "ltr"
       }}>{getBoolean(node.properties.TextScaled, false)
-        ? <ScaledText text={text} minTextSize={minTextSize} maxTextSize={maxTextSize}
-            wrapped={getBoolean(node.properties.TextWrapped, false)} weight={node.className === "TextButton" ? 600 : 400} />
-        : text}</span> : null}
+         ? <ScaledText text={textRuns.map((run) => run.text).join("")} minTextSize={minTextSize} maxTextSize={maxTextSize}
+             wrapped={getBoolean(node.properties.TextWrapped, false)} weight={node.className === "TextButton" ? 600 : 400}>{renderedText}</ScaledText>
+         : <span style={{ display: "block", minWidth: 0, overflow: "hidden", textOverflow: "inherit" }}>{renderedText}</span>}</span> : null}
       {vectorShape ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true">
         {gradient && isTyped(gradient.properties.Color, "ColorSequence") ? (
           <defs><linearGradient id={vectorGradientId} gradientTransform={"rotate(" + getNumber(gradient.properties.Rotation) + " 500 500)"}>
@@ -479,18 +486,13 @@ function RenderNode({
           strokeLinejoin={corner ? "round" : (isTyped(stroke?.properties.LineJoinMode, "EnumItem") ? stroke.properties.LineJoinMode.value.toLowerCase() as "round" | "bevel" | "miter" : "round")} strokeLinecap="round" />
       </svg> : null}
       {isImage && !vectorShape ? (validImageUrl
-        ? imageScaleMode === "Tile"
-          ? <div aria-hidden="true" className="h-full w-full" style={{
-            backgroundImage: "url(" + JSON.stringify(imageSource) + ")",
-            backgroundRepeat: "repeat",
-            backgroundSize: String(Math.max(1, tileSize.x.offset || 64)) + "px " + String(Math.max(1, tileSize.y.offset || 64)) + "px",
-            opacity: 1 - getNumber(renderedProperties.ImageTransparency),
-            imageRendering: imageResampling === "Pixelated" ? "pixelated" : "auto"
-          }} />
-          : <img src={imageSource} alt="" draggable={false} className="h-full w-full" style={{
-            objectFit: imageScaleMode === "Crop" ? "cover" : imageScaleMode === "Fit" ? "contain" : "fill",
-            opacity: 1 - getNumber(renderedProperties.ImageTransparency)
-          }} />
+        ? <RobloxPreviewImage source={imageSource} width={realSize.width} height={realSize.height}
+            scaleType={imageScaleMode} rectOffset={node.properties.ImageRectOffset}
+            rectSize={node.properties.ImageRectSize} sliceCenter={node.properties.SliceCenter}
+            sliceScale={getNumber(node.properties.SliceScale, 1)}
+            tileSize={node.properties.TileSize} resampleMode={imageResampling}
+            tint={node.properties.ImageColor3}
+            transparency={getNumber(renderedProperties.ImageTransparency)} />
         : <div className="flex flex-col items-center gap-2 text-[11px] text-white/45"><ImageIcon size={22} />ImageLabel</div>) : null}
       {node.className === "ScrollingFrame" ? <div className="pointer-events-none absolute left-2 top-2 text-[10px] text-white/40">ScrollingFrame</div> : null}
       {sortedChildren.map((child) => (
@@ -1522,6 +1524,22 @@ export default function VisualEditor() {
         {(["x", "y"] as const).map((field) => <input key={field} aria-label={`${name} ${field}`} type="number" step="any"
           value={isSet ? value[field] : ""} placeholder={String(value[field])}
           onChange={(event) => changeProperty(name, { ...value, [field]: event.target.value === "" ? 0 : Number(event.target.value) })} />)}
+      </div>;
+    }
+    if (value.type === "Rect") {
+      return <div className="grid grid-cols-2 gap-1">
+        {(["min", "max"] as const).flatMap((point) =>
+          (["x", "y"] as const).map((axis) => (
+            <input key={point + axis} type="number" step="any"
+              aria-label={name + " " + point + " " + axis} title={point + "." + axis}
+              value={isSet ? value[point][axis] : ""}
+              placeholder={String(value[point][axis])}
+              onChange={(event) => {
+                const coordinate = event.target.value === "" ? 0 : Number(event.target.value);
+                const next = { ...value, [point]: { ...value[point], [axis]: coordinate } };
+                changeProperty(name, next);
+              }} />
+          )))}
       </div>;
     }
     if (value.type === "EnumItem") {
