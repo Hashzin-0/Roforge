@@ -315,14 +315,17 @@ function RenderNode({
   const vectorGradientId = "roforge-vector-gradient-" + node.id.replace(/[^a-zA-Z0-9_-]/g, "");
   const vectorClipId = "roforge-vector-clip-" + node.id.replace(/[^a-zA-Z0-9_-]/g, "");
   const insetVectorShadows = shadow.filter((item) => getBoolean(item.properties.Inset));
-  const udimCss = (value: RobloxPropertyValue | undefined) => isTyped(value, "UDim") ? `calc(${value.scale * 100}% + ${value.offset}px)` : "0px";
+  const udimCss = (value: RobloxPropertyValue | undefined, axis: "x" | "y") => isTyped(value, "UDim")
+    ? (value.scale * (axis === "x" ? realSize.width : realSize.height) + value.offset) + "px" : "0px";
   const anchorX = isTyped(anchor, "Vector2") ? anchor.x : 0.5;
   const anchorY = isTyped(anchor, "Vector2") ? anchor.y : 0.5;
   const activeFlowLayout = listLayout ?? pageLayout;
   const layoutDirection = activeFlowLayout && isTyped(activeFlowLayout.properties.FillDirection, "EnumItem") && activeFlowLayout.properties.FillDirection.value === "Horizontal" ? "row" : "column";
   const horizontalAlignment = listLayout && isTyped(listLayout.properties.HorizontalAlignment, "EnumItem") ? listLayout.properties.HorizontalAlignment.value : "Center";
   const verticalAlignment = listLayout && isTyped(listLayout.properties.VerticalAlignment, "EnumItem") ? listLayout.properties.VerticalAlignment.value : "Center";
-  const layoutPadding = listLayout && isTyped(listLayout.properties.Padding, "UDim") ? listLayout.properties.Padding.offset : 8;
+  const layoutPadding = listLayout && isTyped(listLayout.properties.Padding, "UDim")
+    ? listLayout.properties.Padding.offset + listLayout.properties.Padding.scale *
+      (layoutDirection === "row" ? realSize.width : realSize.height) : 8;
   const isText = node.className === "TextLabel" || node.className === "TextButton" || node.className === "TextBox";
   const borderStrokes = strokeNodes.filter((item) => isBorderStroke(item, isText));
   const contextualStroke = isText ? strokeNodes.find((item) => !isBorderStroke(item, true)) : undefined;
@@ -346,6 +349,8 @@ function RenderNode({
   const maxSize = sizeConstraint && isTyped(sizeConstraint.properties.MaxSize, "Vector2") ? sizeConstraint.properties.MaxSize : undefined;
   const autoSize = isTyped(node.properties.AutomaticSize, "EnumItem") ? node.properties.AutomaticSize.value : "None";
   const imageResampling = isTyped(node.properties.ResampleMode, "EnumItem") ? node.properties.ResampleMode.value : "Default";
+  const aspectValue = Math.max(0.001, getNumber(aspect?.properties.AspectRatio, 1));
+  const aspectAxis = isTyped(aspect?.properties.DominantAxis, "EnumItem") ? aspect.properties.DominantAxis.value : "Width";
   const textConstraint = node.children.find((child) => child.className === "UITextSizeConstraint");
   const minTextSize = textConstraint ? getNumber(textConstraint.properties.MinTextSize, 1) : 1;
   const maxTextSize = textConstraint ? getNumber(textConstraint.properties.MaxTextSize, 100) : 100;
@@ -353,12 +358,12 @@ function RenderNode({
     position: managedByLayout ? "relative" : "absolute",
     left: managedByLayout ? 0 : dimension(position, "x") ?? "32px",
     top: managedByLayout ? 0 : dimension(position, "y") ?? "32px",
-    width: autoSize === "X" || autoSize === "XY" ? "max-content" : dimension(size, "x") ?? "240px",
-    height: autoSize === "Y" || autoSize === "XY" ? "max-content" : dimension(size, "y") ?? "140px",
+    width: aspect && aspectAxis === "Height" ? "auto" : autoSize === "X" || autoSize === "XY" ? "max-content" : dimension(size, "x") ?? "240px",
+    height: aspect && aspectAxis !== "Height" ? "auto" : autoSize === "Y" || autoSize === "XY" ? "max-content" : dimension(size, "y") ?? "140px",
     minWidth: minSize?.x,
     minHeight: minSize?.y,
-    maxWidth: maxSize?.x,
-    maxHeight: maxSize?.y,
+    maxWidth: maxSize?.x ?? (aspect ? dimension(size, "x") : undefined),
+    maxHeight: maxSize?.y ?? (aspect ? dimension(size, "y") : undefined),
     transform: managedByLayout ? "none" : `translate(${-anchorX * 100}%, ${-anchorY * 100}%)`,
     display: getBoolean(node.properties.Visible) ? (gridLayout || tableLayout ? "grid" : "flex") : "none",
     flexDirection: layoutDirection,
@@ -380,8 +385,8 @@ function RenderNode({
     boxShadow: vectorShape
       ? (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none")
       : shadowCss || (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none"),
-    padding: padding ? `${udimCss(padding.properties.PaddingTop)} ${udimCss(padding.properties.PaddingRight)} ${udimCss(padding.properties.PaddingBottom)} ${udimCss(padding.properties.PaddingLeft)}` : undefined,
-    aspectRatio: aspect ? getNumber(aspect.properties.AspectRatio, 1) : undefined,
+    padding: padding ? `${udimCss(padding.properties.PaddingTop, "y")} ${udimCss(padding.properties.PaddingRight, "x")} ${udimCss(padding.properties.PaddingBottom, "y")} ${udimCss(padding.properties.PaddingLeft, "x")}` : undefined,
+    aspectRatio: aspect ? aspectValue : undefined,
     scale: scaleModifier ? getNumber(scaleModifier.properties.Scale, 1) : undefined,
     borderRadius: vectorShape ? undefined : cornerRadius,
     border: "none",
