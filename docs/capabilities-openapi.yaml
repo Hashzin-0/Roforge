@@ -122,6 +122,43 @@ paths:
         "413": { description: Request body too large }
         "415": { description: UI document contains an image that cannot be malware-scanned }
         "429": { description: Rate limit exceeded }
+  /directives:
+    get:
+      summary: Lista diretrizes versionadas com filtros origin, scope e q
+      responses:
+        "200": { description: Lista pública de diretrizes }
+        "400": { description: Filtros inválidos }
+        "429": { description: Limite de uso }
+  /directives/{slug}:
+    get:
+      summary: Retorna diretriz versionada completa
+      responses:
+        "200": { description: Diretriz }
+        "400": { description: Slug inválido }
+        "404": { description: Diretriz não encontrada }
+        "429": { description: Limite de uso }
+  /ui/export/rbxmx:
+    post:
+      summary: Exporta modelo Roblox .rbxmx ou manifesto JSON
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [document]
+              properties:
+                document: { type: object }
+                mode: { type: string, enum: [static, scripted], default: static }
+                format: { type: string, enum: [rbxmx, manifest], default: rbxmx }
+      responses:
+        "200": { description: XML RBXMX ou manifesto JSON }
+        "400": { description: Documento inválido }
+        "413": { description: Body excedeu 8 MB }
+        "415": { description: Imagem não inspecionada }
+        "429": { description: Limite de uso }
+
 components:
   schemas:
     PackageFile:

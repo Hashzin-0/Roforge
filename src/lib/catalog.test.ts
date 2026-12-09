@@ -15,10 +15,25 @@ describe("catálogo Roforge",()=>{
  });
  it("lista APIs existentes e a referência oficial externa",async()=>{
   const items=await getCatalogIndex("api");
-  expect(items.filter(item=>item.origin==="own")).toHaveLength(6);
+  expect(items.filter(item=>item.origin==="own")).toHaveLength(16);
   expect(items.some(item=>item.slug==="directives-list"&&item.endpoint==="/api/v1/directives")).toBe(true);
   expect(items.some(item=>item.slug==="directive-detail"&&item.endpoint==="/api/v1/directives/{slug}")).toBe(true);
   expect(items.some(item=>item.slug==="roblox-open-cloud"&&item.origin==="external")).toBe(true);
+ });
+
+ it("cobre todas as rotas HTTP efetivamente implementadas no catálogo de APIs",async()=>{
+  const own=(await getCatalogIndex("api")).filter(item=>item.origin==="own");
+  const actualRoutes=[
+   "/api/v1/directives","/api/v1/directives/{slug}","/api/v1/components","/api/v1/components/{className}",
+   "/api/v1/ui/validate","/api/v1/ui/export/luau","/api/v1/ui/export/rbxmx",
+   "/api/v1/capabilities/platforms","/api/v1/capabilities/audit","/api/v1/capabilities/convert","/api/v1/capabilities/install",
+   "/api/catalog/{kind}/{slug}/archive","/api/catalog/diretriz/{slug}/file","/api/catalog/skill/{slug}/file",
+   "/api/catalog/skill/{slug}/references","/api/catalog/skill/{slug}/showcase"
+  ];
+  expect(own.map(item=>item.endpoint).sort()).toEqual(actualRoutes.sort());
+  expect(own.every(item=>item.method==="GET"||item.method==="POST")).toBe(true);
+  expect(own.every(item=>item.content?.includes("pública e anônima"))).toBe(true);
+  expect(own.some(item=>item.content?.includes("Exige Bearer"))).toBe(false);
  });
  it("não inventa servidores MCP sem implementação ou manifesto",async()=>{
   expect(await getCatalogIndex("mcp")).toHaveLength(0);
