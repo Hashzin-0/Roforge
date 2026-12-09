@@ -22,7 +22,7 @@ export type MotionPreset = {
 const tween = (id: string, label: string, category: MotionPreset["category"], property: Property,
   value: number, trigger: Trigger = "Auto", duration = 0.55,
   points?: number[]): MotionPreset => ({
-    id, label, category, mode: "keyframes", property, trigger, duration, value,
+    id, label, category, mode: "keyframes", property, trigger, duration, value: points ? points[points.length - 1] : value,
     ...(points ? { keyframes: points.map((v, i) => ({ time: i / (points.length - 1), value: v })) } : {})
   });
 const loop = (id: string, label: string, property: Property, amplitude: number,
