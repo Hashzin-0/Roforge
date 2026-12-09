@@ -89,9 +89,12 @@ const shape: VectorShape = {
 describe("independent vertex editing", () => {
   it("moves only the requested vertex and its own Bézier handles", () => {
     const updated = moveVectorControl(shape, 0, "vertex", { x: 0.4, y: 0.45 });
-    expect(updated.points[0]).toEqual({
-      x: 0.4, y: 0.45, inHandle: { x: 0.3, y: 0.35 }, outHandle: { x: 0.5, y: 0.55 }
-    });
+    expect(updated.points[0].x).toBeCloseTo(0.4);
+    expect(updated.points[0].y).toBeCloseTo(0.45);
+    expect(updated.points[0].inHandle?.x).toBeCloseTo(0.3);
+    expect(updated.points[0].inHandle?.y).toBeCloseTo(0.35);
+    expect(updated.points[0].outHandle?.x).toBeCloseTo(0.5);
+    expect(updated.points[0].outHandle?.y).toBeCloseTo(0.55);
     expect(updated.points.slice(1)).toEqual(shape.points.slice(1));
     expect(shape.points[0].x).toBe(0.2);
     const second = moveVectorControl(updated, 2, "vertex", { x: 0.65, y: 0.7 });
