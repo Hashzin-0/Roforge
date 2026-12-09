@@ -76,15 +76,19 @@ function moduleScript(name: string, source: string): Item {
 function flatten(root: UiNode): UiNode[] {
   return [root, ...root.children.flatMap(flatten)];
 }
+function hasPublishedImage(node: UiNode): boolean {
+  return typeof node.properties.Image === "string" && /^rbxassetid:\/\/[1-9][0-9]*$/.test(node.properties.Image);
+}
 function assetWarnings(root: UiNode): string[] {
-  return flatten(root).filter((node) => node.editorData?.vectorShape || node.editorData?.uploadedImage)
-    .map((node) => 'Asset externo pendente: ' + node.name + ' (' + node.id + '); importe a imagem no Studio e defina Image = rbxassetid://ID.');
+  return flatten(root)
+    .filter((node) => (node.editorData?.vectorShape || node.editorData?.uploadedImage) && !hasPublishedImage(node))
+    .map((node) => "Asset externo pendente: " + node.name + " (" + node.id + "); publique a imagem no Studio e defina Image = rbxassetid://ID.");
 }
 function uiItem(node: UiNode): Item {
   const children = node.editorData?.vectorShape ?
     node.children.filter((child) => child.className !== "UICorner" && child.className !== "UIShadow") : node.children;
   const properties = { ...node.properties };
-  if (node.editorData?.vectorShape || node.editorData?.uploadedImage) delete properties.Image;
+  if ((node.editorData?.vectorShape || node.editorData?.uploadedImage) && !hasPublishedImage(node)) delete properties.Image;
   return { className: node.className, name: node.name, properties, children: children.map(uiItem) };
 }
 function safePathSegment(value: string): string {
@@ -189,6 +193,9 @@ function addIdAttributes(node: Item, source: UiNode): void {
   // on opaque AttributesSerialize binary encoding.
   node.children = node.children ?? [];
   node.children.push({ className: "StringValue", name: "__RoforgeId", properties: { Value: attrIdProperty(source.id) } });
+  if (source.editorData?.vectorShape) {
+    node.children.push({ className: "StringValue", name: "__RoforgeVectorShape", properties: { Value: JSON.stringify(source.editorData.vectorShape) } });
+  }
   let index = 0;
   for (const child of source.children) {
     if (source.editorData?.vectorShape && ["UICorner", "UIShadow"].includes(child.className)) continue;
@@ -274,7 +281,9 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     format: "Roforge-RBXMX-v1", exportMode: mode, panelName: document.root.name,
     destinations: { ReplicatedStorage: "ReplicatedStorage/RoforgeUI", StarterPlayerScripts: "StarterPlayer/StarterPlayerScripts/RoforgeUI.client" },
     instructions: "Importe a pasta RoforgePackage como modelo. Mova o conteúdo das pastas ReplicatedStorage e StarterPlayerScripts para os serviços de mesmo nome. Os scripts só funcionarão após a instalação.",
-    warnings, nodes: all.map((node) => ({ id: node.id, name: node.name, className: node.className }))
+    warnings, nodes: all.map((node) => ({ id: node.id, name: node.name, className: node.className,
+      ...(node.editorData?.vectorShape ? { vectorShape: node.editorData.vectorShape } : {}),
+      ...(node.editorData?.uploadedImage ? { imageFileName: node.editorData.uploadedImage.fileName } : {}) }))
   });
   const packageRoot = folder("RoforgePackage", [
     folder("ReplicatedStorage", [

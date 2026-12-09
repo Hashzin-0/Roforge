@@ -43,3 +43,5 @@ Imagens PNG/JPEG e formas vetoriais convertidas em imagens precisam de publicaç
 POST /api/v1/ui/export/rbxmx exige Bearer API key e recebe objeto JSON com document, mode (static ou scripted, default static) e format (rbxmx ou manifest, default rbxmx). Retorna XML ou JSON com caminhos, classes, fontes Luau e destinos. Aplica validação Zod, rate limiting, limites do corpo e bloqueio de imagens não inspecionadas; não executa scripts dos usuários.
 
 Referências de formato: https://dom.rojo.space/xml.html e https://github.com/RobloxAPI/spec/blob/master/formats/rbxlx.md
+
+A estrutura do modelo também conserva metadados de geometria vetorial como valores auxiliares StringValue em shapes, para não perder os vértices durante o transporte; isto não dispensa o asset de imagem publicada. Se um ImageLabel já possui um asset ID válido, ele é mantido no XML e não gera advertência de ausência de mídia.

@@ -93,6 +93,22 @@ describe("RBXMX export", () => {
     expect(() => exportRbxmx(doc, "static")).toThrow("Propriedade inválida");
   });
 
+  it("keeps published image IDs and shape metadata in native instances", () => {
+    const doc = sampleDocument();
+    const shape = createNodeForClass("ImageLabel", "shape-with-id");
+    shape.properties.Image = "rbxassetid://12345";
+    shape.editorData = { vectorShape: {
+      kind: "polygon",
+      points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }],
+      fill: "#ffffff", stroke: "#000000", strokeWidth: 0
+    } };
+    const result = exportRbxmx(addChild(doc, doc.root.id, shape), "static");
+    expect(result.warnings).toHaveLength(0);
+    expect(result.xml).toContain("<url>rbxassetid://12345</url>");
+    expect(result.xml).toContain("__RoforgeVectorShape");
+    expect(result.xml).toContain("&quot;kind&quot;:&quot;polygon&quot;");
+  });
+
   it("flags external vector images instead of misrepresenting them as embedded Roblox assets", () => {
     const doc = sampleDocument();
     const node = createNodeForClass("ImageLabel", "vector-1");
