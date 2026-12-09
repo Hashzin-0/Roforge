@@ -47,13 +47,20 @@ const UploadedImageAssetSchema = z.object({
 
 export type UploadedImageAsset = z.infer<typeof UploadedImageAssetSchema>;
 
+const ComponentReferenceSchema = z.object({
+  definitionId: z.string().min(1).max(100),
+  variantId: z.string().min(1).max(100)
+}).strict();
+
+const TokenBindingsSchema = z.record(z.string().min(1).max(100), z.string().min(1).max(100));
+
 export type UiNode = {
   id: string;
   className: string;
   name: string;
   properties: Record<string, RobloxPropertyValue>;
   children: UiNode[];
-  editorData?: { vectorShape?: VectorShape; uploadedImage?: UploadedImageAsset };
+  editorData?: { vectorShape?: VectorShape; uploadedImage?: UploadedImageAsset; componentRef?: z.infer<typeof ComponentReferenceSchema>; tokenBindings?: Record<string, string> };
 };
 
 type UiNodeInput = {
@@ -62,7 +69,7 @@ type UiNodeInput = {
   name: string;
   properties?: Record<string, z.input<typeof RobloxPropertyValueSchema>>;
   children?: UiNodeInput[];
-  editorData?: { vectorShape?: z.input<typeof VectorShapeSchema>; uploadedImage?: z.input<typeof UploadedImageAssetSchema> };
+  editorData?: { vectorShape?: z.input<typeof VectorShapeSchema>; uploadedImage?: z.input<typeof UploadedImageAssetSchema>; componentRef?: z.input<typeof ComponentReferenceSchema>; tokenBindings?: Record<string, string> };
 };
 
 export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy(() => z.object({
@@ -71,8 +78,27 @@ export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy
   name: z.string().min(1).max(100),
   properties: z.record(z.string(), RobloxPropertyValueSchema).default({}),
   children: z.array(UiNodeSchema).max(250).default([]),
-  editorData: z.object({ vectorShape: VectorShapeSchema.optional(), uploadedImage: UploadedImageAssetSchema.optional() }).strict().optional()
+  editorData: z.object({ vectorShape: VectorShapeSchema.optional(), uploadedImage: UploadedImageAssetSchema.optional(), componentRef: ComponentReferenceSchema.optional(), tokenBindings: TokenBindingsSchema.optional() }).strict().optional()
 }).strict());
+
+export const UiDesignTokenSchema = z.object({
+  id: z.string().min(1).max(100),
+  name: z.string().min(1).max(80),
+  value: RobloxPropertyValueSchema
+}).strict();
+export type UiDesignToken = z.infer<typeof UiDesignTokenSchema>;
+
+export const UiComponentVariantSchema = z.object({
+  id: z.string().min(1).max(100),
+  name: z.string().min(1).max(80),
+  root: UiNodeSchema
+}).strict();
+export const UiComponentDefinitionSchema = z.object({
+  id: z.string().min(1).max(100),
+  name: z.string().min(1).max(80),
+  variants: z.array(UiComponentVariantSchema).min(1).max(12)
+}).strict();
+export type UiComponentDefinition = z.infer<typeof UiComponentDefinitionSchema>;
 
 export const UiMotionActionSchema = z.object({
   nodeId: z.string().min(1).max(100),
@@ -93,7 +119,9 @@ export const UiDocumentSchema = z.object({
   schemaVersion: z.literal("1.0"),
   name: z.string().min(1).max(100),
   root: UiNodeSchema,
-  motion: z.array(UiMotionActionSchema).max(250).optional()
+  motion: z.array(UiMotionActionSchema).max(250).optional(),
+  tokens: z.array(UiDesignTokenSchema).max(100).optional(),
+  componentDefinitions: z.array(UiComponentDefinitionSchema).max(25).optional()
 }).strict().superRefine((document, context) => {
   const seen = new Set<string>();
   let uploadedImageCharacters = 0;
@@ -135,6 +163,50 @@ export const UiDocumentSchema = z.object({
   };
 
   visit(document.root, ["root"]);
+  const tokenIds = new Set<string>();
+  for (const [index, token] of (document.tokens ?? []).entries()) {
+    if (tokenIds.has(token.id)) context.addIssue({ code: z.ZodIssueCode.custom, path: ["tokens", index, "id"], message: "Token duplicado." });
+    tokenIds.add(token.id);
+  }
+  const definitionIds = new Set<string>();
+  for (const [index, definition] of (document.componentDefinitions ?? []).entries()) {
+    if (definitionIds.has(definition.id)) context.addIssue({ code: z.ZodIssueCode.custom, path: ["componentDefinitions", index, "id"], message: "Componente duplicado." });
+    definitionIds.add(definition.id);
+    const variants = new Set<string>();
+    for (const [variantIndex, variant] of definition.variants.entries()) {
+      if (variants.has(variant.id)) context.addIssue({ code: z.ZodIssueCode.custom, path: ["componentDefinitions", index, "variants", variantIndex, "id"], message: "Variante duplicada." });
+      variants.add(variant.id);
+      let count = 0;
+      const traverse = (node: UiNode) => {
+        count++;
+        if (!componentByClass.has(node.className.toLowerCase())) context.addIssue({
+          code: z.ZodIssueCode.custom, path: ["componentDefinitions", index, "variants", variantIndex, "root"], message: "Classe não permitida no componente."
+        });
+        node.children.forEach(traverse);
+      };
+      traverse(variant.root);
+      if (count > 250) context.addIssue({ code: z.ZodIssueCode.custom,
+        path: ["componentDefinitions", index, "variants", variantIndex, "root"], message: "Máximo de 250 nós por variante." });
+    }
+  }
+  const checkBindings = (node: UiNode, path: (string | number)[]) => {
+    if (node.editorData?.componentRef) {
+      const reference = node.editorData.componentRef;
+      const definition = document.componentDefinitions?.find((item) => item.id === reference.definitionId);
+      if (!definition?.variants.some((variant) => variant.id === reference.variantId)) context.addIssue({
+        code: z.ZodIssueCode.custom, path: [...path, "editorData", "componentRef"], message: "Componente ou variante inexistente."
+      });
+    }
+    for (const [name, tokenId] of Object.entries(node.editorData?.tokenBindings ?? {})) {
+      const token = document.tokens?.find((item) => item.id === tokenId);
+      const propertyDefinition = getComponentProperties(node.className).find((item) => item.name === name);
+      if (!token || !propertyDefinition || !matchesRobloxPropertyType(propertyDefinition.type, token.value)) context.addIssue({
+        code: z.ZodIssueCode.custom, path: [...path, "editorData", "tokenBindings", name], message: "Token inexistente ou incompatível com a propriedade."
+      });
+    }
+    node.children.forEach((child, index) => checkBindings(child, [...path, "children", index]));
+  };
+  checkBindings(document.root, ["root"]);
   const nodesById = new Map<string, UiNode>();
   const collect = (node: UiNode) => { nodesById.set(node.id, node); node.children.forEach(collect); };
   collect(document.root);

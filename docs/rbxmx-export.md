@@ -45,3 +45,8 @@ POST /api/v1/ui/export/rbxmx exige Bearer API key e recebe objeto JSON com docum
 Referências de formato: https://dom.rojo.space/xml.html e https://github.com/RobloxAPI/spec/blob/master/formats/rbxlx.md
 
 A estrutura do modelo também conserva metadados de geometria vetorial como valores auxiliares StringValue em shapes, para não perder os vértices durante o transporte; isto não dispensa o asset de imagem publicada. Se um ImageLabel já possui um asset ID válido, ele é mantido no XML e não gera advertência de ausência de mídia.
+
+
+### Composição profissional (Fase 2)
+
+Os design tokens do Editor2D são materializados como propriedades nativas das instâncias antes da exportação. Variantes são modelos no documento; somente a instância/variante efetivamente colocada na árvore da ScreenGui é serializada no arquivo RBXMX. Uma alteração em componente propagada às instâncias altera suas propriedades e seus filhos antes da geração do modelo. A API de exportação aceita os novos campos opcionais do UiDocument validados pelo schema 1.0, sem executar código do usuário.

@@ -17,6 +17,8 @@ import {
 import { exportRbxmx } from "@/lib/ui/rbxmx-export";
 import { remapMotionActions } from "@/lib/ui/motion-clipboard";
 import { ScaledText } from "./scaled-text";
+import { CompositionStudio } from "./composition-studio";
+import { unbindDesignToken } from "@/lib/ui/design-tokens";
 import { SequencePropertyEditor } from "./sequence-editor";
 import { buildRoundedVectorPath } from "@/lib/ui/vector-geometry";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
@@ -258,8 +260,12 @@ function RenderNode({
   const horizontalAlignment = listLayout && isTyped(listLayout.properties.HorizontalAlignment, "EnumItem") ? listLayout.properties.HorizontalAlignment.value : "Center";
   const verticalAlignment = listLayout && isTyped(listLayout.properties.VerticalAlignment, "EnumItem") ? listLayout.properties.VerticalAlignment.value : "Center";
   const layoutPadding = listLayout && isTyped(listLayout.properties.Padding, "UDim") ? listLayout.properties.Padding.offset : 8;
-  const isText = node.className === "TextLabel" || node.className === "TextButton";
+  const isText = node.className === "TextLabel" || node.className === "TextButton" || node.className === "TextBox";
   const isImage = node.className === "ImageLabel" || node.className === "ImageButton";
+  const imageScaleMode = isTyped(node.properties.ScaleType, "EnumItem") ? node.properties.ScaleType.value : "Stretch";
+  const tileSize = getUdim2(node.properties.TileSize, "zero");
+  const textXAlignment = isTyped(node.properties.TextXAlignment, "EnumItem") ? node.properties.TextXAlignment.value : "Center";
+  const textFont = isTyped(node.properties.Font, "EnumItem") ? node.properties.Font.value : "Legacy";
   const vectorShape = node.editorData?.vectorShape;
   const textConstraint = node.children.find((child) => child.className === "UITextSizeConstraint");
   const minTextSize = textConstraint ? getNumber(textConstraint.properties.MinTextSize, 1) : 1;
@@ -295,9 +301,11 @@ function RenderNode({
     borderRadius: vectorShape ? undefined : cornerRadius,
     border: vectorShape ? "none" : stroke ? `${strokeWidth}px solid color-mix(in srgb, ${strokeColor} ${Math.round((1 - getNumber(stroke.properties.Transparency)) * 100)}%, transparent)` : "1px solid rgba(255,255,255,.12)",
     color: colorToHex(node.properties.TextColor3),
-    fontSize: `${getNumber(node.properties.TextSize, 16)}px`,
+    fontSize: String(getNumber(node.properties.TextSize, 16)) + "px",
+    lineHeight: getNumber(node.properties.LineHeight, 1),
+    fontFamily: textFont.includes("Code") ? "monospace" : "system-ui, sans-serif",
     fontWeight: node.className === "TextButton" ? 600 : 400,
-    textAlign: "center",
+    textAlign: textXAlignment === "Left" ? "left" : textXAlignment === "Right" ? "right" : "center",
     cursor: "move",
     userSelect: "none"
   };
@@ -356,7 +364,17 @@ function RenderNode({
           strokeLinejoin="round" strokeLinecap="round" />
       </svg> : null}
       {isImage && !vectorShape ? (validImageUrl
-        ? <img src={imageSource} alt="" draggable={false} className="h-full w-full object-contain" />
+        ? imageScaleMode === "Tile"
+          ? <div aria-hidden="true" className="h-full w-full" style={{
+            backgroundImage: "url(" + JSON.stringify(imageSource) + ")",
+            backgroundRepeat: "repeat",
+            backgroundSize: String(Math.max(1, tileSize.x.offset || 64)) + "px " + String(Math.max(1, tileSize.y.offset || 64)) + "px",
+            opacity: 1 - getNumber(node.properties.ImageTransparency)
+          }} />
+          : <img src={imageSource} alt="" draggable={false} className="h-full w-full" style={{
+            objectFit: imageScaleMode === "Crop" ? "cover" : imageScaleMode === "Fit" ? "contain" : "fill",
+            opacity: 1 - getNumber(node.properties.ImageTransparency)
+          }} />
         : <div className="flex flex-col items-center gap-2 text-[11px] text-white/45"><ImageIcon size={22} />ImageLabel</div>) : null}
       {node.className === "ScrollingFrame" ? <div className="pointer-events-none absolute left-2 top-2 text-[10px] text-white/40">ScrollingFrame</div> : null}
       {node.children.map((child) => (
@@ -1066,12 +1084,14 @@ export default function VisualEditor() {
     if (!selected) return;
     let next = updateNodeProperty(document, selected.id, property, value);
     if (property === "Image" && selected.editorData?.uploadedImage) next = updateNodeUploadedImage(next, selected.id);
+    if (selected.editorData?.tokenBindings?.[property]) next = unbindDesignToken(next, selected.id, property);
     commit(next);
   };
 
   const clearProperty = (property: string) => {
     if (!selected) return;
-    commit(removeNodeProperty(document, selected.id, property));
+    const updated = removeNodeProperty(document, selected.id, property);
+    commit(selected.editorData?.tokenBindings?.[property] ? unbindDesignToken(updated, selected.id, property) : updated);
   };
 
   const finishTreeDrop = (movingId: string, targetId: string, clientY: number, targetRect: DOMRect) => {
@@ -1452,6 +1472,11 @@ export default function VisualEditor() {
               <PropertyRow label="Classe"><span className="roforge-class-value">{selected.className}</span></PropertyRow>
               {selected.id !== document.root.id ? <PropertyRow label="Visível"><input type="checkbox" checked={getBoolean(selected.properties.Visible)} onChange={(event) => changeProperty("Visible", event.target.checked)} /></PropertyRow> : null}
             </section>
+
+            <CompositionStudio key={selected.id} document={document} selected={selected} selectedIds={selectedIds}
+              commit={commit} select={(id) => { setSelectedId(id); setSelectedIds([id]); setActiveLeftTab("layers"); }}
+              createId={() => "composition-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2))}
+              changeProperty={changeProperty} />
 
             {selected.editorData?.vectorShape ? (
               <section className="roforge-inspector-section">
