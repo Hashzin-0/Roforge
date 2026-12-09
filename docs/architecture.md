@@ -30,6 +30,17 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 - Pan, zoom, snapping configurável, guias inteligentes, seleção múltipla, transformação de grupos e clipboard transitório com regeneração de IDs.
 - Preview web aproximado, sem paridade pixel a pixel com o engine.
 
+## Contrato de aparência Roblox e fidelidade do preview
+
+- `src/lib/ui/roblox-enums.ts` é a fonte única das opções de EnumItem expostas pelo inspector e dos tokens numéricos serializados para RBXMX. A validação rejeita membros desconhecidos para enums registrados. Não equivale ao dump completo de classes/enums da engine; o catálogo de propriedades é deliberadamente parcial.
+- `src/lib/ui/roblox-appearance.ts` define geometria testável de UICorner e UIStroke. UICorner usa a menor dimensão e limita o raio à metade; o atalho `CornerRadius` é expandido nos quatro raios nativos da exportação e não é serializado sozinho.
+- O contorno UIStroke é pré-visualizado por caminho SVG separado do retângulo, usando `BorderStrokePosition` (Outer/Center/Inner), `BorderOffset`, `StrokeSizingMode`, `Thickness`, `LineJoinMode`, `Enabled`, `ApplyStrokeMode`, `Transparency`, `Color`, ZIndex entre contornos e UIGradient filho. UICorner determina a curva e, conforme o comportamento documentado, o stroke acompanha os cantos arredondados mesmo com Miter/Bevel selecionado.
+- `GuiObject.BorderSizePixel` e `BorderMode` são separados do UIStroke, como propriedades distintas no Studio. LayoutOrder/SortOrder, Wraps, posicionamento, tamanho, dimensões de constraints, alinhamento de texto e reamostragem Pixelated recebem aproximações adicionais.
+- O inspector exibe a descrição da propriedade e identifica explicitamente as propriedades que serão exportadas mas **não terão efeito no preview web**, por meio de `src/lib/ui/property-preview-coverage.ts`. Um campo com efeito no navegador não significa paridade exata com o Roblox.
+- A geometria SVG e o CSS são aproximações do navegador: clipping em contêineres com rolagem, texto, UIGradient, flex/grid e transformações avançadas podem divergir do rasterizador Roblox. A validação definitiva dos arquivos `.rbxmx` e do Luau deve ocorrer no Roblox Studio.
+
+**Referências primárias:** [UICorner](https://create.roblox.com/docs/reference/engine/classes/UICorner), [UIStroke](https://create.roblox.com/docs/reference/engine/classes/UIStroke), [Appearance Modifiers](https://create.roblox.com/docs/ui/appearance-modifiers).
+
 ## Limitações atuais
 
 - Catálogo parcial de classes e propriedades.
