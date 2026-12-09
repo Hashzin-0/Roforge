@@ -95,3 +95,17 @@ O rate limiter em memória limita crescimento do mapa e remove entradas expirada
 - Skills: Codex, Claude Code, VS Code/GitHub Copilot, Gemini CLI e OpenCode.
 - Agentes: Claude Code e VS Code/GitHub Copilot; conversão limitada a um Markdown autocontido.
 - Plugins e MCPs: sem adaptador genérico de instalação nesta versão.
+
+## Modo de remediação automática (fix=true)
+
+Envie `POST /api/v1/capabilities/audit` com `{"fix":true,"files":[...]}`. Com `fix=false` (padrão), a API devolve o relatório enriquecido com cobertura de antivírus. Com `fix=true`, devolve `originalAudit`, `changes`, `verification` e `files` **apenas** se o pacote de texto final mantiver um `SKILL.md` ou `AGENT.md` utilizável e não tiver indicadores pendentes na nova inspeção. Se o pacote não for viável, se restarem achados ou se uma verificação configurada falhar, retorna `status=blocked` sem arquivos liberados. A API não escreve nem executa arquivos enviados.
+
+A correção é determinística e conservadora: remove linhas com indicadores conhecidos, blocos completos de chave privada e scripts HTML, normaliza caracteres invisíveis, e **exclui** binários e ZIPs. Podem ocorrer perdas funcionais, falsos negativos e falsos positivos; não afirmar que a Skill está livre de qualquer malware. A LLM deve apresentar o diff/changes e solicitar revisão humana antes de instalar. `fix=true` só autoriza preparar o resultado solicitado, não concede permissão de execução nem instalação.
+
+### Scanner ClamAV opcional
+
+O repositório oferece `docker-compose.security.yml` com imagem oficial do ClamAV (freshclam + clamd) e banco de assinaturas persistente. Para subir a infraestrutura **em um host com Docker**, execute `docker compose -f docker-compose.security.yml up -d` e configure **no ambiente da API** `ROFORGE_CLAMAV_HOST=127.0.0.1` e `ROFORGE_CLAMAV_PORT=3310` (ajuste para o nome do serviço no caso de uma rede privada de containers). Não exponha a porta 3310 à internet. A aplicação Next.js não inicia nem instala antivírus sozinha; a funcionalidade depende de um daemon acessível no host de execução. O arquivo compose não representa serviço já provisionado.
+
+A API envia os bytes via protocolo INSTREAM para `clamd`, com limite e timeout. Erros de varredura, resposta inválida ou daemon indisponível **bloqueiam** a auditoria com antivírus configurado. Sem `ROFORGE_CLAMAV_HOST`, o resultado informa `antivirus.status=disabled` e limita o aval à triagem estática. Um resultado `clean` de assinatura não libera a execução de ZIP, PDF ou outros binários: estes continuam não inspecionáveis pela análise comportamental e são excluídos do pacote corrigido.
+
+Regras inspiradas nos riscos públicos relatados no NVIDIA SkillSpector incluem exfiltração descrita em linguagem natural, ocultação de ações, canais DNS, acesso a metadados de nuvem e desserialização insegura. São regras próprias e **não** uma instalação ou execução do motor Python SkillSpector. Referências: https://github.com/NVIDIA/SkillSpector , https://github.com/NVIDIA/SkillSpector/issues/1324 e https://github.com/NVIDIA/SkillSpector/pulls .

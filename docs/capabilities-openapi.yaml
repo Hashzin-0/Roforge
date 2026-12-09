@@ -21,14 +21,14 @@ paths:
         "429": { description: Rate limit exceeded }
   /capabilities/audit:
     post:
-      summary: Audit text and classify binary files without executing them
+      summary: Audit and optionally produce a deterministically remediated text package with fix=true
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: "#/components/schemas/AuditRequest" }
       responses:
-        "200": { description: Findings or explicit blocked/uninspectable status for binary inputs }
+        "200": { description: Audit findings, antivirus coverage and optional fixed package with re-audit; blocked results never include unsafe files }
         "400": { description: Invalid request schema or package }
         "401": { description: Missing or invalid API key }
         "413": { description: Request body too large }
@@ -165,6 +165,7 @@ components:
       additionalProperties: false
       required: [files]
       properties:
+        fix: { type: boolean, default: false, description: "When true, return a remediated text package and a second audit if complete; binary files are excluded." }
         files:
           type: array
           minItems: 1
