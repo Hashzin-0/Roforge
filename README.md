@@ -82,7 +82,7 @@ A especificação OpenAPI principal é mantida em docs/openapi.yaml; os novos en
 
 ## Segurança e limites
 
-A API versionada exige Bearer API key configurada em RORFORGE_API_KEYS (mínimo de 32 caracteres por chave). Os corpos são limitados em streaming, schemas são estritos, filtros e identificadores usam allowlists e as rotas aplicam rate limits. A auditoria estática não é antivírus: binários/ZIPs/imagens são identificados e bloqueados como não inspecionáveis; a API de validação/exportação também recusa documentos UI com imagens anexadas até existir scanner isolado e re-encode. O rate limiter em memória exige proxy confiável e não substitui proteção distribuída em produção. Skills externas são conteúdo não confiável.
+A API versionada exige Bearer API key configurada em ROFORGE_API_KEYS (mínimo de 32 caracteres por chave). Os corpos são limitados em streaming, schemas são estritos, filtros e identificadores usam allowlists e as rotas aplicam rate limits. A auditoria estática não é antivírus: binários/ZIPs/imagens são identificados e bloqueados como não inspecionáveis; a API de validação/exportação também recusa documentos UI com imagens anexadas até existir scanner isolado e re-encode. O rate limiter em memória exige proxy confiável e não substitui proteção distribuída em produção. Skills externas são conteúdo não confiável.
 
 ## Licença
 

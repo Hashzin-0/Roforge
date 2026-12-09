@@ -22,6 +22,11 @@ paths:
   /capabilities/audit:
     post:
       summary: Audit and optionally produce a deterministically remediated text package with fix=true
+      parameters:
+        - in: query
+          name: fix
+          schema: { type: boolean, default: false }
+          description: If true, attempt conservative remediation and re-audit; overrides fix in JSON body.
       requestBody:
         required: true
         content:

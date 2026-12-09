@@ -9,8 +9,10 @@ export async function POST(request:NextRequest){
  const key=getRateLimitKey(request);const rate=checkRateLimit("capability-audit:"+key,10,60000);
  if(!rate.allowed)return NextResponse.json({error:{code:"RATE_LIMITED"},meta:{retryAfterSeconds:Math.ceil((rate.resetAt-Date.now())/1000)}},{status:429,headers:{"Retry-After":String(Math.ceil((rate.resetAt-Date.now())/1000))}});
  const authError=requireApiKey(request);if(authError)return authError;
+ const params=request.nextUrl.searchParams;
+ if([...params.keys()].some(name=>name!=="fix")||params.getAll("fix").length>1||(params.has("fix")&&!["true","false"].includes(params.get("fix")??"")))return NextResponse.json({error:{code:"INVALID_QUERY",message:"Apenas fix=true ou fix=false é permitido."}},{status:400});
  const body=await readBoundedJson(request,8_000_000);if(!body.ok)return body.response;
  const parsed=Schema.safeParse(body.data);if(!parsed.success)return NextResponse.json({error:{code:"INVALID_INPUT",message:"Estrutura de auditoria inválida."}},{status:400});
- try{return NextResponse.json(parsed.data.fix?await remediateCapability(parsed.data.files):await auditCapabilityWithAntivirus(parsed.data.files),{headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
+ try{return NextResponse.json((params.has("fix")?params.get("fix")==="true":parsed.data.fix)?await remediateCapability(parsed.data.files):await auditCapabilityWithAntivirus(parsed.data.files),{headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
  catch{return NextResponse.json({error:{code:"UNINSPECTABLE_INPUT",message:"O conteúdo não pôde ser inspecionado com segurança."}},{status:415});}
 }

@@ -40,7 +40,7 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 
 ## Segurança
 
-- Todas as rotas /api/v1 exigem Bearer API key configurada em RORFORGE_API_KEYS; configuração ausente/fraca falha fechada. A comparação de chaves usa comparação em tempo constante.
+- Todas as rotas /api/v1 exigem Bearer API key configurada em ROFORGE_API_KEYS; configuração ausente/fraca falha fechada. A comparação de chaves usa comparação em tempo constante.
 - Validar payload externo com Zod estrito no servidor; rejeitar campos extras, métodos, identificadores, formatos e parâmetros fora das allowlists.
 - Ler corpos em streaming e interromper quando o limite real de bytes for excedido; não confiar somente em Content-Length.
 - Aplicar rate limit por rota e limitar o crescimento do armazenamento em memória. Em produção multi-instância, substituir por armazenamento compartilhado/WAF.

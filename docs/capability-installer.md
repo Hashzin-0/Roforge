@@ -25,7 +25,7 @@ Base: /api/v1.
 | POST | /ui/validate | Validação do schema de documento UI |
 | POST | /ui/export/luau | Exportação do documento validado para Luau |
 
-Todas as rotas versionadas exigem Authorization: Bearer API_KEY. Configure RORFORGE_API_KEYS no ambiente do servidor com uma ou mais chaves aleatórias de pelo menos 32 caracteres, separadas por vírgula. Sem configuração válida, a API falha fechada com 503. Chaves não devem ser enviadas em query strings, corpo, prompts ou logs.
+Todas as rotas versionadas exigem Authorization: Bearer API_KEY. Configure ROFORGE_API_KEYS no ambiente do servidor com uma ou mais chaves aleatórias de pelo menos 32 caracteres, separadas por vírgula. Sem configuração válida, a API falha fechada com 503. Chaves não devem ser enviadas em query strings, corpo, prompts ou logs.
 
 ## Auditoria de arquivos
 
@@ -98,7 +98,7 @@ O rate limiter em memória limita crescimento do mapa e remove entradas expirada
 
 ## Modo de remediação automática (fix=true)
 
-Envie `POST /api/v1/capabilities/audit` com `{"fix":true,"files":[...]}`. Com `fix=false` (padrão), a API devolve o relatório enriquecido com cobertura de antivírus. Com `fix=true`, devolve `originalAudit`, `changes`, `verification` e `files` **apenas** se o pacote de texto final mantiver um `SKILL.md` ou `AGENT.md` utilizável e não tiver indicadores pendentes na nova inspeção. Se o pacote não for viável, se restarem achados ou se uma verificação configurada falhar, retorna `status=blocked` sem arquivos liberados. A API não escreve nem executa arquivos enviados.
+Envie `POST /api/v1/capabilities/audit?fix=true` com `{"files":[...]}`, ou informe `{"fix":true,"files":[...]}` no corpo JSON. O parâmetro na URL, quando presente, tem precedência sobre o corpo e aceita estritamente `true` ou `false`. Com `fix=false` (padrão), a API devolve o relatório enriquecido com cobertura de antivírus. Com `fix=true`, devolve `originalAudit`, `changes`, `verification` e `files` **apenas** se o pacote de texto final mantiver um `SKILL.md` ou `AGENT.md` utilizável e não tiver indicadores pendentes na nova inspeção. Se o pacote não for viável, se restarem achados ou se uma verificação configurada falhar, retorna `status=blocked` sem arquivos liberados. A API não escreve nem executa arquivos enviados.
 
 A correção é determinística e conservadora: remove linhas com indicadores conhecidos, blocos completos de chave privada e scripts HTML, normaliza caracteres invisíveis, e **exclui** binários e ZIPs. Podem ocorrer perdas funcionais, falsos negativos e falsos positivos; não afirmar que a Skill está livre de qualquer malware. A LLM deve apresentar o diff/changes e solicitar revisão humana antes de instalar. `fix=true` só autoriza preparar o resultado solicitado, não concede permissão de execução nem instalação.
 
