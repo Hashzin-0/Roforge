@@ -22,7 +22,7 @@ const enumDefaults: Record<string, string> = {
   AspectType: "FitWithinMaxSize", DominantAxis: "Width",
   SafeAreaCompatibility: "FullscreenExtension", ScreenInsets: "CoreUISafeInsets",
   ZIndexBehavior: "Sibling", RollOffMode: "Inverse", ApplyStrokeMode: "Contextual",
-  BorderStrokePosition: "Center", LineJoinMode: "Round", StrokeSizingMode: "FixedSize",
+  BorderStrokePosition: "Outer", LineJoinMode: "Round", StrokeSizingMode: "FixedSize",
   UIFlexMode: "None", UIFlexAlignment: "None", ItemLineAlignment: "Automatic", TableMajorAxis: "RowMajor"
 };
 
@@ -78,6 +78,7 @@ export function getRobloxPropertyDefault(
     return vector2(0, 0);
   }
   if (type === "UDim") {
+    if (className === "UICorner" && name.endsWith("Radius")) return udim(0, 8);
     if (name.endsWith("Radius")) return udim(0, 0);
     if (name === "Padding" || name.startsWith("Padding")) return udim(0, 8);
     return udim(0, 0);

@@ -9,6 +9,7 @@ import type { UiInteractionAction } from "./schema";
 import type { RobloxPropertyValue } from "./roblox-values";
 import { exportLuau } from "./luau-export";
 import { robloxEnumToken } from "./roblox-enums";
+import { studioProperties } from "./roblox-appearance";
 import { components } from "@/lib/registry/components";
 import { UiDocumentSchema } from "./schema";
 
@@ -95,7 +96,7 @@ function assetWarnings(root: UiNode): string[] {
 function uiItem(node: UiNode): Item {
   const children = node.editorData?.vectorShape ?
     node.children.filter((child) => child.className !== "UICorner" && child.className !== "UIShadow") : node.children;
-  const properties = { ...node.properties };
+  const properties = studioProperties(node);
   if ((node.editorData?.vectorShape || node.editorData?.uploadedImage) && !hasPublishedImage(node)) delete properties.Image;
   return { className: node.className, name: node.name, properties, children: children.map(uiItem) };
 }
