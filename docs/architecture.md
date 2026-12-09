@@ -162,3 +162,10 @@ src/lib/ui/composition.ts contém transformações puras de alinhamento e distri
 ### Biblioteca portátil
 
 `src/lib/ui/library-transfer.ts` serializa e valida um pacote JSON de componentes e tokens, preservando seus vínculos ao remapear IDs conflitantes. `src/components/editor/composition-studio.tsx` integra download e importação local com checagem de formato e tamanho. A exportação RBXMX permanece baseada nas instâncias concretas do documento.
+
+
+## Catálogo de diretrizes
+
+A rota pública `/catalogo/diretriz` e o detalhe `/catalogo/diretriz/[slug]` exibem diretrizes versionadas em `directives/`, com tipo Geral (máximo de 4.999 caracteres) ou Projeto (máximo de 7.999), contagem, cópia, download e proveniência (autor, perfil, fonte, licença e origem). Os filtros de origem possuem os estados própria, externa e parceiro, mas somente entradas realmente cadastradas são publicadas.
+
+O módulo `src/lib/directives.ts` valida o limite real de caracteres do conteúdo e fornece uma única fonte de dados para UI e API. `GET /api/v1/directives` lista metadados com filtros validados; `GET /api/v1/directives/{slug}` retorna o conteúdo completo. Ambos exigem a autenticação Bearer e rate limiting existentes. O download de texto é público em `/api/catalog/diretriz/[slug]/file`, sem parâmetros arbitrários de arquivo.

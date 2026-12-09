@@ -18,8 +18,15 @@ O site possui rotas independentes para cada área:
 - `/catalogo/agent` e `/catalogo/agent/:slug` — agentes catalogados.
 - `/catalogo/mcp` — servidores MCP registrados.
 - `/catalogo/api` e `/catalogo/api/:slug` — contratos próprios e referências de APIs externas.
+- `/catalogo/diretriz` e `/catalogo/diretriz/:slug` — diretrizes gerais e de projeto com autoria, proveniência, limite de caracteres, cópia e download.
 
 As entradas identificam a origem como **próprias**, **externas** ou **parceiros**. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. A área MCP não lista servidores enquanto nenhum estiver implementado ou registrado.
+
+## Diretrizes e API
+
+O catálogo de diretrizes usa arquivos versionados em `directives/`, com metadados de autoria, perfil, licença, origem e fonte. Os filtros de origem distinguem próprias, externas e parceiros; categorias Geral (menos de 5.000 caracteres) e Projeto (menos de 8.000). Apenas diretrizes efetivamente cadastradas são exibidas, sem criar referências fictícias.
+
+A API protegida por Bearer oferece `GET /api/v1/directives` (metadados, filtros `origin`, `scope`, `q`) e `GET /api/v1/directives/{slug}` (texto completo e metadados). O download público de arquivos versionados usa `/api/catalog/diretriz/{slug}/file`. Consulte `docs/openapi.yaml`.
 
 ## Biblioteca de Skills
 

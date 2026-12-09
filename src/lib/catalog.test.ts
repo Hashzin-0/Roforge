@@ -15,7 +15,9 @@ describe("catálogo Roforge",()=>{
  });
  it("lista APIs existentes e a referência oficial externa",async()=>{
   const items=await getCatalogIndex("api");
-  expect(items.filter(item=>item.origin==="own")).toHaveLength(4);
+  expect(items.filter(item=>item.origin==="own")).toHaveLength(6);
+  expect(items.some(item=>item.slug==="directives-list"&&item.endpoint==="/api/v1/directives")).toBe(true);
+  expect(items.some(item=>item.slug==="directive-detail"&&item.endpoint==="/api/v1/directives/{slug}")).toBe(true);
   expect(items.some(item=>item.slug==="roblox-open-cloud"&&item.origin==="external")).toBe(true);
  });
  it("não inventa servidores MCP sem implementação ou manifesto",async()=>{
