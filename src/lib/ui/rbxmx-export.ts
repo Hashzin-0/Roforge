@@ -102,6 +102,7 @@ function motionConfig(actions: UiMotionAction[]): string {
   ).join("\n") + "\n}\n";
 }
 const motionController = String.raw`local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
 local Debris = game:GetService("Debris")
 local Motion = {}
 local function indexById(gui)
@@ -132,7 +133,7 @@ function Motion.bind(gui, actions)
                         local sound = Instance.new("Sound")
                         sound.SoundId = "rbxassetid://" .. action.soundId
                         sound.Volume = action.volume
-                        sound.Parent = gui
+                        sound.Parent = SoundService
                         Debris:AddItem(sound, 30)
                         sound.Ended:Once(function() sound:Destroy() end)
                         sound:Play()

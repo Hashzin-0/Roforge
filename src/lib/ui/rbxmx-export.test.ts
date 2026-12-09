@@ -41,6 +41,7 @@ describe("RBXMX export", () => {
     expect(result.xml).toContain("RoforgeUI.client");
     expect(result.xml).toContain("MotionController");
     expect(result.xml).toContain("rbxassetid://");
+    expect(result.files.find((file) => file.className === "ScreenGui")?.content).toContain('<Item class="ScreenGui"');
     expect(result.files.some((file) => file.className === "ScreenGui")).toBe(true);
     expect(result.xml).not.toContain('Instance.new(&quot;Frame&quot;)');
     expect(UiDocumentSchema.safeParse(doc).success).toBe(true);
@@ -66,6 +67,30 @@ describe("RBXMX export", () => {
     expect(UiDocumentSchema.safeParse({ ...document, motion: [
       { nodeId: "button-1", trigger: "Activated", property: "Rotation", value: 360, duration: 10, soundId: "javascript:alert(1)" }
     ] }).success).toBe(false);
+  });
+
+  it("writes exact enum tokens and sanitizes virtual paths", () => {
+    const doc = sampleDocument();
+    doc.root.name = "../my-panel";
+    doc.root.children[0].children[0].properties.TextXAlignment = {
+      type: "EnumItem", enumType: "TextXAlignment", value: "Center"
+    };
+    const result = exportRbxmx(doc, "static");
+    expect(result.xml).toContain('<token name="TextXAlignment">2</token>');
+    expect(result.files.find((file) => file.className === "ScreenGui")?.path).not.toContain("../");
+    expect(result.files.find((file) => file.className === "ScreenGui")?.content).toContain("ScreenGui");
+  });
+
+  it("refuses unsupported Roblox classes and script-property smuggling", () => {
+    const doc = sampleDocument();
+    doc.root.children.push({
+      id: "untrusted", name: "Something", className: "Script",
+      properties: {}, children: []
+    });
+    expect(() => exportRbxmx(doc, "static")).toThrow("Classe Roblox não permitida");
+    doc.root.children.pop();
+    doc.root.children[0].properties.Source = "print('malicious')";
+    expect(() => exportRbxmx(doc, "static")).toThrow("Propriedade inválida");
   });
 
   it("flags external vector images instead of misrepresenting them as embedded Roblox assets", () => {
