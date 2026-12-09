@@ -28,6 +28,7 @@ import { applyUiInteractions, overlayUiInteractions, remapUiInteractions, type U
 import { ScaledText } from "./scaled-text";
 import { RobloxPreviewImage } from "./roblox-preview-image";
 import { robloxRichTextRuns } from "@/lib/ui/roblox-rich-text";
+import { gradientCss as previewGradientCss } from "@/lib/ui/roblox-gradient-preview";
 import { CompositionStudio } from "./composition-studio";
 import { unbindDesignToken } from "@/lib/ui/design-tokens";
 import { SequencePropertyEditor } from "./sequence-editor";
@@ -311,9 +312,7 @@ function RenderNode({
     const alpha = 1 - getNumber(item.properties.Transparency);
     return `drop-shadow(${offset.x.offset}px ${offset.y.offset}px ${Math.max(0, blur)}px color-mix(in srgb, ${color} ${Math.round(alpha * 100)}%, transparent))`;
   }).join(" ");
-  const gradientCss = gradient && isTyped(gradient.properties.Color, "ColorSequence")
-    ? `linear-gradient(${90 + getNumber(gradient.properties.Rotation)}deg, ${gradient.properties.Color.keypoints.map((point) => `rgba(${Math.round(point.color.r * 255)}, ${Math.round(point.color.g * 255)}, ${Math.round(point.color.b * 255)}, ${gradientOpacityAt(point.time) * (1 - transparency)}) ${Math.round(point.time * 100)}%`).join(", ")})`
-    : undefined;
+  const gradientFillCss = gradient ? previewGradientCss(gradient, 1 - transparency) : undefined;
   const vectorGradientId = "roforge-vector-gradient-" + node.id.replace(/[^a-zA-Z0-9_-]/g, "");
   const vectorClipId = "roforge-vector-clip-" + node.id.replace(/[^a-zA-Z0-9_-]/g, "");
   const insetVectorShadows = shadow.filter((item) => getBoolean(item.properties.Inset));
@@ -381,7 +380,7 @@ function RenderNode({
     flexShrink: 0,
     overflow: node.className === "ScrollingFrame" ? "auto" : node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
     backgroundColor: vectorShape ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
-    backgroundImage: vectorShape ? undefined : gradientCss,
+    backgroundImage: vectorShape ? undefined : gradientFillCss,
     opacity: node.className === "CanvasGroup" ? 1 - getNumber(node.properties.GroupTransparency) : 1,
     boxShadow: vectorShape
       ? (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none")
@@ -478,7 +477,7 @@ function RenderNode({
         }) : null}
         <path d={buildRoundedVectorPath(vectorShape, vectorCornerRadii)}
           style={{ filter: vectorShadowCss || undefined }}
-          fill={vectorShape.closed === false ? "none" : gradientCss ? "url(#" + vectorGradientId + ")" : vectorShape.fill}
+          fill={vectorShape.closed === false ? "none" : gradientFillCss ? "url(#" + vectorGradientId + ")" : vectorShape.fill}
           stroke={stroke ? strokeColor : vectorShape.strokeWidth > 0 ? vectorShape.stroke : "none"}
           strokeOpacity={stroke ? 1 - getNumber(stroke.properties.Transparency) : 1}
           strokeWidth={stroke ? strokeWidth : vectorShape.strokeWidth}

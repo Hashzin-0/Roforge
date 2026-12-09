@@ -17,7 +17,7 @@ const imageAppearance = new Set(["Image", "ImageTransparency", "ScaleType", "Res
 const classAppearance = new Map<string, Set<string>>([
   ["UICorner", new Set(["CornerRadius", "TopLeftRadius", "TopRightRadius", "BottomRightRadius", "BottomLeftRadius"])],
   ["UIStroke", new Set(["ApplyStrokeMode", "BorderOffset", "BorderStrokePosition", "Color", "Enabled", "LineJoinMode", "StrokeSizingMode", "Thickness", "Transparency", "ZIndex"])],
-  ["UIGradient", new Set(["Color", "Enabled", "Rotation", "Transparency"])],
+  ["UIGradient", new Set(["Color", "Enabled", "Offset", "Rotation", "Scale", "TileMode", "Transparency", "Type"])],
   ["UIShadow", new Set(["Color", "BlurRadius", "Offset", "Spread", "Inset", "Enabled", "Transparency"])],
   ["UIScale", new Set(["Scale"])],
   ["UIPadding", new Set(["PaddingTop", "PaddingRight", "PaddingBottom", "PaddingLeft"])],

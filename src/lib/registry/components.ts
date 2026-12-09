@@ -323,7 +323,10 @@ export const components: RobloxComponent[] = [
       { name: "Enabled", type: "boolean", description: "Ativa o gradiente.", defaultValue: true },
       { name: "Offset", type: "Vector2", description: "Deslocamento do gradiente." },
       { name: "Rotation", type: "number", description: "Rotação em graus." },
-      { name: "Transparency", type: "NumberSequence", description: "Sequência de transparência." }
+      { name: "Scale", type: "number", description: "Escala do campo do gradiente.", defaultValue: 1 },
+      { name: "TileMode", type: "Enum.GradientTileMode", description: "Extensão dos gradientes: Clamp, Repeat ou Mirror.", defaultValue: "Clamp" },
+      { name: "Transparency", type: "NumberSequence", description: "Sequência de transparência." },
+      { name: "Type", type: "Enum.GradientType", description: "Geometria do gradiente: Linear, Radial, Conical ou Elliptical.", defaultValue: "Linear" }
     ],
     events: [],
     sourceUrl: uiBase + "UIGradient"
