@@ -64,6 +64,8 @@ describe("Editor3D surface document", () => {
     const runtime = result.files.find((file) => file.path === "StarterPlayerScripts/RoforgeUI.client");
     expect(runtime?.source).toContain('nativeSurface.Enabled = false');
     expect(runtime?.source).toContain('source.Enabled = false');
+    expect(runtime?.source).toContain('playerGui.ChildAdded:Connect');
+    expect(runtime?.source).toContain('surface.ResetOnSpawn = false');
     expect(runtime?.source).toContain('SurfaceController).bind(source, surface, bindControllers)');
     expect(runtime?.source).toContain("surface.Adornee = part");
     expect(result.files.find((file) => file.path.endsWith("/SurfaceController"))?.source).toContain("source.DescendantAdded");
