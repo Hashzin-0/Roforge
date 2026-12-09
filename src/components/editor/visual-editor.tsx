@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { components, getComponentProperties } from "@/lib/registry/components";
 import type { RobloxPropertyValue } from "@/lib/ui/roblox-values";
+import { formatUdim2Scale, normalizeUdim2Number, parseUdim2ScaleInput } from "@/lib/ui/udim2-input";
 import {
   addChild, addSibling, cloneNodeWithFreshIds, createDefaultDocument, createNodeForClass, findNode, findParentId,
   getRobloxPropertyDefault, removeNode, removeNodeProperty, renameNode, reorderNode, updateNodeProperty,
@@ -389,15 +390,22 @@ function PropertyRow({ label, children }: { label: string; children: ReactNode }
 }
 
 function UDim2PartInput({ value, label, onCommit }: { value: number; label: string; onCommit: (value: number) => void }) {
-  const [draft, setDraft] = useState(value === 0 ? "" : String(value));
-  useEffect(() => setDraft(value === 0 ? "" : String(value)), [value]);
+  const formatValue = (next: number) => {
+    const normalized = normalizeUdim2Number(next);
+    return normalized === 0 ? "" : String(normalized);
+  };
+  const [draft, setDraft] = useState(() => formatValue(value));
+  useEffect(() => setDraft(formatValue(value)), [value]);
   return <input type="number" step="any" aria-label={label} value={draft} placeholder="0"
     onChange={(event) => setDraft(event.target.value)}
     onBlur={() => {
       if (draft.trim() === "") { onCommit(0); setDraft(""); return; }
       const parsed = Number(draft);
-      if (Number.isFinite(parsed)) onCommit(parsed);
-      else setDraft(value === 0 ? "" : String(value));
+      if (Number.isFinite(parsed)) {
+        const normalized = normalizeUdim2Number(parsed);
+        onCommit(normalized);
+        setDraft(formatValue(normalized));
+      } else setDraft(formatValue(value));
     }} />;
 }
 
@@ -406,31 +414,49 @@ function UDim2PropertyEditor({ name, value, onChange }: {
   value: Extract<RobloxPropertyValue, { type: "UDim2" }>;
   onChange: (next: Extract<RobloxPropertyValue, { type: "UDim2" }>) => void;
 }) {
-  const formatScale = (part: number) => part === 0 ? "" : String(part);
   const compactValue = value.x.scale === 0 && value.y.scale === 0
-    ? "" : `${formatScale(value.x.scale)},${formatScale(value.y.scale)}`;
+    ? "" : `${formatUdim2Scale(value.x.scale)},${formatUdim2Scale(value.y.scale)}`;
   const [draft, setDraft] = useState(compactValue);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => setDraft(compactValue), [compactValue, value.x.offset, value.y.offset]);
 
+  const commitCompact = () => {
+    const parsed = parseUdim2ScaleInput(draft);
+    if (!parsed) {
+      setDraft(compactValue);
+      return;
+    }
+    onChange({
+      ...value,
+      x: { ...value.x, scale: parsed.x },
+      y: { ...value.y, scale: parsed.y }
+    });
+    setDraft(`${formatUdim2Scale(parsed.x)},${formatUdim2Scale(parsed.y)}`);
+  };
+
   const updateCompact = (nextDraft: string) => {
     setDraft(nextDraft);
-    const parts = nextDraft.split(",");
-    if (parts.length !== 2 || parts.some((part) => part.trim() === "")) return;
-    const [xScale, yScale] = parts.map((part) => Number(part.trim()));
-    if (!Number.isFinite(xScale) || !Number.isFinite(yScale)) return;
-    onChange({ ...value, x: { ...value.x, scale: xScale }, y: { ...value.y, scale: yScale } });
+    // A single number is committed on blur so typing remains uninterrupted.
+    // A complete X,Y pair keeps the existing immediate-update behavior.
+    if (!nextDraft.includes(",")) return;
+    const parsed = parseUdim2ScaleInput(nextDraft);
+    if (!parsed) return;
+    onChange({
+      ...value,
+      x: { ...value.x, scale: parsed.x },
+      y: { ...value.y, scale: parsed.y }
+    });
   };
 
   const updatePart = (axis: "x" | "y", field: "scale" | "offset", next: number) => {
-    onChange({ ...value, [axis]: { ...value[axis], [field]: next } });
+    onChange({ ...value, [axis]: { ...value[axis], [field]: normalizeUdim2Number(next) } });
   };
 
   return <div className="roforge-udim2-editor">
     <div className="roforge-udim2-inline">
       <input type="text" inputMode="decimal" aria-label={`${name} X e Y em Scale`}
         value={draft} placeholder="0,0" onChange={(event) => updateCompact(event.target.value)}
-        onBlur={() => setDraft(compactValue)} />
+        onBlur={commitCompact} />
       <button type="button" className="roforge-udim2-toggle"
         aria-label={`${expanded ? "Recolher" : "Expandir"} componentes de ${name}`}
         aria-expanded={expanded} title={expanded ? "Recolher Scale e Offset" : "Expandir Scale e Offset"}
