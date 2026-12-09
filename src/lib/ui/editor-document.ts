@@ -1,6 +1,6 @@
 import { components, getComponentProperties } from "@/lib/registry/components";
 import type { RobloxPropertyValue } from "./roblox-values";
-import type { UiDocument, UiNode, VectorShape } from "./schema";
+import type { UiDocument, UiNode, UploadedImageAsset, VectorShape } from "./schema";
 
 const color = (r: number, g: number, b: number): RobloxPropertyValue => ({ type: "Color3", r, g, b });
 const vector2 = (x: number, y: number): RobloxPropertyValue => ({ type: "Vector2", x, y });
@@ -123,13 +123,23 @@ export function createDefaultDocument(): UiDocument {
   };
 }
 
+function isZeroDefault(value: RobloxPropertyValue): boolean {
+  if (typeof value === "number") return value === 0;
+  if (typeof value !== "object") return false;
+  if (value.type === "UDim") return value.scale === 0 && value.offset === 0;
+  if (value.type === "UDim2") return value.x.scale === 0 && value.x.offset === 0 && value.y.scale === 0 && value.y.offset === 0;
+  if (value.type === "Vector2") return value.x === 0 && value.y === 0;
+  return false;
+}
+
 export function createNodeForClass(className: string, id: string): UiNode {
   const component = components.find((item) => item.className === className);
   if (!component) throw new Error(`Classe Roblox não encontrada no catálogo: ${className}`);
 
   const properties: Record<string, RobloxPropertyValue> = {};
   for (const property of getComponentProperties(className)) {
-    properties[property.name] = getRobloxPropertyDefault(property, className);
+    const value = getRobloxPropertyDefault(property, className);
+    if (!isZeroDefault(value)) properties[property.name] = value;
   }
 
   const classProperties = getComponentProperties(className);
@@ -143,13 +153,11 @@ export function createNodeForClass(className: string, id: string): UiNode {
       : udim2(0.25, 0, 0.25, 0);
     properties.AnchorPoint = vector2(0.5, 0.5);
     if (hasProperty("BackgroundColor3")) properties.BackgroundColor3 = color(0.16, 0.2, 0.16);
-    if (hasProperty("BackgroundTransparency")) properties.BackgroundTransparency = 0;
     if (hasProperty("Visible")) properties.Visible = true;
   }
 
   if (className === "CanvasGroup") {
     properties.GroupColor3 = color(1, 1, 1);
-    properties.GroupTransparency = 0;
     properties.ClipsDescendants = true;
   }
   if (hasProperty("Text")) {
@@ -181,7 +189,6 @@ export function createNodeForClass(className: string, id: string): UiNode {
     properties.VerticalAlignment = enumItem("VerticalAlignment", "Center");
     properties.CellPadding = udim2(0, 8, 0, 8);
     properties.CellSize = udim2(0, 100, 0, 100);
-    properties.FillDirectionMaxCells = 0;
     properties.StartCorner = enumItem("StartCorner", "TopLeft");
   }
   if (className === "UIPageLayout") {
@@ -194,7 +201,6 @@ export function createNodeForClass(className: string, id: string): UiNode {
     properties.EasingDirection = enumItem("EasingDirection", "Out");
     properties.EasingStyle = enumItem("EasingStyle", "Back");
     properties.GamepadInputEnabled = true;
-    properties.Padding = udim(0, 0);
     properties.ScrollWheelInputEnabled = true;
     properties.TouchInputEnabled = true;
     properties.TweenTime = 1;
@@ -210,7 +216,6 @@ export function createNodeForClass(className: string, id: string): UiNode {
   if (className === "ViewportFrame") {
     properties.Ambient = color(0.78, 0.78, 0.78);
     properties.ImageColor3 = color(1, 1, 1);
-    properties.ImageTransparency = 0;
     properties.LightColor = color(0.55, 0.55, 0.55);
   }
   if (className === "VideoFrame") {
@@ -219,13 +224,11 @@ export function createNodeForClass(className: string, id: string): UiNode {
     properties.RollOffMaxDistance = 10000;
     properties.RollOffMinDistance = 1;
     properties.RollOffMode = enumItem("RollOffMode", "Inverse");
-    properties.TimePosition = 0;
     properties.Video = "";
     properties.Volume = 1;
   }
   if (className === "UIFlexItem") {
     properties.FlexMode = enumItem("UIFlexMode", "None");
-    properties.GrowRatio = 0;
     properties.ItemLineAlignment = enumItem("ItemLineAlignment", "Automatic");
     properties.ShrinkRatio = 1;
   }
@@ -233,7 +236,6 @@ export function createNodeForClass(className: string, id: string): UiNode {
     properties.FillEmptySpaceColumns = false;
     properties.FillEmptySpaceRows = false;
     properties.MajorAxis = enumItem("TableMajorAxis", "RowMajor");
-    properties.Padding = udim2(0, 0, 0, 0);
   }
   if (className === "UIShadow") {
     properties.BlurRadius = udim(0, 12);
@@ -243,7 +245,6 @@ export function createNodeForClass(className: string, id: string): UiNode {
     properties.Mode = enumItem("ApplyShadowMode", "Shape");
     properties.Offset = udim2(0, 0, 0, 6);
     properties.ShowBehindParent = true;
-    properties.Spread = udim2(0, 0, 0, 0);
     properties.Transparency = 0.35;
     properties.ZIndex = -1;
   }
@@ -253,8 +254,6 @@ export function createNodeForClass(className: string, id: string): UiNode {
       { time: 1, color: { r: 0.75, g: 0.88, b: 0.58 } }
     ] };
     properties.Enabled = true;
-    properties.Offset = vector2(0, 0);
-    properties.Rotation = 0;
     properties.Transparency = { type: "NumberSequence", keypoints: [
       { time: 0, value: 0, envelope: 0 }, { time: 1, value: 0, envelope: 0 }
     ] };
@@ -271,7 +270,6 @@ export function createNodeForClass(className: string, id: string): UiNode {
     properties.DominantAxis = enumItem("DominantAxis", "Width");
   }
   if (className === "UISizeConstraint") {
-    properties.MinSize = vector2(0, 0);
     properties.MaxSize = vector2(10000, 10000);
   }
   if (className === "UITextSizeConstraint") {
@@ -282,7 +280,6 @@ export function createNodeForClass(className: string, id: string): UiNode {
   if (className === "UIStroke") {
     properties.Color = color(0.5, 0.75, 0.42);
     properties.Thickness = 1;
-    properties.Transparency = 0;
   }
 
   return { id, className, name: className, properties, children: [] };
@@ -353,6 +350,31 @@ export function addChild(document: UiDocument, parentId: string, child: UiNode):
     ...node,
     children: node.id === parentId ? [...node.children, child] : node.children.map(visit)
   });
+  return { ...document, root: visit(document.root) };
+}
+
+export function removeNodeProperty(document: UiDocument, nodeId: string, propertyName: string): UiDocument {
+  const visit = (node: UiNode): UiNode => {
+    if (node.id !== nodeId) return { ...node, children: node.children.map(visit) };
+    const properties = { ...node.properties };
+    delete properties[propertyName];
+    if (node.className === "UICorner" && propertyName === "CornerRadius") {
+      for (const name of ["TopLeftRadius", "TopRightRadius", "BottomRightRadius", "BottomLeftRadius"]) delete properties[name];
+    }
+    if (node.className === "UICorner" && propertyName.endsWith("Radius")) delete properties.CornerRadius;
+    return { ...node, properties };
+  };
+  return { ...document, root: visit(document.root) };
+}
+
+export function updateNodeUploadedImage(document: UiDocument, nodeId: string, asset?: UploadedImageAsset): UiDocument {
+  const visit = (node: UiNode): UiNode => {
+    if (node.id !== nodeId) return { ...node, children: node.children.map(visit) };
+    const editorData = { ...node.editorData };
+    if (asset) editorData.uploadedImage = asset;
+    else delete editorData.uploadedImage;
+    return { ...node, editorData: Object.keys(editorData).length ? editorData : undefined };
+  };
   return { ...document, root: visit(document.root) };
 }
 

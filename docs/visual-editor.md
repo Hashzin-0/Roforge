@@ -135,3 +135,11 @@ UICorner não é aplicado automaticamente. Em um shape vetorial, seus raios arre
 
 
 O catálogo também contempla flex layouts recentes: `UIListLayout.HorizontalFlex`, `VerticalFlex`, `ItemLineAlignment` e `Wraps`, além de `UIFlexItem` e `UITableLayout` com suas propriedades específicas.
+
+
+## Inserção, hierarquia por toque e imagens
+- O catálogo insere cada instância no ancestral selecionado mais próximo que aceite a classe, em vez de assumir a raiz do ScreenGui.
+- A árvore de camadas permite mover nós por um handle com Pointer Events (mouse, caneta e toque). Soltar no centro de um contêiner cria uma relação pai-filho; soltar nas bordas reordena como irmão. Ciclos e pais incompatíveis são rejeitados pela operação de árvore.
+- Arquivos PNG/JPEG podem ser aplicados a ImageLabel/ImageButton ou adicionados como um novo ImageLabel. O conteúdo é armazenado como metadado local do documento para preview e incluído no ZIP de exportação; o Roblox Studio ainda precisa importar o arquivo e gerar o asset ID antes de atribuí-lo à propriedade Image.
+- Propriedades numéricas com valor nativo zero permanecem ausentes no documento até serem editadas. O inspetor apresenta o zero como placeholder; limpar um campo remove o override em vez de gravar zero.
+- Formas vetoriais novas começam sem contorno (espessura zero). O preenchimento permanece editável; contornos devem ser adicionados explicitamente via UIStroke.

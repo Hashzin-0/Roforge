@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { UiDocumentSchema } from "./schema";
 import { components, getComponentProperties } from "../registry/components";
 import {
+  getRobloxPropertyDefault,
   addChild,
   addSibling,
   cloneNodeWithFreshIds,
@@ -12,6 +13,8 @@ import {
   findParentId,
   removeNode,
   renameNode,
+  removeNodeProperty,
+  updateNodeUploadedImage,
   updateNodeProperty
 } from "./editor-document";
 
@@ -31,9 +34,21 @@ describe("editor document operations", () => {
       if (className !== "ScreenGui") {
         const created = createNodeForClass(className, "node-1");
         for (const property of getComponentProperties(className)) {
-          expect(created.properties[property.name], `${className}.${property.name}`).toBeDefined();
           const value = created.properties[property.name];
-          if (typeof value === "object" && value.type === "EnumItem") expect(value.value).not.toBe("");
+          const defaultValue = getRobloxPropertyDefault(property, className);
+          const isZeroDefault = typeof defaultValue === "number" ? defaultValue === 0
+            : typeof defaultValue === "object" && defaultValue.type === "UDim" ? defaultValue.scale === 0 && defaultValue.offset === 0
+            : typeof defaultValue === "object" && defaultValue.type === "UDim2" ? defaultValue.x.scale === 0 && defaultValue.x.offset === 0 && defaultValue.y.scale === 0 && defaultValue.y.offset === 0
+            : typeof defaultValue === "object" && defaultValue.type === "Vector2" ? defaultValue.x === 0 && defaultValue.y === 0
+            : false;
+          const isZeroValue = typeof value === "number" ? value === 0
+            : typeof value === "object" && value.type === "UDim" ? value.scale === 0 && value.offset === 0
+            : typeof value === "object" && value.type === "UDim2" ? value.x.scale === 0 && value.x.offset === 0 && value.y.scale === 0 && value.y.offset === 0
+            : typeof value === "object" && value.type === "Vector2" ? value.x === 0 && value.y === 0
+            : false;
+          if (value === undefined) expect(isZeroDefault, `${className}.${property.name} omitted only for native zero defaults`).toBe(true);
+          else expect(isZeroValue, `${className}.${property.name} must not materialize zero defaults`).toBe(false);
+          if (typeof value === "object" && value?.type === "EnumItem") expect(value.value).not.toBe("");
         }
       }
     }
@@ -144,7 +159,9 @@ describe("native ScreenGui and UICorner defaults", () => {
   it("does not add UICorner automatically and uses its native zero default", () => {
     const frame = createNodeForClass("Frame", "plain-frame");
     expect(frame.children.some((child) => child.className === "UICorner")).toBe(false);
-    expect(createNodeForClass("UICorner", "corner").properties.CornerRadius).toEqual({ type: "UDim", scale: 0, offset: 0 });
+    expect(createNodeForClass("UICorner", "corner").properties.CornerRadius).toBeUndefined();
+    expect(createNodeForClass("Frame", "frame").properties.Rotation).toBeUndefined();
+    expect(createNodeForClass("UIStroke", "stroke").properties.Transparency).toBeUndefined();
   });
 });
 
@@ -165,5 +182,33 @@ describe("UICorner shorthand alias", () => {
     const radius = { type: "UDim" as const, scale: 0.1, offset: 4 };
     const next = updateNodeProperty(base, "corner", "TopLeftRadius", radius);
     expect(findNode(next.root, "corner")?.properties.CornerRadius).toEqual(radius);
+  });
+});
+
+
+describe("unset numeric properties and image assets", () => {
+  it("keeps native zero defaults out of newly created document data", () => {
+    const frame = createNodeForClass("Frame", "zero-defaults");
+    expect(frame.properties.Rotation).toBeUndefined();
+    expect(frame.properties.BackgroundTransparency).toBeUndefined();
+    expect(createNodeForClass("UICorner", "corner").properties.CornerRadius).toBeUndefined();
+  });
+
+  it("clears an unset numeric property without writing zero", () => {
+    const base = addChild(createDefaultDocument(), "screen-root", createNodeForClass("Frame", "frame"));
+    const changed = updateNodeProperty(base, "frame", "Rotation", 24);
+    const cleared = removeNodeProperty(changed, "frame", "Rotation");
+    expect(findNode(cleared.root, "frame")?.properties.Rotation).toBeUndefined();
+  });
+
+  it("stores an uploaded image as editor metadata without corrupting the Roblox Image property", () => {
+    const base = addChild(createDefaultDocument(), "screen-root", createNodeForClass("ImageLabel", "image"));
+    const asset = { fileName: "portrait.png", mimeType: "image/png" as const, dataUrl: "data:image/png;base64,aGVsbG8=" };
+    const next = updateNodeUploadedImage(base, "image", asset);
+    expect(findNode(next.root, "image")?.editorData?.uploadedImage).toEqual(asset);
+    expect(findNode(next.root, "image")?.properties.Image).toBe("");
+    expect(UiDocumentSchema.safeParse(next).success).toBe(true);
+    const cleared = updateNodeUploadedImage(next, "image");
+    expect(findNode(cleared.root, "image")?.editorData?.uploadedImage).toBeUndefined();
   });
 });
