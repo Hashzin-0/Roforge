@@ -903,7 +903,7 @@ export default function VisualEditor() {
     const animate = (now: number) => {
       if (testMotionStateRef.current !== state) return;
       const overrides = advanceMotionTest(document, state, now, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      setTestMotionOverrides(overrides);
+      if (state.runs.size) setTestMotionOverrides(overrides);
       const signature = [...state.results].map(([index, result]) => index + ":" + result.status + ":" + (result.message ?? "")).join("|");
       if (signature !== lastResults) {
         lastResults = signature;
@@ -919,8 +919,11 @@ export default function VisualEditor() {
   }, [testingUi, document]);
   const dispatchTestMotion = (nodeId: string, trigger: UiMotionAction["trigger"], pointer?: MotionPointer) => {
     if (!testingUi || !testMotionStateRef.current) return;
-    dispatchMotionTestEvent(testMotionStateRef.current, document.motion ?? [], nodeId, trigger, performance.now(), pointer);
-    setTestMotionResults(new Map(testMotionStateRef.current.results));
+    const state = testMotionStateRef.current;
+    const before = [...state.results].map(([index, result]) => index + ":" + result.status).join("|");
+    dispatchMotionTestEvent(state, document.motion ?? [], nodeId, trigger, performance.now(), pointer);
+    const after = [...state.results].map(([index, result]) => index + ":" + result.status).join("|");
+    if (before !== after) setTestMotionResults(new Map(state.results));
   };
   const testMotionStatus = motionTestSummary(testMotionResults);
   const previewDocument = useMemo(() => ({ ...document, root: renderedRoot }), [document, renderedRoot]);
