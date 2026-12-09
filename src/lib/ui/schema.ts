@@ -186,10 +186,44 @@ export const UiInteractionActionSchema = z.object({
 });
 export type UiInteractionAction = z.infer<typeof UiInteractionActionSchema>;
 
+
+const SpatialVectorSchema = z.object({
+  x: z.number().finite().min(-512).max(512),
+  y: z.number().finite().min(-512).max(512),
+  z: z.number().finite().min(-512).max(512)
+}).strict();
+const SpatialSizeSchema = z.object({
+  x: z.number().finite().min(0.05).max(512),
+  y: z.number().finite().min(0.05).max(512),
+  z: z.number().finite().min(0.05).max(512)
+}).strict();
+export const UiSpatial3DSchema = z.object({
+  partName: z.string().regex(/^[A-Za-z][A-Za-z0-9 _-]{0,79}$/),
+  face: z.enum(["Front", "Back", "Left", "Right", "Top", "Bottom"]),
+  position: SpatialVectorSchema,
+  rotation: SpatialVectorSchema.refine((value) => [value.x, value.y, value.z].every((axis) => Math.abs(axis) <= 360), "Orientação fora do intervalo de -360 a 360."),
+  size: SpatialSizeSchema,
+  pixelsPerStud: z.number().int().min(8).max(256),
+  anchored: z.boolean(),
+  canCollide: z.boolean(),
+  transparency: z.number().finite().min(0).max(1),
+  alwaysOnTop: z.boolean(),
+  lightInfluence: z.number().finite().min(0).max(1)
+}).strict().superRefine((config, ctx) => {
+  const width = (config.face === "Left" || config.face === "Right" ? config.size.z : config.size.x) * config.pixelsPerStud;
+  const height = (config.face === "Top" || config.face === "Bottom" ? config.size.z : config.size.y) * config.pixelsPerStud;
+  if (width > 4096 || height > 4096) ctx.addIssue({
+    code: z.ZodIssueCode.custom, path: ["size"],
+    message: "A SurfaceGui deve ter no máximo 4096 pixels por eixo. Reduza Size ou PixelsPerStud."
+  });
+});
+export type UiSpatial3D = z.infer<typeof UiSpatial3DSchema>;
+
 export const UiDocumentSchema = z.object({
   schemaVersion: z.literal("1.0"),
   name: z.string().min(1).max(100),
   root: UiNodeSchema,
+  spatial3d: UiSpatial3DSchema.optional(),
   motion: z.array(UiMotionActionSchema).max(250).optional(),
   responsive: z.array(UiResponsiveRuleSchema).max(250).optional(),
   interactions: z.array(UiInteractionActionSchema).max(250).optional(),

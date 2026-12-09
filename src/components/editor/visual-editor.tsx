@@ -21,6 +21,8 @@ import { DEVICE_PRESETS, responsiveOverrides, previewNode } from "@/lib/ui/respo
 import { MotionTimeline } from "./motion-timeline";
 import { ResponsiveStudio } from "./responsive-studio";
 import { GameUiStudio } from "./game-ui-studio";
+import { Editor3DStudio, Editor3DViewport, type SpatialView } from "./editor3d-studio";
+import { DEFAULT_SPATIAL3D, surfaceDimensions } from "@/lib/ui/editor3d";
 import { insertGameUiPreset, type GameUiPresetId } from "@/lib/ui/game-ui-presets";
 import { applyUiInteractions, overlayUiInteractions, remapUiInteractions, type UiPreviewPatch } from "@/lib/ui/game-ui-interactions";
 import { ScaledText } from "./scaled-text";
@@ -558,7 +560,8 @@ export default function VisualEditor() {
   const [selectedId, setSelectedId] = useState("screen-root");
   const [query, setQuery] = useState("");
   const [activeLeftTab, setActiveLeftTab] = useState<"layers" | "assets">("assets");
-  const [activeEngine, setActiveEngine] = useState<"editor2d" | "motion" | "responsive" | "game-ui">("editor2d");
+  const [activeEngine, setActiveEngine] = useState<"editor2d" | "editor3d" | "motion" | "responsive" | "game-ui">("editor2d");
+  const [spatialView, setSpatialView] = useState<SpatialView>("spatial");
   const [gamePreviewEnabled, setGamePreviewEnabled] = useState(false);
   const [gamePreviewPatches, setGamePreviewPatches] = useState<Map<string, UiPreviewPatch>>(() => new Map());
   const [gameUiError, setGameUiError] = useState<string | null>(null);
@@ -610,7 +613,9 @@ export default function VisualEditor() {
     item.description.toLowerCase().includes(query.toLowerCase())
   ), [query]);
   const validation = useMemo(() => UiDocumentSchema.safeParse(document), [document]);
-  const device = DEVICE_PRESETS.find((item) => item.id === devicePreset) ?? DEVICE_PRESETS[0];
+  const device = useMemo(() => activeEngine === "editor3d" ?
+    { ...DEVICE_PRESETS[0], ...surfaceDimensions(document.spatial3d ?? DEFAULT_SPATIAL3D) } :
+    (DEVICE_PRESETS.find((item) => item.id === devicePreset) ?? DEVICE_PRESETS[0]), [activeEngine, devicePreset, document.spatial3d]);
   const responsivePreview = useMemo(() => responsiveOverrides(document, device.width, device.height), [document, device.width, device.height]);
   const renderedRoot = useMemo(() =>
     overlayUiInteractions(previewNode(document.root, responsivePreview), gamePreviewPatches),
@@ -1468,6 +1473,7 @@ export default function VisualEditor() {
           {activeLeftTab === "assets" ? <>
             <div className="roforge-export-tabs" role="tablist" aria-label="Motores do editor">
               <button type="button" role="tab" aria-selected={activeEngine === "editor2d"} className={activeEngine === "editor2d" ? "active" : ""} onClick={() => setActiveEngine("editor2d")}>Editor2D</button>
+              <button type="button" role="tab" aria-selected={activeEngine === "editor3d"} className={activeEngine === "editor3d" ? "active" : ""} onClick={() => { setActiveEngine("editor3d"); if (!document.spatial3d) commit({ ...document, spatial3d: { ...DEFAULT_SPATIAL3D } }); }}>Editor3D</button>
               <button type="button" role="tab" aria-selected={activeEngine === "motion"} className={activeEngine === "motion" ? "active" : ""} onClick={() => setActiveEngine("motion")}>Motion</button>
               <button type="button" role="tab" aria-selected={activeEngine === "responsive"} className={activeEngine === "responsive" ? "active" : ""} onClick={() => setActiveEngine("responsive")}>Responsive</button>
               <button type="button" role="tab" aria-selected={activeEngine === "game-ui"} className={activeEngine === "game-ui" ? "active" : ""} onClick={() => setActiveEngine("game-ui")}>Game UI</button>
@@ -1494,7 +1500,10 @@ export default function VisualEditor() {
               </div> : null)}
               {!filteredComponents.length ? <p className="roforge-empty">Nenhum elemento encontrado.</p> : null}
             </div>
-            </> : activeEngine === "game-ui" ? <>
+            </> : activeEngine === "editor3d" ? <Editor3DStudio config={document.spatial3d}
+                onChange={(next) => commit({ ...document, spatial3d: next })}
+                view={spatialView} onViewChange={setSpatialView} />
+            : activeEngine === "game-ui" ? <>
               <GameUiStudio document={document} selected={selected} onInsert={insertGamePreset} onCommit={commit}
                 previewEnabled={gamePreviewEnabled}
                 onPreviewChange={(enabled) => { setGamePreviewEnabled(enabled); setGamePreviewPatches(new Map()); }}
@@ -1562,12 +1571,27 @@ export default function VisualEditor() {
           </>}
         </aside>
 
-        <section className="roforge-canvas-area">
+        <section className={"roforge-canvas-area" + (activeEngine === "editor3d" && spatialView === "split" ? " roforge-3d-split" : "")}>
           <div className="roforge-canvas-toolbar">
-            <div><MousePointer2 size={14} /><span>Design</span><span className="roforge-canvas-separator">/</span><span className="text-white/45">ScreenGui</span><VectorShapeToolbar activeTool={vectorTool} onChange={setVectorTool} onAddModifier={addModifier} canAddModifier={Boolean(getModifierTarget())} /></div>
+            <div><MousePointer2 size={14} /><span>Design</span><span className="roforge-canvas-separator">/</span><span className="text-white/45">{activeEngine === "editor3d" ? "PanelPart / SurfaceGui" : "ScreenGui"}</span>{activeEngine !== "editor3d" || spatialView === "surface" ? <VectorShapeToolbar activeTool={vectorTool} onChange={setVectorTool} onAddModifier={addModifier} canAddModifier={Boolean(getModifierTarget())} /> : null}</div>
             <div><span className="roforge-dimension-label">{device.width} × {device.height}</span><span className="roforge-canvas-separator">·</span><span className="roforge-canvas-hint">{devicePreset === "desktop" ? "Centro para mover · 8 alças para redimensionar" : "Prévia adaptativa · geometria somente leitura"}</span></div>
           </div>
-          <div className="roforge-canvas-scroll" ref={scrollRef}>
+          {activeEngine === "editor3d" && spatialView !== "surface" ? (
+            <div className="roforge-3d-preview-shell">
+              <Editor3DViewport config={document.spatial3d ?? DEFAULT_SPATIAL3D}
+                onMove={(position) => commit({ ...document, spatial3d: { ...(document.spatial3d ?? DEFAULT_SPATIAL3D), position } })}>
+                {renderedRoot.children.map((node) => (
+                  <RenderNode key={node.id} node={node} selectedId={selectedId} selectedIds={selectedIds}
+                    motionOverrides={motionOverrides} gamePreviewEnabled={gamePreviewEnabled}
+                    onActivate={(sourceId) => setGamePreviewPatches((current) => applyUiInteractions(document, current, sourceId))}
+                    onSelect={(id) => { setSelectedId(id); setSelectedIds([id]); }}
+                    onPointerStart={() => { /* Spatial view selects; precise transforms are in Surface Edit. */ }}
+                    showResizeHandle={false} />
+                ))}
+              </Editor3DViewport>
+            </div>
+          ) : null}
+          {activeEngine !== "editor3d" || spatialView !== "spatial" ? <div className="roforge-canvas-scroll" ref={scrollRef}>
             <div className="roforge-artboard-wrap" style={{ width: device.width * zoom, height: device.height * zoom }}>
               <div
                 className={`roforge-artboard ${spacePressedRef.current ? "pan-ready" : ""}` }
@@ -1639,7 +1663,7 @@ export default function VisualEditor() {
                 ) : null}
               </div>
             </div>
-          </div>
+          </div> : null}
           <div className="roforge-statusbar">
             <span><span className={`roforge-status-dot ${validation.success ? "" : "invalid"}`} /> {validation.success ? "Documento válido" : "Documento contém propriedades inválidas"}</span>
             <span>{flattenNodes(document.root).length} instâncias · Schema 1.0</span>
@@ -1732,7 +1756,7 @@ export default function VisualEditor() {
               <button type="button" className={exportMode === "scripted" ? "active" : ""} onClick={() => setExportMode("scripted")}><Code2 size={14} /> UI em Luau</button>
             </div>
             <p className="roforge-inspector-description" style={{ padding: "0 14px" }}>
-              {exportMode === "static" ? "ScreenGui nativa e editável: todos os elementos são instâncias no arquivo .rbxmx." : "A interface será construída via Luau; scripts e pastas continuam dentro do mesmo .rbxmx."}
+              {document.spatial3d ? (exportMode === "static" ? "Editor3D estática: ScreenGui original no StarterGui, Part + SurfaceGui no Workspace e plugin opcional de sincronização para o modo Edit do Studio." : "Editor3D por script: Part criada no servidor; SurfaceGui e todos os elementos criados via Luau no cliente. Sem ScreenGui intermediária.") : (exportMode === "static" ? "ScreenGui nativa e editável: todos os elementos são instâncias no arquivo .rbxmx." : "A interface será construída via Luau; scripts e pastas continuam dentro do mesmo .rbxmx.")}
             </p>
             <pre>{exportContent}</pre>
             <footer>
