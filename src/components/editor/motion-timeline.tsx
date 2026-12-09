@@ -11,11 +11,12 @@ type Props = {
   onResetPreview: () => void;
   progress: number;
   setProgress: (value: number) => void;
+  sourceValue: number;
 };
 
-export function MotionTimeline({ action, onChange, onPreview, onResetPreview, progress, setProgress }: Props) {
+export function MotionTimeline({ action, onChange, onPreview, onResetPreview, progress, setProgress, sourceValue }: Props) {
   const [selectedKeyframe, setSelectedKeyframe] = useState(0);
-  const points = action.keyframes ?? [{ time: 0, value: 0 }, { time: 1, value: action.value }];
+  const points = action.keyframes ?? [{ time: 0, value: sourceValue }, { time: 1, value: action.value }];
   const selected = points[Math.min(selectedKeyframe, points.length - 1)];
   const transparency = action.property !== "Rotation";
   const minimum = transparency ? 0 : -360;
@@ -69,7 +70,7 @@ export function MotionTimeline({ action, onChange, onPreview, onResetPreview, pr
     <label>Prévia · {Math.round(progress * 100)}%<input aria-label="Posição da prévia" type="range" min="0" max="1" step="0.01" value={progress}
       onChange={(event) => setProgress(Number(event.target.value))} /></label>
     <div className="roforge-composition-inline">
-      <button type="button" onClick={onPreview}>Aplicar prévia</button>
+      <button type="button" onClick={onPreview}>Reproduzir prévia</button>
       <button type="button" onClick={onResetPreview}>Limpar prévia</button>
     </div>
     <p className="roforge-inspector-description">Os valores da prévia não modificam o documento. A exportação cria os tweens sequenciais no Roblox Studio.</p>

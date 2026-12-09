@@ -379,3 +379,11 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-motion-panel .roforge-export-tabs{flex-wrap:wrap}
 .roforge-artboard{min-width:0;max-width:none}
 @media(prefers-reduced-motion:reduce){.roforge-motion-timeline-track button{transition:none}}
+
+/* Responsive Studio breakpoint controls */
+.roforge-responsive-dimensions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.roforge-responsive-dimensions fieldset{min-width:0;flex:1 1 90px;padding:7px;border:1px solid #405036;border-radius:5px}
+.roforge-responsive-dimensions legend{padding:0 4px;font-size:10px;color:#bdd5a8}
+.roforge-responsive-dimensions label{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 86px;font-size:10px;color:#b7c8ad}
+.roforge-responsive-dimensions input{min-width:0;width:100%;padding:6px;background:#11170e;color:#e0edd5;border:1px solid #405036;border-radius:4px}
+.roforge-motion-panel .roforge-responsive-dimensions button:focus-visible{outline:2px solid #c2e79e;outline-offset:2px}

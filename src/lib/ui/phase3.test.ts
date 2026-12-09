@@ -4,6 +4,8 @@ import { createDefaultDocument, addChild, createNodeForClass } from "./editor-do
 import { valueAtTime, keyframesForAction } from "./motion-engine";
 import { matchingRules, responsiveOverrides, previewNode } from "./responsive-engine";
 import { exportRbxmx } from "./rbxmx-export";
+import { motionControllerSource } from "./motion-controller-source";
+import { responsiveControllerSource } from "./responsive-controller-source";
 
 function docWithButton() {
   const doc = addChild(createDefaultDocument(), "screen-root", createNodeForClass("TextButton", "button"));
@@ -67,5 +69,30 @@ describe("phase 3 responsive", () => {
     expect(UiDocumentSchema.safeParse({ ...doc, responsive: [{ ...base, nodeId: "missing" }] }).success).toBe(false);
     expect(UiDocumentSchema.safeParse({ ...doc, responsive: [{ ...base, properties: { Source: "print('a')" } }] }).success).toBe(false);
     expect(UiDocumentSchema.safeParse({ ...doc, responsive: [{ ...base, orientation: "invalid" }] }).success).toBe(false);
+  });
+});
+
+describe("phase 3 client controllers", () => {
+  it("owns tweens per property, cleans up on GUI destruction and responds to reduced motion", () => {
+    expect(motionControllerSource).toContain('generations[target][action.property] == serial');
+    expect(motionControllerSource).toContain('active[target][action.property] = tween');
+    expect(motionControllerSource).toContain('Enum.PlaybackState.Completed');
+    expect(motionControllerSource).toContain('GuiService:GetPropertyChangedSignal("ReducedMotionEnabled")');
+    expect(motionControllerSource).toContain('gui.Destroying:Connect(cleanup)');
+  });
+  it("tracks viewport changes and restores original values when rules stop matching", () => {
+    expect(responsiveControllerSource).toContain('GetPropertyChangedSignal("ViewportSize")');
+    expect(responsiveControllerSource).toContain('GetPropertyChangedSignal("CurrentCamera")');
+    expect(responsiveControllerSource).toContain('if nextValue == nil then nextValue = value end');
+    expect(responsiveControllerSource).toContain('gui.Destroying:Connect(cleanup)');
+  });
+  it("rejects empty, malicious, or invalid responsive property types", () => {
+    const doc = docWithButton();
+    const base = { nodeId: "button", minWidth: 0, maxWidth: 600, orientation: "any" };
+    expect(UiDocumentSchema.safeParse({ ...doc, responsive: [{ ...base, properties: {} }] }).success).toBe(false);
+    expect(UiDocumentSchema.safeParse({ ...doc, responsive: [{
+      ...base, properties: { Position: { type: "UDim2", x: { scale: Infinity, offset: 0 }, y: { scale: 0, offset: 0 } } }
+    }] }).success).toBe(false);
+    expect(UiDocumentSchema.safeParse({ ...doc, responsive: [{ ...base, properties: { Size: "Instance.new('Script')" } }] }).success).toBe(false);
   });
 });
