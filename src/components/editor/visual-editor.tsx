@@ -542,7 +542,6 @@ function RenderNode({
       onMouseLeave={() => {
         if (gamePreviewEnabled) {
           onTestMotion?.(node.id, "MouseLeave");
-          onTestMotion?.(node.id, "PointerMove", { x: 0, y: 0 });
         } else if (motionOverride) onMotionPointer?.(0, 0);
       }}
       onPointerDown={(event) => {
