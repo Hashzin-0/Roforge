@@ -480,3 +480,10 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .skill-curation-empty{padding:25px;border:1px dashed #425438;border-radius:8px;background:#141a12}
 .skill-curation-empty strong{color:#dcead2;font-size:13px}
 .skill-curation-empty p{color:#abb9a2;font-size:12px;line-height:1.6;margin:9px 0 0}
+
+
+/* Native-looking ScrollFrame thumbs for Chromium, Safari and fallback scrollbar-color. */
+.roforge-scrolling-frame::-webkit-scrollbar { width: var(--roforge-scrollbar-size,12px); height: var(--roforge-scrollbar-size,12px); }
+.roforge-scrolling-frame::-webkit-scrollbar-track { background: transparent; }
+.roforge-scrolling-frame::-webkit-scrollbar-thumb { background: var(--roforge-scrollbar-color,#b5c0a6); border-radius: 0; }
+.roforge-scrolling-frame::-webkit-scrollbar-corner { background: transparent; }
