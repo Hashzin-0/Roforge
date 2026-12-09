@@ -190,3 +190,7 @@ A auditoria opcional em Vercel Sandbox usa uma microVM descartável com `network
 ### Game UI Studio — extensão de modelos
 
 As factories rebirth, notifications e loading reutilizam as operações de construção de GuiObjects já existentes em src/lib/ui/game-ui-presets.ts. Continuam sujeitas ao UiDocumentSchema 1.0, à clonagem de IDs e à validação das ações locais. Não foram adicionados novos recursos à API ou ao runtime Luau: as novas interações usam GameUIController, já existente, e o exportador continua fornecendo um único RBXMX. src/lib/ui/game-ui-extra-presets.test.ts cobre modelos, estados, composição e exportação. O progresso de carregamento e as recompensas exibidos são ilustrativos; lógica de jogo real requer serviços externos.
+
+## Editor3D — subsistema espacial
+
+`UiDocument.spatial3d` é opcional e validado por Zod; a árvore raiz segue ScreenGui, compartilhada por Editor2D, Editor3D, composição, Motion, Responsive e Game UI. `src/lib/ui/editor3d.ts` trata geometria/dimensões; `src/components/editor/editor3d-studio.tsx` oferece painel e preview espacial CSS; `src/lib/ui/rbxmx-export.ts` gera a instalação estática (Part+SurfaceGui nativas, original StarterGui e plugin edit-mode opt-in) ou a construção por script (Part no servidor e SurfaceGui no cliente). A sincronização em tempo de execução observa a ScreenGui do PlayerGui sem executar código de usuário. Consulte `docs/editor3d.md` para instalação, segurança e limitações da prévia.

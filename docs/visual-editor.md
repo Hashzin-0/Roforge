@@ -203,3 +203,7 @@ Referências oficiais (consultadas em 9/12/2026):
 - https://create.roblox.com/docs/players/loading-screens
 - https://create.roblox.com/docs/reference/engine/classes/ContentProvider
 - https://create.roblox.com/docs/performance-optimization/improve
+
+## Editor3D (SurfaceGui)
+
+Uma nova tab Editor3D usa a mesma árvore ScreenGui e Inspector da Editor2D e adiciona parâmetros físicos da PanelPart. A viewport CSS 3D permite órbita, zoom, face, transformações da Part, seleção dos elementos e teste de interação local. O modo Superfície 2D preserva operações precisas de criação, arrasto e redimensionamento; Dividida exibe a projeção e o canvas original. O RBXMX oferece fluxos estático e script completamente distintos. Consulte `docs/editor3d.md`; a prévia não é um emulador da renderização Roblox, e edição por drag de GUI na perspectiva ainda não é implementada.
