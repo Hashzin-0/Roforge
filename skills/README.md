@@ -65,3 +65,7 @@ Evals automatizadas verificam apenas regras determinísticas e não substituem a
 ## Kardec — instalador e conversor
 
 Kardec é a Skill oficial do projeto para localizar, auditar, converter e instalar capacidades de IA. A API oferece adaptadores verificados para Skills em Codex, Claude Code, VS Code/GitHub Copilot, Gemini CLI e OpenCode; agentes em Claude Code e VS Code. Plugins e MCPs permanecem sem instalação automática genérica nesta versão. Consulte [o pacote Kardec](kardec-installer/) e [a documentação da API](../docs/capability-installer.md).
+
+## Curadoria visual aprovada
+
+Os pacotes próprios incluem referências visuais documentais (`references/curated-references.md` e `.json`) com links, autores, aplicações e restrições. A galeria **Resultados** permanece vazia e separada das instruções das Skills. Consulte [política de curadoria](../docs/skill-reference-curation.md) e [Engine references](../docs/engine-reference-collection.md).
