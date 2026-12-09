@@ -1,12 +1,25 @@
 # Roforge — Roblox UI Forge
 
-Roforge é um projeto open source para construir interfaces Roblox a partir de uma árvore estruturada de instâncias, consultar o catálogo de classes do Roblox e exportar documentos para Luau.
+Roforge é um projeto open source com editor visual para interfaces Roblox, registry inicial de classes, APIs versionadas e catálogo separado de Skills, agentes, MCPs e APIs.
 
 ## Editor visual
 
 O motor visual oferece canvas 960 × 540, catálogo inicial de classes Roblox, árvore de camadas, inspector, movimentação e redimensionamento, pan/zoom, seleção múltipla, transformação de grupos, guias inteligentes, snapping configurável, clipboard transitório, desfazer/refazer, ferramentas vetoriais e exportação JSON/Luau/pacote ZIP com assets PNG transparentes.
 
 O documento editado usa o mesmo schema versionado consumido pela validação e exportação da API. O preview é uma representação web aproximada, não uma emulação do Roblox Engine nem garantia de paridade visual pixel a pixel.
+
+## Catálogo do produto
+
+O site possui rotas independentes para cada área:
+- `/` — página inicial.
+- `/editor` — editor visual Roblox.
+- `/catalogo` — visão geral da biblioteca.
+- `/catalogo/skill` e `/catalogo/skill/:slug` — Skills e documentação.
+- `/catalogo/agent` e `/catalogo/agent/:slug` — agentes catalogados.
+- `/catalogo/mcp` — servidores MCP registrados.
+- `/catalogo/api` e `/catalogo/api/:slug` — contratos próprios e referências de APIs externas.
+
+As entradas identificam a origem como **próprias**, **externas** ou **parceiros**. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. A área MCP não lista servidores enquanto nenhum estiver implementado ou registrado.
 
 ## Biblioteca de Skills
 

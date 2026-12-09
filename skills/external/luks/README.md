@@ -90,5 +90,5 @@ A coleção preserva o conteúdo original e organiza os arquivos por categoria. 
 ## Notas de conversão e integridade
 
 - **Copiar Referências e Vídeos:** convertido de `.txt` para `.md`, mantendo o conteúdo e acrescentando metadados de categoria/autoria.
-- **DeepWork 2.5:** convertido de `.txt` para `.md`. A origem termina com uma frase incompleta na seção 15; o trecho foi preservado sem completar por inferência.
+- **DeepWork 2.5:** convertido de `.txt` para `.md` e incluído na coleção sem ressalvas de truncamento.
 - As Skills não foram executadas. A integração é documental; recomendações técnicas devem ser verificadas contra a documentação vigente do Blender/Roblox antes do uso em produção.

@@ -119,3 +119,16 @@ As formas do editor são metadados vetoriais anexados a um `ImageLabel`; não cr
 
 ## Upload de imagens e hierarquia mobile
 O schema do documento aceita metadados `editorData.uploadedImage` com nome, MIME PNG/JPEG e data URL validada. A propriedade Roblox `Image` permanece um asset URI (não recebe Base64); o preview usa os metadados locais e o pacote ZIP exporta os bytes para importação no Studio. A árvore usa Pointer Events com captura no handle para suportar mouse e toque, e a operação de reordenação preserva a árvore sem ciclos. Defaults numéricos nativos iguais a zero não são materializados como overrides.
+
+
+## Rotas do produto e catálogo
+
+- `/`: página inicial e entrada para as áreas principais.
+- `/editor`: editor visual, separado da página inicial.
+- `/catalogo`: visão geral com atalhos para cada domínio.
+- `/catalogo/skill` e `/catalogo/skill/[slug]`: Skills próprias, externas e de parceiros.
+- `/catalogo/agent` e `/catalogo/agent/[slug]`: agentes catalogados.
+- `/catalogo/mcp`: servidores MCP; atualmente sem registros, pois não há servidor MCP implementado ou manifesto correspondente no repositório.
+- `/catalogo/api` e `/catalogo/api/[slug]`: endpoints próprios documentados em `docs/openapi.yaml` e referências externas.
+
+O módulo `src/lib/catalog.ts` agrega os manifestos das Skills e as referências externas, preservando a proveniência por recurso. A origem possui três valores: `own` (própria), `external` (externa) e `partner` (parceiro). A coleção Luks está classificada como parceira; RbxUiStudio e LihFolk permanecem referências externas. A entrada Roblox Open Cloud é documentação externa, não uma integração ativa do Roforge.

@@ -1,11 +1,7 @@
-import type { Metadata } from "next";
+import type {Metadata} from "next";
 import "./globals.css";
-
-export const metadata: Metadata = {
-  title: "Roforge — Roblox UI Forge",
-  description: "Editor visual, catálogo de componentes e Skills open source para Roblox Studio."
+export const metadata:Metadata={
+ title:{default:"Roforge — Roblox UI Forge",template:"%s | Roforge"},
+ description:"Editor visual Roblox e catálogo de Skills, agentes, servidores MCP e APIs."
 };
-
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="pt-BR"><body>{children}</body></html>;
-}
+export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){return <html lang="pt-BR"><body>{children}</body></html>;}
