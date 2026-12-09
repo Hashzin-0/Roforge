@@ -50,6 +50,35 @@ describe("interactive UI motion test", () => {
     expect(motionTestSummary(state.results)).toBe("ok");
   });
 
+  it("stops hover effects when leaving and prioritizes the newest motion on a shared property", () => {
+    const doc = example();
+    doc.motion = [
+      { nodeId: "btn", trigger: "MouseEnter", property: "Rotation", value: 40, duration: 0.2 },
+      { nodeId: "btn", trigger: "Activated", property: "Rotation", value: 90, duration: 0.2 }
+    ];
+    const state = newMotionTest(doc, 0);
+    dispatchMotionTestEvent(state, doc.motion, "btn", "MouseEnter", 10);
+    advanceMotionTest(doc, state, 210);
+    expect(state.results.get(0)?.status).toBe("ok");
+    dispatchMotionTestEvent(state, doc.motion, "btn", "Activated", 300);
+    const middle = advanceMotionTest(doc, state, 400).get("btn");
+    expect(middle?.Rotation).toBeGreaterThan(0);
+    expect(middle?.Rotation).toBeLessThan(90);
+    expect(advanceMotionTest(doc, state, 500).get("btn")?.Rotation).toBe(90);
+    dispatchMotionTestEvent(state, doc.motion, "btn", "MouseLeave", 520);
+    expect(state.runs.has(0)).toBe(false);
+    expect(state.results.get(0)?.status).toBe("ok");
+  });
+
+  it("does not pass an untested pointer effect merely because the pointer left", () => {
+    const doc = example();
+    const state = newMotionTest(doc, 0);
+    dispatchMotionTestEvent(state, doc.motion!, "btn", "MouseLeave", 100);
+    advanceMotionTest(doc, state, 400);
+    expect(state.results.get(3)?.status).toBe("pending");
+    expect(state.runs.has(3)).toBe(false);
+  });
+
   it("does not report success for missing targets, invalid output or an empty test", () => {
     const doc = example();
     const state = newMotionTest(doc, 0);
