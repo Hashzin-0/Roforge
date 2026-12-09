@@ -6,7 +6,7 @@
 const guiAppearance = new Set([
   "AnchorPoint", "Position", "Size", "AutomaticSize", "Visible", "ZIndex",
   "BackgroundColor3", "BackgroundTransparency", "BorderColor3", "BorderMode",
-  "BorderSizePixel", "ClipsDescendants", "Rotation", "SizeConstraint"
+  "BorderSizePixel", "ClipsDescendants", "Rotation"
 ]);
 const textAppearance = new Set([
   "Text", "TextSize", "TextScaled", "TextWrapped", "TextColor3", "TextTransparency",
@@ -39,6 +39,5 @@ export function browserPreviewSupports(className: string, propertyName: string):
   if (textClasses.has(className) && textAppearance.has(propertyName)) return true;
   if (imageClasses.has(className) && imageAppearance.has(propertyName)) return true;
   if (className === "CanvasGroup" && ["GroupColor3", "GroupTransparency"].includes(propertyName)) return true;
-  if (className === "ScrollingFrame" && ["CanvasSize", "ScrollBarThickness"].includes(propertyName)) return true;
   return false;
 }
