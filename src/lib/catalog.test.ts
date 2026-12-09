@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getCatalogIndex} from "./catalog";
+import {getCatalogEntry,getCatalogIndex} from "./catalog";
 describe("catálogo Roforge",()=>{
  it("classifica Skills próprias, externas e parceiras",async()=>{
   const items=await getCatalogIndex("skill");
@@ -20,6 +20,17 @@ describe("catálogo Roforge",()=>{
  });
  it("não inventa servidores MCP sem implementação ou manifesto",async()=>{
   expect(await getCatalogIndex("mcp")).toHaveLength(0);
+ });
+ it("expõe pacote, download e perfil do autor nas Skills",async()=>{
+  const own=await getCatalogEntry("skill","3d-interactive-ui");
+  expect(own?.downloadUrl).toContain("/api/catalog/skill/3d-interactive-ui/file");
+  expect(own?.files?.some(file=>file.path==="references/container-selection.md")).toBe(true);
+  expect(own?.files?.some(file=>file.path==="evals/cases.json")).toBe(true);
+  const partner=await getCatalogEntry("skill","deepwork-2-5");
+  expect(partner?.authorUrl).toBe("https://discord.com/users/1554985376731500676");
+  const external=await getCatalogEntry("skill","lihfolk-ui");
+  expect(external?.authorUrl).toBe("https://github.com/lihfolk-cy");
+  expect(external?.downloadUrl).toContain("raw.githubusercontent.com");
  });
  it("mantém slugs únicos dentro de cada tipo",async()=>{
   const all=await Promise.all((["skill","agent","mcp","api"] as const).map(kind=>getCatalogIndex(kind)));
