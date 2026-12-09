@@ -1,5 +1,6 @@
-import type { UiDocument, UiNode, UiMotionAction, UiResponsiveRule, UiSpatial3D } from "./schema";
-import { surfaceDimensions } from "./editor3d";
+import type { UiDocument, UiNode, UiMotionAction, UiResponsiveRule, UiSpatial3D, UiSpatialPart, UiGameplayCamera } from "./schema";
+import { surfaceDimensions, spatialWorldPosition } from "./editor3d";
+import { cameraControllerSource, spatialCameraConfigSource, spatialCompositeServerSource, spatialStaticRigSource } from "./spatial-camera-source";
 import { surfaceControllerSource } from "./surface-controller-source";
 import { studioSyncSource } from "./studio-sync-source";
 import { motionControllerSource } from "./motion-controller-source";
@@ -224,8 +225,69 @@ function Support.attachIds(gui)
 end
 return Support
 `;
-function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpatial3D): string {
+function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpatial3D,
+  parts: UiSpatialPart[] = [], camera?: UiGameplayCamera): string {
   if (spatial) {
+    const cameraLines = camera?.enabled ? [
+      'local cameraRig = require(package.Modules.CameraController)',
+      'local cameraConfig = require(package.Modules.CameraConfig)',
+      'local Input = game:GetService("UserInputService")',
+      'local prompt = part:WaitForChild("RoforgeInteract")',
+      'local closeCamera = nil',
+      'prompt.Triggered:Connect(function()',
+      '    if closeCamera then closeCamera(); closeCamera = nil',
+      '    else closeCamera = cameraRig.Open(cameraConfig, part.Position) end',
+      'end)',
+      'Input.InputBegan:Connect(function(input, processed)',
+      '    if input.KeyCode == Enum.KeyCode.Escape and closeCamera then closeCamera(); closeCamera = nil end',
+      'end)',
+      'Players.LocalPlayer.CharacterRemoving:Connect(function()',
+      '    if closeCamera then closeCamera(); closeCamera = nil end',
+      'end)'
+    ] : [];
+    const staticExtras = parts.flatMap(p => [
+      'do',
+      '    local childPart = part:WaitForChild(' + luaString(p.name) + ')',
+      '    local native = childPart:WaitForChild("SurfaceGui")',
+      '    native.Enabled = false',
+      '    local source = playerGui:WaitForChild(' + luaString(p.name + "UI") + ')',
+      '    source.Enabled = false',
+      '    local surface = native:Clone()',
+      '    surface.Adornee = childPart',
+      '    surface.ResetOnSpawn = false',
+      '    surface.Parent = playerGui',
+      '    require(package.Modules.RuntimeSupport).attachIds(source)',
+      '    require(package.Modules.RuntimeSupport).attachIds(surface)',
+      '    local cleanups = {}',
+      '    local function rebind()',
+      '        for _, cleanup in ipairs(cleanups) do cleanup() end',
+      '        table.clear(cleanups)',
+      '        require(package.Modules.EnumProperties).apply(surface, require(package.Modules.EnumConfig))',
+      '        table.insert(cleanups, require(package.Modules.ResponsiveController).bind(surface, require(package.Modules.ResponsiveConfig)))',
+      '        table.insert(cleanups, require(package.Modules.MotionController).bind(surface, require(package.Modules.MotionConfig)))',
+      '        table.insert(cleanups, require(package.Modules.GameUIController).bind(surface, require(package.Modules.GameUIConfig)))',
+      '    end',
+      '    local stop = require(package.Modules.SurfaceController).bind(source, surface, rebind)',
+      '    surface.Destroying:Connect(function()',
+      '        stop()',
+      '        for _, cleanup in ipairs(cleanups) do cleanup() end',
+      '    end)',
+      'end'
+    ]);
+    const scriptedExtras = parts.flatMap(p => [
+      'do',
+      '    local childPart = part:WaitForChild(' + luaString(p.name) + ')',
+      '    local surface = require(package.Modules:WaitForChild(' + luaString('SpatialFactory_' + safePathSegment(p.id)) + '))()',
+      '    surface.Adornee = childPart',
+      '    surface.ResetOnSpawn = false',
+      '    surface.Parent = playerGui',
+      '    require(package.Modules.EnumProperties).apply(surface, require(package.Modules.EnumConfig))',
+      '    require(package.Modules.ResponsiveController).bind(surface, require(package.Modules.ResponsiveConfig))',
+      '    require(package.Modules.MotionController).bind(surface, require(package.Modules.MotionConfig))',
+      '    require(package.Modules.GameUIController).bind(surface, require(package.Modules.GameUIConfig))',
+      'end'
+    ]);
+
     const common = [
       'local ReplicatedStorage = game:GetService("ReplicatedStorage")',
       'local Players = game:GetService("Players")',
@@ -275,7 +337,9 @@ function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpat
         'mount(playerGui:WaitForChild(' + luaString(panelName) + '))',
         'playerGui.ChildAdded:Connect(function(child)',
         '    if child:IsA("ScreenGui") and child.Name == ' + luaString(panelName) + ' then mount(child) end',
-        'end)'
+        'end)',
+        ...staticExtras,
+        ...cameraLines
       ].join("\n") + "\n";
     }
     return [...common,
@@ -287,7 +351,9 @@ function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpat
       'require(package.Modules.EnumProperties).apply(surface, require(package.Modules.EnumConfig))',
       'require(package.Modules.ResponsiveController).bind(surface, require(package.Modules.ResponsiveConfig))',
       'require(package.Modules.MotionController).bind(surface, require(package.Modules.MotionConfig))',
-      'require(package.Modules.GameUIController).bind(surface, require(package.Modules.GameUIConfig))'
+      'require(package.Modules.GameUIController).bind(surface, require(package.Modules.GameUIConfig))',
+      ...scriptedExtras,
+      ...cameraLines
     ].join("\n") + "\n";
   }
   const selection = mode === "static" ?
@@ -374,9 +440,82 @@ function spatialPartServerSource(config: UiSpatial3D): string {
   ].join("\n") + "\n";
 }
 
+
+function secondaryRoot(part: UiSpatialPart): UiNode {
+  return {
+    id: "spatial-root-" + part.id,
+    className: "ScreenGui", name: part.name + "UI",
+    properties: { Enabled: true, ResetOnSpawn: false },
+    children: part.nodes
+  };
+}
+
+function secondarySurfaceConfig(part: UiSpatialPart): UiSpatial3D {
+  const { name, position, rotation, size, face, pixelsPerStud, anchored, canCollide,
+    transparency, alwaysOnTop, lightInfluence } = part;
+  return { partName: name, position, rotation, size, face, pixelsPerStud, anchored,
+    canCollide, transparency, alwaysOnTop, lightInfluence };
+}
+
+function rotationMatrix(rotation: { x: number; y: number; z: number }): number[] {
+  const rx = rotation.x * Math.PI / 180, ry = rotation.y * Math.PI / 180, rz = rotation.z * Math.PI / 180;
+  const [sx,cx,sy,cy,sz,cz] = [Math.sin(rx),Math.cos(rx),Math.sin(ry),Math.cos(ry),Math.sin(rz),Math.cos(rz)];
+  return [cy*cz,-cy*sz,sy, sx*sy*cz+cx*sz,-sx*sy*sz+cx*cz,-sx*cy,
+    -cx*sy*cz+sx*sz,cx*sy*sz+sx*cz,cx*cy];
+}
+
+function secondaryCframeXml(primary: UiSpatial3D, part: UiSpatialPart): string {
+  const primaryMatrix = rotationMatrix(primary.rotation);
+  const partMatrix = rotationMatrix(part.rotation);
+  const merged = Array.from({length:9}, (_,i) => {
+    const row = Math.floor(i / 3), col = i % 3;
+    return [0,1,2].reduce((sum,k) => sum + primaryMatrix[row*3+k]*partMatrix[k*3+col],0);
+  });
+  const position = spatialWorldPosition(primary, part);
+  const names = ["R00","R01","R02","R10","R11","R12","R20","R21","R22"];
+  return xmlValue("CoordinateFrame", "CFrame",
+    "<X>"+position.x+"</X><Y>"+position.y+"</Y><Z>"+position.z+"</Z>"+
+    merged.map((v,i) => "<"+names[i]+">"+(Math.abs(v)<1e-12 ? 0 : v)+"</"+names[i]+">").join(""));
+}
+
+function secondaryPartItem(primary: UiSpatial3D, part: UiSpatialPart): Item {
+  const toChannel = (index: number) => parseInt(part.color.slice(index,index+2),16)/255;
+  return {
+    className: "Part", name: part.name,
+    properties: {
+      Anchored: false, CanCollide: part.canCollide, Transparency: part.transparency,
+      Color: {type:"Color3",r:toChannel(1),g:toChannel(3),b:toChannel(5)}
+    },
+    rawProperties: vector3Xml("size",part.size)+secondaryCframeXml(primary,part),
+    children: [surfaceItem(secondaryRoot(part),secondarySurfaceConfig(part))]
+  };
+}
+function cameraPromptItem(panelName: string): Item {
+  return { className: "ProximityPrompt", name: "RoforgeInteract", properties: {
+    ActionText: "Abrir / fechar", ObjectText: panelName,
+    HoldDuration: 0, MaxActivationDistance: 12, RequiresLineOfSight: false
+  } };
+}
+function cameraPromptServerSource(partName: string): string {
+  return [
+    'local main = game:GetService("Workspace"):WaitForChild("RoforgeWorld"):WaitForChild('+luaString(partName)+')',
+    'if not main:FindFirstChild("RoforgeInteract") then',
+    ' local prompt = Instance.new("ProximityPrompt")',
+    ' prompt.Name = "RoforgeInteract"',
+    ' prompt.ActionText = "Abrir / fechar"',
+    ' prompt.ObjectText = '+luaString(partName),
+    ' prompt.MaxActivationDistance = 12',
+    ' prompt.HoldDuration = 0',
+    ' prompt.RequiresLineOfSight = false',
+    ' prompt.Parent = main',
+    'end'
+  ].join("\n") + "\n";
+}
+
 export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "static"): RbxmxExportResult {
   if (document.root.className !== "ScreenGui") throw new Error("A raiz do documento precisa ser ScreenGui.");
-  const all = flatten(document.root);
+  const parts = document.spatialParts ?? [];
+  const all = [...flatten(document.root), ...parts.flatMap(p => p.nodes.flatMap(flatten))];
   const ids = new Set(all.map((node) => node.id));
   const parsed = UiDocumentSchema.safeParse(document);
   if (!parsed.success) throw new Error("Documento inválido: " + parsed.error.issues[0]?.message);
@@ -393,7 +532,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
       }
     }
   }
-  const warnings = assetWarnings(document.root);
+  const warnings = [...assetWarnings(document.root), ...parts.flatMap(p => p.nodes.flatMap(assetWarnings))];
   for (const node of all) for (const [name, value] of Object.entries(node.properties)) {
     if (typeof value === "object" && value.type === "EnumItem" &&
         robloxEnumToken(value.enumType, value.value) === undefined) {
@@ -401,6 +540,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     }
   }
   const actions = (document.motion ?? []).filter((action) => ids.has(action.nodeId));
+  const camera = document.gameplayCamera;
   const spatial = document.spatial3d;
   if (spatial) surfaceDimensions(spatial);
   const panels: Item[] = [];
@@ -430,17 +570,45 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     moduleScript("RuntimeSupport", runtimeSupport),
     ...(mode === "static" ? [moduleScript("StudioParityConfig", studioParityConfig(document.root))] : [])
   ];
-  if (mode === "scripted") modules.push(moduleScript("PanelFactory", builderSource));
-  const client = clientSource(mode, document.root.name, spatial);
+  if (mode === "scripted") {
+    modules.push(moduleScript("PanelFactory", builderSource));
+    for (const part of parts) {
+      const root = secondaryRoot(part);
+      const source = exportLuau({ ...document, root: {
+        ...root, className: "SurfaceGui", name: "SurfaceGui",
+        properties: surfaceProperties(secondarySurfaceConfig(part))
+      } });
+      modules.push(moduleScript("SpatialFactory_"+safePathSegment(part.id),
+        "return function()\n" + source.split("\n").map(line => "    "+line).join("\n") + "\nend\n"));
+    }
+  }
+  if (spatial && camera?.enabled) {
+    modules.push(moduleScript("CameraConfig", spatialCameraConfigSource(camera)));
+    modules.push(moduleScript("CameraController", cameraControllerSource()));
+  }
+  const client = clientSource(mode, document.root.name, spatial, parts, camera);
   const workspacePart = spatial && mode === "static" ? partItem(document.root, spatial) : undefined;
+  if (workspacePart && spatial) {
+    for (const part of parts) workspacePart.children?.push(secondaryPartItem(spatial,part));
+    if (camera?.enabled) workspacePart.children?.push(cameraPromptItem(document.root.name));
+  }
+  const extraStarterGuis: Item[] = mode === "static" ? parts.map(part => {
+    const root = secondaryRoot(part);
+    const ui = uiItem(root); addIdAttributes(ui,root); return ui;
+  }) : [];
   const starterGui = spatial && mode === "static" ? uiItem(document.root) : undefined;
   if (starterGui) addIdAttributes(starterGui, document.root);
-  const studioPlugin = spatial && mode === "static" ? studioSyncSource(document.root.name, spatial.partName) : undefined;
-  const server = spatial && mode === "scripted" ? spatialPartServerSource(spatial) : undefined;
+  const studioPlugin = spatial && mode === "static" ? studioSyncSource(document.root.name, spatial.partName,
+    parts.map(part => ({ sourceName: part.name+"UI", partName: part.name }))) : undefined;
+  const server = spatial && mode === "scripted" ?
+    (parts.length ? spatialCompositeServerSource(spatial, parts) : spatialPartServerSource(spatial)) +
+      (camera?.enabled ? cameraPromptServerSource(spatial.partName) : "") : undefined;
+  const staticRig = spatial && mode === "static" && parts.length ?
+    spatialStaticRigSource(spatial.partName, parts) : undefined;
   const script: Item = { className: "LocalScript", name: "RoforgeUI.client", source: client };
   const manifest = JSON.stringify({
     format: "Roforge-RBXMX-v1", exportMode: mode, panelName: document.root.name,
-    ...(spatial ? { spatial3d: spatial, spatialCanvas: surfaceDimensions(spatial) } : {}),
+    ...(spatial ? { spatial3d: spatial, spatialCanvas: surfaceDimensions(spatial), spatialParts: parts, gameplayCamera: camera } : {}),
     destinations: { ReplicatedStorage: "ReplicatedStorage/RoforgeUI", StarterPlayerScripts: "StarterPlayer/StarterPlayerScripts/RoforgeUI.client",
       ...(spatial && mode === "static" ? { Workspace: "Workspace/" + spatial.partName, StarterGui: "StarterGui/" + document.root.name } : {}),
       ...(spatial && mode === "scripted" ? { ServerScriptService: "ServerScriptService/RoforgeSurface.server" } : {}) },
@@ -457,12 +625,15 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
   });
   const packageRoot = folder("RoforgePackage", [
     ...(workspacePart ? [folder("Workspace", [workspacePart])] : []),
-    ...(starterGui ? [folder("StarterGui", [starterGui])] : []),
+    ...(starterGui ? [folder("StarterGui", [starterGui, ...extraStarterGuis])] : []),
     ...(mode === "static" ? [folder("StudioPlugin", [
       { className: "Script", name: "RoforgeParityAudit.plugin", source: studioParityPluginSource },
       ...(studioPlugin ? [{ className: "Script", name: "RoforgeStudioSync.plugin", source: studioPlugin }] : [])
     ])] : []),
-    ...(server ? [folder("ServerScriptService", [{ className: "Script", name: "RoforgeSurface.server", source: server }])] : []),
+    ...(server || staticRig ? [folder("ServerScriptService", [
+      ...(server ? [{ className: "Script", name: "RoforgeSurface.server", source: server }] : []),
+      ...(staticRig ? [{ className: "Script", name: "RoforgeSpatialRig.server", source: staticRig }] : [])
+    ])] : []),
     folder("ReplicatedStorage", [
       folder("RoforgeUI", [folder("Panels", panels), folder("Modules", modules)])
     ]),
@@ -474,10 +645,17 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
   const standalonePanel = (starterGui ?? panels[0]) ? xmlHeader + itemXml(starterGui ?? panels[0], { next: 1 }) + '</roblox>' : undefined;
   const files: RbxmxFile[] = [
     ...(mode === "static" ? [{ path: (spatial ? "StarterGui/" : "ReplicatedStorage/RoforgeUI/Panels/") + safePathSegment(document.root.name) + ".rbxmx", className: "ScreenGui" as const, destination: spatial ? "StarterGui" : "ReplicatedStorage", content: standalonePanel }] : []),
+    ...extraStarterGuis.map(gui => ({ path: "StarterGui/"+safePathSegment(gui.name)+".rbxmx",
+      className: "ScreenGui" as const, destination: "StarterGui",
+      content: xmlHeader+itemXml(gui,{next:1})+"</roblox>" })),
     ...(workspacePart ? [{ path: "Workspace/" + safePathSegment(spatial!.partName) + ".rbxmx", className: "Part" as const, destination: "Workspace", content: xmlHeader + itemXml(workspacePart, { next: 1 }) + "</roblox>" }] : []),
+    ...(spatial && mode === "static" ? parts.map(part => ({ path: "Workspace/"+safePathSegment(spatial.partName)+"/"+safePathSegment(part.name)+".rbxmx",
+      className: "Part" as const, destination: "Workspace",
+      content: xmlHeader+itemXml(secondaryPartItem(spatial,part),{next:1})+"</roblox>" })) : []),
     ...(studioPlugin ? [{ path: "StudioPlugin/RoforgeStudioSync.plugin", className: "Script" as const, destination: "Local Plugin (install manually)", source: studioPlugin }] : []),
     ...(mode === "static" ? [{ path: "StudioPlugin/RoforgeParityAudit.plugin", className: "Script" as const, destination: "Local Plugin (install manually)", source: studioParityPluginSource }] : []),
     ...(server ? [{ path: "ServerScriptService/RoforgeSurface.server", className: "Script" as const, destination: "ServerScriptService", source: server }] : []),
+    ...(staticRig ? [{ path: "ServerScriptService/RoforgeSpatialRig.server", className: "Script" as const, destination: "ServerScriptService", source: staticRig }] : []),
     ...modules.map((module) => ({ path: "ReplicatedStorage/RoforgeUI/Modules/" + module.name, className: "ModuleScript" as const, destination: "ReplicatedStorage", source: module.source })),
     { path: "StarterPlayerScripts/RoforgeUI.client", className: "LocalScript", destination: "StarterPlayer/StarterPlayerScripts", source: client },
     { path: "InstallationManifest", className: "StringValue", destination: "RoforgePackage", content: manifest }
