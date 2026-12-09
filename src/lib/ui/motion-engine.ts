@@ -1,6 +1,6 @@
 import type { UiDocument, UiMotionAction, UiNode } from "./schema";
 
-export const MOTION_PROPERTIES = ["BackgroundTransparency", "ImageTransparency", "TextTransparency", "Rotation", "Scale", "PositionX", "PositionY", "StrokeThickness", "StrokeTransparency"] as const;
+export const MOTION_PROPERTIES = ["BackgroundTransparency", "ImageTransparency", "TextTransparency", "Rotation", "Scale", "PositionX", "PositionY", "StrokeThickness", "StrokeTransparency", "Opacity"] as const;
 export const MOTION_EASINGS = ["Linear", "Sine", "Quad", "Cubic", "Quart", "Quint", "Back", "Bounce", "Elastic"] as const;
 export const MOTION_DIRECTIONS = ["In", "Out", "InOut"] as const;
 export const MOTION_TRIGGERS = ["Activated", "MouseEnter", "MouseLeave", "Auto", "PointerMove"] as const;
@@ -60,6 +60,7 @@ export type MotionPreviewValue = Partial<Record<MotionProperty | "ShineProgress"
 export type MotionPointer = { x: number; y: number };
 
 export function motionSourceValue(node: UiNode, property: MotionProperty): number {
+  if (property === "Opacity") return 1;
   if (property === "Scale") {
     const scale = node.children.find((child) => child.className === "UIScale");
     return typeof scale?.properties.Scale === "number" ? scale.properties.Scale : 1;
