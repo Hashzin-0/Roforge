@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { components } from "@/lib/registry/components";
 import { checkRateLimit } from "@/lib/server/rate-limit";
-import { getRateLimitKey, requireApiKey } from "@/lib/server/request-guard";
+import { getRateLimitKey } from "@/lib/server/request-guard";
 
 export function GET(request: NextRequest) {
   const key = getRateLimitKey(request);
@@ -13,7 +13,7 @@ export function GET(request: NextRequest) {
     });
   }
 
-  const authError=requireApiKey(request);if(authError)return authError;
+  
   const category = request.nextUrl.searchParams.get("category");
   const rawQuery = request.nextUrl.searchParams.get("q") ?? "";
   if ((category && category.length > 40) || rawQuery.length > 80) {

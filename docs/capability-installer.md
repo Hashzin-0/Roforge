@@ -25,7 +25,7 @@ Base: /api/v1.
 | POST | /ui/validate | Validação do schema de documento UI |
 | POST | /ui/export/luau | Exportação do documento validado para Luau |
 
-Todas as rotas versionadas exigem Authorization: Bearer API_KEY. Configure ROFORGE_API_KEYS no ambiente do servidor com uma ou mais chaves aleatórias de pelo menos 32 caracteres, separadas por vírgula. Sem configuração válida, a API falha fechada com 503. Chaves não devem ser enviadas em query strings, corpo, prompts ou logs.
+Todas as rotas versionadas são públicas e anônimas, sem Bearer ou `ROFORGE_API_KEYS`. Controle custos/abuso com rate limit, quotas globais e WAF da borda.
 
 ## Auditoria de arquivos
 
@@ -60,7 +60,7 @@ Para binários, o cliente pode enviar Base64 apenas à rota de auditoria:
 }
 ```
 
-O resultado para PNG/JPEG/ZIP/PDF e outros binários é bloqueado/não inspecionável, não "limpo". A API verifica a correspondência básica entre extensão, MIME informado e assinatura inicial quando conhecida; não extrai ZIPs, não percorre arquivos aninhados e não executa binários. A integração de um antivírus/sandbox isolado é necessária antes de liberar aprovação real desses formatos.
+PNG/JPEG/ZIP/PDF e outros binários continuam bloqueados para uso e instalação, mesmo que o scanner não detecte assinaturas de ameaça. A API verifica a correspondência básica entre extensão, MIME informado e assinatura inicial quando conhecida; não extrai ZIPs, não percorre arquivos aninhados e não executa binários. A varredura opcional em ClamAV/YARA detecta assinaturas, mas não libera binários até que haja uma transformação segura verificada.
 
 ## Relatório e aprovação humana
 
@@ -109,3 +109,17 @@ O repositório oferece `docker-compose.security.yml` com imagem oficial do ClamA
 A API envia os bytes via protocolo INSTREAM para `clamd`, com limite e timeout. Erros de varredura, resposta inválida ou daemon indisponível **bloqueiam** a auditoria com antivírus configurado. Sem `ROFORGE_CLAMAV_HOST`, o resultado informa `antivirus.status=disabled` e limita o aval à triagem estática. Um resultado `clean` de assinatura não libera a execução de ZIP, PDF ou outros binários: estes continuam não inspecionáveis pela análise comportamental e são excluídos do pacote corrigido.
 
 Regras inspiradas nos riscos públicos relatados no NVIDIA SkillSpector incluem exfiltração descrita em linguagem natural, ocultação de ações, canais DNS, acesso a metadados de nuvem e desserialização insegura. São regras próprias e **não** uma instalação ou execução do motor Python SkillSpector. Referências: https://github.com/NVIDIA/SkillSpector , https://github.com/NVIDIA/SkillSpector/issues/1324 e https://github.com/NVIDIA/SkillSpector/pulls .
+
+## Scanner ClamAV/YARA em Vercel Sandbox
+
+1. Um operador autorizado executa `npm install` e `npm run security:provision-sandbox` com OIDC da Vercel. O script instala pacotes oficiais `clamav`, `clamav-freshclam` e `yara`, atualiza assinaturas e cria um snapshot com regras YARA versionadas.
+2. Configure `ROFORGE_SANDBOX_SNAPSHOT_ID` no ambiente de execução do servidor. Na Vercel, o SDK usa OIDC automaticamente. A microVM por requisição é descartável e possui `networkPolicy: deny-all`.
+3. A API inspeciona até 80 arquivos por pacote, sem executar conteúdo, sem descompactar ZIP no processo Next.js e com limites de recursão do ClamAV. São executados somente os binários de scanner previamente instalados.
+4. Quando a criação de sandbox falhar (inclusive por cota), tenta o ClamAV privado já suportado (`ROFORGE_CLAMAV_HOST`). Sem fallback disponível, retorna auditoria estática com `ANTIVIRUS_INCOMPLETE`, bloqueia qualquer liberação de arquivos e mantém outras rotas funcionando. Se nenhum scanner estiver provisionado, há apenas análise estática; binários não são liberados.
+5. Recrie o snapshot com assinaturas atualizadas regularmente. Não reutilize snapshots criados a partir de arquivos não confiáveis.
+
+O fallback **não executa nem abre arquivos em interpretadores no host** e portanto não constitui um segundo sandbox. O rate limit por instância e a concorrência limitada a duas varreduras por instância não protegem contra DDoS distribuído: configure WAF e limitação global na borda. O GitHub Actions executa apenas testes do código revisado, nunca uploads anônimos.
+
+**Limitações explícitas:** scanner não garante ausência de malware, não oferece análise comportamental, não higieniza/reencoda imagens, não instala automaticamente a implementação completa do NVIDIA SkillSpector e não pode garantir disponibilidade absoluta. O snapshot depende de configuração operacional externa ao repositório. A recuperação é baseada em instâncias isoladas e releases íntegros, não em autoreescrita do código.
+
+A auditoria também limita linhas individuais a 8.192 caracteres e o pacote a 10.000 linhas; entradas mais complexas retornam `INPUT_RESOURCE_LIMIT`, bloqueando a análise custosa. Isto reduz risco de CPU exhaustion/ReDoS em endpoints anônimos.

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import { exportRbxmx } from "@/lib/ui/rbxmx-export";
 import { checkRateLimit } from "@/lib/server/rate-limit";
-import { containsUnscannedImage, getRateLimitKey, readBoundedJson, requireApiKey } from "@/lib/server/request-guard";
+import { containsUnscannedImage, getRateLimitKey, readBoundedJson } from "@/lib/server/request-guard";
 
 const ExportRequestSchema = z.object({
   document: UiDocumentSchema,
@@ -17,8 +17,7 @@ export async function POST(request: NextRequest) {
     { error: { code: "RATE_LIMITED", message: "Limite de exportações excedido." } },
     { status: 429, headers: { "Retry-After": String(Math.ceil((rate.resetAt - Date.now()) / 1000)) } }
   );
-  const authError = requireApiKey(request);
-  if (authError) return authError;
+  
   const body = await readBoundedJson(request, 8_000_000);
   if (!body.ok) return body.response;
   const parsed = ExportRequestSchema.safeParse(body.data);

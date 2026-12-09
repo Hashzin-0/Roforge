@@ -40,7 +40,7 @@ O documento é uma árvore de instâncias serializável. Cada nó tem identifica
 
 ## Segurança
 
-- Todas as rotas /api/v1 exigem Bearer API key configurada em ROFORGE_API_KEYS; configuração ausente/fraca falha fechada. A comparação de chaves usa comparação em tempo constante.
+- Todas as rotas /api/v1 são públicas e anônimas. Mantêm limites de payload, schemas estritos e throttling. É necessário configurar WAF/rate limit distribuído na borda em produção.
 - Validar payload externo com Zod estrito no servidor; rejeitar campos extras, métodos, identificadores, formatos e parâmetros fora das allowlists.
 - Ler corpos em streaming e interromper quando o limite real de bytes for excedido; não confiar somente em Content-Length.
 - Aplicar rate limit por rota e limitar o crescimento do armazenamento em memória. Em produção multi-instância, substituir por armazenamento compartilhado/WAF.
@@ -151,7 +151,7 @@ Editor2D e Motion compartilham o UiDocument e o schema motion opcional. O export
 
 ## Remediação de Skills e ClamAV
 
-`POST /api/v1/capabilities/audit` suporta `fix=true` para preparar pacote de texto corrigido sem executar entradas, com lista de remoções e reauditoria. O pacote só é devolvido se a reauditoria não indicar riscos e permanecer um arquivo principal utilizável. Binários são excluídos; análise incompleta bloqueia. Integração opcional a ClamAV via serviço `clamd` em rede privada, declarada em `docker-compose.security.yml`, não provisionada automaticamente. Nenhum antivírus garante detecção absoluta e não existe sandbox de execução de arquivos não confiáveis.
+`POST /api/v1/capabilities/audit` suporta `fix=true` para preparar pacote de texto corrigido sem executar entradas, com lista de remoções e reauditoria. O pacote só é devolvido se a reauditoria não indicar riscos e permanecer um arquivo principal utilizável. Binários são excluídos; análise incompleta bloqueia. Integração opcional a ClamAV via serviço `clamd` em rede privada, declarada em `docker-compose.security.yml`, não provisionada automaticamente. Nenhum antivírus garante detecção absoluta; o scanner adicional usa microVM descartável quando provisionado, sem executar os scripts do usuário.
 
 
 ### Editor de composição (Fase 2)
@@ -168,7 +168,7 @@ src/lib/ui/composition.ts contém transformações puras de alinhamento e distri
 
 A rota pública `/catalogo/diretriz` e o detalhe `/catalogo/diretriz/[slug]` exibem diretrizes versionadas em `directives/`, com tipo Geral (máximo de 4.999 caracteres) ou Projeto (máximo de 7.999), contagem, cópia, download e proveniência (autor, perfil, fonte, licença e origem). Os filtros de origem possuem os estados própria, externa e parceiro, mas somente entradas realmente cadastradas são publicadas.
 
-O módulo `src/lib/directives.ts` valida o limite real de caracteres do conteúdo e fornece uma única fonte de dados para UI e API. `GET /api/v1/directives` lista metadados com filtros validados; `GET /api/v1/directives/{slug}` retorna o conteúdo completo. Ambos exigem a autenticação Bearer e rate limiting existentes. O download de texto é público em `/api/catalog/diretriz/[slug]/file`, sem parâmetros arbitrários de arquivo.
+O módulo `src/lib/directives.ts` valida o limite real de caracteres do conteúdo e fornece uma única fonte de dados para UI e API. `GET /api/v1/directives` lista metadados com filtros validados; `GET /api/v1/directives/{slug}` retorna o conteúdo completo. Ambos são públicos, sujeitos a validação e rate limiting existentes. O download de texto é público em `/api/catalog/diretriz/[slug]/file`, sem parâmetros arbitrários de arquivo.
 
 
 ### Fase 3 — engines de motion e responsividade
@@ -182,3 +182,7 @@ src/lib/ui/motion-engine.ts calcula valores de prévia de keyframes puros; src/l
 - src/lib/ui/game-ui-controller-source.ts: controlador Luau client-only de GuiButton.Activated sem remotes de gameplay.
 - src/lib/ui/schema.ts: actions opcionais interactions com validação cruzada origem/destino.
 - src/lib/ui/rbxmx-export.ts: novos módulos em ambos os modos, preservando arquitetura e contrato existentes.
+
+## Quarentena e recuperação
+
+A auditoria opcional em Vercel Sandbox usa uma microVM descartável com `networkPolicy: deny-all`, ClamAV e YARA pré-instalados em snapshot confiável. O backend jamais executa scripts ou interpreta imagens fornecidas. Binários permanecem bloqueados para reutilização, mesmo quando o antivírus não encontra assinaturas. Ao esgotar cotas, usa ClamAV privado se disponível ou a análise estática inerte, com bloqueio de liberação quando scanner configurado não conclui. Limites em memória são locais à instância e não substituem WAF distribuído. Recuperação automática depende de instâncias efêmeras e releases íntegros; não se faz autoedição de código em produção.

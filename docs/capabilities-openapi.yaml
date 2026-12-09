@@ -1,23 +1,19 @@
 openapi: 3.1.0
 info:
   title: Roforge API
-  version: 1.2.0
+  version: 1.3.0
   description: >-
     API allowlisted for the Roforge catalog, UI validation/export, and Kardec
-    capability audit/conversion. All /api/v1 endpoints require a server-issued
-    Bearer API key. Binary audit inputs are identified and blocked, never executed.
+    capability audit/conversion. All /api/v1 endpoints are publicly accessible without a key. Rate limits and
+    input validation apply. Optional sandbox ClamAV/YARA never executes submitted files.
 servers:
   - url: /api/v1
-security:
-  - ApiKeyAuth: []
 paths:
   /capabilities/platforms:
     get:
       summary: List the fixed supported IDE adapters
       responses:
         "200": { description: Fixed allowlisted adapter data only }
-        "401": { description: Missing or invalid API key }
-        "503": { description: API key configuration is missing or invalid }
         "429": { description: Rate limit exceeded }
   /capabilities/audit:
     post:
@@ -35,11 +31,9 @@ paths:
       responses:
         "200": { description: Audit findings, antivirus coverage and optional fixed package with re-audit; blocked results never include unsafe files }
         "400": { description: Invalid request schema or package }
-        "401": { description: Missing or invalid API key }
         "413": { description: Request body too large }
         "415": { description: Unsupported or malformed input }
         "429": { description: Rate limit exceeded }
-        "503": { description: API key configuration is missing or invalid }
   /capabilities/convert:
     post:
       summary: Audit and convert text files for an explicitly selected IDE
@@ -51,13 +45,11 @@ paths:
       responses:
         "200": { description: Converted native package and audit report }
         "400": { description: Invalid request or unsupported adapter }
-        "401": { description: Missing or invalid API key }
         "409": { description: Explicit review or metadata-loss approval required }
         "413": { description: Request body too large }
         "415": { description: Binary or unsupported file type rejected }
         "422": { description: Critical indicators block conversion }
         "429": { description: Rate limit exceeded }
-        "503": { description: API key configuration is missing or invalid }
   /capabilities/install:
     post:
       summary: Always audit; optionally convert when ide is supplied
@@ -70,13 +62,11 @@ paths:
       responses:
         "200": { description: Audited source package or prepared native package }
         "400": { description: Invalid request or missing conversion metadata }
-        "401": { description: Missing or invalid API key }
         "409": { description: Explicit review or metadata-loss approval required }
         "413": { description: Request body too large }
         "415": { description: Binary or unsupported file type rejected }
         "422": { description: Critical indicators block preparation }
         "429": { description: Rate limit exceeded }
-        "503": { description: API key configuration is missing or invalid }
   /components:
     get:
       summary: Query the fixed Roblox component catalog
@@ -90,9 +80,7 @@ paths:
       responses:
         "200": { description: Filtered allowlisted catalog records }
         "400": { description: Invalid filter }
-        "401": { description: Missing or invalid API key }
         "429": { description: Rate limit exceeded }
-        "503": { description: API key configuration is missing or invalid }
   /components/{className}:
     get:
       summary: Get one allowlisted Roblox class
@@ -104,10 +92,8 @@ paths:
       responses:
         "200": { description: One catalog record }
         "400": { description: Invalid class identifier }
-        "401": { description: Missing or invalid API key }
         "404": { description: Class not found }
         "429": { description: Rate limit exceeded }
-        "503": { description: API key configuration is missing or invalid }
   /ui/validate:
     post:
       summary: Validate a strict UI document schema
@@ -119,11 +105,9 @@ paths:
       responses:
         "200": { description: Validation result }
         "400": { description: Invalid document }
-        "401": { description: Missing or invalid API key }
         "413": { description: Request body too large }
         "415": { description: UI document contains an image that cannot be malware-scanned }
         "429": { description: Rate limit exceeded }
-        "503": { description: API key configuration is missing or invalid }
   /ui/export/luau:
     post:
       summary: Export a validated UI document to Luau
@@ -135,17 +119,10 @@ paths:
       responses:
         "200": { description: Luau text file }
         "400": { description: Invalid document }
-        "401": { description: Missing or invalid API key }
         "413": { description: Request body too large }
         "415": { description: UI document contains an image that cannot be malware-scanned }
         "429": { description: Rate limit exceeded }
-        "503": { description: API key configuration is missing or invalid }
 components:
-  securitySchemes:
-    ApiKeyAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: API key
   schemas:
     PackageFile:
       type: object
