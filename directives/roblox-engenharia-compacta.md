@@ -34,4 +34,6 @@ Defina critérios de qualidade antes de implementar: invariantes de domínio, es
 
 Documente instalação com caminho de cada Script, LocalScript, ModuleScript, RemoteEvent e asset. Explique configuração, dependências, ordem de inicialização, permissões e migração. Verifique permissões de assets antes da publicação. Use nomes estáveis para contratos públicos. Evite esperas ilimitadas por dependências. Registre erros sem expor dados privados. Teste também a recuperação após interrupções. Valide limites de texto e tabelas recebidas. Não ignore avisos de segurança. Prefira eventos a polling contínuo. Mantenha estados de erro recuperáveis. Documente hipóteses de desempenho. Revise a ordem de inicialização. Evite dependências sem manutenção. Teste entradas por toque. Preserve compatibilidade de dados. Valide a origem de cada asset. Não silencie falhas. Teste o respawn. Revise permissões.
 
+Controle compras por recibos idempotentes. Teste dispositivos móveis, falhas de rede e concorrência. Documente caminhos de instalação, dependências e migrações. Não declare sucesso sem evidências. Valide estados de transição. Revise contratos de rede. Teste falhas de serviço.
+
 Referência oficial: https://create.roblox.com/docs

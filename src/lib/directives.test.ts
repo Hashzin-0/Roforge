@@ -24,10 +24,10 @@ describe("catálogo de diretrizes",()=>{
       expect(detail?.downloadUrl).toContain(item.slug);
       expect(item).not.toHaveProperty("content");
     }
-        expect((await getDirectiveBySlug("roblox-integral"))?.characters).toBe(4418);
-    expect((await getDirectiveBySlug("roblox-engenharia-avancada"))?.characters).toBe(7219);
-    expect((await getDirectiveBySlug("roblox-essencial"))?.characters).toBe(1930);
-    expect((await getDirectiveBySlug("roblox-engenharia-compacta"))?.characters).toBe(3720);
+        expect((await getDirectiveBySlug("roblox-integral"))?.characters).toBe(4999);
+    expect((await getDirectiveBySlug("roblox-engenharia-avancada"))?.characters).toBe(7996);
+    expect((await getDirectiveBySlug("roblox-essencial"))?.characters).toBe(2498);
+    expect((await getDirectiveBySlug("roblox-engenharia-compacta"))?.characters).toBe(3998);
     expect(await getDirectiveBySlug("inexistente")).toBeNull();
     expect(await getDirectiveBySlug("operacao-geral")).toBeNull();
     expect(await getDirectiveBySlug("desenvolvimento-pr")).toBeNull();
