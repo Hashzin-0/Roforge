@@ -80,8 +80,8 @@ export function motionSourceValue(node: UiNode, property: MotionProperty): numbe
 function waveAtTime(phase: number, wave: string): number {
   if (wave === "saw") return phase;
   if (wave === "bounce") return Math.abs(Math.sin(phase * Math.PI));
-  if (wave === "heartbeat") return Math.exp(-((phase - 0.18) / 0.09) ** 2) +
-    0.5 * Math.exp(-((phase - 0.39) / 0.07) ** 2);
+  if (wave === "heartbeat") return Math.exp(-(((phase - 0.18) / 0.09) ** 2)) +
+    0.5 * Math.exp(-(((phase - 0.39) / 0.07) ** 2));
   return Math.sin(phase * 2 * Math.PI);
 }
 
