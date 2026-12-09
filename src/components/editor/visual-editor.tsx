@@ -31,6 +31,7 @@ import { robloxRichTextRuns } from "@/lib/ui/roblox-rich-text";
 import { gradientCss as previewGradientCss } from "@/lib/ui/roblox-gradient-preview";
 import { previewCanvasDimensions, previewScrollAxes } from "@/lib/ui/roblox-scrolling-preview";
 import { previewGridCells } from "@/lib/ui/roblox-grid-preview";
+import { previewFlexDistribution, previewFlexItem } from "@/lib/ui/roblox-flex-preview";
 import { CompositionStudio } from "./composition-studio";
 import { unbindDesignToken } from "@/lib/ui/design-tokens";
 import { SequencePropertyEditor } from "./sequence-editor";
@@ -367,6 +368,10 @@ function RenderNode({
   const scrollColor = colorCss(node.properties.ScrollBarImageColor3, getNumber(node.properties.ScrollBarImageTransparency));
   const aspectValue = Math.max(0.001, getNumber(aspect?.properties.AspectRatio, 1));
   const aspectAxis = isTyped(aspect?.properties.DominantAxis, "EnumItem") ? aspect.properties.DominantAxis.value : "Width";
+  const previewFlex = listLayout
+    ? previewFlexDistribution(listLayout, layoutDirection === "row",
+      layoutDirection === "row" ? alignment(horizontalAlignment) : alignment(verticalAlignment),
+      layoutDirection === "row" ? alignment(verticalAlignment) : alignment(horizontalAlignment)) : undefined;
   const textConstraint = node.children.find((child) => child.className === "UITextSizeConstraint");
   const minTextSize = textConstraint ? getNumber(textConstraint.properties.MinTextSize, 1) : 1;
   const maxTextSize = textConstraint ? getNumber(textConstraint.properties.MaxTextSize, 100) : 100;
@@ -396,8 +401,8 @@ function RenderNode({
     gridAutoRows: gridLayout ? dimension(gridLayout.properties.CellSize, "y") ?? "100px" : undefined,
     columnGap: gridLayout && isTyped(gridLayout.properties.CellPadding, "UDim2") ? dimension(gridLayout.properties.CellPadding, "x") : undefined,
     rowGap: gridLayout && isTyped(gridLayout.properties.CellPadding, "UDim2") ? dimension(gridLayout.properties.CellPadding, "y") : undefined,
-    alignItems: layoutDirection === "row" ? alignment(verticalAlignment) : alignment(horizontalAlignment),
-    justifyContent: layoutDirection === "row" ? alignment(horizontalAlignment) : alignment(verticalAlignment),
+    alignItems: previewFlex?.alignItems ?? (layoutDirection === "row" ? alignment(verticalAlignment) : alignment(horizontalAlignment)),
+    justifyContent: previewFlex?.justifyContent ?? (layoutDirection === "row" ? alignment(horizontalAlignment) : alignment(verticalAlignment)),
     gap: listLayout ? layoutPadding : 0,
     zIndex: isSelected && !gamePreviewEnabled ? 1000 : getNumber(node.properties.ZIndex, 1),
     flexShrink: 0,
@@ -454,7 +459,9 @@ function RenderNode({
       key={child.id} node={child} selectedId={selectedId} selectedIds={selectedIds}
       onSelect={onSelect} onPointerStart={onPointerStart}
       managedByLayout={Boolean(listLayout || pageLayout || tableLayout)}
-      layoutStyle={gridLayout && layoutGuiChildren.includes(child) ? (() => {
+      layoutStyle={listLayout && layoutGuiChildren.includes(child)
+        ? previewFlexItem(child,listLayout)
+        : gridLayout && layoutGuiChildren.includes(child) ? (() => {
         const pos=gridPositions[layoutGuiChildren.indexOf(child)];
         return pos ? {position:"absolute",left:pos.left,top:pos.top,width:pos.width,height:pos.height,transform:"none"} : undefined;
       })() : undefined}
