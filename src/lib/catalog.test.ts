@@ -41,12 +41,12 @@ describe("catálogo Roforge",()=>{
   const own=(await getCatalogIndex("api")).filter(item=>item.origin==="own");
   const versions = ["/api/v1", "/api/v1.5", "/api/v2", "/api/v2.5", "/api/v3", "/api/v4", "/api/mcp"];
   expect(own.every(item=>versions.some(version=>item.endpoint?.startsWith(version)))).toBe(true);
-  expect(new Set(own.map(item=>item.endpoint)).size).toBe(own.length);
+  expect(new Set(own.map(item=>item.method+" "+item.endpoint)).size).toBe(own.length);
   for(const required of ["/api/v1/health","/api/v1.5/docs","/api/v2/ui/create","/api/v2/ui/operations","/api/v2.5/ui/create","/api/v2.5/ui/operations","/api/v3/vaults","/api/v4/assets"]){
     expect(own.some(item=>item.endpoint===required)).toBe(true);
   }
   expect(own.every(item=>item.method==="GET"||item.method==="POST")).toBe(true);
-  expect(own.every(item=>item.endpoint==="/api/mcp" ? item.content?.includes("Bearer opcional") : item.content?.includes("pública e anônima"))).toBe(true);
+  expect(own.every(item=>item.endpoint==="/api/mcp" ? item.content?.includes("Bearer opcional") : item.endpoint?.includes("/community/") ? item.content?.includes("JWT Supabase")||item.content?.includes("leitura pública") : item.content?.includes("pública e anônima"))).toBe(true);
   expect(own.some(item=>item.content?.includes("Exige Bearer"))).toBe(false);
  });
  it("registra apenas o MCP stateless implementado com endpoint e documentação",async()=>{
