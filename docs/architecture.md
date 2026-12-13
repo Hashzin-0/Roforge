@@ -254,7 +254,7 @@ O login Google usa Supabase Auth OAuth PKCE com `@supabase/ssr`, callback server
 - V0: sistema, saúde, configuração, instalação, conversão, auditoria, componentes e utilitários.
 - V0.5: documentação, exemplos, schemas e OpenAPI.
 - V1: usuários, perfis, following e notificações.
-- V2: motor de edição 2D. V2.5: motor 3D.
+- V2: Editor2D. V2.2: Editor3D. V2.5: EditorJogo (em desenvolvimento). V2.7: Geração3D (em breve).
 - V3: catálogo de capacidades. V3.5: catálogo de assets.
 
 Os namespaces definem domínios funcionais: V0 sistema, V0.5 documentação pública, V1 operações de usuários e administração, V2 Editor2D, V2.2 Editor3D, V2.5 EditorJogo, V2.7 Geração3D, V3 catálogo e V3.5 assets. Cada motor possui rotas e contratos próprios.

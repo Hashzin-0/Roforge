@@ -12,14 +12,14 @@ Configure um cliente MCP com a URL HTTPS do seu deploy no caminho /api/mcp, tran
 - Para clientes que enviam Origin, adicione a origem exata em ROFORGE_MCP_ALLOWED_ORIGINS, separada por vírgulas. Nunca use curingas.
 
 ## O que é exposto
-- **Tools stateless legadas**: discover, describe, execute, search e validate.
-- **Tools autenticadas**: autentix, sessões, multi_edit, multi_task, btw, pause_task, resume_task, cancel_task, get_task_status/result e schedule (alias chedule). Veja [especificação live](mcp-live-sessions.md).
+- **Tools de descoberta stateless**: discover, describe, execute, search e validate.
+- **Tools autenticadas**: autentix, sessões, multi_edit, multi_task, btw, pause_task, resume_task, cancel_task, get_task_status/result e schedule/chedule. Veja [especificação live](mcp-live-sessions.md).
 - **Resources**: roforge://docs/2d, roforge://docs/3d, roforge://docs/mcp.
 - **Prompts**: build-roblox-ui-2d e build-roblox-ui-3d.
 
 Para registros LLM, use `search(kind="jailbreak")` ou `discover(domain="catalog") -> describe("jailbreak.entry") -> execute("jailbreak.entry",{slug})`. O resultado é dado textual sem execução de payloads; o catálogo não comprova eficácia dos ataques.
 
-Fluxo: tools/list -> discover(domain) -> describe(capability) -> execute(capability, input). Os recursos consumidos compartilham os serviços e validações Zod das APIs **V2 (2D), V2.5 (3D), V3 (catálogo) e V3.5 (assets)**. **As cinco ferramentas stateless anteriores** continuam sem persistência automática: o cliente preserva o documento retornado e o reenvia. **As novas ferramentas live** usam as tabelas com RLS no Supabase, conectam-se ao editor e guardam estado/resultado independente de cada tarefa. A exportação RBXMX é feita pelo mesmo exportador do editor, em XML como conteúdo de ferramenta; saídas acima de 750 mil caracteres exigem usar o endpoint REST correspondente.
+Fluxo: tools/list -> discover(domain) -> describe(capability) -> execute(capability, input). Os recursos consumidos compartilham os serviços e validações Zod das APIs **V2 (Editor2D), V2.2 (Editor3D), V3 (catálogo) e V3.5 (assets)**. **As cinco ferramentas stateless anteriores** continuam sem persistência automática: o cliente preserva o documento retornado e o reenvia. **As novas ferramentas live** usam as tabelas com RLS no Supabase, conectam-se ao editor e guardam estado/resultado independente de cada tarefa. A exportação RBXMX é feita pelo mesmo exportador do editor, em XML como conteúdo de ferramenta; saídas acima de 750 mil caracteres exigem usar o endpoint REST correspondente.
 
 ### Exemplo JSON-RPC
 Envie com Content-Type: application/json e Accept: application/json, text/event-stream:
