@@ -241,3 +241,7 @@ As factories rebirth, notifications e loading reutilizam as operações de const
 ## Editor3D multipart e câmera de gameplay
 
 O campo opcional spatialParts armazena Parts secundárias com transforms locais e UI nativa independente; gameplayCamera configura efeitos. editor3d.ts preserva geometria, editor3d-studio.tsx é a UI, spatial-camera-source.ts emite controlador Luau, fábrica de Parts e WeldConstraints. RBXMX exporta os dois modos sem alterar o contrato dos documentos 2D. Consulte docs/editor3d.md.
+
+## Persistência e login (Supabase)
+
+O login Google usa Supabase Auth OAuth PKCE com `@supabase/ssr`, callback serverless em `/auth/callback` e sessões em cookies. `src/lib/cloud` mantém os documentos `UiDocument` dos editores 2D/3D no PostgreSQL `public.ui_projects`, protegidos por RLS; os catálogos e endpoints públicos permanecem stateless. Perfis, favoritos e preferências são separados por conta. Consulte `docs/supabase-auth-and-data.md` e a migração SQL em `supabase/migrations/`.

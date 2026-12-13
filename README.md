@@ -145,3 +145,7 @@ Veja [arquitetura dos namespaces](docs/api/engine-2d.md), [Engine 3D](docs/api/e
 ## Mini MCP Serverless
 
 A integração de agentes MCP usa `POST /api/mcp` (Streamable HTTP stateless), com cinco ferramentas de descoberta/execução, Resources e Prompts. Reutiliza V2, V2.5, V3 e V4 sem sessão em memória ou infraestrutura dedicada. Consulte [guia MCP](docs/mcp-serverless.md) para autenticação Bearer opcional, conexão e limites. A rota só fica acessível remotamente após deploy autorizado.
+
+## Banco de dados e autenticação
+
+O Supabase hospeda perfis e projetos de UI por usuário. O editor oferece login Google, salvamento manual e automático (após o primeiro salvamento), lista de projetos e exclusão. Cada documento mantém elementos 2D/3D, motion, câmera e propriedades no schema compartilhado. Os catálogos seguem públicos. Para configurar o OAuth Google e revisar políticas RLS, consulte [Supabase Auth e dados](docs/supabase-auth-and-data.md).

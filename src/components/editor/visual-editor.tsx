@@ -43,6 +43,7 @@ import { cornerRadii, isBorderStroke, legacyBorderOutward, roundedRectPath, stro
 import { browserPreviewSupports } from "@/lib/ui/property-preview-coverage";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
+import { useCloudProjects } from "@/lib/cloud/use-cloud-projects";
 import type { UploadedImageAsset, UiDocument, UiNode, UiMotionAction, UiInteractionAction, VectorShape } from "@/lib/ui/schema";
 
 type ResizeHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "center";
@@ -871,6 +872,19 @@ export default function VisualEditor() {
     start: { x: number; y: number }; mode: "move" | "resize"; handle: ResizeHandle;
     pointFromClient: (x: number, y: number) => { x: number; y: number } | null;
   } | null>(null);
+  const cloud = useCloudProjects(document, (opened) => {
+    setDocument(opened);
+    setSelectedId(opened.root.id);
+    setSelectedIds([opened.root.id]);
+    setSelectedPartId("main");
+    setPast([]);
+    setFuture([]);
+    setGamePreviewEnabled(false);
+    setGamePreviewPatches(new Map());
+    setMotionPreviewIndex(null);
+    setTestMotionResults(new Map());
+    setTestMotionOverrides(new Map());
+  });
   const selected = useMemo(() => findNode(document.root, selectedId), [document, selectedId]);
   const activeComponent = components.find((item) => item.className === selected?.className);
   const filteredComponents = useMemo(() => components.filter((item) =>
@@ -1927,7 +1941,22 @@ export default function VisualEditor() {
           <div className="min-w-0"><div className="roforge-brand">ROFORGE</div><div className="roforge-subtitle">Roblox UI Forge</div></div>
           <span className="roforge-divider" />
           <input aria-label="Nome do documento" className="roforge-document-name" value={document.name} onChange={(event) => commit({ ...document, name: event.target.value })} />
-          <span className="roforge-save-state">Local</span>
+          <div className="roforge-cloud-workspace">
+            <select aria-label="Meus projetos na nuvem" value={cloud.projectId ?? ""}
+              disabled={!cloud.user || cloud.listLoading}
+              onChange={(event) => { if (event.target.value) void cloud.openProject(event.target.value); }}>
+              <option value="">Meus projetos</option>
+              {cloud.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+            </select>
+            <button type="button" onClick={() => void cloud.newProject()} disabled={cloud.status === "loading"}>Novo</button>
+            <button type="button" className="roforge-cloud-save" disabled={!cloud.user || !validation.success || cloud.status === "saving" || cloud.status === "loading"}
+              onClick={() => void cloud.saveNow()}>Salvar</button>
+            {cloud.projectId ? <button type="button" className="roforge-cloud-delete" onClick={() => void cloud.deleteProject()}>Excluir</button> : null}
+            <span className={"roforge-save-state" + (cloud.status === "error" ? " roforge-cloud-failed" : "")}
+              role="status" title={cloud.error || (cloud.user ? "Projetos sincronizados com Supabase" : "Entre com Google para salvar projetos na nuvem")}>
+              {cloud.error || (cloud.user ? cloud.statusLabel : "Local · faça login")}
+            </span>
+          </div>
         </div>
         <div className="roforge-toolbar">
           <button type="button" title="Desfazer (Ctrl+Z)" onClick={undo} disabled={!past.length}><Undo2 size={16} /></button>
