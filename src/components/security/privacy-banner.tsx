@@ -2,6 +2,7 @@
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {useAuthUser} from "@/lib/supabase/use-auth";
+import {usePathname} from "next/navigation";
 import {communityRequest} from "@/components/community/phase4-client";
 import {supabaseBrowser} from "@/lib/supabase/client";
 const KEY="roforge-privacy-consent-v1";
@@ -40,7 +41,7 @@ export function PrivacyConsentBanner(){
  </aside>;
 }
 export function AccountRestrictionOverlay(){
- const {user}=useAuthUser();const [state,setState]=useState<{warnings:number;banned_until:string|null;permanently_banned:boolean;frozen_case_id:string|null}|null>(null);
+ const {user}=useAuthUser();const pathname=usePathname();const [state,setState]=useState<{warnings:number;banned_until:string|null;permanently_banned:boolean;frozen_case_id:string|null}|null>(null);
  const [now,setNow]=useState(Date.now());
  useEffect(()=>{
   if(!user){setState(null);return;}
@@ -53,7 +54,7 @@ export function AccountRestrictionOverlay(){
   const interval=setInterval(()=>{setNow(Date.now());void check();},60000);
   return()=>{cancelled=true;clearInterval(interval);};
  },[user]);
- if(!user||!state)return null;
+ if(!user||!state||pathname.startsWith("/seguranca")||pathname.startsWith("/legal")||pathname.startsWith("/configuracoes/privacidade"))return null;
  const restricted=state.permanently_banned||!!state.frozen_case_id||!!state.banned_until&&Date.parse(state.banned_until)>now;
  if(!restricted)return null;
  return <div className="security-lock-overlay" role="alertdialog" aria-modal="true" aria-label="Conta com acesso restrito">
@@ -75,4 +76,26 @@ export function SiteLegalFooter(){
  <Link href="/seguranca">Segurança</Link>
  <Link href="/configuracoes/privacidade">Excluir conta / meus dados</Link>
  </footer>;
+}
+
+export function TermsAcceptanceBanner(){
+ const {user}=useAuthUser();const pathname=usePathname();
+ const [accepted,setAccepted]=useState<boolean|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ useEffect(()=>{
+  if(!user){setAccepted(null);return;}
+  let active=true;
+  void communityRequest("/api/v1/community/privacy/choices").then(data=>{
+   if(active)setAccepted((data.choices as {terms_version?:string}|undefined)?.terms_version==="2026-12-13");
+  }).catch(()=>{if(active)setAccepted(null);});
+  return()=>{active=false;};
+ },[user]);
+ async function accept(){
+  setBusy(true);setError("");
+  try{await communityRequest("/api/v1/community/privacy/terms","POST",{accepted:true});setAccepted(true);}
+  catch(e){setError(e instanceof Error?e.message:"Falha no aceite.");}finally{setBusy(false);}
+ }
+ if(!user||accepted!==false||pathname.startsWith("/legal")||pathname.startsWith("/configuracoes/privacidade")||pathname.startsWith("/seguranca"))return null;
+ return <aside className="privacy-terms-banner" role="dialog" aria-modal="false" aria-label="Aceite de termos"><h2>Novas regras do Roforge</h2>
+ <p>Antes de enviar contribuições ou interagir, leia os <Link href="/legal/termos">Termos de uso</Link> e a <Link href="/legal/privacidade">Política de privacidade</Link>. O aceite dos termos é independente de consentimentos opcionais.</p>
+ <button type="button" disabled={busy} onClick={()=>void accept()}>Li e aceito os termos</button>{error&&<p role="alert">{error}</p>}</aside>;
 }
