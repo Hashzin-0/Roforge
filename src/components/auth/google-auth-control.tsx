@@ -20,7 +20,7 @@ export function GoogleAuthControl() {
     setError(null);
     const { error: authError } = await supabaseBrowser().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin + "/auth/callback" }
+      options: { redirectTo: window.location.origin + "/auth/callback" +(window.location.pathname==="/equipe"?"?next=%2Fequipe":"") }
     });
     if (authError) setError("Não foi possível iniciar o login Google: " + authError.message);
     setBusy(false);

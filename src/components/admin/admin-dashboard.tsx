@@ -59,10 +59,14 @@ export function AdminDashboard({area,role}:{area:string;role:Role}){
   finally{setBusy(false);}
  }
  async function evidence(id:string,stage:"before"|"after"){
+  // Open from the click gesture, before the asynchronous signed-URL request.
+  const popup=window.open("about:blank","_blank");
   try{
    const data=await request("GET",undefined,"?area=evidence&id="+encodeURIComponent(id)+"&stage="+stage);
-   if(data.url&&/^https:\/\//.test(data.url))window.open(data.url,"_blank","noopener,noreferrer");
-  }catch(e){setError(e instanceof Error?e.message:"Evidência não disponível");}
+   if(!data.url||!/^https:\/\//.test(data.url))throw new Error("URL de evidência inválida");
+   if(popup){popup.opener=null;popup.location.replace(data.url);}
+   else window.location.assign(data.url);
+  }catch(e){popup?.close();setError(e instanceof Error?e.message:"Evidência não disponível");}
  }
  const heading=access.find(([key])=>key===area)?.[1]??"Visão geral";
  return <div className="admin-shell">
