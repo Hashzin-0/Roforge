@@ -178,7 +178,7 @@ async function callTool(request: NextRequest, name: string, args: unknown): Prom
     return execute(request, args.dimension === "3d" ? "ui.validate.3d" : "ui.validate.2d", { document: args.document });
   }
   if (name === "search") {
-    if (!["skill", "agent", "mcp", "api", "asset"].includes(String(args.kind)) ||
+    if (!["skill", "agent", "mcp", "api", "asset", "jailbreak"].includes(String(args.kind)) ||
       (args.q !== undefined && (typeof args.q !== "string" || args.q.length > 80)) ||
       (args.limit !== undefined && (!Number.isInteger(args.limit) || (args.limit as number) < 1 || (args.limit as number) > 30))) {
       return toolText({ error: "INVALID_SEARCH" }, true);
