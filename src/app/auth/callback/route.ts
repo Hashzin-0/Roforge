@@ -8,7 +8,10 @@ export async function GET(request: NextRequest) {
   if (!code) return NextResponse.redirect(new URL("/auth/error", request.url));
 
   const cookieStore = await cookies();
-  const response = NextResponse.redirect(new URL("/editor", request.url));
+  const next = request.nextUrl.searchParams.get("next");
+  const safeNext = next?.startsWith("/oauth/consent?authorization_id=") &&
+    !next.includes("//") ? next : "/editor";
+  const response = NextResponse.redirect(new URL(safeNext, request.url));
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     cookies: {
       getAll() { return cookieStore.getAll(); },

@@ -83,7 +83,7 @@ function validCapability(value: unknown): value is Capability {
 function object(value: unknown): value is JsonObject {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
-function authorize(request: NextRequest): NextResponse | null {
+async function authorize(request: NextRequest): Promise<NextResponse | null> {
   const origin = request.headers.get("origin");
   if (origin) {
     const allowed = [request.nextUrl.origin, ...(process.env.ROFORGE_MCP_ALLOWED_ORIGINS ?? "").split(",").map(x => x.trim()).filter(Boolean)];
@@ -94,7 +94,7 @@ function authorize(request: NextRequest): NextResponse | null {
     const authorization = request.headers.get("authorization") ?? "";
     const supplied = /^Bearer [^\s]+$/i.test(authorization) ? authorization.slice(7) : "";
     const first = Buffer.from(token), second = Buffer.from(supplied);
-    if ((first.length !== second.length || !timingSafeEqual(first, second)) && supplied.split(".").length !== 3) {
+    if ((first.length !== second.length || !timingSafeEqual(first, second)) && !await liveIdentity(request)) {
       return new NextResponse(null, { status: 401, headers: { ...responseHeaders, "WWW-Authenticate": 'Bearer realm="Roforge MCP"' } });
     }
   }
@@ -231,7 +231,7 @@ async function dispatch(request: NextRequest, method: string, params: unknown, i
   return rpcError(id, -32601, "Método não implementado.", 404);
 }
 export async function handleMcpPost(request: NextRequest): Promise<Response> {
-  const denied = authorize(request);
+  const denied = await authorize(request);
   if (denied) return denied;
   const accept = request.headers.get("accept");
   if (accept && !accept.includes("application/json") && !accept.includes("*/*")) return rpcError(null, -32600, "Accept deve permitir application/json.", 406);
@@ -253,8 +253,8 @@ export async function handleMcpPost(request: NextRequest): Promise<Response> {
   }
   return dispatch(request, value.method, value.params, value.id as Id);
 }
-export function handleMcpUnsupported(request: NextRequest): Response {
-  const denied = authorize(request);
+export async function handleMcpUnsupported(request: NextRequest): Promise<Response> {
+  const denied = await authorize(request);
   if (denied) return denied;
   return new NextResponse(null, { status: 405, headers: { ...responseHeaders, Allow: "POST" } });
 }

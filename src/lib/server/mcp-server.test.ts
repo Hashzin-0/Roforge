@@ -16,9 +16,11 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
     expect(Object.keys(body.result.capabilities).sort()).toEqual(["prompts", "resources", "tools"]);
     expect(response.headers.get("mcp-session-id")).toBeNull();
   });
-  it("lista cinco ferramentas e descobre 2D / 3D sob demanda", async () => {
+  it("lista ferramentas stateless e live com pause/resume/schedule e descobre 2D / 3D sob demanda", async () => {
     const list = await (await handleMcpPost(request("tools/list"))).json();
-    expect(list.result.tools.map((tool: { name: string }) => tool.name)).toEqual(["discover", "describe", "execute", "search", "validate"]);
+    const names = list.result.tools.map((tool: { name: string }) => tool.name);
+    expect(names.slice(0,5)).toEqual(["discover", "describe", "execute", "search", "validate"]);
+    for (const tool of ["autentix", "multi_edit", "multi_task", "btw", "schedule", "pause_task", "resume_task", "cancel_task", "get_task_status", "get_task_result"]) expect(names).toContain(tool);
     const detail = await (await handleMcpPost(request("tools/call", { name: "discover", arguments: { domain: "3d" } }))).json();
     const found = JSON.parse(detail.result.content[0].text);
     expect(found.capabilities.map((c: { id: string }) => c.id)).toContain("ui.edit.3d");
@@ -36,6 +38,11 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
     const validated = await (await handleMcpPost(request("tools/call", { name: "validate",
       arguments: { dimension: "2d", document: updated } }))).json();
     expect(JSON.parse(validated.result.content[0].text).valid).toBe(true);
+  });
+  it("exige OAuth nas ferramentas de sessão, mantendo capacidades stateless",async()=>{
+    const result=await handleMcpPost(request("tools/call",{name:"pause_task",arguments:{task_id:"11111111-1111-4111-8111-111111111111"}}));
+    expect(result.status).toBe(401);
+    expect(result.headers.get("www-authenticate")).toContain("oauth-protected-resource");
   });
   it("nega corpo de validação inválido sem crash", async () => {
     const result = await (await handleMcpPost(request("tools/call", { name: "validate",

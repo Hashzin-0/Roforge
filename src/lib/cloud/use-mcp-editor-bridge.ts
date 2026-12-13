@@ -14,7 +14,7 @@ type QueuedTask = { id:string; kind:"edit"|"undo"|"save"|"test"|"export"; status
 const operations = z.array(UiApiOperationSchema).min(1).max(100);
 
 export function useMcpEditorBridge({
-  user, projectId, document, selectedIds, dimension, applyDocument, undoDocument, saveProject
+  user, projectId, document: editorDocument, selectedIds, dimension, applyDocument, undoDocument, saveProject
 }:{
   user:User|null;
   projectId:string|null;
@@ -29,8 +29,8 @@ export function useMcpEditorBridge({
   const [sessionId,setSessionId]=useState<string|null>(null);
   const [message,setMessage]=useState<string|null>(null);
   const workRef=useRef(false);
-  const syncedRef=useRef({document,applyDocument,undoDocument,saveProject});
-  useEffect(()=>{syncedRef.current={document,applyDocument,undoDocument,saveProject};},[document,applyDocument,undoDocument,saveProject]);
+  const syncedRef=useRef({document:editorDocument,applyDocument,undoDocument,saveProject});
+  useEffect(()=>{syncedRef.current={document:editorDocument,applyDocument,undoDocument,saveProject};},[editorDocument,applyDocument,undoDocument,saveProject]);
   useEffect(()=>{
     if(!user){setStatus("offline");setSessionId(null);return;}
     const client=supabaseBrowser();
@@ -42,7 +42,7 @@ export function useMcpEditorBridge({
     setStatus("connecting");
     const updatePresence=async()=>{
       if(!active)return;
-      const focused=document.hasFocus()&&document.visibilityState==="visible";
+      const focused=window.document.hasFocus()&&window.document.visibilityState==="visible";
       const {error}=await client.from("mcp_editor_sessions").upsert({
         id,owner_id:user.id,project_id:projectId,engine:dimension,selected_ids:selectedIds,
         is_focused:focused,last_seen_at:new Date().toISOString(),
@@ -72,7 +72,7 @@ export function useMcpEditorBridge({
         const current=syncedRef.current;
         if(task.kind==="edit"){
           const parsed=operations.parse(task.payload.operations);
-          const dim=task.payload.dimension==="3d"?"3d":"2d";
+          const dim=task.payload.dimension==="3d"?"3d":task.payload.dimension==="2d"?"2d":dimension;
           if(dim==="2d"&&(current.document.spatial3d||current.document.spatialParts?.length))throw new Error("Documento contém recursos 3D; use dimension=3d.");
           const next=applyApiOperations(current.document,parsed,dim);
           if(JSON.stringify(next).length>14000000)throw new Error("Documento alterado excede limite do editor.");
@@ -130,13 +130,13 @@ export function useMcpEditorBridge({
     const onBlur=()=>{void updatePresence();};
     window.addEventListener("focus",onFocus);
     window.addEventListener("blur",onBlur);
-    document.addEventListener("visibilitychange",onFocus);
+    window.document.addEventListener("visibilitychange",onFocus);
     return()=>{
       active=false;
       window.clearInterval(heartbeat);window.clearInterval(polling);
       window.removeEventListener("focus",onFocus);
       window.removeEventListener("blur",onBlur);
-      document.removeEventListener("visibilitychange",onFocus);
+      window.document.removeEventListener("visibilitychange",onFocus);
       if(taskChannel)void client.removeChannel(taskChannel);
     };
   },[user?.id,projectId,dimension,JSON.stringify(selectedIds)]);

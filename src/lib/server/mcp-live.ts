@@ -45,7 +45,7 @@ const toolInputs: Record<string, z.ZodTypeAny> = {
   get_task_status: z.object({ task_ids: z.array(uuid).min(1).max(20) }).strict(),
   get_task_result: z.object({ task_id: uuid }).strict(),
   pause_task: z.object({ task_id: uuid }).strict(),
-  resume_task: z.object({ task_id: uuid }).strict(),
+  resume_task: z.object({ task_id: uuid, session_id: uuid.optional() }).strict(),
   cancel_task: z.object({ task_id: uuid }).strict()
 };
 const descriptions: Record<string,string> = {
@@ -123,6 +123,7 @@ function taskFromSpec(spec:z.infer<typeof taskSpec>,lane:"main"|"aux"):AddTask{
   if(spec.kind==="edit"&&!spec.operations?.length)throw new Error("Tarefa edit exige operations.");
   if(spec.kind==="asset_search"&&!spec.q)throw new Error("Busca exige q.");
   if(lane==="aux"&&spec.kind==="edit"&&!spec.document)throw new Error("Mini editor isolado exige document (não modifica o editor principal).");
+  if(spec.kind==="inspect"&&!spec.document)throw new Error("Inspeção isolada exige document.");
   if(lane==="main"&&spec.kind==="edit"&&spec.document)throw new Error("Edição do editor principal não aceita document externo; use btw para edição isolada.");
   return {kind:spec.kind,lane,payload:{...(spec.operations?{operations:spec.operations}:{}),...(spec.q?{q:spec.q}:{}),...(spec.document?{document:spec.document}:{}),...(spec.dimension?{dimension:spec.dimension}:{})}};
 }
