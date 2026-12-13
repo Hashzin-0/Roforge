@@ -41,7 +41,7 @@ describe("Vaults e Assets do catálogo",()=>{
   const parts=await getVantaArchiveParts("vanta-v2-5");expect(parts.reduce((total,part)=>total+part.fileCount,0)).toBe(files.length);const archive=await archiveVantaFiles("vanta-v2-5",1);expect(archive?.readUInt32LE(0)).toBe(0x04034b50);expect(await archiveVantaFiles("vanta-v2-5",99)).toBeNull();
   expect(parts.some(part=>part.size>20_000_000)).toBe(true);
  });
- it("mantém Doom separado e seus índices disponíveis sem expor outros arquivos",async()=>{const files=await getVantaFiles("doom");expect(files.length).toBeGreaterThanOrEqual(9);expect(files.length).toBe((await getVaultEntry("doom"))?.itemCount);expect(files.some(x=>x.path==="14 Reference Library/DOOM_CATALOGS.json")).toBe(true);expect((await readVantaFile("doom","00 Start Here/Home.md"))?.toString("utf8")).toContain("Doom");expect(await readVantaFile("doom","../vanta-v2-5/index.json")).toBeNull();});
+ it("mantém Doom separado e seus índices disponíveis sem expor outros arquivos",async()=>{const files=await getVantaFiles("doom");expect(files.length).toBeGreaterThanOrEqual(9);expect(files.length).toBe((await getVaultEntry("doom"))?.itemCount);expect(files.some(x=>x.path==="14 Reference Library/DOOM_CATALOGS.json")).toBe(true);expect(await readVantaFile("doom","00 Start Here/Home.md")).toBeNull();expect((await getVaultEntry("doom"))?.availability).toBe("development");expect(await readVantaFile("doom","../vanta-v2-5/index.json")).toBeNull();});
  it("traduz links internos de notas Obsidian sem executar conteúdo",async()=>{
   const links=resolveVaultWikilinks("Consulte [[Home]] e [[missing]].","vanta-v2-5",await getVantaFiles("vanta-v2-5"));
   expect(links).toContain("/catalogo/vault/vanta-v2-5/arquivo/00%20Start%20Here/Home.md");
@@ -49,7 +49,7 @@ describe("Vaults e Assets do catálogo",()=>{
  });
  it("permite leitura inerte de Skills com diretorios ocultos licenciados, sem permitir arquivos secretos",async()=>{
   const skill=await readVantaFile("doom","18 Skills and Agents/Filhao2019/.plugins/cartoony-ui/skills/cartoony-ui/SKILL.md");
-  expect(skill?.toString("utf8")).toContain("cartoony");
+  expect(skill).toBeNull(); // Doom remains indexed but non-downloadable while under development.
   expect(await readVantaFile("doom","18 Skills and Agents/Filhao2019/.git/config")).toBeNull();
   expect(await readVantaFile("doom","18 Skills and Agents/Filhao2019/../LICENSE")).toBeNull();
  });
