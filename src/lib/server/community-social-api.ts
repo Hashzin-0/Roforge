@@ -6,7 +6,7 @@ import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "@/lib/supabase/config";
 import {auditCapabilityWithAntivirus} from "@/lib/capabilities/antivirus";
 import {checkRateLimit} from "@/lib/server/rate-limit";
 import {getRateLimitKey,readBoundedJson} from "@/lib/server/request-guard";
-import {Kind,FileInput,ThreadInput,ThreadStatusInput,ThreadReplyInput,FollowInput,WatchInput,VersionUploadInput,SupportStatusInput,CommentSentimentInput} from "@/lib/community/schema";
+import {ThreadInput,ThreadStatusInput,ThreadReplyInput,FollowInput,WatchInput,VersionUploadInput,SupportStatusInput} from "@/lib/community/schema";
 
 type Namespace="v1"|"v3"|"v4";
 type DB=SupabaseClient;

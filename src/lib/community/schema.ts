@@ -13,6 +13,7 @@ export const SubmissionInput = z.object({
  license:z.string().trim().min(1).max(100).default("unspecified"),
  source_url:z.string().url().startsWith("https://").max(2048).nullable().optional(),
  tags:z.array(z.string().trim().min(1).max(40)).max(12).default([]),
+ support_status:z.enum(["active","limited","paused","discontinued","one_off","unspecified"]).default("unspecified"),
  files:z.array(FileInput).min(1).max(40)
 }).strict();
 export const UpdateSubmissionInput=z.object({
@@ -21,7 +22,7 @@ export const UpdateSubmissionInput=z.object({
  tags:z.array(z.string().trim().min(1).max(40)).max(12).optional()
 }).strict().refine(v=>Object.keys(v).length>0);
 export const ReactionInput=z.object({submission_id:z.string().uuid(),kind:z.enum(["star","hype"])}).strict();
-export const CommentInput=z.object({submission_id:z.string().uuid(),body:z.string().trim().min(2).max(3000)}).strict();
+export const CommentInput=z.object({submission_id:z.string().uuid(),body:z.string().trim().min(2).max(3000),sentiment:z.enum(["positive","negative","neutral"]).default("neutral")}).strict();
 export const EvidenceInput=z.object({name:z.string().max(80),mediaType:z.enum(["image/png","image/jpeg","video/mp4"]),content:z.string().min(20).max(2_000_000)}).strict();
 export const ReviewInput=z.object({
  submission_id:z.string().uuid(),rating:z.enum(["excellent","good","regular","bad","terrible"]),

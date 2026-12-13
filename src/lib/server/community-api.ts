@@ -116,7 +116,7 @@ async function uploadSubmission(req:NextRequest,version:ApiVersion){
   }
  }
  const {error:dbError}=await db.from("community_submissions").insert({
-  id,owner_id:user.id,...Object.fromEntries(["kind","slug","title","description","version","category","license","source_url","tags"].map(k=>[k,input[k as keyof typeof input]??null])),
+  id,owner_id:user.id,...Object.fromEntries(["kind","slug","title","description","version","category","license","source_url","tags","support_status"].map(k=>[k,input[k as keyof typeof input]??null])),
   content_sha256:hash,file_manifest:manifest,status,audit_status:audit.status,
   audit_summary:{findings:audit.findings,antivirus:audit.antivirus,disclaimer:audit.disclaimer},
   published_at:status==="approved"?new Date().toISOString():null
