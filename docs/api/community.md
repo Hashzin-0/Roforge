@@ -4,11 +4,11 @@
 
 Rotas: \`/catalogo/comunidade\` (ranking), \`/catalogo/comunidade/enviar\` (envio), \`/catalogo/comunidade/[id]\` (detalhes, comentários e avaliação) e \`/perfil/[username]\` (perfil de autor). A navegação do catálogo inclui Comunidade.
 
-Conteúdo pode ser Skill, Agent, MCP, API, diretriz, Vault, template, script ou asset. O domínio REST é **V3 para todas as categorias exceto assets** e **V4 exclusivamente para assets**. As ações são simétricas nos dois namespaces.
+Conteúdo pode ser Skill, Agent, MCP, API, diretriz, Vault, template, script ou asset. O domínio REST é **V3 para todas as categorias exceto assets** e **V3.5 exclusivamente para assets**. As ações são simétricas nos dois namespaces.
 
 ## Endpoints REST
 
-| Método | V3 / V4 (prefixo: \`/api/v{3,4}/community\`) | Operação |
+| Método | V3 / V3.5 (prefixo: \`/api/{v3,v3.5}/community\`) | Operação |
 | --- | --- | --- |
 | GET/POST | \`/submissions\` | Listar públicas / enviar novo pacote |
 | GET/PATCH/DELETE | \`/submissions/{id}\` | Consultar / editar / excluir |
@@ -45,7 +45,7 @@ A migração aplica RLS a todas as tabelas; público vê apenas publicações ap
 
 ## MCP
 
-O servidor \`/api/mcp\` expõe \`community_upload\`, \`community_list\`, \`community_status\`, \`community_audit\`, \`community_update\`, \`community_delete\`, \`community_star\`, \`community_hype\`, \`community_comment\`, \`community_comments\`, \`community_review\`, \`community_reviews\`, \`community_evidence\`, \`community_rankings\`, \`community_profile\`, \`community_profile_update\`, \`community_report\` e \`community_moderate\`. A propriedade \`namespace\` aceita \`v3\` ou \`v4\`, a API V1 trata perfis. Ferramentas com escrita exigem JWT Supabase autenticado. O transporte limita o JSON a 2 MB: evidências grandes devem ser enviadas pela API com suporte de scanner; MCP não permite ignorar verificação.
+O servidor \`/api/mcp\` expõe \`community_upload\`, \`community_list\`, \`community_status\`, \`community_audit\`, \`community_update\`, \`community_delete\`, \`community_star\`, \`community_hype\`, \`community_comment\`, \`community_comments\`, \`community_review\`, \`community_reviews\`, \`community_evidence\`, \`community_rankings\`, \`community_profile\`, \`community_profile_update\`, \`community_report\` e \`community_moderate\`. A propriedade \`namespace\` aceita \`v3\` ou \`v3.5\`, a API V1 trata perfis. Ferramentas com escrita exigem JWT Supabase autenticado. O transporte limita o JSON a 2 MB: evidências grandes devem ser enviadas pela API com suporte de scanner; MCP não permite ignorar verificação.
 
 
 ## Discussões, pedidos, following, notificações e versões
@@ -60,8 +60,17 @@ Acompanhamento de publicação: GET /watches/{id}, GET /watches, PUT/DELETE /wat
 
 Versões: GET /versions/{submission_id}, POST /versions (submission_id, version, changelog, files), GET /versions/{submission_id}/download?version=...&path=... . Uma versão nova tem auditoria própria e armazenamento privado, nunca herda a aprovação anterior. Arquivos pendentes não substituem a versão vigente. O autor vê as versões pendentes; somente versões aprovadas podem ser baixadas. A promoção usa uma transação de Postgres restrita ao serviço.
 
-Manutenção da publicação: PATCH /support/{id} com active, limited, paused, discontinued, one_off ou unspecified. A V3 cobre Skills/Agents/MCPs e outras capacidades; a V4 cobre assets. Operações em escrita requerem JWT Supabase validado.
+Manutenção da publicação: PATCH /support/{id} com active, limited, paused, discontinued, one_off ou unspecified. A V3 cobre Skills/Agents/MCPs e outras capacidades; a V3.5 cobre assets. Operações em escrita requerem JWT Supabase validado.
 
 MCP expõe community_follow, community_unfollow, community_follows, community_notifications, community_notification_read, community_notification_read_all, community_watch, community_unwatch, community_watches, community_threads, community_thread_create, community_thread_detail, community_thread_status, community_thread_reply, community_request_vote, community_versions, community_version_upload, community_version_download e community_support.
 
 **Indicador de leitura do pedido:** o autor abre o tópico e a interface aciona POST /thread/{id}/seen. Se ainda estiver não visto, passa automaticamente para visto sem mudar da página de pendentes; a operação exige propriedade da publicação, é idempotente e possui ferramenta MCP community_request_seen.
+
+
+### Nova segmentação de API
+
+- V0: utilitários gerais, sistema, conversão, instalação, auditoria e configuração.
+- V0.5: documentação e OpenAPI; V1: usuários, perfis, following e notificações.
+- V3: publicações de capacidades; V3.5: publicações de assets.
+- Os endpoints antigos da V1 geral, V1.5 e V4 ficam disponíveis temporariamente por compatibilidade; clientes novos devem usar o endereço oficial.
+- No card, somente o **chip de polaridade de avaliações** é compacto (`▲ N` e `▼ N`); as demais métricas e informações permanecem.

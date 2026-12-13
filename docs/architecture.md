@@ -7,7 +7,7 @@ Aplicação web full-stack com editor visual de documentos UI, catálogo de clas
 ## MCP serverless
 
 - `src/app/api/mcp` recebe Streamable HTTP stateless em Node.js (Vercel Serverless Functions), sem SSE persistente ou sessões em memória.
-- `src/lib/server/mcp-server.ts` expõe Tools, Resources e Prompts com descoberta progressiva e reutiliza os serviços de edição, validação e exportação de UI V2/V2.5 e os índices V3/V4.
+- `src/lib/server/mcp-server.ts` expõe Tools, Resources e Prompts com descoberta progressiva e reutiliza os serviços de edição, validação e exportação de UI V2/V2.5 e os índices V3/V3.5.
 - Identidade por Bearer opcional, checagem de Origin, validação de JSON-RPC e limites de complexidade/bytes; a proteção por IP em memória não substitui WAF/rate limiting distribuído.
 - Documentação: `docs/mcp-serverless.md`. A existência da rota no código não equivale a deploy ativo.
 
@@ -17,7 +17,7 @@ Aplicação web full-stack com editor visual de documentos UI, catálogo de clas
 - ui: schema versionado de documentos, valores Roblox serializáveis, validação, operações imutáveis de árvore e exportadores.
 - components/editor: apresentação do editor, canvas, árvore de camadas, inspector e interações de ponteiro.
 - server: controles de tráfego e utilitários exclusivos do servidor.
-- app/api/v1: core, status e configuração pública.\n- app/api/v1.5: documentação e contratos.\n- app/api/v2 e app/api/v2.5: motores 2D e 3D, respectivamente.\n- app/api/v3: catálogo de capacidades, diretrizes e Vaults.\n- app/api/v4: catálogo de assets Roblox.
+- app/api/v1: core, status e configuração pública.\n- app/api/v0.5: documentação e contratos.\n- app/api/v2 e app/api/v2.5: motores 2D e 3D, respectivamente.\n- app/api/v3: catálogo de capacidades, diretrizes e Vaults.\n- app/api/v3.5: catálogo de assets Roblox.
 - app: rotas e composição da interface.
 - skills: pacotes de instruções especializadas versionadas. Skills são conteúdo documental; scripts são validadores/evaluators determinísticos, nunca executores de código de usuário.
 
@@ -26,11 +26,11 @@ Aplicação web full-stack com editor visual de documentos UI, catálogo de clas
 A numeração dos namespaces define responsabilidade funcional, não apenas sequência temporal de versões. O núcleo de UI (`src/lib/ui/schema.ts`, operações de árvore e exportadores) é compartilhado pelo editor web e pelas APIs dos motores. HTTP, limites e triagem ficam nos serviços `src/lib/server`.
 
 - `/api/v1`: Core, health e config.
-- `/api/v1.5`: documentação, OpenAPI, exemplos e guias LLM.
+- `/api/v0.5`: documentação, OpenAPI, exemplos e guias LLM.
 - `/api/v2`: Engine 2D com CRUD de nós, propriedades, motion, responsividade e interações.
 - `/api/v2.5`: Engine 3D, Parts secundárias, SurfaceGui, câmera e operações espaciais.
 - `/api/v3`: catálogo de Skills, Agents, MCPs, diretrizes, capacidades e Vaults.
-- `/api/v4`: catálogo de assets com proveniência, licença e URLs seguras.
+- `/api/v3.5`: catálogo de assets com proveniência, licença e URLs seguras.
 
 Os endpoints antigos continuam como aliases temporários. A API é stateless (o cliente fornece o documento a cada alteração). Lotes são validados atomically, inclusive referências entre elementos. Os motores não geram imagens de prévia nem testam o Roblox runtime remotamente: render e test indicam claramente suas limitações.
 
@@ -83,7 +83,7 @@ Fontes: [API GuiObject](https://create.roblox.com/docs/reference/engine/classes/
 
 ## Segurança
 
-- As rotas /api/v1, /api/v1.5, /api/v2, /api/v2.5, /api/v3 e /api/v4 são públicas e anônimas. Mantêm limites de payload, schemas estritos e throttling. É necessário configurar WAF/rate limit distribuído na borda em produção.
+- As rotas /api/v1, /api/v0.5, /api/v2, /api/v2.5, /api/v3 e /api/v3.5 são públicas e anônimas. Mantêm limites de payload, schemas estritos e throttling. É necessário configurar WAF/rate limit distribuído na borda em produção.
 - Validar payload externo com Zod estrito no servidor; rejeitar campos extras, métodos, identificadores, formatos e parâmetros fora das allowlists.
 - Ler corpos em streaming e interromper quando o limite real de bytes for excedido; não confiar somente em Content-Length.
 - Aplicar rate limit por rota e limitar o crescimento do armazenamento em memória. Em produção multi-instância, substituir por armazenamento compartilhado/WAF.
@@ -183,18 +183,18 @@ O módulo `src/lib/catalog.ts` agrega os manifestos das Skills e as referências
 
 ## Instalador e conversor de capacidades — Kardec
 
-O domínio `capabilities` fica separado de UI, registry e utilitários de servidor. `src/lib/capabilities/platforms.ts` contém os adaptadores documentados e a resolução de destino; `converter.ts` concentra validação de pacote, triagem estática, transformação de frontmatter e orquestração de instalação. A rota `POST /api/v1/capabilities/install` audita sempre e converte somente quando a LLM informa o parâmetro `ide`; sem esse parâmetro, devolve os arquivos originais sem alteração. A seleção da IDE é explícita, sem endpoint de detecção.
+O domínio `capabilities` fica separado de UI, registry e utilitários de servidor. `src/lib/capabilities/platforms.ts` contém os adaptadores documentados e a resolução de destino; `converter.ts` concentra validação de pacote, triagem estática, transformação de frontmatter e orquestração de instalação. A rota `POST /api/v0/capabilities/install` audita sempre e converte somente quando a LLM informa o parâmetro `ide`; sem esse parâmetro, devolve os arquivos originais sem alteração. A seleção da IDE é explícita, sem endpoint de detecção.
 
 A API entrega o pacote pronto, mas não possui acesso ao filesystem local da IDE. A gravação efetiva cabe à LLM/IDE local, após aprovação explícita e verificação de conflitos. Skills têm adaptadores para Codex, Claude Code, VS Code/Copilot, Gemini CLI e OpenCode; agentes são limitados a Claude Code e VS Code/Copilot, com entrada Markdown autocontida. Plugins e MCPs ainda não têm adaptador de instalação genérico. A auditoria estática é heurística e não equivale a certificação de segurança.
 
 
 ## Engines Editor2D/Motion e RBXMX
 
-Editor2D e Motion compartilham o UiDocument e o schema motion opcional. O exportador de modelo XML fica em src/lib/ui/rbxmx-export.ts e a tabela de tokens em src/lib/ui/roblox-enums.ts. A API /api/v1/ui/export/rbxmx retorna o modelo ou o manifesto de arquivos. Para instalação e limites de mídia, consulte [guia RBXMX](./rbxmx-export.md).
+Editor2D e Motion compartilham o UiDocument e o schema motion opcional. O exportador de modelo XML fica em src/lib/ui/rbxmx-export.ts e a tabela de tokens em src/lib/ui/roblox-enums.ts. A API /api/v0/ui/export/rbxmx retorna o modelo ou o manifesto de arquivos. Para instalação e limites de mídia, consulte [guia RBXMX](./rbxmx-export.md).
 
 ## Remediação de Skills e ClamAV
 
-`POST /api/v1/capabilities/audit` suporta `fix=true` para preparar pacote de texto corrigido sem executar entradas, com lista de remoções e reauditoria. O pacote só é devolvido se a reauditoria não indicar riscos e permanecer um arquivo principal utilizável. Binários são excluídos; análise incompleta bloqueia. Integração opcional a ClamAV via serviço `clamd` em rede privada, declarada em `docker-compose.security.yml`, não provisionada automaticamente. Nenhum antivírus garante detecção absoluta; o scanner adicional usa microVM descartável quando provisionado, sem executar os scripts do usuário.
+`POST /api/v0/capabilities/audit` suporta `fix=true` para preparar pacote de texto corrigido sem executar entradas, com lista de remoções e reauditoria. O pacote só é devolvido se a reauditoria não indicar riscos e permanecer um arquivo principal utilizável. Binários são excluídos; análise incompleta bloqueia. Integração opcional a ClamAV via serviço `clamd` em rede privada, declarada em `docker-compose.security.yml`, não provisionada automaticamente. Nenhum antivírus garante detecção absoluta; o scanner adicional usa microVM descartável quando provisionado, sem executar os scripts do usuário.
 
 
 ### Editor de composição (Fase 2)
@@ -211,7 +211,7 @@ src/lib/ui/composition.ts contém transformações puras de alinhamento e distri
 
 A rota pública `/catalogo/diretriz` e o detalhe `/catalogo/diretriz/[slug]` exibem diretrizes versionadas em `directives/`, com tipo Geral (máximo de 4.999 caracteres) ou Projeto (máximo de 7.999), contagem, cópia, download e proveniência (autor, perfil, fonte, licença e origem). Os filtros de origem possuem os estados própria, externa e parceiro, mas somente entradas realmente cadastradas são publicadas.
 
-O módulo `src/lib/directives.ts` valida o limite real de caracteres do conteúdo e fornece uma única fonte de dados para UI e API. `GET /api/v1/directives` lista metadados com filtros validados; `GET /api/v1/directives/{slug}` retorna o conteúdo completo. Ambos são públicos, sujeitos a validação e rate limiting existentes. O download de texto é público em `/api/catalog/diretriz/[slug]/file`, sem parâmetros arbitrários de arquivo.
+O módulo `src/lib/directives.ts` valida o limite real de caracteres do conteúdo e fornece uma única fonte de dados para UI e API. `GET /api/v0/directives` lista metadados com filtros validados; `GET /api/v0/directives/{slug}` retorna o conteúdo completo. Ambos são públicos, sujeitos a validação e rate limiting existentes. O download de texto é público em `/api/catalog/diretriz/[slug]/file`, sem parâmetros arbitrários de arquivo.
 
 
 ### Fase 3 — engines de motion e responsividade
@@ -245,3 +245,14 @@ O campo opcional spatialParts armazena Parts secundárias com transforms locais 
 ## Persistência e login (Supabase)
 
 O login Google usa Supabase Auth OAuth PKCE com `@supabase/ssr`, callback serverless em `/auth/callback` e sessões em cookies. `src/lib/cloud` mantém os documentos `UiDocument` dos editores 2D/3D no PostgreSQL `public.ui_projects`, protegidos por RLS; os catálogos e endpoints públicos permanecem stateless. Perfis, favoritos e preferências são separados por conta. Consulte `docs/supabase-auth-and-data.md` e a migração SQL em `supabase/migrations/`.
+
+
+## Domínios oficiais da API (2026-12-13)
+
+- V0: sistema, saúde, configuração, instalação, conversão, auditoria, componentes e utilitários.
+- V0.5: documentação, exemplos, schemas e OpenAPI.
+- V1: usuários, perfis, following e notificações.
+- V2: motor de edição 2D. V2.5: motor 3D.
+- V3: catálogo de capacidades. V3.5: catálogo de assets.
+
+Os números de namespace designam domínios funcionais, não a geração de contrato semântico. As URLs V1 de utilitários gerais, V1.5 de documentação e V4 de assets são aliases temporários sem novos recursos; clientes novos devem utilizar V0, V0.5 e V3.5. A entrada de namespace V4 no MCP é normalizada para V3.5.

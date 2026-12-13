@@ -19,7 +19,7 @@ Configure um cliente MCP com a URL HTTPS do seu deploy no caminho /api/mcp, tran
 
 Para registros LLM, use `search(kind="jailbreak")` ou `discover(domain="catalog") -> describe("jailbreak.entry") -> execute("jailbreak.entry",{slug})`. O resultado é dado textual sem execução de payloads; o catálogo não comprova eficácia dos ataques.
 
-Fluxo: tools/list -> discover(domain) -> describe(capability) -> execute(capability, input). Os recursos consumidos compartilham os serviços e validações Zod das APIs **V2 (2D), V2.5 (3D), V3 (catálogo) e V4 (assets)**. **As cinco ferramentas stateless anteriores** continuam sem persistência automática: o cliente preserva o documento retornado e o reenvia. **As novas ferramentas live** usam as tabelas com RLS no Supabase, conectam-se ao editor e guardam estado/resultado independente de cada tarefa. A exportação RBXMX é feita pelo mesmo exportador do editor, em XML como conteúdo de ferramenta; saídas acima de 750 mil caracteres exigem usar o endpoint REST correspondente.
+Fluxo: tools/list -> discover(domain) -> describe(capability) -> execute(capability, input). Os recursos consumidos compartilham os serviços e validações Zod das APIs **V2 (2D), V2.5 (3D), V3 (catálogo) e V3.5 (assets)**. **As cinco ferramentas stateless anteriores** continuam sem persistência automática: o cliente preserva o documento retornado e o reenvia. **As novas ferramentas live** usam as tabelas com RLS no Supabase, conectam-se ao editor e guardam estado/resultado independente de cada tarefa. A exportação RBXMX é feita pelo mesmo exportador do editor, em XML como conteúdo de ferramenta; saídas acima de 750 mil caracteres exigem usar o endpoint REST correspondente.
 
 ### Exemplo JSON-RPC
 Envie com Content-Type: application/json e Accept: application/json, text/event-stream:
@@ -50,12 +50,12 @@ Envie com Content-Type: application/json e Accept: application/json, text/event-
 `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`. O teste `src/lib/server/mcp-server.test.ts` verifica inicialização, descoberta, fluxo real 2D, validação, métodos, notificações, autenticação e limites. Integração real com um cliente MCP remoto e validação Roblox Studio continuam necessárias após um deploy permitido.
 
 
-## Comunidade (V3 e V4)
+## Comunidade (V3 e V3.5)
 
 Ferramentas adicionais `community_upload`, `community_list`, `community_status`, `community_audit`, `community_update`, `community_delete`, `community_star`, `community_hype`, `community_comment`, `community_comments`, `community_review`, `community_reviews`, `community_evidence`, `community_rankings`, `community_profile`, `community_profile_update`, `community_report` e `community_moderate` compartilham o backend e a segurança do REST. Use `namespace:"v4"` para assets ou `namespace:"v3"` para capacidades. Ações de escrita requerem OAuth Supabase, pacote em quarentena e auditoria, com limites próprios. Consulte `docs/api/community.md`.
 
 
-### Community Social — V1, V3 e V4
+### Community Social — V1, V3 e V3.5
 
 Ferramentas: community_follow, community_unfollow, community_follows, community_notifications, community_notification_read, community_notification_read_all, community_watch, community_unwatch, community_watches, community_threads, community_thread_create, community_thread_detail, community_thread_status, community_thread_reply, community_request_vote, community_versions, community_version_upload, community_version_download e community_support. Seguem os mesmos endpoints REST e permissões; detalhes em docs/api/community.md.
 
