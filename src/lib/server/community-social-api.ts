@@ -120,7 +120,10 @@ export async function handleCommunitySocial(req:NextRequest,namespace:Namespace,
     const {data,error}=await db.from("community_notifications").select("id,submission_id,kind,title,body,created_at,read_at").eq("recipient_id",actor.id).order("created_at",{ascending:false}).limit(limit);
     if(error)return fail("NOTIFICATIONS_UNAVAILABLE",503);
     const {count}=await db.from("community_notifications").select("id",{head:true,count:"exact"}).eq("recipient_id",actor.id).is("read_at",null);
-    return send({results:data??[],unread:count??0});
+    const ids=[...new Set((data??[]).map(n=>n.submission_id).filter((n):n is string=>typeof n==="string"))];
+    const {data:resources}=ids.length?await db.from("community_submissions").select("id,kind").in("id",ids):{data:[] as Array<{id:string;kind:string}>};
+    const kinds=new Map((resources??[]).map(r=>[r.id,r.kind]));
+    return send({results:(data??[]).map(n=>({...n,namespace:kinds.get(n.submission_id)==="asset"?"v4":"v3"})),unread:count??0});
    }
    if(area==="watches"){
     if(!actor)return fail("AUTH_REQUIRED",401);

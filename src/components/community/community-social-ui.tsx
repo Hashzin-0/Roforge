@@ -10,7 +10,7 @@ type Author={username:string;display_name:string};
 type Thread={id:string;submission_id:string;author_id:string;kind:"discussion"|"request";title:string;body:string;status:string;created_at:string;author?:Author|null;votes?:number};
 type Reply={id:string;author_id:string;body:string;created_at:string;author?:Author|null};
 type Entry={id:string;owner_id:string;kind:string;title:string;version:string;support_status:string;status:string};
-type Notify={id:string;kind:string;title:string;body:string;submission_id:string|null;created_at:string;read_at:string|null};
+type Notify={id:string;kind:string;title:string;body:string;submission_id:string|null;namespace?:Namespace;created_at:string;read_at:string|null};
 type Version={id:string;version:string;changelog:string;file_manifest:Array<{path:string;bytes:number}>;published_at:string};
 const categories=Kind.options;
 const label:Record<string,string>={
@@ -215,6 +215,6 @@ export function CommunityNotifications(){
   catch(e){setError(errText(e));}
  }
  return <section className="community-section"><h1>Notificações</h1><div className="community-row"><p>{unread} não lida(s)</p><button onClick={()=>void mark()} disabled={!unread}>Marcar todas como lidas</button></div>{!user&&<p>Entre para receber e gerenciar notificações.</p>}{error&&<p className="community-error" role="alert">{error}</p>}
- <div className="community-thread-list">{rows.map(n=><article key={n.id} className={"community-card "+(!n.read_at?"community-unread":"")}><div className="community-row"><strong>{n.title}</strong><small>{new Date(n.created_at).toLocaleString("pt-BR")}</small></div><p>{n.body}</p>{n.submission_id&&<Link href={detailUrl(n.submission_id,"v3")}>Abrir publicação</Link>}{!n.read_at&&<button onClick={()=>void mark(n.id)}>Marcar como lida</button>}</article>)}</div>
+ <div className="community-thread-list">{rows.map(n=><article key={n.id} className={"community-card "+(!n.read_at?"community-unread":"")}><div className="community-row"><strong>{n.title}</strong><small>{new Date(n.created_at).toLocaleString("pt-BR")}</small></div><p>{n.body}</p>{n.submission_id&&<Link href={detailUrl(n.submission_id,n.namespace??"v3")}>Abrir publicação</Link>}{!n.read_at&&<button onClick={()=>void mark(n.id)}>Marcar como lida</button>}</article>)}</div>
  {user&&!rows.length&&<p>Nenhuma notificação por enquanto.</p>}</section>;
 }
