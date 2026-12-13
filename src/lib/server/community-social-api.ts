@@ -35,7 +35,7 @@ async function payload(req:NextRequest){
 const throttled=(req:NextRequest)=>!checkRateLimit("community-social:"+getRateLimitKey(req),35,60_000).allowed;
 async function publicEntry(db:DB,id:string,namespace:Namespace){
  if(!z.string().uuid().safeParse(id).success)return null;
- const {data}=await db.from("community_submissions").select("id,owner_id,kind,status,title,version,support_status").eq("id",id).maybeSingle();
+ const {data}=await db.from("community_submissions").select("id,owner_id,storage_owner_id,kind,status,title,version,support_status").eq("id",id).maybeSingle();
  return data&&allowed(namespace,data.kind)&&data.status==="approved"?data:null;
 }
 async function authorMap(db:DB,ids:string[]){
@@ -178,7 +178,7 @@ export async function handleCommunitySocial(req:NextRequest,namespace:Namespace,
      const {data:version}=await db.from("community_versions").select("file_manifest,storage_prefix,status,owner_id").eq("submission_id",id).eq("version",name).maybeSingle();
      if(!version||version.status!=="approved")return fail("NOT_FOUND",404);
      if(!(version.file_manifest as Array<{path:string}>).some(f=>f.path===filename))return fail("NOT_FOUND",404);
-     const storagePath=version.owner_id+"/"+id+"/"+version.storage_prefix+"/"+filename;
+     const storagePath=(entry.storage_owner_id??version.owner_id)+"/"+id+"/"+version.storage_prefix+"/"+filename;
      const {data,error}=await db.storage.from(BUCKET).createSignedUrl(storagePath,60,{download:filename.split("/").pop()||"release"});
      return error||!data?fail("FILE_UNAVAILABLE",503):send({url:data.signedUrl,expires_in:60});
     }

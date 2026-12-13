@@ -217,7 +217,12 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
  if(sec)return sec;
  if(req.method!=="GET"){
   const user=await auth(req);const admin=dbAdmin();
-  if(user&&admin){const restriction=await restrictWrite(admin,user.id);if(restriction)return restriction;}
+  if(user&&admin){
+   const restriction=await restrictWrite(admin,user.id);if(restriction)return restriction;
+   const {data:preferences,error:preferencesError}=await admin.from("user_privacy_choices").select("terms_version").eq("user_id",user.id).maybeSingle();
+   if(preferencesError)return fail("TERMS_VALIDATION_UNAVAILABLE",503);
+   if(preferences?.terms_version!=="2026-12-13")return fail("TERMS_ACCEPTANCE_REQUIRED",428);
+  }
  }
  const phase4=await handleCommunityPhase4(req,version,path);
  if(phase4)return phase4;
