@@ -122,14 +122,13 @@ export function CommunityProfile({username}:{username:string}){
  const [profile,setProfile]=useState<Profile|null>(null),[entries,setEntries]=useState<Entry[]>([]),[error,setError]=useState(""),[editing,setEditing]=useState(false),[bio,setBio]=useState(""),[displayName,setDisplayName]=useState(""),[usernameDraft,setUsernameDraft]=useState("");
  const [links,setLinks]=useState<Array<{label:string;url:string}>>([]);
  const [banner,setBanner]=useState("");
- const [avatar,setAvatar]=useState("");
  useEffect(()=>{
   let cancelled=false;
   void api("/api/v1/community/profiles/"+encodeURIComponent(username)).then(result=>{
    if(cancelled)return;
    const p=result.profile as Profile;
    if(username==="me"&&p?.username){window.location.replace("/perfil/"+p.username);return;}
-   setProfile(p);setEntries((result.publications??[]) as Entry[]);setBio(p.bio??"");setDisplayName(p.display_name??"");setUsernameDraft(p.username??"");setLinks(p.links??[]);setBanner(p.banner_url??"");setAvatar(p.avatar_url??"");
+   setProfile(p);setEntries((result.publications??[]) as Entry[]);setBio(p.bio??"");setDisplayName(p.display_name??"");setUsernameDraft(p.username??"");setLinks(p.links??[]);setBanner(p.banner_url??"");
   }).catch(e=>{if(!cancelled)setError(errorString(e));});
   return()=>{cancelled=true;};
  },[username]);
