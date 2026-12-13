@@ -6,24 +6,26 @@ import {createZipArchive} from "./zip-archive";
 import {getVaultEntry} from "./resource-catalog";
 import type {VaultFileInfo} from "@/components/catalog/vault-file-browser";
 
-const ROOT=join(process.cwd(),"vaults","vanta-v2-5","content");
-const mediaTypes:Record<string,string>={".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".gif":"image/gif",".md":"text/plain",".txt":"text/plain",".json":"text/plain",".lua":"text/plain",".luau":"text/plain",".css":"text/plain",".yml":"text/plain",".yaml":"text/plain",".py":"text/plain",".mp3":"audio/mpeg",".mp4":"video/mp4",".zip":"application/zip",".rbxl":"application/octet-stream",".svg":"application/octet-stream"};
+const ROOTS:Record<string,string>={"vanta-v2-5":join(process.cwd(),"vaults","vanta-v2-5","content"),doom:join(process.cwd(),"vaults","doom","content")};
+const mediaTypes:Record<string,string>={".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".gif":"image/gif",".md":"text/plain",".txt":"text/plain",".json":"text/plain",".lua":"text/plain",".luau":"text/plain",".css":"text/plain",".yml":"text/plain",".yaml":"text/plain",".py":"text/plain",".ts":"text/plain",".tsx":"text/plain",".js":"text/plain",".mjs":"text/plain",".sh":"text/plain",".toml":"text/plain",".csv":"text/plain",".tsv":"text/plain",".mp3":"audio/mpeg",".mp4":"video/mp4",".zip":"application/zip",".rbxl":"application/octet-stream",".svg":"application/octet-stream"};
 export function vaultMediaType(path:string){return mediaTypes[extname(path).toLowerCase()]??"application/octet-stream";}
-const FILE_INDEX=join(process.cwd(),"vaults","vanta-v2-5","index.json");
+const FILE_INDEXES:Record<string,string>={"vanta-v2-5":join(process.cwd(),"vaults","vanta-v2-5","index.json"),doom:join(process.cwd(),"vaults","doom","index.json")};
 const fileSchema=z.object({path:z.string().min(1).max(600),size:z.number().int().nonnegative().max(100_000_000),kind:z.enum(["image","text","other"])}).strict();
 export const getVantaFiles=cache(async(slug:string):Promise<VaultFileInfo[]>=>{
- if(slug!=="vanta-v2-5"||(await getVaultEntry(slug))?.redistribution!=="permitted")return [];
- const raw=JSON.parse(await readFile(FILE_INDEX,"utf8")) as unknown;
- return z.array(fileSchema).length(3285).parse(raw);
+ if(!FILE_INDEXES[slug]||(await getVaultEntry(slug))?.redistribution!=="permitted")return [];
+ const raw=JSON.parse(await readFile(FILE_INDEXES[slug],"utf8")) as unknown;
+ const list=z.array(fileSchema).parse(raw);if(slug==="vanta-v2-5"&&list.length!==3285)throw new Error("Vanta index mismatch");return list;
 });
 export function vaultFileUrl(slug:string,path:string){
  return "/catalogo/vault/"+encodeURIComponent(slug)+"/arquivo/"+path.split("/").map(encodeURIComponent).join("/");
 }
 export async function readVantaFile(slug:string,path:string):Promise<Buffer|null>{
- if(path.length>600||path.startsWith("/")||path.includes("\\")||path.split("/").some(s=>!s||s==="."||s===".."||(s.startsWith(".")&&s!==".obsidian")))return null;
+ if((await getVaultEntry(slug))?.availability!=="available")return null;
+ const allowedDotParts=new Set(slug==="doom"?[".obsidian",".plugins",".claude-plugin",".agent",".agents",".cursor",".codex-plugin",".devin"]:[".obsidian"]);
+ if(path.length>600||path.startsWith("/")||path.includes("\\")||path.split("/").some(s=>!s||s==="."||s===".."||(s.startsWith(".")&&!allowedDotParts.has(s))))return null;
  const f=(await getVantaFiles(slug)).find(x=>x.path===path);
  if(!f)return null;
- const absolute=join(ROOT,...path.split("/"));
+ const root=ROOTS[slug];if(!root)return null;const absolute=join(root,...path.split("/"));
  const info=await lstat(absolute);
  if(!info.isFile()||info.isSymbolicLink()||info.size!==f.size)return null;
  return readFile(absolute);
@@ -45,6 +47,7 @@ export const getVantaArchiveParts=cache(async(slug:string):Promise<VaultArchiveP
  return parts;
 });
 export async function archiveVantaFiles(slug:string,partNumber=1):Promise<Buffer|null>{
+ if((await getVaultEntry(slug))?.availability!=="available")return null;
  const parts=await getVantaArchiveParts(slug);
  if(!Number.isInteger(partNumber)||partNumber<1||partNumber>parts.length)return null;
  const files=await getVantaFiles(slug);

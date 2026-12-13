@@ -1,0 +1,241 @@
+{
+  "batch": "0037-0040",
+  "integrity": "Git blob SHA identical at source/destination",
+  "sourcePinnedGitTreeShas": {
+    "Filhao2019/Roblox-Obsidian-Vault": "d8d1a62c33034ceacf6b03ed7e1b25dce7e7e320"
+  },
+  "bytes": 21958,
+  "fileCount": 23,
+  "files": [
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/cartoony-ui/.claude-plugin/plugin.json",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/cartoony-ui/.claude-plugin/plugin.json",
+      "sourceGitBlobSha": "cd3998e0b1ded42638d908c8ca723569c2437fe8",
+      "destinationGitBlobSha": "cd3998e0b1ded42638d908c8ca723569c2437fe8",
+      "bytes": 335,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/cartoony-ui/skills/cartoony-ui/SKILL.md",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/cartoony-ui/skills/cartoony-ui/SKILL.md",
+      "sourceGitBlobSha": "d35889fbff7fc4377006a793e57efef0594937c7",
+      "destinationGitBlobSha": "d35889fbff7fc4377006a793e57efef0594937c7",
+      "bytes": 1582,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/horror-ui/.claude-plugin/plugin.json",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/horror-ui/.claude-plugin/plugin.json",
+      "sourceGitBlobSha": "207fb9f38fe621579abdf930cc6b2ffa1b4d3f76",
+      "destinationGitBlobSha": "207fb9f38fe621579abdf930cc6b2ffa1b4d3f76",
+      "bytes": 295,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/horror-ui/skills/horror-ui/SKILL.md",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/horror-ui/skills/horror-ui/SKILL.md",
+      "sourceGitBlobSha": "43a20e901a5ea44427a7c569f276eb099b1b51e2",
+      "destinationGitBlobSha": "43a20e901a5ea44427a7c569f276eb099b1b51e2",
+      "bytes": 1430,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-3d-models/.claude-plugin/plugin.json",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-3d-models/.claude-plugin/plugin.json",
+      "sourceGitBlobSha": "f9f3661037734cfc770ea4d08a0b2ad1cedfcdd3",
+      "destinationGitBlobSha": "f9f3661037734cfc770ea4d08a0b2ad1cedfcdd3",
+      "bytes": 316,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-3d-models/skills/roblox-3d-models/SKILL.md",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-3d-models/skills/roblox-3d-models/SKILL.md",
+      "sourceGitBlobSha": "312c094d44bac5b6db9b8dfad5ea602b3113b279",
+      "destinationGitBlobSha": "312c094d44bac5b6db9b8dfad5ea602b3113b279",
+      "bytes": 1531,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-animation/.claude-plugin/plugin.json",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-animation/.claude-plugin/plugin.json",
+      "sourceGitBlobSha": "4f839f58817c4ba7b8245138b493fa8da77deca3",
+      "destinationGitBlobSha": "4f839f58817c4ba7b8245138b493fa8da77deca3",
+      "bytes": 290,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-animation/skills/roblox-animation/SKILL.md",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-animation/skills/roblox-animation/SKILL.md",
+      "sourceGitBlobSha": "f88810899b7e88a5e228dfe1e7e3a4f565ba9e92",
+      "destinationGitBlobSha": "f88810899b7e88a5e228dfe1e7e3a4f565ba9e92",
+      "bytes": 1404,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-audio/.claude-plugin/plugin.json",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-audio/.claude-plugin/plugin.json",
+      "sourceGitBlobSha": "baf100da81ec3ee666cb2afb3594c4bc3166bc76",
+      "destinationGitBlobSha": "baf100da81ec3ee666cb2afb3594c4bc3166bc76",
+      "bytes": 294,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-audio/skills/roblox-audio/SKILL.md",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-audio/skills/roblox-audio/SKILL.md",
+      "sourceGitBlobSha": "7427d485d8d8a818cc9f9882c1c088e8153cd05b",
+      "destinationGitBlobSha": "7427d485d8d8a818cc9f9882c1c088e8153cd05b",
+      "bytes": 1857,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-coding/.claude-plugin/plugin.json",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-coding/.claude-plugin/plugin.json",
+      "sourceGitBlobSha": "0e617e073cdb78017921fada37849465dbf69bb8",
+      "destinationGitBlobSha": "0e617e073cdb78017921fada37849465dbf69bb8",
+      "bytes": 302,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-coding/skills/roblox-coding/SKILL.md",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-coding/skills/roblox-coding/SKILL.md",
+      "sourceGitBlobSha": "55677d07f38ba7ffbee5a6f47f045ae054fa053a",
+      "destinationGitBlobSha": "55677d07f38ba7ffbee5a6f47f045ae054fa053a",
+      "bytes": 1461,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-game-design/.claude-plugin/plugin.json",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-game-design/.claude-plugin/plugin.json",
+      "sourceGitBlobSha": "4756bac2c14c051da3e9fec15e8135979d56077a",
+      "destinationGitBlobSha": "4756bac2c14c051da3e9fec15e8135979d56077a",
+      "bytes": 317,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-game-design/skills/roblox-game-design/SKILL.md",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-game-design/skills/roblox-game-design/SKILL.md",
+      "sourceGitBlobSha": "c0499e7adc691f81fb06721b291e22608931086c",
+      "destinationGitBlobSha": "c0499e7adc691f81fb06721b291e22608931086c",
+      "bytes": 1541,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-top-games/.claude-plugin/plugin.json",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-top-games/.claude-plugin/plugin.json",
+      "sourceGitBlobSha": "1a2febd8c663977d7d4da56a9064cecc98507023",
+      "destinationGitBlobSha": "1a2febd8c663977d7d4da56a9064cecc98507023",
+      "bytes": 280,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-top-games/skills/roblox-top-games/SKILL.md",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-top-games/skills/roblox-top-games/SKILL.md",
+      "sourceGitBlobSha": "b99857fec4d79260e529d10c63b3577dd664b922",
+      "destinationGitBlobSha": "b99857fec4d79260e529d10c63b3577dd664b922",
+      "bytes": 1375,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-ui/.claude-plugin/plugin.json",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-ui/.claude-plugin/plugin.json",
+      "sourceGitBlobSha": "3d0a9e0750ab7220f600e08dadd10df305b02a48",
+      "destinationGitBlobSha": "3d0a9e0750ab7220f600e08dadd10df305b02a48",
+      "bytes": 304,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-ui/skills/roblox-ui/SKILL.md",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-ui/skills/roblox-ui/SKILL.md",
+      "sourceGitBlobSha": "089199b8e4e016b45e2ddd8d2629e86dba41de38",
+      "destinationGitBlobSha": "089199b8e4e016b45e2ddd8d2629e86dba41de38",
+      "bytes": 1581,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-vfx/.claude-plugin/plugin.json",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-vfx/.claude-plugin/plugin.json",
+      "sourceGitBlobSha": "fd636092ef905d1c895d1c950ef413047eabcb4a",
+      "destinationGitBlobSha": "fd636092ef905d1c895d1c950ef413047eabcb4a",
+      "bytes": 290,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/roblox-vfx/skills/roblox-vfx/SKILL.md",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/roblox-vfx/skills/roblox-vfx/SKILL.md",
+      "sourceGitBlobSha": "23db9db2cc12bd65f3d424dbb45875ed311c4027",
+      "destinationGitBlobSha": "23db9db2cc12bd65f3d424dbb45875ed311c4027",
+      "bytes": 1924,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/voxel-models/.claude-plugin/plugin.json",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/voxel-models/.claude-plugin/plugin.json",
+      "sourceGitBlobSha": "9ecea82155a45240dc7c63c618877722eb57dea0",
+      "destinationGitBlobSha": "9ecea82155a45240dc7c63c618877722eb57dea0",
+      "bytes": 418,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": ".plugins/voxel-models/skills/voxel-models/SKILL.md",
+      "destination": "18 Skills and Agents/Filhao2019/.plugins/voxel-models/skills/voxel-models/SKILL.md",
+      "sourceGitBlobSha": "9646b2982e1fd9486bf1628608d05ecca116fcfc",
+      "destinationGitBlobSha": "9646b2982e1fd9486bf1628608d05ecca116fcfc",
+      "bytes": 1764,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Filhao2019/Roblox-Obsidian-Vault",
+      "sourcePath": "LICENSE",
+      "destination": "18 Skills and Agents/Filhao2019/LICENSE",
+      "sourceGitBlobSha": "dfee74c37bbe4c4c1e459eb6d1bd031a40343771",
+      "destinationGitBlobSha": "dfee74c37bbe4c4c1e459eb6d1bd031a40343771",
+      "bytes": 1067,
+      "license": "MIT for repository's original content; third-party items independent",
+      "executed": false
+    }
+  ]
+}

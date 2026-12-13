@@ -1,0 +1,1012 @@
+{
+  "batch": "bulk-0004",
+  "integrity": "byte count and original Git blob SHA verified",
+  "sourcePinnedGitTreeShas": {
+    "Frxctured/roblox-vfxmith": "4c21a57273bd04ea91d8f333d0c3f2e6aec3b1f7"
+  },
+  "fileCount": 100,
+  "bytes": 640017,
+  "files": [
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d063fcb663bc.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d063fcb663bc.md",
+      "sourceGitBlobSha": "3a1b39a57d8dc46f803a82c2bd459de21457fe04",
+      "destinationGitBlobSha": "3a1b39a57d8dc46f803a82c2bd459de21457fe04",
+      "bytes": 2783,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d0e5764c8c60.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d0e5764c8c60.md",
+      "sourceGitBlobSha": "b8809274c6cb0d0538ac225245fd3875fee9c60b",
+      "destinationGitBlobSha": "b8809274c6cb0d0538ac225245fd3875fee9c60b",
+      "bytes": 2878,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d12c5b13e93d.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d12c5b13e93d.md",
+      "sourceGitBlobSha": "287e7d8ed5c842537bc36e05554d7bf02f646831",
+      "destinationGitBlobSha": "287e7d8ed5c842537bc36e05554d7bf02f646831",
+      "bytes": 1273,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d13365968d66.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d13365968d66.md",
+      "sourceGitBlobSha": "7e51f27d4f7868e8fa874823fb39fa7865420cac",
+      "destinationGitBlobSha": "7e51f27d4f7868e8fa874823fb39fa7865420cac",
+      "bytes": 5482,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d33604a75dce.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d33604a75dce.md",
+      "sourceGitBlobSha": "dfa667e1b5cab54a46eb8fbf2b8dcb55c677a46a",
+      "destinationGitBlobSha": "dfa667e1b5cab54a46eb8fbf2b8dcb55c677a46a",
+      "bytes": 6841,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d41b16d97c8d.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d41b16d97c8d.md",
+      "sourceGitBlobSha": "2fb8f8288f1715caa37d840e75f27e880285d51c",
+      "destinationGitBlobSha": "2fb8f8288f1715caa37d840e75f27e880285d51c",
+      "bytes": 2195,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d4fe0d11b859.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d4fe0d11b859.md",
+      "sourceGitBlobSha": "345a3231ba385720c08e7dea2de1a2e43b46edc4",
+      "destinationGitBlobSha": "345a3231ba385720c08e7dea2de1a2e43b46edc4",
+      "bytes": 2242,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d50e7d427892.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d50e7d427892.md",
+      "sourceGitBlobSha": "393f2058202ebfc73d4f3b3a31e3f1b29a53a439",
+      "destinationGitBlobSha": "393f2058202ebfc73d4f3b3a31e3f1b29a53a439",
+      "bytes": 33253,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d6a216ec5995.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d6a216ec5995.md",
+      "sourceGitBlobSha": "36c61ff9dff86527ebc154794c6ce2321ba0f3a8",
+      "destinationGitBlobSha": "36c61ff9dff86527ebc154794c6ce2321ba0f3a8",
+      "bytes": 18833,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d6cab664d8fd.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d6cab664d8fd.md",
+      "sourceGitBlobSha": "70267ac999be0ac5bfedc34b7c5362e283594713",
+      "destinationGitBlobSha": "70267ac999be0ac5bfedc34b7c5362e283594713",
+      "bytes": 5578,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d7b9413ad987.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d7b9413ad987.md",
+      "sourceGitBlobSha": "1b5384f57435d06512ef38d4b5957f7dcba87944",
+      "destinationGitBlobSha": "1b5384f57435d06512ef38d4b5957f7dcba87944",
+      "bytes": 7285,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d8047b95a80d.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d8047b95a80d.md",
+      "sourceGitBlobSha": "f58fd5b1cd72f885b0f538f5a97018d9a1dc2b75",
+      "destinationGitBlobSha": "f58fd5b1cd72f885b0f538f5a97018d9a1dc2b75",
+      "bytes": 1467,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d95782889ba5.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d95782889ba5.md",
+      "sourceGitBlobSha": "2123b3c08c1ecc02a0a6f9e53f4d6b84ce2c54a7",
+      "destinationGitBlobSha": "2123b3c08c1ecc02a0a6f9e53f4d6b84ce2c54a7",
+      "bytes": 2914,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/d9c2999fbbd5.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/d9c2999fbbd5.md",
+      "sourceGitBlobSha": "bb6dd1a272e9ceecc5ea62af67bef166787f1c99",
+      "destinationGitBlobSha": "bb6dd1a272e9ceecc5ea62af67bef166787f1c99",
+      "bytes": 19601,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/dcc96c0bc266.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/dcc96c0bc266.md",
+      "sourceGitBlobSha": "65d33dbce4016a2dc463f99b59e379e3ee82bdaf",
+      "destinationGitBlobSha": "65d33dbce4016a2dc463f99b59e379e3ee82bdaf",
+      "bytes": 15657,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/de0512a3407e.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/de0512a3407e.md",
+      "sourceGitBlobSha": "dc81987e031af1417227c8a6682eedd1a75d8349",
+      "destinationGitBlobSha": "dc81987e031af1417227c8a6682eedd1a75d8349",
+      "bytes": 1352,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/de385c9703bb.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/de385c9703bb.md",
+      "sourceGitBlobSha": "6513a75fdfee239dfc39f1c9e8fa8e2f0e031996",
+      "destinationGitBlobSha": "6513a75fdfee239dfc39f1c9e8fa8e2f0e031996",
+      "bytes": 5325,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/e01e79a3d93f.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/e01e79a3d93f.md",
+      "sourceGitBlobSha": "3bd3b60d6e5524000a53a71392e078e4bd74d0dc",
+      "destinationGitBlobSha": "3bd3b60d6e5524000a53a71392e078e4bd74d0dc",
+      "bytes": 4916,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/e02d2124c0bd.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/e02d2124c0bd.md",
+      "sourceGitBlobSha": "d25058f78a7211b0c283aa505ca879d8a948cac1",
+      "destinationGitBlobSha": "d25058f78a7211b0c283aa505ca879d8a948cac1",
+      "bytes": 3515,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/e18a6e11f268.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/e18a6e11f268.md",
+      "sourceGitBlobSha": "957702997fb1dc46a2fcb53b3053005520d90224",
+      "destinationGitBlobSha": "957702997fb1dc46a2fcb53b3053005520d90224",
+      "bytes": 12640,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/e39bfbcbe25f.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/e39bfbcbe25f.md",
+      "sourceGitBlobSha": "8ce799f904eb8ac382fbea339e662747ff9aafd2",
+      "destinationGitBlobSha": "8ce799f904eb8ac382fbea339e662747ff9aafd2",
+      "bytes": 5475,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/e6fc07bd3132.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/e6fc07bd3132.md",
+      "sourceGitBlobSha": "ac557c5d58c787aca1c0d146ab5cf25a064d086b",
+      "destinationGitBlobSha": "ac557c5d58c787aca1c0d146ab5cf25a064d086b",
+      "bytes": 5358,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/e7070bb2b92b.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/e7070bb2b92b.md",
+      "sourceGitBlobSha": "5d7d3504d25adf0b4f2697a90e3763da6020d08f",
+      "destinationGitBlobSha": "5d7d3504d25adf0b4f2697a90e3763da6020d08f",
+      "bytes": 2131,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/e712ba3105d7.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/e712ba3105d7.md",
+      "sourceGitBlobSha": "6dd3b6e9b08527d354cbef56dd71c43dfa679cd6",
+      "destinationGitBlobSha": "6dd3b6e9b08527d354cbef56dd71c43dfa679cd6",
+      "bytes": 2923,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/e7422778d3e7.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/e7422778d3e7.md",
+      "sourceGitBlobSha": "ec228ac8d577b198fa5c0b385042270317b0245c",
+      "destinationGitBlobSha": "ec228ac8d577b198fa5c0b385042270317b0245c",
+      "bytes": 4625,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/e82b219a8f0f.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/e82b219a8f0f.md",
+      "sourceGitBlobSha": "177dec7605c32239d9f1e63f51c763bb15b56542",
+      "destinationGitBlobSha": "177dec7605c32239d9f1e63f51c763bb15b56542",
+      "bytes": 5986,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/e8b9d60b4a6e.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/e8b9d60b4a6e.md",
+      "sourceGitBlobSha": "9898725f6d7d00fc6930508a33ef27f96909ca5a",
+      "destinationGitBlobSha": "9898725f6d7d00fc6930508a33ef27f96909ca5a",
+      "bytes": 5880,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/ea0eb7615161.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/ea0eb7615161.md",
+      "sourceGitBlobSha": "b413f1f6af87d1c0791c9589c0e40912f2037c7b",
+      "destinationGitBlobSha": "b413f1f6af87d1c0791c9589c0e40912f2037c7b",
+      "bytes": 3349,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/ebd9e348e443.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/ebd9e348e443.md",
+      "sourceGitBlobSha": "5c9f1e9554813fa488ddbcba4eddd76cb013b8bd",
+      "destinationGitBlobSha": "5c9f1e9554813fa488ddbcba4eddd76cb013b8bd",
+      "bytes": 1784,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/ebf853272c64.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/ebf853272c64.md",
+      "sourceGitBlobSha": "a417d7c395b64ed8bff224eafb230e47c3fafb9c",
+      "destinationGitBlobSha": "a417d7c395b64ed8bff224eafb230e47c3fafb9c",
+      "bytes": 10080,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/ee0c6e1161d0.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/ee0c6e1161d0.md",
+      "sourceGitBlobSha": "bdb56cd9537eab657fce774e26c3e1f4f539d4b4",
+      "destinationGitBlobSha": "bdb56cd9537eab657fce774e26c3e1f4f539d4b4",
+      "bytes": 31579,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/f11731a04bf3.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/f11731a04bf3.md",
+      "sourceGitBlobSha": "f828455005dd961bb2286778b9cf9f7dced4d2a9",
+      "destinationGitBlobSha": "f828455005dd961bb2286778b9cf9f7dced4d2a9",
+      "bytes": 4626,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/f1b56aa66013.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/f1b56aa66013.md",
+      "sourceGitBlobSha": "ba0e83c70e02b28be8470d1e261b8a28e15dfdba",
+      "destinationGitBlobSha": "ba0e83c70e02b28be8470d1e261b8a28e15dfdba",
+      "bytes": 13159,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/f412de0d39f3.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/f412de0d39f3.md",
+      "sourceGitBlobSha": "7942efa567305dfe95668ced02f9ee364d91c9de",
+      "destinationGitBlobSha": "7942efa567305dfe95668ced02f9ee364d91c9de",
+      "bytes": 35797,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/f4248717e073.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/f4248717e073.md",
+      "sourceGitBlobSha": "0f28dfd6dcce010b3ff3546efd5eb2cc0ab981af",
+      "destinationGitBlobSha": "0f28dfd6dcce010b3ff3546efd5eb2cc0ab981af",
+      "bytes": 15143,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/f7c71691a378.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/f7c71691a378.md",
+      "sourceGitBlobSha": "662dac0c6f1b624b5fe3887f6e25ea70625565b6",
+      "destinationGitBlobSha": "662dac0c6f1b624b5fe3887f6e25ea70625565b6",
+      "bytes": 4983,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/f887793082b4.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/f887793082b4.md",
+      "sourceGitBlobSha": "8ac53f45d69016c1de9f10ac1b9b029a5dc62088",
+      "destinationGitBlobSha": "8ac53f45d69016c1de9f10ac1b9b029a5dc62088",
+      "bytes": 9385,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/f9e595f72147.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/f9e595f72147.md",
+      "sourceGitBlobSha": "1b33d6e057db6bbf53d17dd48ca1a0d0a4e517d4",
+      "destinationGitBlobSha": "1b33d6e057db6bbf53d17dd48ca1a0d0a4e517d4",
+      "bytes": 4022,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/fdcbba8e5a3c.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/fdcbba8e5a3c.md",
+      "sourceGitBlobSha": "730f85ece3c4b06cb14e9a54f5c1d2e2fd73fce4",
+      "destinationGitBlobSha": "730f85ece3c4b06cb14e9a54f5c1d2e2fd73fce4",
+      "bytes": 6115,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/beam/fdf5e49aee81.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/beam/fdf5e49aee81.md",
+      "sourceGitBlobSha": "15c0f8b1317e45931c2c12e2c7f0b55cfaff13e0",
+      "destinationGitBlobSha": "15c0f8b1317e45931c2c12e2c7f0b55cfaff13e0",
+      "bytes": 4197,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/056980b0a0df.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/056980b0a0df.md",
+      "sourceGitBlobSha": "cd3a8398c60e53ba2bf82a0af4caa82f09d1dca1",
+      "destinationGitBlobSha": "cd3a8398c60e53ba2bf82a0af4caa82f09d1dca1",
+      "bytes": 1890,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/07af57aa7964.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/07af57aa7964.md",
+      "sourceGitBlobSha": "0b5e6866d5a6a16c8327377da1c44c57190f9143",
+      "destinationGitBlobSha": "0b5e6866d5a6a16c8327377da1c44c57190f9143",
+      "bytes": 24870,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/0be01b868771.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/0be01b868771.md",
+      "sourceGitBlobSha": "9864c53a30c359db236bc78e8e386b7b7fa09b30",
+      "destinationGitBlobSha": "9864c53a30c359db236bc78e8e386b7b7fa09b30",
+      "bytes": 1395,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/0df1e632483b.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/0df1e632483b.md",
+      "sourceGitBlobSha": "c3c2d14309171289c89ec2db652962a651b981f6",
+      "destinationGitBlobSha": "c3c2d14309171289c89ec2db652962a651b981f6",
+      "bytes": 3845,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/0ee79cfd087c.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/0ee79cfd087c.md",
+      "sourceGitBlobSha": "1fbf34c037665457913b3c4b04e4b625acd30da3",
+      "destinationGitBlobSha": "1fbf34c037665457913b3c4b04e4b625acd30da3",
+      "bytes": 22989,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/10f407195488.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/10f407195488.md",
+      "sourceGitBlobSha": "5e2bf4a420e6587199648dd415940f5a58af3089",
+      "destinationGitBlobSha": "5e2bf4a420e6587199648dd415940f5a58af3089",
+      "bytes": 2570,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/18745c99e65d.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/18745c99e65d.md",
+      "sourceGitBlobSha": "25cea5ecaaa0dabe715ecee43d08b6a766a2874e",
+      "destinationGitBlobSha": "25cea5ecaaa0dabe715ecee43d08b6a766a2874e",
+      "bytes": 3601,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/1d487005bb05.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/1d487005bb05.md",
+      "sourceGitBlobSha": "f0acd0249342d819b9ce45ea136d178e6b2c3f73",
+      "destinationGitBlobSha": "f0acd0249342d819b9ce45ea136d178e6b2c3f73",
+      "bytes": 5023,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/1e7b2c563ce7.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/1e7b2c563ce7.md",
+      "sourceGitBlobSha": "ebf1b8083f68ff4388f83f9bf5822e41599fd533",
+      "destinationGitBlobSha": "ebf1b8083f68ff4388f83f9bf5822e41599fd533",
+      "bytes": 2623,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/2087fc44024d.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/2087fc44024d.md",
+      "sourceGitBlobSha": "966ef0c6607cdd0e140cb90f2652d91b01e51579",
+      "destinationGitBlobSha": "966ef0c6607cdd0e140cb90f2652d91b01e51579",
+      "bytes": 3351,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/24082a2ecba5.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/24082a2ecba5.md",
+      "sourceGitBlobSha": "50dd4f7bd5a6601a40a5a493b588fb469ee6ad07",
+      "destinationGitBlobSha": "50dd4f7bd5a6601a40a5a493b588fb469ee6ad07",
+      "bytes": 4060,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/24141ac9707d.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/24141ac9707d.md",
+      "sourceGitBlobSha": "de28ea346f46967e0c6f9337e0b1fddfd4727528",
+      "destinationGitBlobSha": "de28ea346f46967e0c6f9337e0b1fddfd4727528",
+      "bytes": 3017,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/26261ae04662.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/26261ae04662.md",
+      "sourceGitBlobSha": "c525269c4bf075d9ba08f40bb38d86e5dcddf55d",
+      "destinationGitBlobSha": "c525269c4bf075d9ba08f40bb38d86e5dcddf55d",
+      "bytes": 2194,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/26473a510d8c.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/26473a510d8c.md",
+      "sourceGitBlobSha": "dae23a9a2af2f9d39e123c9a236ccb0282bb71cd",
+      "destinationGitBlobSha": "dae23a9a2af2f9d39e123c9a236ccb0282bb71cd",
+      "bytes": 3484,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/2b8f6c37fefb.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/2b8f6c37fefb.md",
+      "sourceGitBlobSha": "8d8750f181ae7f4ae75d03b4341e108524446cfd",
+      "destinationGitBlobSha": "8d8750f181ae7f4ae75d03b4341e108524446cfd",
+      "bytes": 1341,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/31b01a58bf56.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/31b01a58bf56.md",
+      "sourceGitBlobSha": "c5a235508e10a10a7271babd214a5b3434ed76d5",
+      "destinationGitBlobSha": "c5a235508e10a10a7271babd214a5b3434ed76d5",
+      "bytes": 3167,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/33b8736d59bb.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/33b8736d59bb.md",
+      "sourceGitBlobSha": "c50116608a31ccea709156a9327139e93aaee704",
+      "destinationGitBlobSha": "c50116608a31ccea709156a9327139e93aaee704",
+      "bytes": 1366,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/36b944bb9daa.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/36b944bb9daa.md",
+      "sourceGitBlobSha": "1cc8b4b09913a0f2cc91adc0b32dc8e8e14f162c",
+      "destinationGitBlobSha": "1cc8b4b09913a0f2cc91adc0b32dc8e8e14f162c",
+      "bytes": 3237,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/39b2838929e1.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/39b2838929e1.md",
+      "sourceGitBlobSha": "3f8c5580a856746197ec94510f60a16686012c08",
+      "destinationGitBlobSha": "3f8c5580a856746197ec94510f60a16686012c08",
+      "bytes": 2505,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/39b526667844.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/39b526667844.md",
+      "sourceGitBlobSha": "b5d532e07dcf1ff18bf935d4298d5331ca107f72",
+      "destinationGitBlobSha": "b5d532e07dcf1ff18bf935d4298d5331ca107f72",
+      "bytes": 2136,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/3b10bfbd5713.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/3b10bfbd5713.md",
+      "sourceGitBlobSha": "6afa1884ea4fd43d6c6fe3dc462d6d9990a7892b",
+      "destinationGitBlobSha": "6afa1884ea4fd43d6c6fe3dc462d6d9990a7892b",
+      "bytes": 2422,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/3be739006d51.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/3be739006d51.md",
+      "sourceGitBlobSha": "39745d2f2dc7cb528db9ad2302c4dea5eb9cb7bc",
+      "destinationGitBlobSha": "39745d2f2dc7cb528db9ad2302c4dea5eb9cb7bc",
+      "bytes": 2177,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/3e29675b5a6d.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/3e29675b5a6d.md",
+      "sourceGitBlobSha": "6dcae1115ac3df6207a935b52437d06f847b6020",
+      "destinationGitBlobSha": "6dcae1115ac3df6207a935b52437d06f847b6020",
+      "bytes": 1338,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/409d84a99d72.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/409d84a99d72.md",
+      "sourceGitBlobSha": "5ae8e22aac8e9fe9cfff48173c1b23f19a5cb2b6",
+      "destinationGitBlobSha": "5ae8e22aac8e9fe9cfff48173c1b23f19a5cb2b6",
+      "bytes": 2296,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/4103128bbf7b.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/4103128bbf7b.md",
+      "sourceGitBlobSha": "998d10161d7150512aa2c9b827eab62b2b0a1d82",
+      "destinationGitBlobSha": "998d10161d7150512aa2c9b827eab62b2b0a1d82",
+      "bytes": 1489,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/4106156106c1.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/4106156106c1.md",
+      "sourceGitBlobSha": "3b828c04896d665f20824bd18b1882b9939172c3",
+      "destinationGitBlobSha": "3b828c04896d665f20824bd18b1882b9939172c3",
+      "bytes": 1944,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/447afae6f45c.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/447afae6f45c.md",
+      "sourceGitBlobSha": "6db4f952568248dfb5cd62453cbbdd1f3dedd520",
+      "destinationGitBlobSha": "6db4f952568248dfb5cd62453cbbdd1f3dedd520",
+      "bytes": 13200,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/49accc79105a.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/49accc79105a.md",
+      "sourceGitBlobSha": "fa02a8ace04f8204f78abbd6b985a77671c8f98e",
+      "destinationGitBlobSha": "fa02a8ace04f8204f78abbd6b985a77671c8f98e",
+      "bytes": 13131,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/49ee905422fd.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/49ee905422fd.md",
+      "sourceGitBlobSha": "256d2d7c1ba2e2895b410c5ef76ca415a23d5dd7",
+      "destinationGitBlobSha": "256d2d7c1ba2e2895b410c5ef76ca415a23d5dd7",
+      "bytes": 6703,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/4aef885f3895.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/4aef885f3895.md",
+      "sourceGitBlobSha": "a4c9f259695d3847cc7b87e323b9f4ddcbfc09cc",
+      "destinationGitBlobSha": "a4c9f259695d3847cc7b87e323b9f4ddcbfc09cc",
+      "bytes": 6088,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/4b68d8bfa54d.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/4b68d8bfa54d.md",
+      "sourceGitBlobSha": "5b9d054ec05570f7babc6b7d6389453bf4e9c3d7",
+      "destinationGitBlobSha": "5b9d054ec05570f7babc6b7d6389453bf4e9c3d7",
+      "bytes": 5509,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/51bea9f7acdf.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/51bea9f7acdf.md",
+      "sourceGitBlobSha": "f0811d4113b96e63a5b69a42a06652bd2fe07cf8",
+      "destinationGitBlobSha": "f0811d4113b96e63a5b69a42a06652bd2fe07cf8",
+      "bytes": 4471,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/550a1771b7cf.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/550a1771b7cf.md",
+      "sourceGitBlobSha": "6f3938756c345425d811c3c81168644f7ed74e19",
+      "destinationGitBlobSha": "6f3938756c345425d811c3c81168644f7ed74e19",
+      "bytes": 2974,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/55b0af181bdb.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/55b0af181bdb.md",
+      "sourceGitBlobSha": "47399a08103b47e1bb6a2a43696c77cf5edd861d",
+      "destinationGitBlobSha": "47399a08103b47e1bb6a2a43696c77cf5edd861d",
+      "bytes": 1612,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/55f32e520bc4.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/55f32e520bc4.md",
+      "sourceGitBlobSha": "3d235f67cf9017913fbfe35403a967d102ec4a9c",
+      "destinationGitBlobSha": "3d235f67cf9017913fbfe35403a967d102ec4a9c",
+      "bytes": 24856,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/5616805ac041.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/5616805ac041.md",
+      "sourceGitBlobSha": "b7cf561a380aebf545c18c6305c39de80b685891",
+      "destinationGitBlobSha": "b7cf561a380aebf545c18c6305c39de80b685891",
+      "bytes": 1764,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/5904ff1ddf75.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/5904ff1ddf75.md",
+      "sourceGitBlobSha": "52b40b012b40c2fe8b11993d2e133d985a8b079c",
+      "destinationGitBlobSha": "52b40b012b40c2fe8b11993d2e133d985a8b079c",
+      "bytes": 2723,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/5a1b68535b0a.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/5a1b68535b0a.md",
+      "sourceGitBlobSha": "88d85fd657a31520d45687b72fad5423bfbb5ef8",
+      "destinationGitBlobSha": "88d85fd657a31520d45687b72fad5423bfbb5ef8",
+      "bytes": 3782,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/5abd66e17efb.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/5abd66e17efb.md",
+      "sourceGitBlobSha": "4ea03bda2bc8d9f16ad289f263303459f8d53601",
+      "destinationGitBlobSha": "4ea03bda2bc8d9f16ad289f263303459f8d53601",
+      "bytes": 4356,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/5b61d06e58b8.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/5b61d06e58b8.md",
+      "sourceGitBlobSha": "9a92892a369452c48499d0140099e89430470d6d",
+      "destinationGitBlobSha": "9a92892a369452c48499d0140099e89430470d6d",
+      "bytes": 1946,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/5be54bdf4df9.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/5be54bdf4df9.md",
+      "sourceGitBlobSha": "f74d940781129ee042b81666eb085e29c8242c78",
+      "destinationGitBlobSha": "f74d940781129ee042b81666eb085e29c8242c78",
+      "bytes": 4765,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/60204f26e059.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/60204f26e059.md",
+      "sourceGitBlobSha": "60d7f1f06f089d042f7c14a10afd3607867480c4",
+      "destinationGitBlobSha": "60d7f1f06f089d042f7c14a10afd3607867480c4",
+      "bytes": 2093,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/61d7036410c2.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/61d7036410c2.md",
+      "sourceGitBlobSha": "0e0970c9d48bb327ac0569d596b582adb8b42b2f",
+      "destinationGitBlobSha": "0e0970c9d48bb327ac0569d596b582adb8b42b2f",
+      "bytes": 8723,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/70c7fa40ad13.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/70c7fa40ad13.md",
+      "sourceGitBlobSha": "f18f0b0a0e87958029f0aea3a18b5c22023fc730",
+      "destinationGitBlobSha": "f18f0b0a0e87958029f0aea3a18b5c22023fc730",
+      "bytes": 2339,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/723eebd0e4da.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/723eebd0e4da.md",
+      "sourceGitBlobSha": "b2cf1b5175b9285536301bec45b37f94472e78c1",
+      "destinationGitBlobSha": "b2cf1b5175b9285536301bec45b37f94472e78c1",
+      "bytes": 1545,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/72c861f16bda.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/72c861f16bda.md",
+      "sourceGitBlobSha": "b233005d37d7ccabe344b72ec7cf636d5decae2f",
+      "destinationGitBlobSha": "b233005d37d7ccabe344b72ec7cf636d5decae2f",
+      "bytes": 3648,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/76e8d4cd5a80.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/76e8d4cd5a80.md",
+      "sourceGitBlobSha": "4834448e30098cdc9ff9fc63994eb48c311983a2",
+      "destinationGitBlobSha": "4834448e30098cdc9ff9fc63994eb48c311983a2",
+      "bytes": 16385,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/783fb2166dc6.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/783fb2166dc6.md",
+      "sourceGitBlobSha": "4d1aaf8a3325c16d10b195a29cc9561d73087f15",
+      "destinationGitBlobSha": "4d1aaf8a3325c16d10b195a29cc9561d73087f15",
+      "bytes": 11044,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/7c35559143ee.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/7c35559143ee.md",
+      "sourceGitBlobSha": "dd4f3845a42372aefcc5769069dc37ba063a29d5",
+      "destinationGitBlobSha": "dd4f3845a42372aefcc5769069dc37ba063a29d5",
+      "bytes": 3706,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/7ec3af4d7272.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/7ec3af4d7272.md",
+      "sourceGitBlobSha": "0316655c542ab4f67992bf138c0a224523ecbfde",
+      "destinationGitBlobSha": "0316655c542ab4f67992bf138c0a224523ecbfde",
+      "bytes": 1592,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/7fd1e5aa516f.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/7fd1e5aa516f.md",
+      "sourceGitBlobSha": "4ad86ae7a3c3bf21a0c9418cc0c345bffc74aa12",
+      "destinationGitBlobSha": "4ad86ae7a3c3bf21a0c9418cc0c345bffc74aa12",
+      "bytes": 3709,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/80d86b0489f6.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/80d86b0489f6.md",
+      "sourceGitBlobSha": "116babfc6d4f65fc16cea007da5effb1b4b09201",
+      "destinationGitBlobSha": "116babfc6d4f65fc16cea007da5effb1b4b09201",
+      "bytes": 16857,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/815268ad6e44.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/815268ad6e44.md",
+      "sourceGitBlobSha": "d281fda6a47a18f071c904d5e06d00b7be836714",
+      "destinationGitBlobSha": "d281fda6a47a18f071c904d5e06d00b7be836714",
+      "bytes": 2141,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/81c460630284.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/81c460630284.md",
+      "sourceGitBlobSha": "0209b388b5d607d9d596ff10e4a6332735c4cf4a",
+      "destinationGitBlobSha": "0209b388b5d607d9d596ff10e4a6332735c4cf4a",
+      "bytes": 9627,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/8526f355d22b.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/8526f355d22b.md",
+      "sourceGitBlobSha": "55f94a6d18d5c8fee4138ca86cb5cddc6f836c7c",
+      "destinationGitBlobSha": "55f94a6d18d5c8fee4138ca86cb5cddc6f836c7c",
+      "bytes": 3782,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/85954a961e04.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/85954a961e04.md",
+      "sourceGitBlobSha": "a7d5a9f3d02235c3c63330f9347223ed2c0e1cee",
+      "destinationGitBlobSha": "a7d5a9f3d02235c3c63330f9347223ed2c0e1cee",
+      "bytes": 1634,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/8839a8469a1b.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/8839a8469a1b.md",
+      "sourceGitBlobSha": "baec377f55e5a9e44d3b6a13a6e215016e6b47e2",
+      "destinationGitBlobSha": "baec377f55e5a9e44d3b6a13a6e215016e6b47e2",
+      "bytes": 4960,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/8a8f785a4943.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/8a8f785a4943.md",
+      "sourceGitBlobSha": "6c9b3015c2c40f868e9f39eefdcc11af96b3c67e",
+      "destinationGitBlobSha": "6c9b3015c2c40f868e9f39eefdcc11af96b3c67e",
+      "bytes": 2441,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/8b0bd26e1a0c.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/8b0bd26e1a0c.md",
+      "sourceGitBlobSha": "4081c63cd5497c9068f4e4dfb9084ff728952b92",
+      "destinationGitBlobSha": "4081c63cd5497c9068f4e4dfb9084ff728952b92",
+      "bytes": 1341,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/darkportal/8d39e95d758a.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/darkportal/8d39e95d758a.md",
+      "sourceGitBlobSha": "ddf5b9a02df04544f61d09a083b1c6bb4ff0954a",
+      "destinationGitBlobSha": "ddf5b9a02df04544f61d09a083b1c6bb4ff0954a",
+      "bytes": 1613,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    }
+  ],
+  "executedImportedContent": false
+}

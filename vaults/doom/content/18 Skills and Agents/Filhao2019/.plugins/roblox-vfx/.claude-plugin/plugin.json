@@ -1,0 +1,8 @@
+{
+  "name": "roblox-vfx",
+  "description": "Roblox VFX and lighting: VFXmith reference cards, particles, beams, trails, abilities, weather, flipbooks and cue timing. Use for visual effect design, implementation and review.",
+  "author": {
+    "name": "Filhao2019"
+  },
+  "license": "MIT"
+}

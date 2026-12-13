@@ -1,0 +1,123 @@
+{
+  "batch": "0004",
+  "integrity": "Exact matching source and destination Git blob SHA",
+  "sourcePinnedGitTreeShas": {
+    "MSayib/roblox-dev-skill": "b0e07a352a16d66967dea62d11c6d0d1fb563be4",
+    "TabooHarmony/roblox-brain": "df19f2545ec5eae64022cf22754b0ee29d6b6aa9",
+    "Roblox/resources": "440f5a33f05d07b6fbdd6aeb3e7c3efb29254f5b"
+  },
+  "bytes": 94037,
+  "fileCount": 11,
+  "files": [
+    {
+      "sourceRepository": "MSayib/roblox-dev-skill",
+      "sourcePath": "LICENSE",
+      "destination": "18 Skills and Agents/MSayib/LICENSE",
+      "sourceGitBlobSha": "14fac913ccf80234b1848540089a3bbcb6e5283d",
+      "destinationGitBlobSha": "14fac913ccf80234b1848540089a3bbcb6e5283d",
+      "bytes": 1056,
+      "license": "MIT (repository; third-party rights remain independent)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "MSayib/roblox-dev-skill",
+      "sourcePath": "SKILL.md",
+      "destination": "18 Skills and Agents/MSayib/SKILL.md",
+      "sourceGitBlobSha": "00bb982f136a5ba1e46b8c515842c55cfee530d4",
+      "destinationGitBlobSha": "00bb982f136a5ba1e46b8c515842c55cfee530d4",
+      "bytes": 27715,
+      "license": "MIT (repository; third-party rights remain independent)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "MSayib/roblox-dev-skill",
+      "sourcePath": "references/file-formats-and-assets.md",
+      "destination": "18 Skills and Agents/MSayib/references/file-formats-and-assets.md",
+      "sourceGitBlobSha": "eb203a673e34ccef9752a5845f3d2fc20c277ba0",
+      "destinationGitBlobSha": "eb203a673e34ccef9752a5845f3d2fc20c277ba0",
+      "bytes": 16924,
+      "license": "MIT (repository; third-party rights remain independent)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "MSayib/roblox-dev-skill",
+      "sourcePath": "references/parallel-luau-and-profiling.md",
+      "destination": "18 Skills and Agents/MSayib/references/parallel-luau-and-profiling.md",
+      "sourceGitBlobSha": "b7586ace5f410f9b714285cd2a1be563a05b7365",
+      "destinationGitBlobSha": "b7586ace5f410f9b714285cd2a1be563a05b7365",
+      "bytes": 10051,
+      "license": "MIT (repository; third-party rights remain independent)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "TabooHarmony/roblox-brain",
+      "sourcePath": "LICENSE",
+      "destination": "18 Skills and Agents/roblox-brain/LICENSE",
+      "sourceGitBlobSha": "1dc596ddef0c198efbe00e815bb49bb6fefb31be",
+      "destinationGitBlobSha": "1dc596ddef0c198efbe00e815bb49bb6fefb31be",
+      "bytes": 1069,
+      "license": "MIT (repository; third-party rights remain independent)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "TabooHarmony/roblox-brain",
+      "sourcePath": "skills/gameplay/roblox-camera/SKILL.md",
+      "destination": "18 Skills and Agents/roblox-brain/skills/gameplay/roblox-camera/SKILL.md",
+      "sourceGitBlobSha": "3c9e610ee6b9ab53cb5febfebf66a77cb63c3bd6",
+      "destinationGitBlobSha": "3c9e610ee6b9ab53cb5febfebf66a77cb63c3bd6",
+      "bytes": 7980,
+      "license": "MIT (repository; third-party rights remain independent)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "TabooHarmony/roblox-brain",
+      "sourcePath": "skills/gameplay/roblox-animation-vfx/SKILL.md",
+      "destination": "18 Skills and Agents/roblox-brain/skills/gameplay/roblox-animation-vfx/SKILL.md",
+      "sourceGitBlobSha": "1864b66949550eecb44f8013f57717ae189b7cfa",
+      "destinationGitBlobSha": "1864b66949550eecb44f8013f57717ae189b7cfa",
+      "bytes": 10122,
+      "license": "MIT (repository; third-party rights remain independent)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Roblox/resources",
+      "sourcePath": "LICENSE.md",
+      "destination": "09 Official Samples/Roblox High Fidelity/LICENSE.md",
+      "sourceGitBlobSha": "efe724332dff769392735aa56d4b96797b410573",
+      "destinationGitBlobSha": "efe724332dff769392735aa56d4b96797b410573",
+      "bytes": 1092,
+      "license": "MIT (repository; third-party rights remain independent)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Roblox/resources",
+      "sourcePath": "experiences/high-fidelity-motion-obstacle-course/README.md",
+      "destination": "09 Official Samples/Roblox High Fidelity/README.md",
+      "sourceGitBlobSha": "e5790aa81e94c965cf3242272e07f37772d8ea39",
+      "destinationGitBlobSha": "e5790aa81e94c965cf3242272e07f37772d8ea39",
+      "bytes": 2386,
+      "license": "MIT (repository; third-party rights remain independent)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Roblox/resources",
+      "sourcePath": "experiences/high-fidelity-motion-obstacle-course/src/StarterPlayerScripts/CrouchClient.client.luau",
+      "destination": "09 Official Samples/Roblox High Fidelity/CrouchClient.client.luau",
+      "sourceGitBlobSha": "cba0680455bf4730cc5a8de0b460af378f5dea54",
+      "destinationGitBlobSha": "cba0680455bf4730cc5a8de0b460af378f5dea54",
+      "bytes": 5016,
+      "license": "MIT (repository; third-party rights remain independent)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Roblox/resources",
+      "sourcePath": "experiences/high-fidelity-motion-obstacle-course/src/StarterPlayerScripts/FreeWallClimb.client.luau",
+      "destination": "09 Official Samples/Roblox High Fidelity/FreeWallClimb.client.luau",
+      "sourceGitBlobSha": "171c67717dd9204d64810728d2ab408b917f652f",
+      "destinationGitBlobSha": "171c67717dd9204d64810728d2ab408b917f652f",
+      "bytes": 10626,
+      "license": "MIT (repository; third-party rights remain independent)",
+      "executed": false
+    }
+  ]
+}

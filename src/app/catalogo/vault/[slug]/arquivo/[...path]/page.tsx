@@ -15,18 +15,19 @@ export async function generateMetadata({params}:Props){
 }
 export default async function VaultFilePage({params}:Props){
  const {slug,path}=await params;const file=path.join("/");
- const vault=await getVaultEntry(slug);if(!vault)notFound();
+ const vault=await getVaultEntry(slug);if(!vault||vault.availability!=="available")notFound();
  const files=await getVantaFiles(slug);
  const match=files.find(item=>item.path===file);
  if(!match)notFound();
  const buffer=match.kind==="text"?await readVantaFile(slug,file):null;
  if(match.kind==="text"&&!buffer)notFound();
- const url="/api/catalog/vault/"+slug+"/file?path="+encodeURIComponent(file);
+ const url="/api/v3/vaults/"+slug+"/file?path="+encodeURIComponent(file);
  const markdown=file.toLocaleLowerCase().endsWith(".md");
  const text=buffer?.toString("utf8")??"";
+ const rawPreview=text.length>100_000?text.slice(0,100_000)+"\n\n[Prévia limitada a 100.000 caracteres. Use Baixar arquivo para obter o conteúdo integral.]":text;
  const video=file.toLowerCase().endsWith(".mp4"),audio=file.toLowerCase().endsWith(".mp3");
  return <main className="site-shell"><SiteHeader active="catalogo"/><div className="detail-back"><Link href={"/catalogo/vault/"+slug}><ArrowLeft size={15}/>Voltar ao Vault</Link><span>{file}</span></div><CatalogNav active="vault"/>
- <section className="catalog-page-heading"><span className="eyebrow">{match.kind==="image"?<ImageIcon size={14}/>:<FileText size={14}/>} VANTA V2.5 / ARQUIVO</span><h1>{path[path.length-1]}</h1><p>{path.slice(0,-1).join(" / ")||"Raiz do Vault"}</p><a className="button-secondary" href={url+"&download=1"}><Download size={15}/>Baixar arquivo</a></section>
- <section className="detail-content">{match.kind==="image"?<div className="asset-preview"><Image src={url} alt={file} width={1200} height={800} unoptimized style={{width:"100%",height:"auto",objectFit:"contain"}}/></div>:video?<video src={url} controls preload="metadata" style={{width:"100%"}}/>:audio?<audio src={url} controls preload="metadata" style={{width:"100%"}}/>:markdown?<MarkdownContent content={resolveVaultWikilinks(text,slug,files)}/>:match.kind==="text"?<pre className="vault-raw-text">{text}</pre>:<p>Arquivo disponível para download. O conteúdo não é executado pelo site.</p>}</section>
+ <section className="catalog-page-heading"><span className="eyebrow">{match.kind==="image"?<ImageIcon size={14}/>:<FileText size={14}/>} {slug==="doom"?"DOOM / ARQUIVO":"VANTA V2.5 / ARQUIVO"}</span><h1>{path[path.length-1]}</h1><p>{path.slice(0,-1).join(" / ")||"Raiz do Vault"}</p><a className="button-secondary" href={url+"&download=1"}><Download size={15}/>Baixar arquivo</a></section>
+ <section className="detail-content">{match.kind==="image"?<div className="asset-preview"><Image src={url} alt={file} width={1200} height={800} unoptimized style={{width:"100%",height:"auto",objectFit:"contain"}}/></div>:video?<video src={url} controls preload="metadata" style={{width:"100%"}}/>:audio?<audio src={url} controls preload="metadata" style={{width:"100%"}}/>:markdown?<MarkdownContent content={resolveVaultWikilinks(text,slug,files)}/>:match.kind==="text"?<pre className="vault-raw-text">{rawPreview}</pre>:<p>Arquivo disponível para download. O conteúdo não é executado pelo site.</p>}</section>
  <footer className="site-footer"><Link href={"/catalogo/vault/"+slug}><ArrowLeft size={14}/>Explorar Vault</Link></footer></main>;
 }

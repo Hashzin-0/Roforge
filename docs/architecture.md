@@ -4,15 +4,37 @@
 
 Aplicação web full-stack com editor visual de documentos UI, catálogo de classes Roblox, API pública e biblioteca versionada de Skills. A implementação usa Next.js App Router, React, TypeScript e Zod. O editor visual possui fluxo funcional no cliente, mas ainda não tem persistência de projetos nem sincronização entre dispositivos.
 
+## MCP serverless
+
+- `src/app/api/mcp` recebe Streamable HTTP stateless em Node.js (Vercel Serverless Functions), sem SSE persistente ou sessões em memória.
+- `src/lib/server/mcp-server.ts` expõe Tools, Resources e Prompts com descoberta progressiva e reutiliza os serviços de edição, validação e exportação de UI V2/V2.2 e os índices V3/V3.5.
+- Identidade por Bearer opcional, checagem de Origin, validação de JSON-RPC e limites de complexidade/bytes; a proteção por IP em memória não substitui WAF/rate limiting distribuído.
+- Documentação: `docs/mcp-serverless.md`. A existência da rota no código não equivale a deploy ativo.
+
 ## Limites de domínio
 
 - registry: metadados de classes e propriedades Roblox.
 - ui: schema versionado de documentos, valores Roblox serializáveis, validação, operações imutáveis de árvore e exportadores.
 - components/editor: apresentação do editor, canvas, árvore de camadas, inspector e interações de ponteiro.
 - server: controles de tráfego e utilitários exclusivos do servidor.
-- app/api/v1: contratos HTTP versionados.
+- app/api/v1: core, status e configuração pública.\n- app/api/v0.5: documentação e contratos.\n- app/api/v2: Editor2D; app/api/v2.2: Editor3D; app/api/v2.5: EditorJogo (desenvolvimento); app/api/v2.7: Geração3D (em breve).\n- app/api/v3: catálogo de capacidades, diretrizes e Vaults.\n- app/api/v3.5: catálogo de assets Roblox.
 - app: rotas e composição da interface.
 - skills: pacotes de instruções especializadas versionadas. Skills são conteúdo documental; scripts são validadores/evaluators determinísticos, nunca executores de código de usuário.
+
+## Arquitetura de API por domínio
+
+A numeração dos namespaces define responsabilidade funcional, não apenas sequência temporal de versões. O núcleo de UI (`src/lib/ui/schema.ts`, operações de árvore e exportadores) é compartilhado pelo editor web e pelas APIs dos motores. HTTP, limites e triagem ficam nos serviços `src/lib/server`.
+
+- `/api/v1`: Core, health e config.
+- `/api/v0.5`: documentação, OpenAPI, exemplos e guias LLM.
+- `/api/v2`: Engine 2D com CRUD de nós, propriedades, motion, responsividade e interações.
+- `/api/v2.2`: Editor3D, Parts secundárias, SurfaceGui, câmera e operações espaciais.
+- `/api/v2.5`: EditorJogo: interface de parâmetros diretamente no Roblox (em desenvolvimento).
+- `/api/v2.7`: Geração3D: modelos tridimensionais (em breve).
+- `/api/v3`: catálogo de Skills, Agents, MCPs, diretrizes, capacidades e Vaults.
+- `/api/v3.5`: catálogo de assets com proveniência, licença e URLs seguras.
+
+A API é stateless (o cliente fornece o documento a cada alteração). Lotes são validados atomically, inclusive referências entre elementos. Os motores não geram imagens de prévia nem testam o Roblox runtime remotamente: render e test indicam claramente suas limitações.
 
 ## Documento de UI
 
@@ -63,7 +85,7 @@ Fontes: [API GuiObject](https://create.roblox.com/docs/reference/engine/classes/
 
 ## Segurança
 
-- Todas as rotas /api/v1 são públicas e anônimas. Mantêm limites de payload, schemas estritos e throttling. É necessário configurar WAF/rate limit distribuído na borda em produção.
+- As rotas /api/v1, /api/v0.5, /api/v2, /api/v2.2, /api/v3 e /api/v3.5 são públicas e anônimas. Mantêm limites de payload, schemas estritos e throttling. É necessário configurar WAF/rate limit distribuído na borda em produção.
 - Validar payload externo com Zod estrito no servidor; rejeitar campos extras, métodos, identificadores, formatos e parâmetros fora das allowlists.
 - Ler corpos em streaming e interromper quando o limite real de bytes for excedido; não confiar somente em Content-Length.
 - Aplicar rate limit por rota e limitar o crescimento do armazenamento em memória. Em produção multi-instância, substituir por armazenamento compartilhado/WAF.
@@ -163,18 +185,18 @@ O módulo `src/lib/catalog.ts` agrega os manifestos das Skills e as referências
 
 ## Instalador e conversor de capacidades — Kardec
 
-O domínio `capabilities` fica separado de UI, registry e utilitários de servidor. `src/lib/capabilities/platforms.ts` contém os adaptadores documentados e a resolução de destino; `converter.ts` concentra validação de pacote, triagem estática, transformação de frontmatter e orquestração de instalação. A rota `POST /api/v1/capabilities/install` audita sempre e converte somente quando a LLM informa o parâmetro `ide`; sem esse parâmetro, devolve os arquivos originais sem alteração. A seleção da IDE é explícita, sem endpoint de detecção.
+O domínio `capabilities` fica separado de UI, registry e utilitários de servidor. `src/lib/capabilities/platforms.ts` contém os adaptadores documentados e a resolução de destino; `converter.ts` concentra validação de pacote, triagem estática, transformação de frontmatter e orquestração de instalação. A rota `POST /api/v0/capabilities/install` audita sempre e converte somente quando a LLM informa o parâmetro `ide`; sem esse parâmetro, devolve os arquivos originais sem alteração. A seleção da IDE é explícita, sem endpoint de detecção.
 
 A API entrega o pacote pronto, mas não possui acesso ao filesystem local da IDE. A gravação efetiva cabe à LLM/IDE local, após aprovação explícita e verificação de conflitos. Skills têm adaptadores para Codex, Claude Code, VS Code/Copilot, Gemini CLI e OpenCode; agentes são limitados a Claude Code e VS Code/Copilot, com entrada Markdown autocontida. Plugins e MCPs ainda não têm adaptador de instalação genérico. A auditoria estática é heurística e não equivale a certificação de segurança.
 
 
 ## Engines Editor2D/Motion e RBXMX
 
-Editor2D e Motion compartilham o UiDocument e o schema motion opcional. O exportador de modelo XML fica em src/lib/ui/rbxmx-export.ts e a tabela de tokens em src/lib/ui/roblox-enums.ts. A API /api/v1/ui/export/rbxmx retorna o modelo ou o manifesto de arquivos. Para instalação e limites de mídia, consulte [guia RBXMX](./rbxmx-export.md).
+Editor2D e Motion compartilham o UiDocument e o schema motion opcional. O exportador de modelo XML fica em src/lib/ui/rbxmx-export.ts e a tabela de tokens em src/lib/ui/roblox-enums.ts. A API /api/v0/ui/export/rbxmx retorna o modelo ou o manifesto de arquivos. Para instalação e limites de mídia, consulte [guia RBXMX](./rbxmx-export.md).
 
 ## Remediação de Skills e ClamAV
 
-`POST /api/v1/capabilities/audit` suporta `fix=true` para preparar pacote de texto corrigido sem executar entradas, com lista de remoções e reauditoria. O pacote só é devolvido se a reauditoria não indicar riscos e permanecer um arquivo principal utilizável. Binários são excluídos; análise incompleta bloqueia. Integração opcional a ClamAV via serviço `clamd` em rede privada, declarada em `docker-compose.security.yml`, não provisionada automaticamente. Nenhum antivírus garante detecção absoluta; o scanner adicional usa microVM descartável quando provisionado, sem executar os scripts do usuário.
+`POST /api/v0/capabilities/audit` suporta `fix=true` para preparar pacote de texto corrigido sem executar entradas, com lista de remoções e reauditoria. O pacote só é devolvido se a reauditoria não indicar riscos e permanecer um arquivo principal utilizável. Binários são excluídos; análise incompleta bloqueia. Integração opcional a ClamAV via serviço `clamd` em rede privada, declarada em `docker-compose.security.yml`, não provisionada automaticamente. Nenhum antivírus garante detecção absoluta; o scanner adicional usa microVM descartável quando provisionado, sem executar os scripts do usuário.
 
 
 ### Editor de composição (Fase 2)
@@ -191,7 +213,7 @@ src/lib/ui/composition.ts contém transformações puras de alinhamento e distri
 
 A rota pública `/catalogo/diretriz` e o detalhe `/catalogo/diretriz/[slug]` exibem diretrizes versionadas em `directives/`, com tipo Geral (máximo de 4.999 caracteres) ou Projeto (máximo de 7.999), contagem, cópia, download e proveniência (autor, perfil, fonte, licença e origem). Os filtros de origem possuem os estados própria, externa e parceiro, mas somente entradas realmente cadastradas são publicadas.
 
-O módulo `src/lib/directives.ts` valida o limite real de caracteres do conteúdo e fornece uma única fonte de dados para UI e API. `GET /api/v1/directives` lista metadados com filtros validados; `GET /api/v1/directives/{slug}` retorna o conteúdo completo. Ambos são públicos, sujeitos a validação e rate limiting existentes. O download de texto é público em `/api/catalog/diretriz/[slug]/file`, sem parâmetros arbitrários de arquivo.
+O módulo `src/lib/directives.ts` valida o limite real de caracteres do conteúdo e fornece uma única fonte de dados para UI e API. `GET /api/v0/directives` lista metadados com filtros validados; `GET /api/v0/directives/{slug}` retorna o conteúdo completo. Ambos são públicos, sujeitos a validação e rate limiting existentes. O download de texto é público em `/api/catalog/diretriz/[slug]/file`, sem parâmetros arbitrários de arquivo.
 
 
 ### Fase 3 — engines de motion e responsividade
@@ -221,3 +243,63 @@ As factories rebirth, notifications e loading reutilizam as operações de const
 ## Editor3D multipart e câmera de gameplay
 
 O campo opcional spatialParts armazena Parts secundárias com transforms locais e UI nativa independente; gameplayCamera configura efeitos. editor3d.ts preserva geometria, editor3d-studio.tsx é a UI, spatial-camera-source.ts emite controlador Luau, fábrica de Parts e WeldConstraints. RBXMX exporta os dois modos sem alterar o contrato dos documentos 2D. Consulte docs/editor3d.md.
+
+## Persistência e login (Supabase)
+
+O login Google usa Supabase Auth OAuth PKCE com `@supabase/ssr`, callback serverless em `/auth/callback` e sessões em cookies. `src/lib/cloud` mantém os documentos `UiDocument` dos editores 2D/3D no PostgreSQL `public.ui_projects`, protegidos por RLS; os catálogos e endpoints públicos permanecem stateless. Perfis, favoritos e preferências são separados por conta. Consulte `docs/supabase-auth-and-data.md` e a migração SQL em `supabase/migrations/`.
+
+
+## Domínios oficiais da API (2026-12-13)
+
+- V0: sistema, saúde, configuração, instalação, conversão, auditoria, componentes e utilitários.
+- V0.5: documentação, exemplos, schemas e OpenAPI.
+- V1: usuários, perfis, following e notificações.
+- V2: Editor2D. V2.2: Editor3D. V2.5: EditorJogo (em desenvolvimento). V2.7: Geração3D (em breve).
+- V3: catálogo de capacidades. V3.5: catálogo de assets.
+
+Os namespaces definem domínios funcionais: V0 sistema, V0.5 documentação pública, V1 operações de usuários e administração, V2 Editor2D, V2.2 Editor3D, V2.5 EditorJogo, V2.7 Geração3D, V3 catálogo e V3.5 assets. Cada motor possui rotas e contratos próprios.
+
+## Fase 4 — serviços e relacionamentos cross-catalog (2026-12-13)
+
+O módulo `src/lib/community/resource-keys.ts` é a fronteira canônica que converte IDs curados de Skills/agents/MCPs/Vaults/assets/diretrizes ou IDs de publicações comunitárias em recursos com autoria, tipo, URL e tags. Resolver links não executa conteúdos terceiros. `phase4-schema.ts` define validação Zod compartilhada.
+
+`community-phase4-api.ts` despacha requisições para os serviços independentes `community-relations-api.ts`, `community-collections-api.ts`, `community-roadmap-api.ts`, `community-faq-api.ts`, `community-showcase-api.ts`. A montagem na API ocorre antes do roteamento comunitário anterior, sem alterar os motores 2D/3D. O MCP usa o mesmo handler, com ferramentas de escrita marcadas como privadas.
+
+Persistência nas oito tabelas Phase4 com RLS e GRANT somente leitura, escritas apenas por serviço JWT autenticado e papel de servidor. Pedidos e roadmap relacionam `request_thread_id` com constraint e trigger transacional. Coleções `private` exigem proprietário, `unlisted` não são enumeradas, `public` aparecem em busca. Bibliotecas externas precisam de HTTPS e nome. Recomendações são baseadas em tags, não em compatibilidade comprovada. Showcase exige mídia inspecionada, antivírus clean e revisão humana; não declara eficácia real.
+
+Rotas de UI em `/catalogo/colecoes`, `/catalogo/showcase`, mais abas específicas em `/catalogo/comunidade/[id]/`. Recursos curados existentes têm painéis de dependências/combos, Roadmap, FAQ e Showcase via `CatalogResourceExtras`. Novas dependências npm não foram adicionadas.
+
+
+
+## Security Center e Reputation — atualização 2026-12-13
+
+O Roforge dispõe de uma segunda camada de segurança específica da comunidade, conservando a primeira auditoria de uploads e a revisão humana do sistema anterior.
+
+### Contas, infrações e recursos
+
+A conta é consultada em `security_account_state`. Toda operação autenticada de escrita nos endpoints comunitários é rejeitada com HTTP 423 durante congelamento, suspensão ou banimento, inclusive via MCP. A conta pode continuar consultando informações, apelando em `/seguranca/recurso` ou excluindo a própria conta por privacidade. Conta congelada não pode publicar, alterar, dar Hype, comentar, avaliar ou denunciar. **A decisão de penalizar arquivos por malícia nunca depende exclusivamente de uma assinatura inconclusiva.** Envios bloqueados criam caso pendente: a primeira e segunda infrações confirmadas geram aviso e suspensão de 6 horas, a terceira banimento de 30 dias, a quarta banimento permanente. Há recurso humano independente.
+
+Ao receber **11 denúncias elegíveis de contas distintas** (mínimo de 10 min de existência), o trigger privado registra caso, muda o recurso aprovado para revisão e congela seu autor. Assim a publicação desaparece da consulta pública e URLs de download não são mais emitidas. Denúncias aceitas de boa-fé não são punidas por falso positivo; somente abuso deliberado fundamentado em evidências, com recurso disponível, pode gerar sanção. O contador é uma proteção preventiva, não prova automática de culpa.
+
+### Antifraude
+
+Autoavaliações e autohypes são rejeitados; ações de contas muito recentes são retidas quando vários outros IDs da mesma impressão pseudonimizada de rede/agente interagem no mesmo recurso em 10 min. O resultado é um sinal de risco, não prova de uma mesma pessoa. As impressões são HMAC diário servidor e não expõem IP publicamente. A antifraude de produção pode ser aperfeiçoada por correlação entre regiões e sessões sem inferir identidade por IP compartilhado isoladamente.
+
+### Reputação e utilização
+
+`GET /api/v1/community/security/reputation/{user_id}` calcula fatores de segurança, qualidade, manutenção, integridade e contribuições. Contas sem histórico são `nao_classificado`; não se trata de auditoria nem garantia de segurança. O card das publicações e dos recursos curados alterna visualmente a cada 7 s entre número de sessões autenticadas recentes (janela de 120 s) e total acumulado de usuários registrados. Sem heartbeat, execução offline não é mensurável. A utilização deve ser declarada pelo usuário/cliente que envia os heartbeats; visitantes que apenas navegam não são considerados utilizadores.
+
+### Direitos de dados, contas e consentimento
+
+A página `/configuracoes/privacidade` disponibiliza aceitar ou rejeitar cookies opcionais, mudar e revogar consentimentos, aceitar separadamente os Termos de Uso, exportar JSON, registrar solicitações LGPD e excluir conta. Exclusão requer sessão autenticada, desafio aleatório temporário com validação criptográfica, confirmação textual explícita e escolha entre remover ou manter materiais públicos anteriores (quando adequadamente desvinculados da identidade). Apaga arquivos não públicos, revisões, projetos, credenciais via Supabase Auth Admin, preferências e registros pessoais abrangidos por `ON DELETE CASCADE`; conteúdo público publicado anteriormente pode permanecer sem perfil pessoal quando usuário opta por mantê-lo. Cópias legitimamente obtidas por terceiros não são tecnicamente revogáveis por um operador isolado. A operação de Storage + DB + Auth não é transacional; falhas parciais retornam erro e precisam ser acompanhadas. Logs de infraestrutura e backups possuem políticas de retenção próprias.
+
+Dados de autenticação e segurança não são tratados como inexistentes: e-mail, ID de usuário, metadados, HMACs e conteúdo de usuários são dados pessoais ou potencialmente pessoais. Não declarar inexistência de dados sensíveis em uploads. A plataforma não pode prometer invulnerabilidade, tampouco imunidade à aplicação da LGPD, CDC ou à fiscalização ou ações legais.
+
+### APIs e MCP
+
+- V1: `/api/v1/community/security/me`, `/security/cases`, `/security/cases/{uuid}`, `/security/appeals`, `/security/report-fraud/{uuid}`, `/security/reputation/{uuid}`, `/privacy/choices`, `/privacy/terms`, `/privacy/rights`, `/privacy/export`, `/privacy/delete-challenge`, `/privacy/account`.
+- V3 e V3.5: `/api/{namespace}/community/usage/{resourceKey}` GET e `/usage/heartbeat` POST. Requer JWT, rate limit e assinatura de sessão, jamais computa download como prova de execução.
+- MCP: ferramentas comunitárias `community_security_*`, `community_reputation`, `community_usage*`, `community_privacy_*` e `community_terms_accept`, todas as mutações autenticadas com o mesmo handler REST.
+- Páginas legais: `/legal`, `/legal/{termos|privacidade|cookies|comunidade|moderacao|seguranca|penalidades|direitos-autorais|dados|transparencia}`. Estes modelos devem ser revisados por assessoria jurídica qualificada antes de publicação em produção e identificar o controlador de dados e canal formal de contato.
+
+Migrações `20261213220000_roforge_security_reputation_privacy.sql`, `20261213221500_roforge_account_erasure_published_anonymization.sql`, `20261213223000_roforge_usage_counts.sql`, `20261213224500_roforge_false_reports_security_alerts.sql`, `20261213230000_roforge_privacy_rights_requests.sql`. As tabelas de segurança têm RLS e nenhuma permissão de escrita client-side, com funções privilegiadas exclusivas de service_role.

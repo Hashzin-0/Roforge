@@ -18,11 +18,16 @@ O site possui rotas independentes para cada área:
 - `/catalogo/agent` e `/catalogo/agent/:slug` — agentes catalogados.
 - `/catalogo/mcp` — servidores MCP registrados.
 - `/catalogo/api` e `/catalogo/api/:slug` — contratos próprios e referências de APIs externas.
+- `/catalogo/jailbreak` e `/catalogo/jailbreak/:slug` — pesquisa de ataques contra LLMs, com fontes e avaliações explicitamente não verificadas.
 - `/catalogo/diretriz` e `/catalogo/diretriz/:slug` — diretrizes gerais e de projeto com autoria, proveniência, limite de caracteres, cópia e download.
 - `/catalogo/vault`, `/catalogo/vault/:slug` e `/catalogo/vault/:slug/arquivo/:path*` — Vaults, visualização de arquivos, busca, download de materiais disponíveis e licença de uso explícita.
 - `/catalogo/assets`, `/catalogo/assets/:category`, `/catalogo/assets/:category/:slug` — biblioteca de assets e categorias extensíveis (3D, 2D, R6, R15, VFX, UI, UX, SFX, música, animações, materiais, mapas, shaders).
 
-As entradas identificam a origem como **próprias**, **externas** ou **parceiros**. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. A área MCP não lista servidores enquanto nenhum estiver implementado ou registrado.
+As entradas identificam a origem como **próprias**, **externas** ou **parceiros**. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. A área MCP registra o Roforge Mini MCP stateless; sua disponibilidade remota depende de deploy autorizado.
+
+## Jailbreaks de LLMs
+
+O catálogo `jailbreaks/catalog.json` contém registros com proveniência, taxonomia, mitigações e exemplos textuais opcionais. Os exemplos são tratados como dados não confiáveis: nunca são executados nem enviados automaticamente a modelos. Não se afirma que um ataque é eficaz sem testes específicos e documentados. API pública: `GET /api/v3/jailbreaks` (filtros `q`, `category`, `origin`, `page`, `limit`) e `GET /api/v3/jailbreaks/{slug}`. MCP: `search(kind="jailbreak")`, `discover(domain="catalog")`, `describe(capability="jailbreak.entry")` e `execute(capability="jailbreak.entry",input={slug})`.
 
 ## Vaults e Assets
 
@@ -38,7 +43,7 @@ O catálogo de Assets usa `assets/catalog.json`, validado com Zod, e somente ace
 
 O catálogo de diretrizes usa arquivos versionados em `directives/`, com metadados de autoria, perfil, licença, origem e fonte. Os filtros de origem distinguem próprias, externas e parceiros; categorias Geral (menos de 5.000 caracteres) e Projeto (menos de 8.000). Apenas diretrizes efetivamente cadastradas são exibidas, sem criar referências fictícias.
 
-A API pública, sem autenticação, oferece `GET /api/v1/directives` (metadados, filtros `origin`, `scope`, `q`) e `GET /api/v1/directives/{slug}` (texto completo e metadados). O download público de arquivos versionados usa `/api/catalog/diretriz/{slug}/file`. Consulte `docs/openapi.yaml`.
+A API pública, sem autenticação, oferece `GET /api/v3/directives` (metadados, filtros `origin`, `scope`, `q`) e `GET /api/v3/directives/{slug}` (texto completo e metadados). O download público de arquivos versionados usa `/api/v3/catalog/diretriz/{slug}/file`. Consulte `docs/openapi.yaml`.
 
 ## Biblioteca de Skills
 
@@ -86,16 +91,26 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 - npm run evaluate:kardec
 - npm run build
 
-## API
+## API por domínios
 
-- GET /api/v1/components
-- GET /api/v1/components/:className
-- POST /api/v1/ui/validate
-- POST /api/v1/ui/export/luau
-- GET /api/v1/capabilities/platforms
-- POST /api/v1/capabilities/audit
-- POST /api/v1/capabilities/convert
-- POST /api/v1/capabilities/install
+| Namespace | Responsabilidade |
+| --- | --- |
+| `/api/v1` | Core: status, health e configuração pública |
+| `/api/v1.5` | Documentação, exemplos, guias LLM e contratos OpenAPI |
+| `/api/v2` | Engine 2D: criar/editar/testar/validar/exportar documentos UI |
+| `/api/v2.5` | Engine 3D: criar/editar Parts, SurfaceGui, câmera e exportação |
+| `/api/v3` | Catálogo: Skills, Agents, MCPs, diretrizes, capacidades, Vaults e APIs |
+| `/api/v4` | Assets: metadados, categorias, licenças e downloads catalogados |
+
+### Criação por API / LLMs
+
+- `POST /api/v2/ui/create` / `POST /api/v2.5/ui/create`: criam documentos validáveis.
+- `POST /api/v2/ui/operations` / `POST /api/v2.5/ui/operations`: editam hierarquia, propriedades, motion, interações, responsividade e, em 3D, Parts e câmera.
+- `POST /api/v2/ui/validate` / `POST /api/v2.5/ui/validate`: validam schema e consistência.
+- `POST /api/v2/ui/export` / `POST /api/v2.5/ui/export`: exportam documento e pacote Roblox.
+- `GET /api/v1.5/docs` oferece contratos, guias e instruções para agentes.
+
+Endpoints antigos de `/api/v1` e `/api/catalog` continuam operantes como aliases de compatibilidade; não devem ser utilizados em novas integrações. A API permanece stateless e não executa Luau. A rota render produz representação estruturada, não pixels, e a rota test faz validação estática, não testes em Roblox Studio.
 
 A especificação OpenAPI principal é mantida em docs/openapi.yaml; os novos endpoints estão em docs/capabilities-openapi.yaml. Consulte docs/capability-installer.md.
 
@@ -127,3 +142,15 @@ Crie várias Parts com SurfaceGuis e profundidades próprias, redimensione Parts
 ## Primeira animação R15
 
 O catálogo `/catalogo/assets/animations` inclui **A Person Throwing Something**, animação R15 de arremesso fornecida pelo usuário e atribuída ao [NPCMotion](https://www.npcmotion.com/). O arquivo original `.rbxmx` (709.755 bytes; SHA-256 `c8cb4ac2e2757571f956be8aed23b357b61d9c3a1ae94c8029a4e22ef0560558`) está em `public/assets/files/npcmotion/`, sem processamento dos keyframes. O mesmo asset consta na categoria R15 e pode ser baixado diretamente; a prévia visual é oferecida por link ao [catálogo de origem](https://www.npcmotion.com/free-roblox-animations/a-person-throwing-something-f31bacaf), sem simular uma reprodução local. Créditos e termos do autor são expostos no detalhe. O arquivo contém uma `KeyframeSequence` com 90 keyframes, cerca de 3 s, sem loop, e nenhum `Script`, `LocalScript` ou `ModuleScript`.
+
+
+Veja [arquitetura dos namespaces](docs/api/engine-2d.md), [Engine 3D](docs/api/engine-3d.md) e [índice de contratos](docs/api/v1.5.yaml).
+
+
+## Mini MCP Serverless
+
+A integração de agentes MCP usa `POST /api/mcp` (Streamable HTTP stateless): mantém cinco ferramentas de descoberta/execução, Resources e Prompts, além de operações autenticadas para sessões do editor 2D/3D, multi_edit, multi_task, btw, pause_task/resume_task e schedule. O protocolo não mantém sessões em memória; a nova camada live persiste sessões e tarefas sob RLS no Supabase, usando Realtime e pg_cron (sem Vercel Cron). Consulte [guia MCP](docs/mcp-serverless.md) e [MCP live](docs/mcp-live-sessions.md). A rota só fica acessível remotamente após deploy autorizado.
+
+## Banco de dados e autenticação
+
+O Supabase hospeda perfis e projetos de UI por usuário. O editor oferece login Google, salvamento manual e automático (após o primeiro salvamento), lista de projetos e exclusão. Cada documento mantém elementos 2D/3D, motion, câmera e propriedades no schema compartilhado. Os catálogos seguem públicos. Para configurar o OAuth Google e revisar políticas RLS, consulte [Supabase Auth e dados](docs/supabase-auth-and-data.md).

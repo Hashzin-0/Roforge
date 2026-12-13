@@ -1,0 +1,1004 @@
+openapi: 3.1.0
+info:
+  title: Roforge Assets
+  version: 1.0.0
+  description: Contrato público de v3.5. Limites e validação aplicam-se às rotas.
+servers:
+  - url: /api/v3.5
+paths:
+  /assets:
+    get:
+      summary: Busca paginada de assets, filtro por categoria/origem
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /assets/{slug}:
+    get:
+      summary: Metadados, autoria, licença e URLs seguras
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /assets/{slug}/download:
+    get:
+      summary: Baixa arquivo de asset autorizado com cabeçalhos seguros
+      responses:
+        "200": { description: Arquivo binário com licença registrada no catálogo }
+        "404": { description: Asset indisponível }
+        "413": { description: Arquivo excede o limite }
+        "429": { description: Limite de uso }
+  /categories:
+    get:
+      summary: Categorias disponíveis
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /community/submissions:
+    get:
+      summary: Listar contribuições aprovadas e enviar pacote auditado
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+    post:
+      summary: Listar contribuições aprovadas e enviar pacote auditado
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/submissions/{id}:
+    get:
+      summary: Detalhe, atualização ou exclusão de submissão
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+    patch:
+      summary: Detalhe, atualização ou exclusão de submissão
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+    delete:
+      summary: Detalhe, atualização ou exclusão de submissão
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/submissions/{id}/audit:
+    get:
+      summary: Consultar a auditoria da submissão (autor ou moderador)
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/submissions/{id}/files:
+    get:
+      summary: Obter URL temporária para arquivo autorizado
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/mine:
+    get:
+      summary: Consultar submissões próprias, incluindo pendentes
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/rankings:
+    get:
+      summary: Top da comunidade por Hype
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/reactions:
+    put:
+      summary: Dar/remover estrela e Hype
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+    delete:
+      summary: Dar/remover estrela e Hype
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/comments:
+    post:
+      summary: Criar comentário
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/comments/{id}:
+    get:
+      summary: Consultar comentários e remover comentário próprio
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+    delete:
+      summary: Consultar comentários e remover comentário próprio
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/reviews:
+    post:
+      summary: Enviar avaliação com evidências
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/reviews/{id}:
+    get:
+      summary: Listar avaliações comprovadas e verificadas
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/review-evidence/{id}:
+    get:
+      summary: Obter URL assinada de evidência verificada
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/reports:
+    post:
+      summary: Denunciar conteúdo
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/moderation:
+    post:
+      summary: Aprovar ou reprovar conteúdo (administrador)
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/threads/{submission_id}:
+    get:
+      summary: Listar discussões ou pedidos agrupados por status
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/threads:
+    post:
+      summary: Criar discussão ou pedido
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/thread/{id}:
+    get:
+      summary: Ler tópico e alterar status autorizado
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+    patch:
+      summary: Ler tópico e alterar status autorizado
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/thread-replies:
+    post:
+      summary: Responder ao tópico
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/request-votes:
+    put:
+      summary: Adicionar ou remover apoio a pedido
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Adicionar ou remover apoio a pedido
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/watches:
+    get:
+      summary: Listar e gerenciar acompanhamento individual
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+    put:
+      summary: Listar e gerenciar acompanhamento individual
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Listar e gerenciar acompanhamento individual
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/watches/{id}:
+    get:
+      summary: Consultar acompanhamento da publicação
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/versions:
+    post:
+      summary: Enviar versão nova auditada com changelog
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/versions/{submission_id}:
+    get:
+      summary: Listar versões e lançamentos pendentes próprios
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/versions/{submission_id}/download:
+    get:
+      summary: Obter download temporário da versão aprovada
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/support/{id}:
+    patch:
+      summary: Atualizar status de suporte do pacote
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/thread/{id}/seen:
+    post:
+      summary: Marcar pedido como visto quando o autor da publicação abrir o tópico
+      responses:
+        "200": { description: Indicador atualizado }
+        "401": { description: JWT Supabase obrigatório }
+        "403": { description: Apenas o autor da publicação ou moderador }
+        "404": { description: Tópico não encontrado }
+
+  /community/evidence-precheck:
+    post:
+      summary: Triagem determinística de evidências antes/depois (não comprova execução)
+      responses:
+        "200": { description: Evidências distintas; pendente de revisão humana }
+        "401": { description: Autenticação exigida }
+        "415": { description: Assinatura de mídia inválida }
+        "422": { description: Evidências idênticas }
+
+  /community/resources:
+    get:
+      summary: Buscar todos os tipos de recursos catalogados
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/relations:
+    post:
+      summary: Propor ou registrar vínculo de dependência e combinação
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/relations/{resource_key}:
+    get:
+      summary: Consultar requisitos, incompatibilidades e combinações
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/relations/{id}:
+    patch:
+      summary: Aprovar, recusar ou remover relação
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Aprovar, recusar ou remover relação
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/dependency-tree/{resource_key}:
+    get:
+      summary: Analisar árvore transitiva e ciclos de dependências
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/suggestions/{resource_key}:
+    get:
+      summary: Sugerir recursos semelhantes por tags e metadados
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collections:
+    get:
+      summary: Listar ou criar coleções públicas
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    post:
+      summary: Listar ou criar coleções públicas
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collections/mine:
+    get:
+      summary: Listar coleções próprias com todas visibilidades
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collections/following:
+    get:
+      summary: Listar coleções seguidas
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collections/for/{resource_key}:
+    get:
+      summary: Identificar coleções que incluem uma Skill, agent, MCP, Vault ou asset
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collections/{id}:
+    get:
+      summary: Detalhar, modificar ou excluir coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    patch:
+      summary: Detalhar, modificar ou excluir coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Detalhar, modificar ou excluir coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collection-items:
+    post:
+      summary: Adicionar recurso à coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collection-items/{id}:
+    patch:
+      summary: Reordenar ou remover item da coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Reordenar ou remover item da coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collection-follows/{id}:
+    put:
+      summary: Seguir ou deixar de seguir coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Seguir ou deixar de seguir coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/roadmap/{resource_key}:
+    get:
+      summary: Consultar roadmap com estados e versões previstas
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/roadmap:
+    post:
+      summary: Criar etapa do roadmap da publicação
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/roadmap/{id}:
+    patch:
+      summary: Editar ou excluir etapa do roadmap
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Editar ou excluir etapa do roadmap
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/roadmap/from-request:
+    post:
+      summary: Transformar pedido existente em etapa de roadmap
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/faq/{resource_key}:
+    get:
+      summary: Ler perguntas e respostas oficiais por publicação
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/faq:
+    post:
+      summary: Criar pergunta frequente
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/faq/{id}:
+    patch:
+      summary: Editar ou remover pergunta frequente
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Editar ou remover pergunta frequente
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/faq/from-discussion:
+    post:
+      summary: Converter resposta de discussão em FAQ
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/showcases:
+    get:
+      summary: Explorar Showcases e enviar demonstração com mídia auditada
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    post:
+      summary: Explorar Showcases e enviar demonstração com mídia auditada
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/showcases/mine:
+    get:
+      summary: Consultar demonstrações próprias, inclusive pendentes
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/showcases/{id}:
+    get:
+      summary: Detalhar, editar, moderar ou remover Showcase
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    patch:
+      summary: Detalhar, editar, moderar ou remover Showcase
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Detalhar, editar, moderar ou remover Showcase
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/usage/{resource_key}:
+    get:
+      summary: Métricas de utilização autenticada
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/usage/heartbeat:
+    post:
+      summary: Métricas de utilização autenticada
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }

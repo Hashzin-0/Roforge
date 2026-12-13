@@ -3,6 +3,8 @@ import {readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {z} from "zod";
 import {assetCategories,type AssetCategory} from "./asset-categories";
+import {Availability} from "./resource-lifecycle";
+import {releaseOverrides} from "./server/resource-lifecycle";
 export {assetCategories} from "./asset-categories";
 export type {AssetCategory} from "./asset-categories";
 
@@ -24,6 +26,7 @@ const assetSchema=z.object({
  sizeBytes:z.number().int().nonnegative().optional(),
  previewUrl:z.string().regex(/^\/assets\/files\/[A-Za-z0-9/_-]+\.(?:png|jpg|jpeg|webp|gif|mp4|webm|mp3|wav|ogg|glb)$/).optional(),
  downloadUrl:z.string().regex(/^\/assets\/files\/[A-Za-z0-9/_-]+\.[A-Za-z0-9]+$/).optional(),
+ availability:Availability.default("available"),
  previewKind:z.enum(["image","video","audio","model","none"])
 }).strict();
 const vaultSchema=z.object({
@@ -32,7 +35,7 @@ const vaultSchema=z.object({
  description:z.string().min(1),
  origin,author:z.string().min(1),authorUrl:url.optional(),sourceUrl:url.optional(),
  version:z.string(),license:z.string(),redistribution:z.enum(["restricted","permitted"]),
- notice:z.string(),tags:z.array(z.string()),sections:z.array(z.string()),
+ notice:z.string(),availability:Availability.default("available"),tags:z.array(z.string()),sections:z.array(z.string()),
  itemCount:z.number().int().nonnegative().optional(),
  documentCount:z.number().int().nonnegative().optional()
 }).strict();
@@ -48,12 +51,19 @@ export async function getAssetIndex(category?:AssetCategory):Promise<AssetItem[]
  const data=await loadAssets();
  const known=new Set<string>();
  for(const entry of data){if(known.has(entry.slug))throw new Error("Asset duplicado: "+entry.slug);known.add(entry.slug);}
- return category?data.filter(item=>item.categories.includes(category)):data;
+ const overrides=await releaseOverrides();
+ const entries=data.map(item=>({...item,availability:overrides.get("catalog:asset:"+item.slug)??item.availability??"available"}));
+ return category?entries.filter(item=>item.categories.includes(category)):entries;
 }
 export async function getAssetEntry(slug:string){return (await getAssetIndex()).find(item=>item.slug===slug)??null;}
+const doomFileSchema=z.object({path:z.string().min(1).max(600),size:z.number().int().nonnegative(),kind:z.enum(["image","text","other"])}).strict();
+const loadDoomFiles=cache(()=>readCatalog("vaults/doom/index.json",z.array(doomFileSchema)));
 export async function getVaultIndex():Promise<VaultItem[]>{
  const data=await loadVaults();const seen=new Set<string>();
  for(const entry of data){if(seen.has(entry.slug))throw new Error("Vault duplicado: "+entry.slug);seen.add(entry.slug);}
- return data;
+ const files=data.some(item=>item.slug==="doom")?await loadDoomFiles():null;
+ const overrides=await releaseOverrides();
+ return data.map(item=>{const original=item.slug==="doom"&&files?{...item,itemCount:files.length,documentCount:files.filter(file=>file.kind==="text").length}:item;
+  return {...original,availability:overrides.get("catalog:vault:"+item.slug)??item.availability??"available"};});
 }
 export async function getVaultEntry(slug:string){return (await getVaultIndex()).find(item=>item.slug===slug)??null;}

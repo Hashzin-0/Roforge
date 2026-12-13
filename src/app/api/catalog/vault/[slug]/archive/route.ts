@@ -2,11 +2,14 @@ import {NextRequest} from "next/server";
 import {getRateLimitKey} from "@/lib/server/request-guard";
 import {checkRateLimit} from "@/lib/server/rate-limit";
 import {archiveVantaFiles} from "@/lib/vault-files";
+import {getVaultEntry} from "@/lib/resource-catalog";
 type Props={params:Promise<{slug:string}>};
 export async function GET(request:NextRequest,{params}:Props){
  const limit=checkRateLimit("vault-archive:"+getRateLimitKey(request),8,60_000);
  if(!limit.allowed)return new Response("Muitos downloads.",{status:429,headers:{"Retry-After":String(Math.ceil((limit.resetAt-Date.now())/1000))}});
  const {slug}=await params;
+ const entry=await getVaultEntry(slug);
+ if(entry&&entry.availability!=="available")return new Response("Recurso ainda não lançado.",{status:423,headers:{"Cache-Control":"no-store"}});
  const partRaw=new URL(request.url).searchParams.get("part")??"1";
  if(!/^[1-9]\d{0,3}$/.test(partRaw))return new Response("Parte inválida.",{status:404});
  const part=Number(partRaw);

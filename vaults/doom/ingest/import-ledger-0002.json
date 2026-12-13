@@ -1,0 +1,46 @@
+{
+  "batch": "0002",
+  "files": [
+    {
+      "repository": "WojciechJelen/roblox-dev-kit",
+      "path": "LICENSE",
+      "sourceGitBlobSha": "4daf979272bdf2161485071c3ec7d9f0b75dc8ef",
+      "copyGitBlobSha": "4daf979272bdf2161485071c3ec7d9f0b75dc8ef",
+      "destination": "18 Skills and Agents/WojciechJelen/LICENSE",
+      "bytes": 1071,
+      "license": "MIT",
+      "passive": true
+    },
+    {
+      "repository": "WojciechJelen/roblox-dev-kit",
+      "path": "skills/blender-to-roblox/SKILL.md",
+      "sourceGitBlobSha": "873b82a7d052caabd2ad885644e09c2b3f4dfedc",
+      "copyGitBlobSha": "873b82a7d052caabd2ad885644e09c2b3f4dfedc",
+      "destination": "18 Skills and Agents/WojciechJelen/skills/blender-to-roblox/SKILL.md",
+      "bytes": 10406,
+      "license": "MIT",
+      "passive": true
+    },
+    {
+      "repository": "WojciechJelen/roblox-dev-kit",
+      "path": "skills/find-resources/references/licenses.md",
+      "sourceGitBlobSha": "d9f3cc39a0c983e2c861ca35ecb4a0965c3e56e2",
+      "copyGitBlobSha": "d9f3cc39a0c983e2c861ca35ecb4a0965c3e56e2",
+      "destination": "18 Skills and Agents/WojciechJelen/skills/find-resources/references/licenses.md",
+      "bytes": 6238,
+      "license": "MIT",
+      "passive": true
+    },
+    {
+      "repository": "WojciechJelen/roblox-dev-kit",
+      "path": "skills/roblox-isolate/SKILL.md",
+      "sourceGitBlobSha": "3c7e923e95ce6adbcb91b05e752da3350f7dd03a",
+      "copyGitBlobSha": "3c7e923e95ce6adbcb91b05e752da3350f7dd03a",
+      "destination": "18 Skills and Agents/WojciechJelen/skills/roblox-isolate/SKILL.md",
+      "bytes": 11175,
+      "license": "MIT",
+      "passive": true
+    }
+  ],
+  "verified": "source and destination Git blob SHA exactly equal"
+}
