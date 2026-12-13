@@ -74,7 +74,7 @@ export async function handleTeamAdmin(req:NextRequest){
    const query=db.from(item.table).select(item.fields).order(item.order,{ascending:false}).limit(100);
    const {data,error}=await query;
    if(error)return denied("ADMIN_DATA_UNAVAILABLE",503);
-   const rows=(data??[]) as Record<string,unknown>[];
+   const rows=(data??[]) as unknown as Record<string,unknown>[];
    if(["applications","members","bans"].includes(area)&&rows.length){
     const ids=[...new Set(rows.map(x=>String(x.user_id??"")).filter(Boolean))];
     const {data:profiles}=await db.from("profiles").select("id,display_name,username").in("id",ids).limit(100);
