@@ -37,3 +37,5 @@ Outras Skills especializadas a comparar contra Vanta: https://github.com/MSayib/
 | Taneelkins Claude Brain Starter | https://github.com/Taneelkins/claude-brain-starter | MIT para arquivos originais; 10 documentos/commands registrados com SHA Git. Bibliotecas Vendor e dependências terceirizadas não incluídas neste lote. |
 
 **Espelho Kenney CC0 (importacao binaria separada):** https://github.com/shorepine/kenney, commit `3694c6879e487c108f55677be7dd2ca75b07cc3b`, atribuido a Kenney, CC0 1.0. O espelho declara 53.098 arquivos de fonte no GitHub, mas deliberadamente omite alguns pacotes e formatos oficiais; indices/ZIPs somente devem ser marcados presentes depois da conclusao do Actions e verificacao do manifesto. Nao equivale ao pacote privado Top G.
+
+**Importacao Kenney validada:** 53.097 arquivos, 264.533.204 bytes originais e 7 partes ZIP armazenadas com SHA-256 e manifesto Git SHA por arquivo em `vaults/doom/archives/kenney-cc0/`. Arquivos do espelho sao CC0; ele nao inclui todos os pacotes originais do autor.

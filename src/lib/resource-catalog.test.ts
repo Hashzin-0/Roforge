@@ -47,4 +47,11 @@ describe("Vaults e Assets do catálogo",()=>{
   expect(links).toContain("/catalogo/vault/vanta-v2-5/arquivo/00%20Start%20Here/Home.md");
   expect(links).toContain("missing");
  });
+ it("permite leitura inerte de Skills com diretorios ocultos licenciados, sem permitir arquivos secretos",async()=>{
+  const skill=await readVantaFile("doom","18 Skills and Agents/Filhao2019/.plugins/cartoony-ui/skills/cartoony-ui/SKILL.md");
+  expect(skill?.toString("utf8")).toContain("cartoony");
+  expect(await readVantaFile("doom","18 Skills and Agents/Filhao2019/.git/config")).toBeNull();
+  expect(await readVantaFile("doom","18 Skills and Agents/Filhao2019/../LICENSE")).toBeNull();
+ });
+
 });

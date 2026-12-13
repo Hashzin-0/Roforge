@@ -54,7 +54,7 @@
     "version": "1.0",
     "license": "Textos do Doom originais; licenças das fontes externas conforme RIGHTS_AND_SOURCES.md",
     "redistribution": "permitted",
-    "notice": "Vault independente do Vanta. Contém 2.033 documentos e fontes originais importados e indexados (hash Git de origem), com créditos e licenças preservados; assets e mídias em arquivos externos têm proveniência própria. Arquivos binários do conjunto privado ~55 GB Top G não foram importados. A importação Kenney CC0 em arquivos ZIP é uma etapa adicional e só será declarada concluída após validação.",
+    "notice": "Vault separado do Vanta. Inclui 2.033 documentos e Skills com hash verificado no conteudo, mais 53.097 assets Kenney CC0 em sete ZIPs originais sem perdas com hashes individuais em vaults/doom/archives/kenney-cc0. O espelho Kenney nao cobre todos os pacotes oficiais. Os ~55 GB do Top G privado nao foram incorporados. Creditos e licencas preservados.",
     "tags": [
       "roblox",
       "doom",

@@ -7,7 +7,7 @@ import {getVaultEntry} from "./resource-catalog";
 import type {VaultFileInfo} from "@/components/catalog/vault-file-browser";
 
 const ROOTS:Record<string,string>={"vanta-v2-5":join(process.cwd(),"vaults","vanta-v2-5","content"),doom:join(process.cwd(),"vaults","doom","content")};
-const mediaTypes:Record<string,string>={".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".gif":"image/gif",".md":"text/plain",".txt":"text/plain",".json":"text/plain",".lua":"text/plain",".luau":"text/plain",".css":"text/plain",".yml":"text/plain",".yaml":"text/plain",".py":"text/plain",".mp3":"audio/mpeg",".mp4":"video/mp4",".zip":"application/zip",".rbxl":"application/octet-stream",".svg":"application/octet-stream"};
+const mediaTypes:Record<string,string>={".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".gif":"image/gif",".md":"text/plain",".txt":"text/plain",".json":"text/plain",".lua":"text/plain",".luau":"text/plain",".css":"text/plain",".yml":"text/plain",".yaml":"text/plain",".py":"text/plain",".ts":"text/plain",".tsx":"text/plain",".js":"text/plain",".mjs":"text/plain",".sh":"text/plain",".toml":"text/plain",".csv":"text/plain",".tsv":"text/plain",".mp3":"audio/mpeg",".mp4":"video/mp4",".zip":"application/zip",".rbxl":"application/octet-stream",".svg":"application/octet-stream"};
 export function vaultMediaType(path:string){return mediaTypes[extname(path).toLowerCase()]??"application/octet-stream";}
 const FILE_INDEXES:Record<string,string>={"vanta-v2-5":join(process.cwd(),"vaults","vanta-v2-5","index.json"),doom:join(process.cwd(),"vaults","doom","index.json")};
 const fileSchema=z.object({path:z.string().min(1).max(600),size:z.number().int().nonnegative().max(100_000_000),kind:z.enum(["image","text","other"])}).strict();
@@ -20,7 +20,8 @@ export function vaultFileUrl(slug:string,path:string){
  return "/catalogo/vault/"+encodeURIComponent(slug)+"/arquivo/"+path.split("/").map(encodeURIComponent).join("/");
 }
 export async function readVantaFile(slug:string,path:string):Promise<Buffer|null>{
- if(path.length>600||path.startsWith("/")||path.includes("\\")||path.split("/").some(s=>!s||s==="."||s===".."||(s.startsWith(".")&&s!==".obsidian")))return null;
+ const allowedDotParts=new Set(slug==="doom"?[".obsidian",".plugins",".claude-plugin",".agent",".agents",".cursor",".codex-plugin",".devin"]:[".obsidian"]);
+ if(path.length>600||path.startsWith("/")||path.includes("\\")||path.split("/").some(s=>!s||s==="."||s===".."||(s.startsWith(".")&&!allowedDotParts.has(s))))return null;
  const f=(await getVantaFiles(slug)).find(x=>x.path===path);
  if(!f)return null;
  const root=ROOTS[slug];if(!root)return null;const absolute=join(root,...path.split("/"));

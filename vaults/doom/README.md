@@ -6,6 +6,6 @@ Em 13 de dezembro de 2026, o indice `index.json` contem **2.033 arquivos present
 
 O catalogo `content/14 Reference Library/DOOM_CATALOGS.json` adicionalmente contem **referencias e links**, que nao equivalem a importacoes de bytes. Os ~55 GB anunciados pelo Top G nao estao integralmente disponiveis em uma fonte publica verificada.
 
-A importacao adicional de arquivos binarios Kenney CC0 usa um mirror verificavel em `shorepine/kenney` e ZIPs lossless em `archives/kenney-cc0/`, separados dos 2.033 documentos. Verifique a existencia de `archives/kenney-cc0/index.json` e todos os hashes antes de considerar esses assets importados.
+**Kenney CC0 foi importado:** 53.097 arquivos originais do espelho publico, 264.533.204 bytes, preservados em sete ZIPs independentes em `archives/kenney-cc0/`, com `index.json` e `manifest.jsonl.gz` de hashes. Este conjunto e separado dos 2.033 arquivos de texto. O espelho nao representa todos os pacotes oficiais Kenney. API de descoberta: `/api/v3/vaults/doom/kenney`.
 
 Fontes e direitos: [RIGHTS_AND_SOURCES.md](content/00%20META/RIGHTS_AND_SOURCES.md). Licenca MIT de projetos terceiros nao concede direitos sobre material externo incorporado neles.
