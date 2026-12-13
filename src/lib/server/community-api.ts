@@ -341,6 +341,7 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    // Metadata-only corrections retain the original binary SHA and scan result.
    // Revisions with different files must be resubmitted and scanned as a new version.
    if(parsed.data.availability==="available"&&entry.availability!=="available"&&(entry.status!=="approved"||entry.audit_status!=="no-static-indicators"||entry.audit_summary?.antivirus?.status!=="clean"))return fail("RELEASE_AUDIT_REQUIRED",422);
+   if(entry.availability==="available"&&parsed.data.availability&&parsed.data.availability!=="available")return fail("ALREADY_RELEASED",409);
    const {error:err}=await db.from("community_submissions").update({...parsed.data,roforge_verified:parsed.data.availability===undefined?false:entry.roforge_verified}).eq("id",id).eq("owner_id",user.id);
    return err?fail("UPDATE_FAILED",503):ok({updated:true,status:entry.status});
   }
