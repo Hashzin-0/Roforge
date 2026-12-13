@@ -28,7 +28,7 @@ export async function requireOwnedResource(db:DB,actor:User|null,key:string):Pro
  return resource&&isOwner(actor,resource)?resource:null;
 }
 export async function jsonInput(req:NextRequest){
- const payload=await readBoundedJson(req,6_000_000);
+ const payload=await readBoundedJson(req,9_000_000);
  return payload.ok?{value:payload.data}:{error:payload.response};
 }
 export function guard(req:NextRequest){

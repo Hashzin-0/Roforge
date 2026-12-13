@@ -55,13 +55,17 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "q": {
      "type": "string"
     },
     "limit": {
-     "type": "string"
+     "type": "integer"
     }
    },
    "required": [
@@ -77,7 +81,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "resource_key": {
      "type": "string"
@@ -96,7 +104,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "resource_key": {
      "type": "string"
@@ -115,7 +127,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "resource_key": {
      "type": "string"
@@ -134,7 +150,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "source_key": {
      "type": "string"
@@ -173,7 +193,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -196,7 +220,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -215,7 +243,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "mode": {
      "type": "string"
@@ -232,7 +264,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -251,7 +287,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "resource_key": {
      "type": "string"
@@ -270,7 +310,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "slug": {
      "type": "string"
@@ -302,7 +346,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -326,7 +374,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -345,7 +397,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "collection_id": {
      "type": "string"
@@ -354,7 +410,7 @@ const phase4ToolDefinitions=[
      "type": "string"
     },
     "position": {
-     "type": "string"
+     "type": "integer"
     },
     "notes": {
      "type": "string"
@@ -374,7 +430,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -398,7 +458,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -417,13 +481,17 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
     },
     "active": {
-     "type": "string"
+     "type": "boolean"
     }
    },
    "required": [
@@ -439,7 +507,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "resource_key": {
      "type": "string"
@@ -458,7 +530,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "resource_key": {
      "type": "string"
@@ -476,10 +552,10 @@ const phase4ToolDefinitions=[
      "type": "string"
     },
     "progress": {
-     "type": "string"
+     "type": "integer"
     },
     "position": {
-     "type": "string"
+     "type": "integer"
     },
     "request_thread_id": {
      "type": "string"
@@ -499,7 +575,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -523,7 +603,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -542,7 +626,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "resource_key": {
      "type": "string"
@@ -568,7 +656,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "resource_key": {
      "type": "string"
@@ -587,7 +679,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "resource_key": {
      "type": "string"
@@ -599,7 +695,7 @@ const phase4ToolDefinitions=[
      "type": "string"
     },
     "position": {
-     "type": "string"
+     "type": "integer"
     }
    },
    "required": [
@@ -617,7 +713,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -641,7 +741,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -660,7 +764,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "resource_key": {
      "type": "string"
@@ -687,7 +795,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "resource_key": {
      "type": "string"
@@ -707,7 +819,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -726,7 +842,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "primary_resource_key": {
      "type": "string"
@@ -740,16 +860,43 @@ const phase4ToolDefinitions=[
     "resource_keys": {
      "type": "array",
      "items": {
-      "type": "object",
-      "additionalProperties": true
-     }
+      "type": "string"
+     },
+     "minItems": 1,
+     "maxItems": 8
+    },
+    "items": {
+     "type": "string"
     },
     "media": {
      "type": "array",
      "items": {
       "type": "object",
-      "additionalProperties": true
-     }
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "mediaType": {
+        "type": "string",
+        "enum": [
+         "image/png",
+         "image/jpeg",
+         "video/mp4"
+        ]
+       },
+       "content": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "name",
+       "mediaType",
+       "content"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 1,
+     "maxItems": 4
     },
     "demo_url": {
      "type": "string"
@@ -772,7 +919,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -796,7 +947,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -819,7 +974,11 @@ const phase4ToolDefinitions=[
    "type": "object",
    "properties": {
     "namespace": {
-     "type": "string"
+     "type": "string",
+     "enum": [
+      "v3",
+      "v3.5"
+     ]
     },
     "id": {
      "type": "string"
@@ -832,7 +991,6 @@ const phase4ToolDefinitions=[
   }
  }
 ];
-
 export const COMMUNITY_WRITE_TOOLS=[
  "community_upload","community_update","community_delete","community_star","community_hype","community_comment",
  "community_review","community_evidence_precheck","community_profile_update","community_report","community_moderate",
