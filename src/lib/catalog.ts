@@ -9,7 +9,7 @@ export type CatalogKind = "skill"|"agent"|"mcp"|"api";
 export type CatalogOrigin = "own"|"external"|"partner";
 export type CatalogFile = {path:string;url?:string;size:number;downloadable:boolean};
 export type CatalogInstallCommand = {label:string;command:string;environment:string;sourceUrl:string};
-export type CatalogItem = {slug:string;title:string;description:string;category:string;author:string;authorUrl?:string;origin:CatalogOrigin;kind:CatalogKind;tags:string[];sourceUrl?:string;sourceLabel:string;downloadUrl?:string;packageUrl?:string;files?:CatalogFile[];references?:CuratedSkillReference[];showcaseResults?:SkillShowcaseResult[];installCommands?:CatalogInstallCommand[];note?:string;method?:"GET"|"POST"|"PATCH"|"DELETE";endpoint?:string;content?:string};
+export type CatalogItem = {slug:string;title:string;description:string;category:string;author:string;authorUrl?:string;origin:CatalogOrigin;kind:CatalogKind;tags:string[];sourceUrl?:string;sourceLabel:string;downloadUrl?:string;packageUrl?:string;files?:CatalogFile[];references?:CuratedSkillReference[];showcaseResults?:SkillShowcaseResult[];installCommands?:CatalogInstallCommand[];note?:string;method?:"GET"|"POST"|"PATCH"|"PUT"|"DELETE";endpoint?:string;content?:string};
 type CatalogRecord = CatalogItem & {contentPath?:string;packageRoot?:string;entrypointPath?:string};
 const ROOT=process.cwd(), SKILLS_ROOT=join(ROOT,"skills");
 const REPOSITORY="https://github.com/Hashzin-0/Roforge";

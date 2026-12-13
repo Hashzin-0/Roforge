@@ -1,16 +1,22 @@
 import type { CatalogItem } from "./catalog";
-const endpointDefinitions: Array<[string,string,string,"GET"|"POST",string,string]> = [
+const endpointDefinitions: Array<[string,string,string,"GET"|"POST"|"PUT"|"PATCH"|"DELETE",string,string]> = [
+  ["security-v1-case-resolve","Aprovar, bloquear ou retirar recurso sob análise","v1","PATCH","/api/v1/community/security/cases/{id}","Somente moderador, com justificativa"],
+  ["security-v1-appeal-review","Revisar recurso de suspensão","v1","PATCH","/api/v1/community/security/appeals/{id}","Somente moderador"],
+  ["security-v1-abusive-report","Sancionar denúncia comprovadamente fraudulenta","v1","PATCH","/api/v1/community/security/report-fraud/{id}","Somente moderador e com evidências"],
+  ["privacy-v1-rights-update","Atualizar requerimento LGPD e comunicar resposta","v1","PATCH","/api/v1/community/privacy/rights/{id}","Somente moderador"],
+  ["privacy-v1-rights-list","Listar meus requerimentos de LGPD","v1","GET","/api/v1/community/privacy/rights","JWT obrigatório"],
+  ["privacy-v1-rights-admin","Listar requerimentos pendentes para moderação","v1","GET","/api/v1/community/privacy/rights/all","Somente moderador"],
   ["security-v1-account","Consultar status pessoal, avisos e restrições","v1","GET","/api/v1/community/security/me","JWT Supabase e RLS"],
   ["security-v1-cases","Listar casos para moderação","v1","GET","/api/v1/community/security/cases","Somente moderador"],
   ["security-v1-appeals","Criar recurso de suspensão","v1","POST","/api/v1/community/security/appeals","JWT obrigatório"],
   ["security-v1-reputation","Consultar score público por usuário","v1","GET","/api/v1/community/security/reputation/{id}","Reputação indicativa, não certificação"],
   ["privacy-v1-choices","Preferências de privacidade e cookies","v1","GET","/api/v1/community/privacy/choices","LGPD"],
-  ["privacy-v1-choices-update","Alterar ou revogar consentimento opcional","v1","POST","/api/v1/community/privacy/choices","Método real PUT"],
+  ["privacy-v1-choices-update","Alterar ou revogar consentimento opcional","v1","PUT","/api/v1/community/privacy/choices","Método real PUT"],
   ["privacy-v1-terms","Aceitar termos de uso","v1","POST","/api/v1/community/privacy/terms","Aceite separado de cookies"],
   ["privacy-v1-export","Exportação de dados próprios","v1","GET","/api/v1/community/privacy/export","LGPD"],
   ["privacy-v1-rights","Solicitações de direitos do titular","v1","POST","/api/v1/community/privacy/rights","LGPD"],
   ["privacy-v1-delete-challenge","Desafio de exclusão de conta","v1","POST","/api/v1/community/privacy/delete-challenge","Exclusão requer confirmação adicional"],
-  ["privacy-v1-account-delete","Excluir conta definitivamente","v1","POST","/api/v1/community/privacy/account","Método real DELETE e confirmação irreversível"],
+  ["privacy-v1-account-delete","Excluir conta definitivamente","v1","DELETE","/api/v1/community/privacy/account","Método real DELETE e confirmação irreversível"],
   ["usage-v3-active","Contagem real de usuários ativos e históricos","v3","GET","/api/v3/community/usage/{resource_key}","Eventos autenticados"],
   ["usage-v3-heartbeat","Registrar utilização de Skill ou agente","v3","POST","/api/v3/community/usage/heartbeat","Uso declarado"],
   ["usage-v3-5-active","Contagem real de usuários ativos e históricos de assets","v3.5","GET","/api/v3.5/community/usage/{resource_key}","Eventos autenticados"],
@@ -541,5 +547,5 @@ export const apiNamespaceEntries: CatalogItem[] = endpointDefinitions.map(([slug
   method,endpoint,tags:[namespace,"api",namespace==="v2"||namespace==="v2.5"?"engine":namespace==="v0"?"system":namespace==="v0.5"?"documentation":namespace==="v1"?"users":namespace==="v3.5"?"assets":"catalog"],
   sourceUrl:"https://github.com/Hashzin-0/Roforge/blob/main/docs/api/"+namespace+".yaml",
   sourceLabel:"Ver contrato OpenAPI",
-  content:slug==="mcp-serverless" ? "## Roforge MCP Serverless\n\n**Método:** POST\n\n**Rota:** `/api/mcp`\n\n**Transporte:** Streamable HTTP stateless.\n\n**Autenticação:** Bearer opcional via ROFORGE_MCP_TOKEN; bloqueio de Origin cruzada e limites de tráfego.\n\n**Documentação:** docs/mcp-serverless.md.\n\nA rota só existe remotamente após deploy autorizado." : "## Contrato\n\n**Método:** "+method+"\n\n**Rota:** `"+endpoint+"`\n\n**Domínio:** "+namespace+"\n\n**Autenticação:** "+((slug.startsWith("community-")||slug.startsWith("phase4-")||slug.startsWith("security-")||slug.startsWith("privacy-")||slug.startsWith("usage-")) && method==="POST" ? "JWT Supabase obrigatório, com auditoria e permissões." : (slug.startsWith("community-")||slug.startsWith("phase4-")||slug.startsWith("security-")||slug.startsWith("privacy-")||slug.startsWith("usage-")) ? "leitura pública; alterações mediante autenticação. JWT Supabase obrigatório para dados privados." : "pública e anônima; com validação de entrada e limite de requisições.")+"\n\n"+description+". Consulte o contrato e o guia oficial em /api/v0.5/docs."
+  content:slug==="mcp-serverless" ? "## Roforge MCP Serverless\n\n**Método:** POST\n\n**Rota:** `/api/mcp`\n\n**Transporte:** Streamable HTTP stateless.\n\n**Autenticação:** Bearer opcional via ROFORGE_MCP_TOKEN; bloqueio de Origin cruzada e limites de tráfego.\n\n**Documentação:** docs/mcp-serverless.md.\n\nA rota só existe remotamente após deploy autorizado." : "## Contrato\n\n**Método:** "+method+"\n\n**Rota:** `"+endpoint+"`\n\n**Domínio:** "+namespace+"\n\n**Autenticação:** "+((slug.startsWith("community-")||slug.startsWith("phase4-")||slug.startsWith("security-")||slug.startsWith("privacy-")||slug.startsWith("usage-")) && method!=="GET" ? "JWT Supabase obrigatório, com auditoria e permissões." : (slug.startsWith("community-")||slug.startsWith("phase4-")||slug.startsWith("security-")||slug.startsWith("privacy-")||slug.startsWith("usage-")) ? "leitura pública; alterações mediante autenticação. JWT Supabase obrigatório para dados privados." : "pública e anônima; com validação de entrada e limite de requisições.")+"\n\n"+description+". Consulte o contrato e o guia oficial em /api/v0.5/docs."
 }));

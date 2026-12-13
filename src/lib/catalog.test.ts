@@ -45,7 +45,7 @@ describe("catálogo Roforge",()=>{
   for(const required of ["/api/v0/health","/api/v0.5/docs","/api/v1/community/profiles/me","/api/v2/ui/create","/api/v2/ui/operations","/api/v2.5/ui/create","/api/v2.5/ui/operations","/api/v3/vaults","/api/v3.5/assets"]){
     expect(own.some(item=>item.endpoint===required)).toBe(true);
   }
-  expect(own.every(item=>item.method==="GET"||item.method==="POST")).toBe(true);
+  expect(own.every(item=>["GET","POST","PUT","PATCH","DELETE"].includes(item.method??""))).toBe(true);
   expect(own.every(item=>item.endpoint==="/api/mcp" ? item.content?.includes("Bearer opcional") : item.endpoint?.includes("/community/") ? item.content?.includes("JWT Supabase")||item.content?.includes("leitura pública") : item.content?.includes("pública e anônima"))).toBe(true);
   expect(own.some(item=>item.content?.includes("Exige Bearer"))).toBe(false);
  });
