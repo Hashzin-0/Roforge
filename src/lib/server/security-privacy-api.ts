@@ -37,7 +37,8 @@ async function readAllForExport(db:DB,table:string,fields:string,column:string,i
  throw new Error("DATA_EXPORT_TOO_LARGE");
 }
 async function ownedData(db:DB,id:string){
- const [profile,preferences,submissions,reviews,comments,collections,showcases,projects]=await Promise.all([
+ const [auth,profile,preferences,submissions,reviews,comments,collections,showcases,projects]=await Promise.all([
+  db.auth.admin.getUserById(id),
   db.from("profiles").select("username,display_name,bio,links,avatar_url,banner_url,created_at").eq("id",id).maybeSingle(),
   db.from("user_privacy_choices").select("analytics,personalization,policy_version,terms_version,consented_at,updated_at").eq("user_id",id).maybeSingle(),
   readAllForExport(db,"community_submissions","id,kind,slug,title,description,license,version,status,source_url,created_at","owner_id",id),
@@ -47,7 +48,10 @@ async function ownedData(db:DB,id:string){
   readAllForExport(db,"community_showcases","id,title,description,status,created_at","owner_id",id),
   readAllForExport(db,"ui_projects","id,name,document_json,created_at","owner_id",id)
  ]);
- return {profile:profile.data??null,preferences:preferences.data??null,submissions,reviews,
+ if(auth.error||!auth.data.user)throw new Error("DATA_EXPORT_AUTH_UNAVAILABLE");
+ const identity=auth.data.user;
+ return {auth:{id:identity.id,email:identity.email??null,created_at:identity.created_at,last_sign_in_at:identity.last_sign_in_at??null},
+ profile:profile.data??null,preferences:preferences.data??null,submissions,reviews,
  comments,collections,showcases,projects,
  notice:"Exportação de dados de conta; conteúdos disponibilizados publicamente e cópias legitimamente obtidas por terceiros podem persistir após revogação, sujeitos aos direitos do titular."};
 }
