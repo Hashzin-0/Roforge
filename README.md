@@ -28,7 +28,7 @@ As entradas identificam a origem como **próprias**, **externas** ou **parceiros
 
 O catálogo de Vaults usa `vaults/catalog.json`. Vanta V2.5 é identificado como material de uso pessoal com **redistribuição proibida** (termos declarados no `START HERE.txt` do ZIP recebido). Sua entrada pública disponibiliza apenas metadados e temas, sem expor arquivos ou oferecer download. O nome Vanta V2.5 identifica o pacote fornecido pelo usuário e não afirma versão comercial oficial.
 
-O catálogo de Assets usa `assets/catalog.json`, validado com Zod, e somente aceita entradas com licença, fonte HTTPS, metadados e caminhos locais seguros para recursos autorizados em `public/assets/files/`. A coleção inicial é vazia; imagens, vídeos e áudios têm prévias nativas quando cadastrados. Modelos 3D ainda não têm viewer WebGL nesta fase. Não catalogar assets do Vanta sem permissão.
+O catálogo de Assets usa `assets/catalog.json`, validado com Zod, e somente aceita entradas com licença, fonte HTTPS, metadados e caminhos locais seguros para recursos autorizados em `public/assets/files/`. A coleção inicial é vazia; imagens, vídeos e áudios têm prévias nativas quando cadastrados. Arquivos GLB aprovados contam com viewer WebGL interativo carregado sob demanda (Google model-viewer 4.4.0); imagens, vídeos e áudios utilizam controles nativos. Não catalogar assets do Vanta sem permissão.
 
 ## Diretrizes e API
 
