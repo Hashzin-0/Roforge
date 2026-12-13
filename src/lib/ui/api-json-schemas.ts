@@ -62,7 +62,7 @@ function fromZod(input: z.ZodTypeAny, depth = 0): JsonSchema {
   return {};
 }
 export function engineJsonSchemas(dimension: EngineDimension) {
-  const node = fromZod(UiNodeSchema.schema);
+  const node = fromZod(UiNodeSchema instanceof z.ZodLazy ? UiNodeSchema.schema : UiNodeSchema);
   const document = fromZod(UiDocumentSchema);
   const create = fromZod(UiApiCreateSchema);
   const operations = fromZod(UiApiOperationSchema);
