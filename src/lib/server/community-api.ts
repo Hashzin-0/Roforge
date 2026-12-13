@@ -142,7 +142,7 @@ async function reviewSubmit(req:NextRequest,version:ApiVersion){
  if(!entry||entry.status!=="approved"||!allowedKind(version,entry.kind))return fail("NOT_FOUND",404);
  if(entry.owner_id===user.id)return fail("SELF_REVIEW_FORBIDDEN",403);
  const risk=await flagSuspiciousInteraction(db,req,user,entry.id,"review");
- if(risk.suspicious)return ok({status:"held",error:"COORDINATED_ACTIVITY_REVIEW_REQUIRED"},202);
+ if(risk.suspicious)return fail("COORDINATED_ACTIVITY_REVIEW_REQUIRED",409);
  const {data:existing}=await db.from("community_reviews").select("id").eq("submission_id",entry.id).eq("user_id",user.id).eq("version",entry.version).maybeSingle();
  if(existing)return fail("REVIEW_ALREADY_EXISTS",409);
  const media=[input.before,input.after];
@@ -348,7 +348,7 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    if(entry.owner_id===user.id)return fail("SELF_REACTION_FORBIDDEN",403);
    if(method==="PUT"){
     const risk=await flagSuspiciousInteraction(db,req,user,entry.id,parsed.data.kind==="star"?"star":"hype");
-    if(risk.suspicious)return ok({status:"held",error:"COORDINATED_ACTIVITY_REVIEW_REQUIRED"},202);
+    if(risk.suspicious)return fail("COORDINATED_ACTIVITY_REVIEW_REQUIRED",409);
     const {error:err}=await db.from("community_reactions").upsert({...parsed.data,user_id:user.id},{onConflict:"submission_id,user_id,kind",ignoreDuplicates:true});
     return err?fail("REACTION_FAILED",503):ok({active:true});
    }
