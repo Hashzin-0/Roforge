@@ -58,9 +58,16 @@ async function publicEntries(db:Db,version:ApiVersion,sort:string,limit:number,q
  if(error)throw error;
  const rows=data??[];
  const score=await metrics(db,rows.map(e=>e.id));
- const enriched=rows.map(e=>({...e,metrics:score[e.id]??{stars:0,hypes:0,review_count:0,efficacy:0,efficacy_label:"Não avaliado",community_approved:false}}));
+ const authors=await userNames(db,rows.map(e=>e.owner_id));
+ const enriched=rows.map(e=>({...e,author:authors[e.owner_id]??null,metrics:score[e.id]??{stars:0,hypes:0,review_count:0,efficacy:0,efficacy_label:"Não avaliado",community_approved:false}}));
  enriched.sort((a,b)=>sort==="recent"?new Date(b.published_at??0).getTime()-new Date(a.published_at??0).getTime():sort==="efficacy"?(b.metrics.review_count>=5?b.metrics.efficacy:-1)-(a.metrics.review_count>=5?a.metrics.efficacy:-1)||b.metrics.hypes-a.metrics.hypes:b.metrics.hypes-a.metrics.hypes||b.metrics.stars-a.metrics.stars);
  return {results:enriched.slice(0,limit),total:enriched.length,limit,ranked_sample_limit:500};
+}
+async function userNames(db:Db,ids:string[]):Promise<Record<string,{username:string;display_name:string}>>{
+ const unique=[...new Set(ids)].filter(Boolean);
+ if(!unique.length)return {};
+ const {data}=await db.from("profiles").select("id,username,display_name").in("id",unique);
+ return Object.fromEntries((data??[]).map(u=>[u.id,{username:u.username,display_name:u.display_name}]));
 }
 async function submission(db:Db,id:string){
  if(!z.string().uuid().safeParse(id).success)return null;
@@ -215,12 +222,14 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    if(area==="comments"&&id){
     const entry=await submission(db,id);if(!entry||entry.status!=="approved"||!allowedKind(version,entry.kind))return fail("NOT_FOUND",404);
     const {data}=await db.from("community_comments").select("id,user_id,body,created_at").eq("submission_id",id).order("created_at",{ascending:false}).limit(100);
-    return ok({results:data??[]});
+    const names=await userNames(db,(data??[]).map(c=>c.user_id));
+    return ok({results:(data??[]).map(c=>({...c,author:names[c.user_id]??null}))});
    }
    if(area==="reviews"&&id){
     const entry=await submission(db,id);if(!entry||entry.status!=="approved"||!allowedKind(version,entry.kind))return fail("NOT_FOUND",404);
     const {data}=await db.from("community_reviews").select("id,user_id,rating,score,task_description,commentary,status,version,created_at").eq("submission_id",id).eq("status","verified").order("created_at",{ascending:false}).limit(100);
-    return ok({results:data??[]});
+    const names=await userNames(db,(data??[]).map(r=>r.user_id));
+    return ok({results:(data??[]).map(r=>({...r,author:names[r.user_id]??null}))});
    }
    if(area==="review-evidence"&&id){
     const {data:review}=await db.from("community_reviews").select("id,user_id,status,submission_id,before_path,after_path").eq("id",id).maybeSingle();
