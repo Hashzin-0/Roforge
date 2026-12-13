@@ -2,6 +2,7 @@ import {NextRequest} from "next/server";
 import {z} from "zod";
 import {adminClient,actorFrom,answer,denied,jsonInput,guard} from "@/lib/server/community-phase4-core";
 import {canActOnAccount,canManageRole,roleRank,staffRole,type StaffRole} from "@/lib/server/team-roles";
+import {derivePenaltyState} from "@/lib/team/role-rules";
 import type {SupabaseClient} from "@supabase/supabase-js";
 
 const uuid=z.string().uuid();
@@ -13,7 +14,7 @@ const audit=async(db:SupabaseClient,actor:string,action:string,target?:string,de
 };
 const forbidden=()=>denied("NOT_FOUND",404);
 const allowedArea=(role:StaffRole,area:string)=>{
- if(["overview","members","users","announcements","openings","applications","logs"].includes(area))return roleRank(role)>=3 || area==="overview"||area==="members";
+ if(["overview","members","users","announcements","openings","applications","logs"].includes(area))return roleRank(role)>=3||area==="overview";
  if(["submissions","reviews","versions","evidence"].includes(area))return roleRank(role)>=1;
  if(["cases","appeals","reports","bans"].includes(area))return roleRank(role)>=2;
  if(area==="privacy")return roleRank(role)>=3;
@@ -175,11 +176,14 @@ export async function handleTeamAdmin(req:NextRequest){
    if(!await canActOnAccount(db,actor.id,role,p.data.user_id))return forbidden();
    const {data:account}=await db.auth.admin.getUserById(p.data.user_id);if(!account?.user)return forbidden();
    if(a==="ban"){
-    const permanent=!p.data.hours;
-    const end=permanent?null:new Date(Date.now()+p.data.hours!*3600000).toISOString();
+    const end=!p.data.hours?null:new Date(Date.now()+p.data.hours*3600000).toISOString();
     const {error}=await db.from("security_penalties").insert({user_id:p.data.user_id,kind:"other",status:"active",reason:p.data.reason,warning_number:0,ends_at:end});
     if(error)return denied("BAN_FAILED",503);
-    const {error:stateError}=await db.from("security_account_state").upsert({user_id:p.data.user_id,permanently_banned:permanent,banned_until:end,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    // A new short ban must never clear an existing longer or permanent ban.
+    const {data:penalties,error:loadError}=await db.from("security_penalties").select("ends_at").eq("user_id",p.data.user_id).eq("status","active").limit(200);
+    if(loadError)return denied("BAN_STATE_FAILED",503);
+    const state=derivePenaltyState((penalties??[]).map(x=>({ends_at:x.ends_at})));
+    const {error:stateError}=await db.from("security_account_state").upsert({user_id:p.data.user_id,...state,updated_at:new Date().toISOString()},{onConflict:"user_id"});
     if(stateError)return denied("BAN_STATE_FAILED",503);
    }else{
     const {error}=await db.from("security_penalties").update({status:"revoked"}).eq("user_id",p.data.user_id).eq("status","active");
