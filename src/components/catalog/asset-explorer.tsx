@@ -3,7 +3,7 @@ import {useMemo,useState} from "react";
 import Link from "next/link";
 import {ArrowUpRight,Search,PackageSearch} from "lucide-react";
 import type {AssetItem,AssetCategory} from "@/lib/resource-catalog";
-import {assetCategories} from "@/lib/resource-catalog";
+import {assetCategories} from "@/lib/asset-categories";
 type Props={items:AssetItem[];selected?:AssetCategory};
 export function AssetExplorer({items,selected}:Props){
  const [query,setQuery]=useState(""),[origin,setOrigin]=useState("all");
