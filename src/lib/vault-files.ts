@@ -1,37 +1,26 @@
 import {cache} from "react";
-import {lstat,readdir,readFile} from "node:fs/promises";
+import {lstat,readFile} from "node:fs/promises";
+import {z} from "zod";
 import {basename,extname,join} from "node:path";
 import {createZipArchive} from "./zip-archive";
 import {getVaultEntry} from "./resource-catalog";
 import type {VaultFileInfo} from "@/components/catalog/vault-file-browser";
 
 const ROOT=join(process.cwd(),"vaults","vanta-v2-5","content");
-const extensions=new Set([".md",".txt",".png",".jpg",".jpeg",".webp",".gif",".lua",".luau",".json",".css",".yml",".yaml"]);
-const images=new Set([".png",".jpg",".jpeg",".webp",".gif"]);
-const mediaTypes:Record<string,string>={".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".gif":"image/gif",".md":"text/plain",".txt":"text/plain",".json":"text/plain",".lua":"text/plain",".luau":"text/plain",".css":"text/plain",".yml":"text/plain",".yaml":"text/plain"};
+const mediaTypes:Record<string,string>={".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".gif":"image/gif",".md":"text/plain",".txt":"text/plain",".json":"text/plain",".lua":"text/plain",".luau":"text/plain",".css":"text/plain",".yml":"text/plain",".yaml":"text/plain",".py":"text/plain",".mp3":"audio/mpeg",".mp4":"video/mp4",".zip":"application/zip",".rbxl":"application/octet-stream",".svg":"application/octet-stream"};
 export function vaultMediaType(path:string){return mediaTypes[extname(path).toLowerCase()]??"application/octet-stream";}
-async function walkVault(dir:string,subpath=""):Promise<VaultFileInfo[]>{
- const entries=await readdir(dir,{withFileTypes:true});const result:VaultFileInfo[]=[];
- for(const entry of entries){
-  if(entry.name.startsWith("."))continue;
-  const path=subpath?subpath+"/"+entry.name:entry.name;
-  if(entry.isDirectory()){result.push(...await walkVault(join(dir,entry.name),path));continue;}
-  if(!entry.isFile()||!extensions.has(extname(entry.name).toLowerCase()))continue;
-  const info=await lstat(join(dir,entry.name));
-  if(!info.isFile()||info.isSymbolicLink()||info.size>5_000_000)continue;
-  result.push({path,size:info.size,kind:images.has(extname(entry.name).toLowerCase())?"image":"text"});
- }
- return result.sort((a,b)=>a.path.localeCompare(b.path,"pt-BR"));
-}
+const FILE_INDEX=join(process.cwd(),"vaults","vanta-v2-5","index.json");
+const fileSchema=z.object({path:z.string().min(1).max(600),size:z.number().int().nonnegative().max(100_000_000),kind:z.enum(["image","text","other"])}).strict();
 export const getVantaFiles=cache(async(slug:string):Promise<VaultFileInfo[]>=>{
  if(slug!=="vanta-v2-5"||(await getVaultEntry(slug))?.redistribution!=="permitted")return [];
- return walkVault(ROOT);
+ const raw=JSON.parse(await readFile(FILE_INDEX,"utf8")) as unknown;
+ return z.array(fileSchema).length(3285).parse(raw);
 });
 export function vaultFileUrl(slug:string,path:string){
  return "/catalogo/vault/"+encodeURIComponent(slug)+"/arquivo/"+path.split("/").map(encodeURIComponent).join("/");
 }
 export async function readVantaFile(slug:string,path:string):Promise<Buffer|null>{
- if(path.length>600||path.startsWith("/")||path.includes("\\")||path.split("/").some(s=>!s||s==="."||s===".."||s.startsWith(".")))return null;
+ if(path.length>600||path.startsWith("/")||path.includes("\\")||path.split("/").some(s=>!s||s==="."||s===".."||(s.startsWith(".")&&s!==".obsidian")))return null;
  const f=(await getVantaFiles(slug)).find(x=>x.path===path);
  if(!f)return null;
  const absolute=join(ROOT,...path.split("/"));
@@ -67,7 +56,7 @@ export async function archiveVantaFiles(slug:string,partNumber=1):Promise<Buffer
   const content=await readVantaFile(slug,file.path);if(!content)return null;
   entries.push({path:slug+"/"+file.path,content});
  }
- return createZipArchive(entries);
+ return createZipArchive(entries,34_000_000);
 }
 export function resolveVaultWikilinks(markdown:string,slug:string,files:VaultFileInfo[]):string{
  return markdown.replace(/(!?)\[\[([^\]]+)\]\]/g,(whole:string,embed:string,reference:string)=>{
