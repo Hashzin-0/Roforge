@@ -19,6 +19,7 @@ const defs=[
  ["community_review","Enviar avaliação com evidência de uso e de resultado, imagens/vídeos Base64; exige antivírus ativo.",{namespace:text,submission_id:id,rating:text,task_description:text,commentary:text,before:basic,after:basic}],
  ["community_reviews","Listar avaliações verificadas.",{namespace:text,id}],
  ["community_evidence","Obter URL temporária de evidência verificada.",{namespace:text,id,stage:text}],
+ ["community_evidence_precheck","Triagem local de evidências antes/depois; não comprova execução nem autenticidade; exige autenticação.",{namespace:text,before:basic,after:basic}],
  ["community_rankings","Consultar classificação Top baseada em Hypes.",{namespace:text,limit:{type:"integer"}}],
  ["community_profile","Consultar perfil público e trabalhos do autor.",{username:text}],
  ["community_profile_update","Editar perfil próprio autenticado.",{changes:basic}],
@@ -47,7 +48,7 @@ const defs=[
 ] as const;
 export const COMMUNITY_WRITE_TOOLS=[
  "community_upload","community_update","community_delete","community_star","community_hype","community_comment",
- "community_review","community_profile_update","community_report","community_moderate",
+ "community_review","community_evidence_precheck","community_profile_update","community_report","community_moderate",
  "community_follow","community_unfollow","community_notification_read","community_notification_read_all",
  "community_watch","community_unwatch","community_thread_create","community_thread_status","community_thread_reply","community_request_seen",
  "community_request_vote","community_version_upload","community_support"
@@ -82,6 +83,7 @@ export async function callCommunityTool(request:NextRequest,name:string,args:unk
   case "community_review":path=v("reviews");method="POST";body={...args};delete body.namespace;break;
   case "community_reviews":path=v("reviews/"+u("id"));break;
   case "community_evidence":path=v("review-evidence/"+u("id"))+"?stage="+u("stage");break;
+  case "community_evidence_precheck":path=v("evidence-precheck");method="POST";body={before:args.before,after:args.after};break;
   case "community_rankings":path=v("rankings")+"?limit="+encodeURIComponent(String(args.limit??20));break;
   case "community_profile":path="/api/v1/community/profiles/"+u("username");break;
   case "community_profile_update":path="/api/v1/community/profiles/me";method="PATCH";if(!isObj(args.changes))return output({error:"INVALID_CHANGES"},true);body=args.changes;break;

@@ -74,3 +74,8 @@ MCP expõe community_follow, community_unfollow, community_follows, community_no
 - V3: publicações de capacidades; V3.5: publicações de assets.
 - Os endpoints antigos da V1 geral, V1.5 e V4 ficam disponíveis temporariamente por compatibilidade; clientes novos devem usar o endereço oficial.
 - No card, somente o **chip de polaridade de avaliações** é compacto (`▲ N` e `▼ N`); as demais métricas e informações permanecem.
+
+
+### Roforge Evidence Engine — etapa técnica inicial
+
+`POST /api/v3/community/evidence-precheck` e `POST /api/v3.5/community/evidence-precheck` (JWT obrigatório) recebem `{before:{mediaType,content},after:{mediaType,content}}`. A entrada valida assinaturas de PNG/JPEG/MP4 e limite de 1,5 MB por arquivo, calcula SHA-256 e sinaliza anexos idênticos antes/depois. O MCP expõe `community_evidence_precheck`. O envio de avaliações executa essa triagem e antivírus antes de persistir as evidências; anexos idênticos são recusados. Arquivos distintos **não** comprovam presença da skill, execução ou nexo causal. O resultado permanece pendente de verificação humana; OCR, análise semântica Gemini, execução autenticada e telemetria não estão ativos nesta etapa.

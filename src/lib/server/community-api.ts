@@ -1,5 +1,6 @@
 import {createHash} from "node:crypto";
 import {handleCommunitySocial} from "./community-social-api";
+import {assessEvidencePair} from "@/lib/community/evidence-engine";
 import {NextRequest,NextResponse} from "next/server";
 import {createClient,type SupabaseClient} from "@supabase/supabase-js";
 import {z} from "zod";
@@ -143,6 +144,8 @@ async function reviewSubmit(req:NextRequest,version:ApiVersion){
   const audit=await auditCapabilityWithAntivirus([{path:suffixes[i]+"."+ext,encoding:"base64",content:media[i].content,mediaType:media[i].mediaType}]);
   if(audit.antivirus.status!=="clean")return fail("EVIDENCE_ANTIVIRUS_NOT_CLEAN",422);
  }
+ const evidenceAssessment=assessEvidencePair(input.before,input.after);
+ if(evidenceAssessment.decision==="insufficient_evidence")return fail("EVIDENCE_IDENTICAL_BEFORE_AFTER",422);
  const id=crypto.randomUUID();
  const paths=media.map((m,i)=>user.id+"/"+id+"/evidence/"+suffixes[i]+(m.mediaType==="image/png"?".png":m.mediaType==="image/jpeg"?".jpg":".mp4"));
  const saved:string[]=[];
@@ -157,7 +160,7 @@ async function reviewSubmit(req:NextRequest,version:ApiVersion){
   version:entry.version,status:"pending"
  });
  if(dbError){await db.storage.from(BUCKET).remove(saved);return fail("REVIEW_SAVE_FAILED",503);}
- return ok({id,status:"pending",message:"Evidências passaram pelo antivírus; avaliação aguarda verificação humana e não altera o índice ainda."},201);
+ return ok({id,status:"pending",evidence_precheck:evidenceAssessment,message:"Evidências passaram pela triagem técnica e antivírus; uso da skill não comprovado automaticamente; exige revisão humana."},201);
 }
 async function moderation(req:NextRequest){
  const {user,db,error}=await requireWrite(req);if(error||!user||!db)return error!;
@@ -269,6 +272,17 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    return fail("NOT_FOUND",404);
   }
   if(!["POST","PUT","PATCH","DELETE"].includes(method))return fail("METHOD_NOT_ALLOWED",405);
+  if(area==="evidence-precheck"&&method==="POST"&&!id&&version!=="v1"){
+   const denied=rate(req,10);if(denied)return denied;
+   const {user,error}=await requireWrite(req);if(error||!user)return error!;
+   const input=await body(req);if("response" in input)return input.response!;
+   const mediaSchema=z.object({mediaType:z.enum(["image/png","image/jpeg","video/mp4"]),content:z.string().min(1).max(2_000_000)}).strict();
+   const parsed=z.object({before:mediaSchema,after:mediaSchema}).strict().safeParse(input.value);
+   if(!parsed.success)return fail("INVALID_EVIDENCE");
+   if(!validMedia(parsed.data.before)||!validMedia(parsed.data.after))return fail("EVIDENCE_SIGNATURE_INVALID",415);
+   const assessment=assessEvidencePair(parsed.data.before,parsed.data.after);
+   return ok({...assessment,antivirus:"not_performed",status:assessment.decision==="manual_review"?"prechecked":"rejected"},assessment.decision==="manual_review"?200:422);
+  }
   if(area==="submissions"&&method==="POST"&&!id&&version!=="v1")return uploadSubmission(req,version);
   if(area==="reviews"&&method==="POST"&&!id&&version!=="v1")return reviewSubmit(req,version);
   const guard=rate(req);if(guard)return guard;

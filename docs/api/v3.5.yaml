@@ -411,3 +411,12 @@ paths:
         "401": { description: JWT Supabase obrigatório }
         "403": { description: Apenas o autor da publicação ou moderador }
         "404": { description: Tópico não encontrado }
+
+  /community/evidence-precheck:
+    post:
+      summary: Triagem determinística de evidências antes/depois (não comprova execução)
+      responses:
+        "200": { description: Evidências distintas; pendente de revisão humana }
+        "401": { description: Autenticação exigida }
+        "415": { description: Assinatura de mídia inválida }
+        "422": { description: Evidências idênticas }

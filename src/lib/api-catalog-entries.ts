@@ -2,6 +2,8 @@ import type { CatalogItem } from "./catalog";
 const endpointDefinitions: Array<[string,string,string,"GET"|"POST",string,string]> = [
   ["community-request-seen-v3","Marcar pedido como visto","v3","POST","/api/v3/community/thread/{id}/seen","Autor visualiza o pedido, indicador não visto muda para visto"],
   ["community-request-seen-v3-5","Marcar pedido de asset como visto","v3.5","POST","/api/v3.5/community/thread/{id}/seen","Autor visualiza o pedido sem mudar a página"],
+  ["community-evidence-precheck-v3","Pré-verificar evidências de capacidade","v3","POST","/api/v3/community/evidence-precheck","Triagem local antes/depois, sem comprovação automática de uso"],
+  ["community-evidence-precheck-v3-5","Pré-verificar evidências de asset","v3.5","POST","/api/v3.5/community/evidence-precheck","Triagem local antes/depois, sem comprovação automática de uso"],
   ["community-social-v1-community-follows-get", "Consultar autores seguidos e filtros", "v1", "GET", "/api/v1/community/follows", "Community social, versões, following e alertas"],
   ["community-social-v1-community-follows-author-id-get", "Seguir autor, consultar e atualizar categorias", "v1", "GET", "/api/v1/community/follows/{author_id}", "Community social, versões, following e alertas"],
   ["community-social-v1-community-notifications-get", "Notificações e contagem não lida", "v1", "GET", "/api/v1/community/notifications", "Community social, versões, following e alertas"],
