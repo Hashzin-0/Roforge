@@ -1,4 +1,3 @@
-import "server-only";
 import {cache} from "react";
 import {lstat,readdir,readFile} from "node:fs/promises";
 import {basename,extname,join} from "node:path";
