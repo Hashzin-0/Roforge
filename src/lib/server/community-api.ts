@@ -202,7 +202,7 @@ async function moderation(req:NextRequest){
 async function fileLink(db:Db,entry:Record<string,unknown>,owner:string|null,path:string){
  if(entry.status!=="approved")return fail("NOT_FOUND",404);
  const found=(entry.file_manifest as Array<{path:string}>).some(f=>f.path===path);
- if(!found||entry.status==="blocked")return fail("NOT_FOUND",404);
+ if(!found)return fail("NOT_FOUND",404);
  const storagePath=(entry.storage_owner_id??entry.owner_id)+"/"+entry.id+"/"+(entry.current_storage_prefix??"package")+"/"+path;
  const {data,error}=await db.storage.from(BUCKET).createSignedUrl(storagePath,60,{download:path.split("/").pop()||"package"});
  return error||!data?fail("FILE_UNAVAILABLE",503):ok({url:data.signedUrl,expires_in:60});
