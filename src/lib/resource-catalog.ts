@@ -3,6 +3,8 @@ import {readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {z} from "zod";
 import {assetCategories,type AssetCategory} from "./asset-categories";
+export {assetCategories} from "./asset-categories";
+export type {AssetCategory} from "./asset-categories";
 
 const origin=z.enum(["own","external","partner"]);
 const url=z.string().url().refine(value=>value.startsWith("https://"),"Apenas links HTTPS.");
@@ -17,12 +19,12 @@ const assetSchema=z.object({
  authorUrl:url.optional(),
  license:z.string().min(1),
  sourceUrl:url,
- tags:z.array(z.string()).default([]),
+ tags:z.array(z.string()),
  format:z.string().min(1).max(40),
  sizeBytes:z.number().int().nonnegative().optional(),
  previewUrl:z.string().regex(/^\/assets\/files\/[A-Za-z0-9/_-]+\.(?:png|jpg|jpeg|webp|gif|mp4|webm|mp3|wav|ogg|glb)$/).optional(),
  downloadUrl:z.string().regex(/^\/assets\/files\/[A-Za-z0-9/_-]+\.[A-Za-z0-9]+$/).optional(),
- previewKind:z.enum(["image","video","audio","model","none"]).default("none")
+ previewKind:z.enum(["image","video","audio","model","none"])
 }).strict();
 const vaultSchema=z.object({
  slug:z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
