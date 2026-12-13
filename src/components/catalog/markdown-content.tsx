@@ -1,6 +1,6 @@
 import React, {type ReactNode} from "react";
 function inlineParts(text:string,prefix:string):ReactNode[]{
- const pattern=/(\*\*[^*]+\*\*|\*[^*]+\*|_[^_]+_|\x60[^\x60]+\x60|\[[^\]]+\]\(https?:\/\/[^)]+\))/g;
+ const pattern=/(\*\*[^*]+\*\*|\*[^*]+\*|_[^_]+_|\x60[^\x60]+\x60|\[[^\]]+\]\((?:https?:\/\/|\/catalogo\/vault\/)[^)]+\))/g;
  const result:ReactNode[]=[];let cursor=0,match:RegExpExecArray|null,index=0;
  while((match=pattern.exec(text))!==null){
   if(match.index>cursor)result.push(text.slice(cursor,match.index));
@@ -8,7 +8,7 @@ function inlineParts(text:string,prefix:string):ReactNode[]{
   if(token.startsWith("**"))result.push(<strong key={prefix+index}>{token.slice(2,-2)}</strong>);
   else if(token.startsWith("*")||token.startsWith("_"))result.push(<em key={prefix+index}>{token.slice(1,-1)}</em>);
   else if(token.startsWith("`"))result.push(<code key={prefix+index}>{token.slice(1,-1)}</code>);
-  else{const link=token.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);if(link)result.push(<a key={prefix+index} href={link[2]} target="_blank" rel="noreferrer">{link[1]}</a>);}
+  else{const link=token.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);if(link)result.push(<a key={prefix+index} href={link[2]} target={link[2].startsWith("https://")||link[2].startsWith("http://")?"_blank":undefined} rel={link[2].startsWith("http")?"noreferrer":undefined}>{link[1]}</a>);}
   cursor=match.index+token.length;index++;
  }
  if(cursor<text.length)result.push(text.slice(cursor));return result;

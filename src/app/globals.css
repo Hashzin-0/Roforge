@@ -554,3 +554,20 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .asset-preview-fallback{display:grid;place-items:center;gap:12px;padding:40px 20px;text-align:center;color:#9da995}
 .resource-actions{margin-top:18px}
 @media(max-width:650px){.resource-grid{grid-template-columns:1fr}.resource-card{min-height:180px}.resource-notice{padding:15px}}
+
+/* Navegador de notas do Vault */
+.vault-browser{margin-top:18px}
+.vault-browser .catalog-search{max-width:560px}
+.vault-browser-summary{margin:14px 0;color:#9da995;font-size:12px}
+.vault-folder{margin:10px 0;border:1px solid #36432e;border-radius:9px;overflow:hidden;background:#1b211a}
+.vault-folder>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 15px;color:#d7e4cd}
+.vault-folder>summary::-webkit-details-marker{display:none}
+.vault-folder>summary small{margin-left:auto;color:#94a68c}
+.vault-folder>ul{padding:0;margin:0;list-style:none;max-height:390px;overflow-y:auto;border-top:1px solid #303a2c}
+.vault-folder li+li{border-top:1px solid #2b3528}
+.vault-folder li a{display:flex;align-items:center;gap:9px;padding:9px 15px;text-decoration:none;color:#b7c9a8;font-size:12px}
+.vault-folder li a:hover{background:#273324;color:#e9f5df}
+.vault-folder li a span{flex:1;overflow-wrap:anywhere}
+.vault-folder li a small{white-space:nowrap;color:#8c9c86}
+.vault-browser-empty{padding:20px;color:#97a58f}
+.vault-raw-text{white-space:pre-wrap;overflow-x:auto;overflow-wrap:anywhere;font-size:12px;line-height:1.65}
