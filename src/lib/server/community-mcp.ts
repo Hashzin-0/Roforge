@@ -10,7 +10,7 @@ const defs=[
  ["community_list","Listar submissões públicas e filtros.",{namespace:text,sort:text,q:text,limit:{type:"integer"}}],
  ["community_status","Consultar submissão e status (privado somente do autor).",{namespace:text,id}],
  ["community_audit","Consultar relatório completo da auditoria da submissão própria.",{namespace:text,id}],
- ["community_update","Atualizar metadados da publicação própria, preservando arquivos e auditoria.",{namespace:text,id,changes:basic}],
+ ["community_update","Atualizar metadados e disponibilidade (available, development, soon) da publicação própria; liberação exige auditoria limpa.",{namespace:text,id,changes:basic}],
  ["community_delete","Remover contribuição própria.",{namespace:text,id}],
  ["community_star","Adicionar ou remover estrela de uma publicação.",{namespace:text,submission_id:id,active:{type:"boolean"}}],
  ["community_hype","Adicionar ou remover Hype para ranking Top.",{namespace:text,submission_id:id,active:{type:"boolean"}}],
