@@ -21,13 +21,13 @@ Fluxo: tools/list -> discover(domain) -> describe(capability) -> execute(capabil
 ### Exemplo JSON-RPC
 Envie com Content-Type: application/json e Accept: application/json, text/event-stream:
 
-\`\`\`json
+```json
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"example","version":"1.0"}}}
-\`\`\`
+```
 
-\`\`\`json
+```json
 {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"execute","arguments":{"capability":"ui.create.2d","input":{"name":"Inventory"}}}}
-\`\`\`
+```
 
 ## Segurança e limites
 - O transporte suporta Bearer estático **opcional** por variável de ambiente ROFORGE_MCP_TOKEN; sem a variável, o MCP fica público, assim como a API existente. Recomenda-se configurar o token em produção se houver custos por execução.
@@ -43,4 +43,4 @@ Envie com Content-Type: application/json e Accept: application/json, text/event-
 - ROFORGE_MCP_ALLOWED_ORIGINS — opcional, origens adicionais exatas separadas por vírgulas.
 
 ## Testes
-\`npm run typecheck\`, \`npm run lint\`, \`npm run test\`, \`npm run build\`. O teste \`src/lib/server/mcp-server.test.ts\` verifica inicialização, descoberta, fluxo real 2D, validação, métodos, notificações, autenticação e limites. Integração real com um cliente MCP remoto e validação Roblox Studio continuam necessárias após um deploy permitido.
+`npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`. O teste `src/lib/server/mcp-server.test.ts` verifica inicialização, descoberta, fluxo real 2D, validação, métodos, notificações, autenticação e limites. Integração real com um cliente MCP remoto e validação Roblox Studio continuam necessárias após um deploy permitido.

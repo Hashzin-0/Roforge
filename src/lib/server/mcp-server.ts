@@ -89,7 +89,8 @@ function authorize(request: NextRequest): NextResponse | null {
   }
   const token = process.env.ROFORGE_MCP_TOKEN;
   if (token) {
-    const supplied = request.headers.get("authorization")?.replace(/^Bearer /i, "") ?? "";
+    const authorization = request.headers.get("authorization") ?? "";
+    const supplied = /^Bearer [^\s]+$/i.test(authorization) ? authorization.slice(7) : "";
     const first = Buffer.from(token), second = Buffer.from(supplied);
     if (first.length !== second.length || !timingSafeEqual(first, second)) {
       return new NextResponse(null, { status: 401, headers: { ...responseHeaders, "WWW-Authenticate": 'Bearer realm="Roforge MCP"' } });
@@ -155,7 +156,7 @@ async function callTool(request: NextRequest, name: string, args: unknown): Prom
   }
   if (name === "describe") {
     return validCapability(args.capability) ? toolText({ id: args.capability, ...capabilities[args.capability],
-      schemas: args.capability.endsWith(".3d") ? "/api/v2.5/schemas" : "/api/v2/schemas" })
+      ...(args.capability.startsWith("ui.") ? { schemas: args.capability.endsWith(".3d") ? "/api/v2.5/schemas" : "/api/v2/schemas" } : {}) })
       : toolText({ error: "UNKNOWN_CAPABILITY" }, true);
   }
   if (name === "execute") {

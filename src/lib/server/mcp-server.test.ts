@@ -3,9 +3,9 @@ import { NextRequest } from "next/server";
 import { handleMcpPost, handleMcpUnsupported } from "./mcp-server";
 
 const url = "https://roforge.example/api/mcp";
-const request = (method: string, params: unknown = {}, id: string | number | undefined = 1, headers: Record<string, string> = {}) =>
+const request = (method: string, params: unknown = {}, id: string | number | null = 1, headers: Record<string, string> = {}) =>
   new NextRequest(url, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers },
-    body: JSON.stringify({ jsonrpc: "2.0", ...(id === undefined ? {} : { id }), method, params }) });
+    body: JSON.stringify({ jsonrpc: "2.0", ...(id === null ? {} : { id }), method, params }) });
 afterEach(() => vi.unstubAllEnvs());
 describe("Roforge MCP Streamable HTTP stateless", () => {
   it("negocia protocolo e anuncia três famílias MCP", async () => {
@@ -51,7 +51,7 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
     expect(invalid.error.code).toBe(-32602);
   });
   it("aceita notificação sem id e rejeita GET/DELETE com 405", async () => {
-    expect((await handleMcpPost(request("notifications/initialized", {}, undefined))).status).toBe(202);
+    expect((await handleMcpPost(request("notifications/initialized", {}, null))).status).toBe(202);
     expect((await handleMcpUnsupported(new NextRequest(url))).status).toBe(405);
   });
   it("bloqueia origem cruzada e token inválido", async () => {
