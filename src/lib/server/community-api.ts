@@ -3,7 +3,7 @@ import {handleCommunitySocial} from "./community-social-api";
 import {handleCommunityPhase4} from "./community-phase4-api";
 import {handleSecurityCenter} from "./security-center-api";
 import {restrictWrite,flagSuspiciousInteraction,pseudonymousDigest} from "./security-access";
-import {assessEvidencePair} from "@/lib/community/evidence-engine";
+import {assessEvidencePair,analyzeEvidenceWithGemini} from "@/lib/community/evidence-engine";
 import {NextRequest,NextResponse} from "next/server";
 import {createClient,type SupabaseClient} from "@supabase/supabase-js";
 import {z} from "zod";
@@ -155,6 +155,7 @@ async function reviewSubmit(req:NextRequest,version:ApiVersion){
  }
  const evidenceAssessment=assessEvidencePair(input.before,input.after);
  if(evidenceAssessment.decision==="insufficient_evidence")return fail("EVIDENCE_IDENTICAL_BEFORE_AFTER",422);
+ const geminiTriage=await analyzeEvidenceWithGemini(input.before,input.after,{title:entry.title,task:input.task_description});
  const id=crypto.randomUUID();
  const paths=media.map((m,i)=>user.id+"/"+id+"/evidence/"+suffixes[i]+(m.mediaType==="image/png"?".png":m.mediaType==="image/jpeg"?".jpg":".mp4"));
  const saved:string[]=[];
@@ -169,7 +170,7 @@ async function reviewSubmit(req:NextRequest,version:ApiVersion){
   version:entry.version,status:"pending"
  });
  if(dbError){await db.storage.from(BUCKET).remove(saved);return fail("REVIEW_SAVE_FAILED",503);}
- return ok({id,status:"pending",evidence_precheck:evidenceAssessment,message:"Evidências passaram pela triagem técnica e antivírus; uso da skill não comprovado automaticamente; exige revisão humana."},201);
+ return ok({id,status:"pending",evidence_precheck:evidenceAssessment,gemini_triage:geminiTriage,message:"Evidências triadas; Gemini é consultivo e não comprova uso real da Skill. A publicação da avaliação exige revisão humana."},201);
 }
 async function moderation(req:NextRequest){
  const {user,db,error}=await requireWrite(req);if(error||!user||!db)return error!;
@@ -308,7 +309,7 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    if(!parsed.success)return fail("INVALID_EVIDENCE");
    if(!validMedia(parsed.data.before)||!validMedia(parsed.data.after))return fail("EVIDENCE_SIGNATURE_INVALID",415);
    const assessment=assessEvidencePair(parsed.data.before,parsed.data.after);
-   return ok({...assessment,antivirus:"not_performed",status:assessment.decision==="manual_review"?"prechecked":"rejected"},assessment.decision==="manual_review"?200:422);
+   return ok({...assessment,antivirus:"not_performed",gemini_triage:{status:"skipped",signals:["NOT_SENT_TO_GEMINI_IN_PRECHECK"],human_review_required:true},status:assessment.decision==="manual_review"?"prechecked":"rejected"},assessment.decision==="manual_review"?200:422);
   }
   if(area==="submissions"&&method==="POST"&&!id&&version!=="v1")return uploadSubmission(req,version);
   if(area==="reviews"&&method==="POST"&&!id&&version!=="v1")return reviewSubmit(req,version);

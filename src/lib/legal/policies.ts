@@ -5,7 +5,7 @@ export const POLICIES:LegalPolicy[]=[
  {slug:"termos",title:"Termos de uso",summary:"Regras de utilização, riscos inerentes a conteúdo de terceiros, deveres dos autores e direitos preservados por lei.",sections:[
   {heading:"Natureza da plataforma",paragraphs:[
    "O Roforge disponibiliza um editor Roblox e um catálogo comunitário de Skills, agentes, servidores MCP, Vaults, arquivos e assets enviados por terceiros. O conteúdo pode apresentar falhas, vulnerabilidades, licença restritiva, comportamento malicioso ou inconsistências. A presença no catálogo, uma auditoria automatizada, avaliação positiva ou selo não constitui certificação de segurança.",
-   "O software foi desenvolvido com assistência de sistemas de inteligência artificial. Isso é divulgado como informação de transparência, não como demonstração de insegurança inevitável. A plataforma busca implementar controles de segurança, porém não pode garantir ausência absoluta de falhas."
+   "O software foi desenvolvido com assistência de sistemas de inteligência artificial. Isso é divulgado como informação de transparência, não como demonstração de insegurança inevitável. A plataforma busca implementar controles de segurança, porém não pode garantir ausência absoluta de falhas. É proibido inserir documentos de identidade, credenciais, dados pessoais sensíveis e informações confidenciais em publicações ou evidências."
   ]},
   {heading:"Risco do uso de arquivos",paragraphs:[
    "O usuário deve verificar a origem, a integridade, a licença e a compatibilidade de cada arquivo; realizar inspeção independente e utilizar ambiente isolado antes de executar ou instalar programas desconhecidos. A decisão de utilizar conteúdo de terceiros envolve riscos assumidos pelo usuário, dentro dos limites permitidos pela legislação.",
@@ -27,7 +27,7 @@ export const POLICIES:LegalPolicy[]=[
  {slug:"privacidade",title:"Política de privacidade",summary:"Quais dados são efetivamente tratados, finalidades, fundamentos e direitos do titular.",sections:[
   {heading:"Quais dados podem ser tratados",paragraphs:[
    "Contas utilizam autenticação Supabase/Google. Podem existir identificador de conta, e-mail e dados de perfil retornados pelo provedor, nome público, imagem, preferências, arquivos enviados, interações, comentários, avaliações, denúncias, sessões e registros técnicos da infraestrutura.",
-   "O Roforge não solicita intencionalmente documentos de identidade, dados de saúde, biometria ou outras categorias de dados pessoais sensíveis. Isso não equivale a afirmar que dados pessoais jamais são armazenados: arquivos e textos enviados voluntariamente podem incluir informações sensíveis, e não devem conter dados confidenciais sem necessidade."
+   "O Roforge adota minimização: não solicita CPF, RG, telefone, endereço residencial, data de nascimento, dados de saúde, biometria ou outras categorias sensíveis para criar contas. Dados pessoais comuns de autenticação e uso continuam protegidos pela LGPD. Arquivos e textos fornecidos voluntariamente podem conter dados pessoais; não envie dados sensíveis, credenciais, segredos ou informações de terceiros sem fundamento legal."
   ]},
   {heading:"Finalidades e bases legais",paragraphs:[
    "A autenticação, disponibilização da conta, entrega de serviços, moderação, auditoria e prevenção de abuso podem se fundamentar em execução de contrato, cumprimento de obrigação legal, exercício regular de direitos ou legítimo interesse, conforme o caso e os requisitos da LGPD.",
@@ -35,7 +35,7 @@ export const POLICIES:LegalPolicy[]=[
   ]},
   {heading:"Destinatários e operadores",paragraphs:[
    "Os serviços podem envolver Supabase (autenticação, banco de dados e armazenamento), Google (OAuth quando utilizado), infraestrutura de hospedagem, bibliotecas de segurança e serviços técnicos necessários à operação. Dados compartilhados publicamente podem ser acessados e copiados por terceiros.",
-   "O Roforge não comercializa os dados pessoais dos usuários com anunciantes. A disponibilidade de serviços de terceiros, transferências internacionais e contratos de processamento deve ser verificada pelo controlador antes da entrada em produção."
+   "Evidências enviadas para avaliações podem ser analisadas pelo serviço Google Gemini, quando configurado, exclusivamente para triagem técnica consultiva; essa análise não comprova execução ou eficácia nem dispensa revisão humana. Remova dados pessoais, segredos e informações de terceiros antes de enviar arquivos. O Roforge não comercializa dados pessoais com anunciantes. Transferências internacionais e condições de processamento dos operadores devem ser avaliadas pelo controlador antes da operação pública."
   ]},
   {heading:"Retenção, segurança e incidentes",paragraphs:[
    "Dados são mantidos pelo tempo necessário às finalidades declaradas e bases legais aplicáveis. Registros técnicos antifraude são minimizados e pseudonimizados, mas não são necessariamente anônimos. Cópias de segurança, registros obrigatórios ou evidências necessárias ao exercício regular de direitos podem permanecer pelo prazo legal aplicável.",
@@ -82,7 +82,7 @@ export const POLICIES:LegalPolicy[]=[
   ]},
   {heading:"Segurança dos dados e divulgação",paragraphs:[
    "O banco de dados e os serviços dependem de controles de autenticação, autorização, RLS, registros e segregação de arquivos. Desenvolvimento com assistência de IA não dispensa testes, revisões nem medidas de segurança.",
-   "Em caso de incidente com risco ou dano relevante, o controlador seguirá os deveres de avaliação e comunicação previstos pela LGPD e pela ANPD, sem pretender excluir direitos legais dos titulares."
+   "Um incidente isolado não comprova automaticamente culpa, dano ou obrigação de indenizar: circunstâncias, segurança adotada, dano e nexo causal são avaliados conforme a lei. Dados pessoais comuns também precisam de proteção. Em caso de incidente com risco ou dano relevante, permanecem os deveres de avaliação e comunicação previstos pela LGPD e pela ANPD."
   ]}
  ]},
  {slug:"penalidades",title:"Política de penalidades",summary:"Avisos, suspensões, reincidência e revisão.",sections:[

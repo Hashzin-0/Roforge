@@ -17,3 +17,16 @@ describe("Roforge Evidence Engine deterministic precheck",()=>{
   expect(result.verification.causal_attribution).toBe("unverified");
  });
 });
+
+describe("Gemini advisory review",()=>{
+ it("does not infer verified usage when a model is unavailable",async()=>{
+  const {analyzeEvidenceWithGemini}=await import("./evidence-engine");
+  const previous=process.env.GEMINI_API_KEY;
+  delete process.env.GEMINI_API_KEY;
+  try{
+   const result=await analyzeEvidenceWithGemini(media("a"),media("b"),{title:"Demo",task:"Visualizar interface"});
+   expect(result.status).toBe("unavailable");
+   expect(result.human_review_required).toBe(true);
+  }finally{if(previous!==undefined)process.env.GEMINI_API_KEY=previous;}
+ });
+});
