@@ -1,4 +1,3 @@
-import "server-only";
 import {cookies} from "next/headers";
 import {createServerClient} from "@supabase/ssr";
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "@/lib/supabase/config";
