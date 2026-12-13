@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {SubmissionInput,ReviewInput,RatingPoints,communityApproved,efficacyLabel,ProfileInput} from "./schema";
+import {SubmissionInput,ReviewInput,RatingPoints,communityApproved,efficacyLabel,ProfileInput,ThreadInput,ThreadStatusInput,ThreadReplyInput,FollowInput,WatchInput,VersionUploadInput,SupportStatusInput,CommentInput,reviewPolarity,requestGroup} from "./schema";
 describe("community input security",()=>{
  const submission={kind:"skill",title:"Agent Roblox",slug:"agent-roblox",description:"Criação de interfaces Roblox demonstráveis.",files:[{path:"SKILL.md",content:"# Intro"}]};
  it("accepts safe textual submissions",()=>{expect(SubmissionInput.safeParse(submission).success).toBe(true);});
@@ -26,4 +26,42 @@ describe("community input security",()=>{
   expect(ProfileInput.safeParse({username:"../admin"}).success).toBe(false);
   expect(ProfileInput.safeParse({links:[{label:"A",url:"javascript:alert(1)"}]}).success).toBe(false);
  });
+ it("groups request status pairs into three shared pages",()=>{
+  expect(requestGroup("unseen")).toBe("pendentes");expect(requestGroup("seen")).toBe("pendentes");
+  expect(requestGroup("analyzing")).toBe("andamento");expect(requestGroup("in_progress")).toBe("andamento");
+  for(const status of ["completed","rejected","duplicate"])expect(requestGroup(status)).toBe("finalizados");
+  expect(ThreadStatusInput.safeParse({status:"in_progress"}).success).toBe(true);
+  expect(ThreadStatusInput.safeParse({status:"abandoned"}).success).toBe(false);
+ });
+ it("validates discussions, requests and replies",()=>{
+  const submission_id="d4b80bf8-9152-47ec-ad7f-a4ff35a7b722";
+  expect(ThreadInput.safeParse({submission_id,kind:"discussion",title:"Motion Engine",body:"O painel parou de animar."}).success).toBe(true);
+  expect(ThreadInput.safeParse({submission_id,kind:"invalid",title:"Motion Engine",body:"O painel parou de animar."}).success).toBe(false);
+  expect(ThreadReplyInput.safeParse({thread_id:submission_id,body:"A animação voltou."}).success).toBe(true);
+ });
+ it("keeps author/category following explicit",()=>{
+  expect(FollowInput.parse({categories:[]}).categories).toEqual([]);
+  expect(FollowInput.safeParse({categories:["skill","asset"]}).success).toBe(true);
+  expect(FollowInput.safeParse({categories:["something_else"]}).success).toBe(false);
+  const submission_id="d4b80bf8-9152-47ec-ad7f-a4ff35a7b722";
+  expect(WatchInput.parse({submission_id}).on_release).toBe(true);
+  expect(WatchInput.parse({submission_id}).on_request).toBe(false);
+ });
+ it("requires audited version input and explicit support",()=>{
+  const submission_id="d4b80bf8-9152-47ec-ad7f-a4ff35a7b722";
+  const input={submission_id,version:"2.0.0",changelog:"Correção de interface.",files:[{path:"SKILL.md",content:"Nova versão."}]};
+  expect(VersionUploadInput.safeParse(input).success).toBe(true);
+  expect(VersionUploadInput.safeParse({...input,files:[]}).success).toBe(false);
+  expect(VersionUploadInput.safeParse({...input,changelog:"x"}).success).toBe(false);
+  expect(SupportStatusInput.safeParse({status:"one_off"}).success).toBe(true);
+  expect(SupportStatusInput.safeParse({status:"unsupported"}).success).toBe(false);
+ });
+ it("counts positive and negative reviews separately from comments",()=>{
+  expect(reviewPolarity(100)).toBe("positive");expect(reviewPolarity(80)).toBe("positive");
+  expect(reviewPolarity(50)).toBe("neutral");expect(reviewPolarity(25)).toBe("negative");
+  const submission_id="d4b80bf8-9152-47ec-ad7f-a4ff35a7b722";
+  expect(CommentInput.parse({submission_id,body:"Funcionou."}).sentiment).toBe("neutral");
+  expect(CommentInput.parse({submission_id,body:"Falhou.",sentiment:"negative"}).sentiment).toBe("negative");
+ });
+
 });
