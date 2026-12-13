@@ -1,4 +1,4 @@
-# Run only in a new Blender background process. See SKILL.md.
+﻿# Run only in a new Blender background process. See SKILL.md.
 import sys, json, numpy as np
 from pathlib import Path
 import bpy as b
@@ -286,3 +286,5 @@ b.ops.wm.save_as_mainfile(filepath=str(dest/'village.blend'),compress=True)
 s.render.use_persistent_data=True
 for cam,label in [(aerial,'aerial'),(street,'street')]:
  s.camera=cam;s.render.filepath=str(dest/(label+'.png'));b.ops.render.render(write_still=True)
+
+

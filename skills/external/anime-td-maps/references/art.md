@@ -30,7 +30,7 @@ At each crossing, replace the road surface under the deck, keep the waypoint hei
 
 ## Foliage, light and performance
 
-Build trees with leaning trunks, forked branches and overlapping crowns. Shade the lower lobes cool and keep highlights on the upper edge. Spend leaf geometry on the silhouette. Anchor wind at the roots and increase displacement quadratically toward the crown. Offset phases per tree instead of matching every object. For a treeless setting use banners, wind chimes or a few hanging fabric panels instead.
+Build trees with leaning trunks, forked branches and overlapping crowns. Shade the lower lobes cool and keep highlights on the upper edge. Spend leaf geometry on the silhouette. Anchor wind at the roots and increase displacement quadratically toward the crown. Offset phases per tree. For a treeless setting use banners, wind chimes or a few hanging fabric panels instead.
 
 Use a warm angled sun with cool sky fill. Check contact at house foundations, beneath eaves and where rocks meet the ground. For extra ambient occlusion blend a short-radius occlusion factor gently into diffuse color. Preserve bright plaster. Apply subtle bloom only to bright accents after exposure is set.
 
