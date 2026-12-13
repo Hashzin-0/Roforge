@@ -44,6 +44,7 @@ import { browserPreviewSupports } from "@/lib/ui/property-preview-coverage";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import { useCloudProjects } from "@/lib/cloud/use-cloud-projects";
+import { useMcpEditorBridge } from "@/lib/cloud/use-mcp-editor-bridge";
 import type { UploadedImageAsset, UiDocument, UiNode, UiMotionAction, UiInteractionAction, VectorShape } from "@/lib/ui/schema";
 
 type ResizeHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "center";
@@ -1928,6 +1929,17 @@ export default function VisualEditor() {
     setFuture([]);
   };
 
+  const mcp = useMcpEditorBridge({
+    user:cloud.user,projectId:cloud.projectId,document,selectedIds,
+    dimension:activeEngine==="editor3d"?"3d":"2d",
+    applyDocument:(next)=>commit(next),
+    undoDocument:()=>{
+      if(!past.length)return false;
+      undo();
+      return true;
+    },
+    saveProject:cloud.saveNow
+  });
   const selectedVectorRect = selected?.editorData?.vectorShape ? getNodeRect(document, selected) : undefined;
   const selectedStrokeParentId = selected?.className === "UIStroke" ? findParentId(document.root, selected.id) : undefined;
   const strokeHasCorner = Boolean(selectedStrokeParentId &&
@@ -1957,6 +1969,9 @@ export default function VisualEditor() {
               {cloud.error || (cloud.user ? cloud.statusLabel : "Local · faça login")}
             </span>
           </div>
+          <span title={mcp.message || (mcp.sessionId ? "Sessão MCP: "+mcp.sessionId : "Entre com Google para conectar o MCP")} style={{fontSize:11,whiteSpace:"nowrap",color:mcp.status==="connected"?"#3ecf8e":"#a5a5a5"}}>
+            MCP {mcp.status==="connected"?"● Online":mcp.status==="connecting"?"◌ Conectando":mcp.status==="error"?"! Erro":"○ Offline"}
+          </span>
         </div>
         <div className="roforge-toolbar">
           <button type="button" title="Desfazer (Ctrl+Z)" onClick={undo} disabled={!past.length}><Undo2 size={16} /></button>

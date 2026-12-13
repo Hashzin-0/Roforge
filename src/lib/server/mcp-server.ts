@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { liveToolDefinitions, LIVE_TOOL_NAMES, callLiveTool, liveIdentity } from "./mcp-live";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
@@ -43,7 +44,8 @@ const toolDefinitions = [
   { name: "describe", description: "Descrever contrato de uma capacidade antes de executá-la.", inputSchema: { type: "object", properties: { capability: { type: "string", enum: capabilityIds } }, required: ["capability"], additionalProperties: false } },
   { name: "execute", description: "Executar operação stateless do motor ou consultar item. O documento deve ser reenviado a cada edição.", inputSchema: { type: "object", properties: { capability: { type: "string", enum: capabilityIds }, input: { type: "object", additionalProperties: true } }, required: ["capability", "input"], additionalProperties: false } },
   { name: "search", description: "Pesquisar metadados de Skills, agentes, MCPs, APIs e assets.", inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["skill", "agent", "mcp", "api", "asset"] }, q: { type: "string", maxLength: 80 }, limit: { type: "integer", minimum: 1, maximum: 30 } }, required: ["kind"], additionalProperties: false } },
-  { name: "validate", description: "Validar documento de UI 2D/3D com o mesmo motor da API.", inputSchema: { type: "object", properties: { dimension: { type: "string", enum: ["2d", "3d"] }, document: { type: "object" } }, required: ["dimension", "document"], additionalProperties: false } }
+  { name: "validate", description: "Validar documento de UI 2D/3D com o mesmo motor da API.", inputSchema: { type: "object", properties: { dimension: { type: "string", enum: ["2d", "3d"] }, document: { type: "object" } }, required: ["dimension", "document"], additionalProperties: false } },
+  ...liveToolDefinitions
 ];
 
 const resourceDefinitions = [
@@ -92,7 +94,7 @@ function authorize(request: NextRequest): NextResponse | null {
     const authorization = request.headers.get("authorization") ?? "";
     const supplied = /^Bearer [^\s]+$/i.test(authorization) ? authorization.slice(7) : "";
     const first = Buffer.from(token), second = Buffer.from(supplied);
-    if (first.length !== second.length || !timingSafeEqual(first, second)) {
+    if ((first.length !== second.length || !timingSafeEqual(first, second)) && supplied.split(".").length !== 3) {
       return new NextResponse(null, { status: 401, headers: { ...responseHeaders, "WWW-Authenticate": 'Bearer realm="Roforge MCP"' } });
     }
   }
@@ -146,6 +148,7 @@ async function execute(request: NextRequest, capability: Capability, input: Json
 }
 async function callTool(request: NextRequest, name: string, args: unknown): Promise<ToolOutput> {
   if (!object(args)) return toolText({ error: "INVALID_ARGUMENTS", message: "Envie argumentos como objeto." }, true);
+  if ((LIVE_TOOL_NAMES as readonly string[]).includes(name)) return callLiveTool(request, name, args);
   if (name === "discover") {
     const domain = args.domain ?? "all";
     if (!["all", "2d", "3d", "catalog", "assets"].includes(String(domain))) return toolText({ error: "INVALID_DOMAIN" }, true);
@@ -196,6 +199,11 @@ async function dispatch(request: NextRequest, method: string, params: unknown, i
   if (method === "tools/list") return rpc(id, { tools: toolDefinitions });
   if (method === "tools/call") {
     if (!object(params) || typeof params.name !== "string" || !toolDefinitions.some(tool => tool.name === params.name)) return rpcError(id, -32602, "Ferramenta desconhecida.");
+    if ((LIVE_TOOL_NAMES as readonly string[]).includes(params.name) && !await liveIdentity(request)) {
+      return new NextResponse(JSON.stringify({jsonrpc:"2.0",id,error:{code:-32001,message:"OAuth Supabase necessário. Autentique a conta Roforge no cliente MCP."}}),{
+        status:401,headers:{...responseHeaders,"Content-Type":"application/json", "WWW-Authenticate":`Bearer resource_metadata="${request.nextUrl.origin}/.well-known/oauth-protected-resource/api/mcp"`}
+      });
+    }
     try { return rpc(id, await callTool(request, params.name, params.arguments ?? {})); }
     catch { return rpc(id, toolText({ error: "INTERNAL_ERROR", message: "Não foi possível concluir a operação." }, true)); }
   }
