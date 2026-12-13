@@ -158,7 +158,7 @@ async function execute(request: NextRequest, capability: Capability, input: Json
 async function callTool(request: NextRequest, name: string, args: unknown): Promise<ToolOutput> {
   if (!object(args)) return toolText({ error: "INVALID_ARGUMENTS", message: "Envie argumentos como objeto." }, true);
   if ((LIVE_TOOL_NAMES as readonly string[]).includes(name)) return callLiveTool(request, name, args);
-  if (COMMUNITY_TOOL_NAMES.includes(name)) return callCommunityTool(request,name,args);
+  if ((COMMUNITY_TOOL_NAMES as readonly string[]).includes(name)) return callCommunityTool(request,name,args);
   if (name === "discover") {
     const domain = args.domain ?? "all";
     if (!["all", "2d", "3d", "catalog", "assets"].includes(String(domain))) return toolText({ error: "INVALID_DOMAIN" }, true);
