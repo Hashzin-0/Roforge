@@ -198,11 +198,15 @@ async function fileLink(db:Db,entry:Record<string,unknown>,owner:string|null,pat
  const {data,error}=await db.storage.from(BUCKET).createSignedUrl(storagePath,60,{download:path.split("/").pop()||"package"});
  return error||!data?fail("FILE_UNAVAILABLE",503):ok({url:data.signedUrl,expires_in:60});
 }
+export function communityAreaAllowed(version:ApiVersion,area:string):boolean{
+ return version!=="v1"||["profiles","follows","notifications"].includes(area);
+}
 export async function handleCommunity(req:NextRequest,version:ApiVersion,path:string[]):Promise<NextResponse>{
+ const [area,id,detail]=path;
+ if(!communityAreaAllowed(version,area))return fail("NOT_FOUND",404);
  const db=dbAdmin();
  if(!db)return fail("COMMUNITY_SERVER_KEY_NOT_CONFIGURED",503);
  const method=req.method;
- const [area,id,detail]=path;
  if(["threads","thread","thread-replies","request-votes","follows","notifications","watches","versions","support"].includes(area))return handleCommunitySocial(req,version,path) as Promise<NextResponse>;
  try{
   if(method==="GET"){
