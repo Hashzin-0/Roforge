@@ -1938,7 +1938,7 @@ export default function VisualEditor() {
       undo();
       return true;
     },
-    saveProject:cloud.saveNow
+    saveProject:(doc)=>cloud.saveNow(doc)
   });
   const selectedVectorRect = selected?.editorData?.vectorShape ? getNodeRect(document, selected) : undefined;
   const selectedStrokeParentId = selected?.className === "UIStroke" ? findParentId(document.root, selected.id) : undefined;

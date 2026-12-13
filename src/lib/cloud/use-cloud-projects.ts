@@ -78,10 +78,15 @@ export function useCloudProjects(document: UiDocument, onOpen: (next: UiDocument
     return () => { cancelled = true; };
   }, [user?.id]);
 
-  const saveNow = useCallback(async (): Promise<boolean> => {
-    if (savePromiseRef.current) return savePromiseRef.current;
+  const saveNow = useCallback(async (documentOverride?: UiDocument): Promise<boolean> => {
+    if (savePromiseRef.current) {
+      const completed = await savePromiseRef.current;
+      if (!completed) return false;
+      if (documentOverride && JSON.stringify(documentOverride) !== lastSavedRef.current) return saveNow(documentOverride);
+      return true;
+    }
     const currentUser = userRef.current;
-    const currentDoc = documentRef.current;
+    const currentDoc = documentOverride ?? documentRef.current;
     const currentId = projectIdRef.current;
     if (!currentUser) {
       setError("Entre com Google para salvar na nuvem.");

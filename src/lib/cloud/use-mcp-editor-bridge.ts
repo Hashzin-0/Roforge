@@ -23,7 +23,7 @@ export function useMcpEditorBridge({
   dimension:EditKind;
   applyDocument:(next:UiDocument)=>void;
   undoDocument:()=>boolean;
-  saveProject:()=>Promise<boolean>;
+  saveProject:(doc:UiDocument)=>Promise<boolean>;
 }) {
   const [status,setStatus]=useState<SessionStatus>("offline");
   const [sessionId,setSessionId]=useState<string|null>(null);
@@ -86,7 +86,7 @@ export function useMcpEditorBridge({
           if(!current.undoDocument())throw new Error("Sem histórico de alterações para desfazer.");
           result={undone:true};
         }else if(task.kind==="save"){
-          if(!await current.saveProject())throw new Error("Não foi possível salvar projeto no Supabase.");
+          if(!await current.saveProject(current.document))throw new Error("Não foi possível salvar projeto no Supabase.");
           result={saved:true};
         }else if(task.kind==="test"){
           const parsed=UiDocumentSchema.safeParse(current.document);
