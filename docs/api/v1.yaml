@@ -30,3 +30,20 @@ paths:
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
+  /community/profiles/{username}:
+    get:
+      summary: Perfil público do autor, links externos e publicações
+      responses:
+        "200": { description: Perfil público }
+        "404": { description: Autor não encontrado }
+  /community/profiles/me:
+    get:
+      summary: Perfil do usuário autenticado
+      responses:
+        "200": { description: Perfil autenticado }
+        "401": { description: JWT Supabase exigido }
+    patch:
+      summary: Atualizar bio, username e projetos próprios
+      responses:
+        "200": { description: Perfil atualizado }
+        "401": { description: JWT Supabase exigido }

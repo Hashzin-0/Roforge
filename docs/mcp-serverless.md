@@ -48,3 +48,8 @@ Envie com Content-Type: application/json e Accept: application/json, text/event-
 
 ## Testes
 `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`. O teste `src/lib/server/mcp-server.test.ts` verifica inicialização, descoberta, fluxo real 2D, validação, métodos, notificações, autenticação e limites. Integração real com um cliente MCP remoto e validação Roblox Studio continuam necessárias após um deploy permitido.
+
+
+## Comunidade (V3 e V4)
+
+Ferramentas adicionais `community_upload`, `community_list`, `community_status`, `community_audit`, `community_update`, `community_delete`, `community_star`, `community_hype`, `community_comment`, `community_comments`, `community_review`, `community_reviews`, `community_evidence`, `community_rankings`, `community_profile`, `community_profile_update`, `community_report` e `community_moderate` compartilham o backend e a segurança do REST. Use `namespace:"v4"` para assets ou `namespace:"v3"` para capacidades. Ações de escrita requerem OAuth Supabase, pacote em quarentena e auditoria, com limites próprios. Consulte `docs/api/community.md`.

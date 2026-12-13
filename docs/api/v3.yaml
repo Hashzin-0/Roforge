@@ -194,3 +194,207 @@ paths:
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
+  /community/submissions:
+    get:
+      summary: Listar contribuições aprovadas e enviar pacote auditado
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+    post:
+      summary: Listar contribuições aprovadas e enviar pacote auditado
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/submissions/{id}:
+    get:
+      summary: Detalhe, atualização ou exclusão de submissão
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+    patch:
+      summary: Detalhe, atualização ou exclusão de submissão
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+    delete:
+      summary: Detalhe, atualização ou exclusão de submissão
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/submissions/{id}/audit:
+    get:
+      summary: Consultar a auditoria da submissão (autor ou moderador)
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/submissions/{id}/files:
+    get:
+      summary: Obter URL temporária para arquivo autorizado
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/mine:
+    get:
+      summary: Consultar submissões próprias, incluindo pendentes
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/rankings:
+    get:
+      summary: Top da comunidade por Hype
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/reactions:
+    put:
+      summary: Dar/remover estrela e Hype
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+    delete:
+      summary: Dar/remover estrela e Hype
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/comments:
+    post:
+      summary: Criar comentário
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/comments/{id}:
+    get:
+      summary: Consultar comentários e remover comentário próprio
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+    delete:
+      summary: Consultar comentários e remover comentário próprio
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/reviews:
+    post:
+      summary: Enviar avaliação com evidências
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/reviews/{id}:
+    get:
+      summary: Listar avaliações comprovadas e verificadas
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/review-evidence/{id}:
+    get:
+      summary: Obter URL assinada de evidência verificada
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/reports:
+    post:
+      summary: Denunciar conteúdo
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
+  /community/moderation:
+    post:
+      summary: Aprovar ou reprovar conteúdo (administrador)
+      responses:
+        "200": { description: Resposta processada }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação Supabase exigida em escritas }
+        "403": { description: Permissão negada }
+        "422": { description: Arquivo não auditável ou evidência inconclusiva }
+        "503": { description: Dependência de segurança não configurada }
