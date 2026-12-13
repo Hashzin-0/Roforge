@@ -10,8 +10,8 @@ const headers = { "Cache-Control": "public, max-age=300", "X-Content-Type-Option
 const namespaceVersions = ["v0", "v0.5", "v1", "v2", "v2.5", "v3", "v3.5"] as const;
 const metadata = [
   { version: "v0", domain: "system", description: "Estado, instalação, auditoria, conversão, configurações e saúde." },
-  { version: "v1", domain: "users", description: "Perfis, seguidores, preferências e notificações." },
   { version: "v0.5", domain: "documentation", description: "Contratos, exemplos, documentação técnica e guias LLM." },
+  { version: "v1", domain: "users", description: "Perfis, seguidores, preferências e notificações." },
   { version: "v2", domain: "engine2d", description: "Criação, operações em lote, validação e exportação de UI 2D." },
   { version: "v2.5", domain: "engine3d", description: "Engine espacial, Parts, câmera e exportação 3D." },
   { version: "v3", domain: "catalog", description: "Skills, agentes, MCPs, diretrizes, capacidades, APIs e Vaults." },

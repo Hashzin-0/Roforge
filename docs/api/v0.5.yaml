@@ -1,0 +1,104 @@
+openapi: 3.1.0
+info:
+  title: Roforge Documentation
+  version: 1.0.0
+  description: Contrato público de v0.5. Limites e validação aplicam-se às rotas.
+servers:
+  - url: /api/v0.5
+paths:
+  /docs:
+    get:
+      summary: Índice documental
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /docs/search:
+    get:
+      summary: Pesquisa de documentação
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /docs/openapi:
+    get:
+      summary: Índice de OpenAPI
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /docs/openapi/{version}:
+    get:
+      summary: Contrato YAML da versão
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /docs/schemas:
+    get:
+      summary: Descoberta de schemas
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /docs/examples:
+    get:
+      summary: Exemplos JSON
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /docs/roblox:
+    get:
+      summary: Referências oficiais Roblox
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /docs/engine/2d:
+    get:
+      summary: Guia da Engine 2D
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /docs/engine/3d:
+    get:
+      summary: Guia da Engine 3D
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /docs/llms.txt:
+    get:
+      summary: Guia conciso para LLMs
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /docs/llms-full.txt:
+    get:
+      summary: Guia completo para LLMs
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /docs/changelog:
+    get:
+      summary: Alterações da API
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }

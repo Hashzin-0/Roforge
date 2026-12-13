@@ -1,35 +1,11 @@
 openapi: 3.1.0
 info:
-  title: Roforge Core
+  title: Roforge Users
   version: 1.0.0
-  description: Contrato público de v1. Limites e validação aplicam-se às rotas.
+  description: Contrato exclusivo de usuários v1. Limites e validação aplicam-se às rotas.
 servers:
   - url: /api/v1
 paths:
-  /:
-    get:
-      summary: Identidade e domínios da API
-      responses:
-        "200": { description: Resposta bem-sucedida }
-        "400": { description: Parâmetros inválidos }
-        "404": { description: Recurso inexistente }
-        "429": { description: Limite de uso }
-  /health:
-    get:
-      summary: Sinal de disponibilidade do processo
-      responses:
-        "200": { description: Resposta bem-sucedida }
-        "400": { description: Parâmetros inválidos }
-        "404": { description: Recurso inexistente }
-        "429": { description: Limite de uso }
-  /config:
-    get:
-      summary: Configurações públicas e capacidades
-      responses:
-        "200": { description: Resposta bem-sucedida }
-        "400": { description: Parâmetros inválidos }
-        "404": { description: Recurso inexistente }
-        "429": { description: Limite de uso }
   /community/profiles/{username}:
     get:
       summary: Perfil público do autor, links externos e publicações

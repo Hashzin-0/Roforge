@@ -6,7 +6,7 @@ import {useAuthUser} from "@/lib/supabase/use-auth";
 import {supabaseBrowser} from "@/lib/supabase/client";
 import {Kind,requestGroup} from "@/lib/community/schema";
 
-type Namespace="v3"|"v4";
+type Namespace="v3"|"v3.5";
 type Author={username:string;display_name:string};
 type Thread={id:string;submission_id:string;author_id:string;kind:"discussion"|"request";title:string;body:string;status:string;created_at:string;author?:Author|null;votes?:number};
 type Reply={id:string;author_id:string;body:string;created_at:string;author?:Author|null};
