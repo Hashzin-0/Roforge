@@ -93,7 +93,7 @@ async function eraseAccount(db:DB,id:string,erasePublic:boolean):Promise<void>{
   if(error)throw new Error("ACCOUNT_COLLECTION_ERASURE_FAILED");
  }
  // Reviews may include images or personal narratives; erase instead of retaining identity.
- for(const [table,column] of [["community_reviews","user_id"],["security_appeals","author_id"],["security_behavior_events","actor_id"]] as const){
+ for(const [table,column] of [["community_reviews","user_id"],["security_appeals","author_id"],["security_behavior_events","actor_id"],["privacy_rights_requests","user_id"]] as const){
   const {error}=await db.from(table).delete().eq(column,id);
   if(error)throw new Error("ACCOUNT_PRIVATE_ERASURE_FAILED");
  }
