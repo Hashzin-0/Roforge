@@ -125,7 +125,7 @@ export function CommunityProfile({username}:{username:string}){
   let cancelled=false;
   void api("/api/v1/community/profiles/"+encodeURIComponent(username)).then(result=>{
    if(cancelled)return;
-   const p=username==="me"?(result.profile as Profile):(result.profile as Profile);
+   const p=result.profile as Profile;
    if(username==="me"&&p?.username){window.location.replace("/perfil/"+p.username);return;}
    setProfile(p);setEntries((result.publications??[]) as Entry[]);setBio(p.bio??"");setDisplayName(p.display_name??"");setUsernameDraft(p.username??"");setLinks(p.links??[]);
   }).catch(e=>{if(!cancelled)setError(errorString(e));});
