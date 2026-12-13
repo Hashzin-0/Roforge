@@ -1,11 +1,12 @@
 import {z} from "zod";
+import {enginePreview} from "@/lib/resource-lifecycle";
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {getCatalogEntry,getCatalogIndex,type CatalogKind} from "@/lib/catalog";
 import {getAssetEntry,getAssetIndex,getVaultEntry,getVaultIndex} from "@/lib/resource-catalog";
 import {getDirectiveBySlug,getDirectiveIndex} from "@/lib/directives";
 
 const slug="[a-z0-9]+(?:-[a-z0-9]+)*";
-const canonical=new RegExp("^(?:community:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|catalog:(?:skill|agent|mcp|api|asset|vault|diretriz):"+slug+")$");
+const canonical=new RegExp("^(?:community:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|catalog:(?:skill|agent|mcp|api|asset|vault|diretriz|engine):"+slug+")$");
 const external=new RegExp("^external:"+slug+"$");
 export const ResourceKey=z.string().min(12).max(180).regex(canonical);
 export const DependencyTarget=z.string().min(12).max(180).refine(key=>canonical.test(key)||external.test(key));
@@ -21,6 +22,7 @@ export function resourceUrl(key:string):string{
  const kind=parts[1],slug=parts[2];
  if(kind==="asset")return "/catalogo/assets";
  if(kind==="vault")return "/catalogo/vault/"+slug;
+ if(kind==="engine")return "/engines/"+slug;
  if(kind==="diretriz")return "/catalogo/diretriz/"+slug;
  if(kind==="mcp")return "/catalogo/mcp";
  return "/catalogo/"+kind+"/"+slug;
@@ -47,6 +49,10 @@ export async function resolveResource(db:SupabaseClient,key:string):Promise<Reso
  if(kind==="vault"){
   const x=await getVaultEntry(slug);
   return x?{key,title:x.title,description:x.description,kind,tags:x.tags,category:"Vault",owner_id:null,url:resourceUrl(key),version:x.version,source_url:x.sourceUrl}:null;
+ }
+ if(kind==="engine"){
+  const x=enginePreview(slug);
+  return x?{key,title:x.title,description:x.description,kind,tags:["roblox","engine"],category:"Engine",owner_id:null,url:resourceUrl(key)}:null;
  }
  if(kind==="diretriz"){
   const x=await getDirectiveBySlug(slug);

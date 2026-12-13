@@ -1,4 +1,6 @@
 import { apiNamespaceEntries } from "./api-catalog-entries";
+import type {Availability} from "./resource-lifecycle";
+import {releaseOverrides} from "./server/resource-lifecycle";
 import { cache } from "react";
 import { lstat, readFile, readdir, stat } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
@@ -9,7 +11,7 @@ export type CatalogKind = "skill"|"agent"|"mcp"|"api";
 export type CatalogOrigin = "own"|"external"|"partner";
 export type CatalogFile = {path:string;url?:string;size:number;downloadable:boolean};
 export type CatalogInstallCommand = {label:string;command:string;environment:string;sourceUrl:string};
-export type CatalogItem = {slug:string;title:string;description:string;category:string;author:string;authorUrl?:string;origin:CatalogOrigin;kind:CatalogKind;tags:string[];sourceUrl?:string;sourceLabel:string;downloadUrl?:string;packageUrl?:string;files?:CatalogFile[];references?:CuratedSkillReference[];showcaseResults?:SkillShowcaseResult[];installCommands?:CatalogInstallCommand[];note?:string;method?:"GET"|"POST"|"PATCH"|"PUT"|"DELETE";endpoint?:string;content?:string};
+export type CatalogItem = {slug:string;title:string;description:string;category:string;author:string;authorUrl?:string;origin:CatalogOrigin;kind:CatalogKind;tags:string[];sourceUrl?:string;sourceLabel:string;downloadUrl?:string;packageUrl?:string;files?:CatalogFile[];references?:CuratedSkillReference[];showcaseResults?:SkillShowcaseResult[];installCommands?:CatalogInstallCommand[];note?:string;availability?:Availability;method?:"GET"|"POST"|"PATCH"|"PUT"|"DELETE";endpoint?:string;content?:string};
 type CatalogRecord = CatalogItem & {contentPath?:string;packageRoot?:string;entrypointPath?:string};
 const ROOT=process.cwd(), SKILLS_ROOT=join(ROOT,"skills");
 const REPOSITORY="https://github.com/Hashzin-0/Roforge";
@@ -103,19 +105,23 @@ async function collectPackageFiles(root:string,slug:string,current=root):Promise
 }
 export async function getCatalogIndex(kind?:CatalogKind):Promise<CatalogItem[]>{
  const records=await getCatalogRecords();
- return records.filter(item=>!kind||item.kind===kind).map(record=>{const item={...record};delete item.contentPath;delete item.packageRoot;delete item.entrypointPath;return item;});
+ const overrides=await releaseOverrides();
+ return records.filter(item=>!kind||item.kind===kind).map(record=>{const item={...record,availability:overrides.get("catalog:"+record.kind+":"+record.slug)??record.availability??"available"};delete item.contentPath;delete item.packageRoot;delete item.entrypointPath;return item;});
 }
 export async function getCatalogEntry(kind:CatalogKind,slug:string):Promise<CatalogItem|null>{
  const record=(await getCatalogRecords()).find(item=>item.kind===kind&&item.slug===slug);if(!record)return null;
- const {contentPath,packageRoot,entrypointPath,...item}=record;
- const files=packageRoot?await collectPackageFiles(packageRoot,slug):undefined;
+ const {contentPath,packageRoot,entrypointPath,...baseItem}=record;
+ const overrides=await releaseOverrides();
+ const item={...baseItem,availability:overrides.get("catalog:"+kind+":"+slug)??baseItem.availability??"available"};
+ const files=item.availability==="available"&&packageRoot?await collectPackageFiles(packageRoot,slug):undefined;
  const curated=kind==="skill"&&item.origin==="own"&&packageRoot?await loadSkillCuration(slug,packageRoot):undefined;
- const downloadUrl=item.downloadUrl??(packageRoot&&entrypointPath?"/api/v3/catalog/skill/"+encodeURIComponent(slug)+"/file?path="+encodeURIComponent(entrypointPath):undefined);
+ const downloadUrl=item.availability!=="available"?undefined:item.downloadUrl??(packageRoot&&entrypointPath?"/api/v3/catalog/skill/"+encodeURIComponent(slug)+"/file?path="+encodeURIComponent(entrypointPath):undefined);
  if(!contentPath)return {...item,files,downloadUrl,...curated};
  try{return {...item,files,downloadUrl,...curated,content:await readFile(contentPath,"utf8")};}catch{return {...item,files,downloadUrl,...curated};}
 }
 export async function getCatalogFile(kind:CatalogKind,slug:string,path:string):Promise<{content:string;fileName:string}|null>{
  const record=(await getCatalogRecords()).find(item=>item.kind===kind&&item.slug===slug);
+ if(((await releaseOverrides()).get("catalog:"+kind+":"+slug)??record?.availability??"available")!=="available")return null;
  if(!record?.packageRoot||!path||path.includes("\\")||path.startsWith("/")||path.split("/").some(part=>!part||part==="."||part===".."))return null;
  const absolute=resolve(record.packageRoot,path),relativePath=relative(record.packageRoot,absolute);
  if(!relativePath||relativePath===".."||relativePath.startsWith(".."+sep))return null;
@@ -125,6 +131,7 @@ export async function getCatalogFile(kind:CatalogKind,slug:string,path:string):P
 
 export async function getCatalogArchive(kind:"skill"|"agent",slug:string):Promise<Buffer|null>{
  const record=(await getCatalogRecords()).find(item=>item.kind===kind&&item.slug===slug);
+ if(((await releaseOverrides()).get("catalog:"+kind+":"+slug)??record?.availability??"available")!=="available")return null;
  if(!record?.packageRoot)return null;
  const files=await collectPackageFiles(record.packageRoot,slug);
  if(files.length<=1)return null;

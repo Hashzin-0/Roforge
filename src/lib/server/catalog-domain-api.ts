@@ -69,7 +69,7 @@ export async function vaultDetail(request: NextRequest, entrySlug: string) {
   if (!slug.test(entrySlug)) return fail(404, "NOT_FOUND", "Vault inexistente.");
   const item = await getVaultEntry(entrySlug);
   if (!item) return fail(404, "NOT_FOUND", "Vault inexistente.");
-  const parts = item.redistribution === "permitted" ? await getVantaArchiveParts(entrySlug) : [];
+  const parts = item.redistribution === "permitted" && item.availability==="available" ? await getVantaArchiveParts(entrySlug) : [];
   return NextResponse.json({ data: { ...item, archiveParts: parts } }, { headers });
 }
 export async function vaultFiles(request: NextRequest, entrySlug: string) {
@@ -82,7 +82,7 @@ export async function vaultFiles(request: NextRequest, entrySlug: string) {
   if (!vault || vault.redistribution !== "permitted") return fail(404, "NOT_FOUND", "Arquivos não disponíveis.");
   const entries = (await getVantaFiles(entrySlug)).filter(item => !f.q || item.path.toLocaleLowerCase("pt-BR").includes(f.q));
   return NextResponse.json(paged(entries.map(item => ({
-    ...item, downloadUrl: "/api/v3/vaults/" + encodeURIComponent(entrySlug) + "/file?path=" + encodeURIComponent(item.path)
+    ...item, downloadUrl: vault.availability==="available" ? "/api/v3/vaults/" + encodeURIComponent(entrySlug) + "/file?path=" + encodeURIComponent(item.path) : undefined
   })), f.page, f.limit), { headers });
 }
 export async function assetList(request: NextRequest) {
@@ -98,7 +98,7 @@ export async function assetList(request: NextRequest) {
     (!origin || item.origin === origin) && (!f.q ||
       [item.title, item.description, item.author, ...item.tags].join(" ").toLocaleLowerCase("pt-BR").includes(f.q)));
   return NextResponse.json(paged(entries.map(item => ({
-    ...item, apiDownloadUrl: item.downloadUrl ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined
+    ...item, apiDownloadUrl: item.availability==="available" && item.downloadUrl ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined
   })), f.page, f.limit), { headers });
 }
 export async function assetDetail(request: NextRequest, entrySlug: string) {
@@ -120,6 +120,7 @@ export async function assetDownload(request: NextRequest, entrySlug: string) {
   if (denied) return denied;
   if (!slug.test(entrySlug)) return fail(404, "NOT_FOUND", "Asset inexistente.");
   const item = await getAssetEntry(entrySlug);
+  if (item && item.availability!=="available") return fail(423, "NOT_RELEASED", "Recurso ainda não lançado.");
   if (!item?.downloadUrl) return fail(404, "NOT_FOUND", "Arquivo indisponível para download.");
   const base = join(process.cwd(), "public", "assets", "files");
   const relative = item.downloadUrl.replace(/^\/assets\/files\//, "");
