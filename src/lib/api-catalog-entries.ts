@@ -1,5 +1,7 @@
 import type { CatalogItem } from "./catalog";
 const endpointDefinitions: Array<[string,string,string,"GET"|"POST",string,string]> = [
+  ["community-profile-public", "Perfil público de autores", "v1", "GET", "/api/v1/community/profiles/{username}", "Consulta biografia, projetos e contribuições"],
+  ["community-profile-me", "Perfil autenticado", "v1", "GET", "/api/v1/community/profiles/me", "Dados pessoais e atualização do perfil"],
   ["community-v3-community-submissions-get", "Comunidade: Listar contribuições aprovadas e enviar pacote auditado", "v3", "GET", "/api/v3/community/submissions", "Comunidade, segurança e avaliações com evidências"],
   ["community-v3-community-submissions-post", "Comunidade: Listar contribuições aprovadas e enviar pacote auditado", "v3", "POST", "/api/v3/community/submissions", "Comunidade, segurança e avaliações com evidências"],
   ["community-v4-community-submissions-get", "Comunidade: Listar contribuições aprovadas e enviar pacote auditado", "v4", "GET", "/api/v4/community/submissions", "Comunidade, segurança e avaliações com evidências"],
