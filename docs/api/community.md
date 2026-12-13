@@ -79,3 +79,42 @@ MCP expõe community_follow, community_unfollow, community_follows, community_no
 ### Roforge Evidence Engine — etapa técnica inicial
 
 `POST /api/v3/community/evidence-precheck` e `POST /api/v3.5/community/evidence-precheck` (JWT obrigatório) recebem `{before:{mediaType,content},after:{mediaType,content}}`. A entrada valida assinaturas de PNG/JPEG/MP4 e limite de 1,5 MB por arquivo, calcula SHA-256 e sinaliza anexos idênticos antes/depois. O MCP expõe `community_evidence_precheck`. O envio de avaliações executa essa triagem e antivírus antes de persistir as evidências; anexos idênticos são recusados. Arquivos distintos **não** comprovam presença da skill, execução ou nexo causal. O resultado permanece pendente de verificação humana; OCR, análise semântica Gemini, execução autenticada e telemetria não estão ativos nesta etapa.
+
+## Fase 4 — dependências, combinações, coleções, roadmap, FAQ e Showcase
+
+### Identidade transversal de recursos
+
+Todas as relações utilizam identificadores canônicos:
+- `community:<uuid>` para publicações verificadas no banco.
+- `catalog:<tipo>:<slug>` para itens próprios, externos e parceiros curados, incluindo skill, agent, mcp, api, diretriz, vault, asset.
+- `external:<slug>` **somente como destino de dependência externa**, acompanhado de nome e fonte HTTPS; não indica instalação segura.
+
+Esta identidade permite combinar entre domínios V3 (capacidades) e V3.5 (assets). Uma Skill pode depender de outras Skills, MCPs, bibliotecas externas ou simplesmente ser sugerida com assets e Vaults. Chaves e referências externas nunca são executadas pelo backend.
+
+### Dependências e combinações
+
+`GET /api/v3/community/resources?q=...` pesquisa todas as fontes suportadas. `GET /api/v3/community/relations/<chave>` retorna dois grupos separados: dependências (`requires`, `optional`, `development`, `incompatible`) e combinações (`works_with`, `similar`). `GET /api/v3/community/suggestions/<chave>` calcula recomendações **heurísticas de metadados** com tags compartilhadas; não certifica compatibilidade técnica. `GET /api/v3/community/dependency-tree/<chave>` calcula fecho transitivo, possíveis ciclos, aviso de bibliotecas externas, ordem estrutural sugerida, sem realizar instalação.
+
+Somente dono/moderador pode cadastrar requisitos formais de publicação própria; terceiros podem propor combinações, que permanecem pendentes até aprovação do dono/moderador. Requisitos/combos possuem versões e observações, com fonte HTTPS para biblioteca externa. Links de bibliotecas ou versões não devem ser tomados como garantia de execução. Há limites de profundidade e tamanho para o grafo, proteção contra ciclos e consultas abusivas.
+
+### Coleções
+
+`/catalogo/colecoes` e `/catalogo/colecoes/[id]` permitem conjuntos públicos, privados e não listados; criação, edição, ordenação manual, inclusão de recursos cruzados, seguir coleções e compartilhar links. `GET /api/v1/community/collections/mine` lista coleções pessoais. `GET /api/v3/community/collections/for/<chave>` lista coleções públicas que utilizam um recurso (inclusive de outros autores); coleções privadas nunca aparecem publicamente. Coleções não listadas exigem link e não aparecem em listagem/busca pública. Cada coleção possui até 100 itens e cada conta até 100 coleções. O planejamento agregado de instalação é informativo: realiza inspeção da árvore de cada item, sem instalar/executar arquivos.
+
+### Roadmap
+
+`/catalogo/comunidade/[id]/roadmap` e a seção em cada recurso curado exibem estados `planned`, `in_progress`, `completed`, `canceled` e progresso de 0 a 100, versões-alvo e ordem. O autor pode transformar um pedido da própria publicação em item de roadmap via `POST /roadmap/from-request`; o registro é único por pedido, e conclusão / andamento sincronizam o indicador do pedido sem criar outra página. Disponível via API e MCP.
+
+### FAQ
+
+`/catalogo/comunidade/[id]/faq` e seção nos itens curados exibem perguntas e respostas do mantenedor, com edição/exclusão/ordenação. O autor pode transformar uma resposta de discussão própria em FAQ por `POST /faq/from-discussion` com IDs de tópico e resposta validados. Texto simples, sem execução de conteúdo do usuário.
+
+### Showcase
+
+`/catalogo/showcase`, `/catalogo/showcase/[id]` e as galerias por recurso armazenam demonstrações de autoria e resultados dos usuários, com até 8 recursos vinculados e até 4 mídias PNG/JPEG/MP4 (1,5 MB por arquivo). Cada arquivo é validado por assinatura, auditado por antivírus e guardado no Storage privado. Sem resultado `clean`, o envio é bloqueado; publicações passam por moderação humana antes de ficar públicas. Mídias públicas são entregues por URLs temporárias. Alteração na descrição envia novamente para moderação. A demonstração **não constitui prova causal** de que a Skill foi utilizada; avaliações verificadas permanecem independentes.
+
+### Autenticação e permissões
+
+Leitura pública somente de conteúdos aprovados e coleções públicas; coleções não listadas acessíveis com URL não adivinhável, nunca enumeradas; privacidade respeitada. Escritas autenticadas com Supabase JWT verificado e propriedade conferida no serviço; moderador requer `app_metadata.roforge_role=admin`. Tabelas `community_relations`, `community_collections`, `community_collection_items`, `community_collection_follows`, `community_roadmap_items`, `community_faq_items`, `community_showcases`, `community_showcase_resources` possuem RLS e sem permissões de escrita direta para `anon` ou `authenticated`. Migrações: `20261213210000_roforge_community_phase4.sql`, `20261213211500_roforge_community_external_references.sql`, `20261213213000_roforge_roadmap_request_sync.sql`, `20261213214500_roforge_showcase_audit_and_unlisted_security.sql`.
+
+O catálogo de APIs documenta os endpoints nos namespaces V1 (coleções pessoais), V3 e V3.5. Os nomes do MCP são os prefixados `community_relation_*`, `community_collection_*`, `community_roadmap_*`, `community_faq_*` e `community_showcase_*`, além de `community_resource_search`, `community_dependency_tree`, `community_suggestions` e consulta por recurso.

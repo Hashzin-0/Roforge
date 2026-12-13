@@ -256,3 +256,13 @@ O login Google usa Supabase Auth OAuth PKCE com `@supabase/ssr`, callback server
 - V3: catálogo de capacidades. V3.5: catálogo de assets.
 
 Os números de namespace designam domínios funcionais, não a geração de contrato semântico. As URLs V1 de utilitários gerais, V1.5 de documentação e V4 de assets são aliases temporários sem novos recursos; clientes novos devem utilizar V0, V0.5 e V3.5. A entrada de namespace V4 no MCP é normalizada para V3.5.
+
+## Fase 4 — serviços e relacionamentos cross-catalog (2026-12-13)
+
+O módulo `src/lib/community/resource-keys.ts` é a fronteira canônica que converte IDs curados de Skills/agents/MCPs/Vaults/assets/diretrizes ou IDs de publicações comunitárias em recursos com autoria, tipo, URL e tags. Resolver links não executa conteúdos terceiros. `phase4-schema.ts` define validação Zod compartilhada.
+
+`community-phase4-api.ts` despacha requisições para os serviços independentes `community-relations-api.ts`, `community-collections-api.ts`, `community-roadmap-api.ts`, `community-faq-api.ts`, `community-showcase-api.ts`. A montagem na API ocorre antes do roteamento comunitário anterior, sem alterar os motores 2D/3D. O MCP usa o mesmo handler, com ferramentas de escrita marcadas como privadas.
+
+Persistência nas oito tabelas Phase4 com RLS e GRANT somente leitura, escritas apenas por serviço JWT autenticado e papel de servidor. Pedidos e roadmap relacionam `request_thread_id` com constraint e trigger transacional. Coleções `private` exigem proprietário, `unlisted` não são enumeradas, `public` aparecem em busca. Bibliotecas externas precisam de HTTPS e nome. Recomendações são baseadas em tags, não em compatibilidade comprovada. Showcase exige mídia inspecionada, antivírus clean e revisão humana; não declara eficácia real.
+
+Rotas de UI em `/catalogo/colecoes`, `/catalogo/showcase`, mais abas específicas em `/catalogo/comunidade/[id]/`. Recursos curados existentes têm painéis de dependências/combos, Roadmap, FAQ e Showcase via `CatalogResourceExtras`. Novas dependências npm não foram adicionadas.

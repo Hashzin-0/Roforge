@@ -60,3 +60,15 @@ Ferramentas adicionais `community_upload`, `community_list`, `community_status`,
 Ferramentas: community_follow, community_unfollow, community_follows, community_notifications, community_notification_read, community_notification_read_all, community_watch, community_unwatch, community_watches, community_threads, community_thread_create, community_thread_detail, community_thread_status, community_thread_reply, community_request_vote, community_versions, community_version_upload, community_version_download e community_support. Seguem os mesmos endpoints REST e permissões; detalhes em docs/api/community.md.
 
 Leitura de pedidos: community_request_seen (somente proprietário/moderador, de não visto para visto, não modifica a rota atual).
+
+### Fase 4 — ferramentas comunitárias cross-catalog
+
+As ferramentas `community_resource_search`, `community_relations`, `community_dependency_tree`, `community_suggestions` consultam relações de Skills/Agents/MCPs/Vaults/assets e pré-requisitos. `community_relation_add`, `community_relation_moderate`, `community_relation_remove` exigem autenticação e, para ações formais, posse/autorização.
+
+`community_collections`, `community_collection_detail`, `community_collection_for_resource`, `community_collection_create`, `community_collection_update`, `community_collection_delete`, `community_collection_item_add`, `community_collection_item_update`, `community_collection_item_remove`, `community_collection_follow` administram coleções.
+
+`community_roadmap`, `community_roadmap_create`, `community_roadmap_update`, `community_roadmap_delete`, `community_roadmap_from_request` gerenciam planejamentos vinculados a pedidos.
+
+`community_faq`, `community_faq_create`, `community_faq_update`, `community_faq_delete`, `community_faq_from_discussion` cuidam de respostas oficiais.
+
+`community_showcases`, `community_showcase_detail`, `community_showcase_create`, `community_showcase_update`, `community_showcase_moderate`, `community_showcase_delete` gerenciam demonstrações moderadas e mídias auditadas. Envios binários são sujeitos aos limites do transporte MCP; o REST da comunidade suporta uploads maiores dentro do limite documentado. Ferramentas de escrita exigem JWT do Supabase. `namespace: "v3"` ou `"v3.5"` designa o domínio da publicação, onde aplicável. Recurso curado é referenciado pelo identificador `catalog:<tipo>:<slug>`.
