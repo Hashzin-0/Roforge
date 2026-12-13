@@ -52,7 +52,7 @@ export async function getAssetIndex(category?:AssetCategory):Promise<AssetItem[]
  const known=new Set<string>();
  for(const entry of data){if(known.has(entry.slug))throw new Error("Asset duplicado: "+entry.slug);known.add(entry.slug);}
  const overrides=await releaseOverrides();
- const entries=data.map(item=>({...item,availability:overrides.get("catalog:asset:"+item.slug)??item.availability}));
+ const entries=data.map(item=>({...item,availability:overrides.get("catalog:asset:"+item.slug)??item.availability??"available"}));
  return category?entries.filter(item=>item.categories.includes(category)):entries;
 }
 export async function getAssetEntry(slug:string){return (await getAssetIndex()).find(item=>item.slug===slug)??null;}
@@ -64,6 +64,6 @@ export async function getVaultIndex():Promise<VaultItem[]>{
  const files=data.some(item=>item.slug==="doom")?await loadDoomFiles():null;
  const overrides=await releaseOverrides();
  return data.map(item=>{const original=item.slug==="doom"&&files?{...item,itemCount:files.length,documentCount:files.filter(file=>file.kind==="text").length}:item;
-  return {...original,availability:overrides.get("catalog:vault:"+item.slug)??item.availability};});
+  return {...original,availability:overrides.get("catalog:vault:"+item.slug)??item.availability??"available"};});
 }
 export async function getVaultEntry(slug:string){return (await getVaultIndex()).find(item=>item.slug===slug)??null;}
