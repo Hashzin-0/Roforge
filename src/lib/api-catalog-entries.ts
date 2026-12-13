@@ -79,6 +79,17 @@ const endpointDefinitions: Array<[string,string,string,"GET"|"POST",string,strin
     "/api/v0/config",
     "Configuração pública sem segredos"
   ],
+  ["system-audit", "Auditar e remediar pacote", "v0", "POST", "/api/v0/capabilities/audit", "Verificação de segurança e correção opcional"],
+  ["system-convert", "Converter pacote entre plataformas", "v0", "POST", "/api/v0/capabilities/convert", "Conversão de instruções e metadados"],
+  ["system-install", "Instalar capacidade auditada", "v0", "POST", "/api/v0/capabilities/install", "Auditoria e instalação de pacote por plataforma"],
+  ["system-platforms", "Consultar plataformas de capacidade", "v0", "GET", "/api/v0/capabilities/platforms", "Plataformas e formatos suportados"],
+  ["system-components", "Consultar componentes UI", "v0", "GET", "/api/v0/components", "Índice de componentes Roblox"],
+  ["system-component-detail", "Consultar classe de componente", "v0", "GET", "/api/v0/components/{className}", "Propriedades e tipagem de classes Roblox"],
+  ["system-directives", "Listar diretrizes", "v0", "GET", "/api/v0/directives", "Filtragem de diretrizes"],
+  ["system-directive-detail", "Consultar diretriz", "v0", "GET", "/api/v0/directives/{slug}", "Conteúdo e metadados de diretriz"],
+  ["system-export-luau", "Exportar UI Luau legado", "v0", "POST", "/api/v0/ui/export/luau", "Exportação de documento UI para Luau"],
+  ["system-export-rbxmx", "Exportar UI RBXMX legado", "v0", "POST", "/api/v0/ui/export/rbxmx", "Exportação de documento UI para modelo Roblox"],
+  ["system-validate-ui", "Validar UI legado", "v0", "POST", "/api/v0/ui/validate", "Validação estrutural de UI"],
   [
     "docs-index",
     "Documentação da API",
@@ -460,7 +471,7 @@ const endpointDefinitions: Array<[string,string,string,"GET"|"POST",string,strin
 ];
 export const apiNamespaceEntries: CatalogItem[] = endpointDefinitions.map(([slug,title,namespace,method,endpoint,description]) => ({
   slug,title,description,category:"Roforge API "+namespace,author:"Roforge",origin:"own",kind:"api",
-  method,endpoint,tags:[namespace,"api",namespace==="v2"||namespace==="v2.5"?"engine":"catalog"],
+  method,endpoint,tags:[namespace,"api",namespace==="v2"||namespace==="v2.5"?"engine":namespace==="v0"?"system":namespace==="v0.5"?"documentation":namespace==="v1"?"users":namespace==="v3.5"?"assets":"catalog"],
   sourceUrl:"https://github.com/Hashzin-0/Roforge/blob/main/docs/api/"+namespace+".yaml",
   sourceLabel:"Ver contrato OpenAPI",
   content:slug==="mcp-serverless" ? "## Roforge MCP Serverless\n\n**Método:** POST\n\n**Rota:** `/api/mcp`\n\n**Transporte:** Streamable HTTP stateless.\n\n**Autenticação:** Bearer opcional via ROFORGE_MCP_TOKEN; bloqueio de Origin cruzada e limites de tráfego.\n\n**Documentação:** docs/mcp-serverless.md.\n\nA rota só existe remotamente após deploy autorizado." : "## Contrato\n\n**Método:** "+method+"\n\n**Rota:** `"+endpoint+"`\n\n**Domínio:** "+namespace+"\n\n**Autenticação:** "+(slug.startsWith("community-") && method==="POST" ? "JWT Supabase obrigatório, com auditoria e permissões." : slug.startsWith("community-") ? "leitura pública; alterações mediante autenticação." : "pública e anônima; com validação de entrada e limite de requisições.")+"\n\n"+description+". Consulte o contrato e o guia oficial em /api/v0.5/docs."
