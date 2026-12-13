@@ -1,6 +1,8 @@
 import {createHash} from "node:crypto";
 import {handleCommunitySocial} from "./community-social-api";
 import {handleCommunityPhase4} from "./community-phase4-api";
+import {handleSecurityCenter} from "./security-center-api";
+import {restrictWrite,flagSuspiciousInteraction,pseudonymousDigest} from "./security-access";
 import {assessEvidencePair} from "@/lib/community/evidence-engine";
 import {NextRequest,NextResponse} from "next/server";
 import {createClient,type SupabaseClient} from "@supabase/supabase-js";
@@ -124,6 +126,10 @@ async function uploadSubmission(req:NextRequest,version:ApiVersion){
   published_at:status==="approved"?new Date().toISOString():null
  });
  if(dbError){if(saved.length)await db.storage.from(BUCKET).remove(saved);return fail(dbError.code==="23505"?"SLUG_ALREADY_EXISTS":"SUBMISSION_SAVE_FAILED",dbError.code==="23505"?409:503);}
+ if(status==="blocked"){
+  await db.from("security_cases").insert({submission_id:id,accused_id:user.id,reason:"Arquivo bloqueado pela auditoria: revisão necessária antes de aplicar penalidade.",previous_status:"blocked"});
+  try{await db.from("security_behavior_events").insert({actor_id:user.id,resource_id:id,event_type:"upload_blocked",token_digest:pseudonymousDigest(req),suspicious:false});}catch{/* Antifraude não bloqueia quarentena. */}
+ }
  return ok({id,status,audit_status:audit.status,antivirus:audit.antivirus,findings:audit.findings,public:status==="approved"},201);
 }
 async function reviewSubmit(req:NextRequest,version:ApiVersion){
@@ -135,6 +141,8 @@ async function reviewSubmit(req:NextRequest,version:ApiVersion){
  const entry=await submission(db,input.submission_id);
  if(!entry||entry.status!=="approved"||!allowedKind(version,entry.kind))return fail("NOT_FOUND",404);
  if(entry.owner_id===user.id)return fail("SELF_REVIEW_FORBIDDEN",403);
+ const risk=await flagSuspiciousInteraction(db,req,user,entry.id,"review");
+ if(risk.suspicious)return ok({status:"held",error:"COORDINATED_ACTIVITY_REVIEW_REQUIRED"},202);
  const {data:existing}=await db.from("community_reviews").select("id").eq("submission_id",entry.id).eq("user_id",user.id).eq("version",entry.version).maybeSingle();
  if(existing)return fail("REVIEW_ALREADY_EXISTS",409);
  const media=[input.before,input.after];
@@ -192,19 +200,25 @@ async function moderation(req:NextRequest){
  return ok({id,decision});
 }
 async function fileLink(db:Db,entry:Record<string,unknown>,owner:string|null,path:string){
- if(entry.status!=="approved"&&entry.owner_id!==owner)return fail("NOT_FOUND",404);
+ if(entry.status!=="approved")return fail("NOT_FOUND",404);
  const found=(entry.file_manifest as Array<{path:string}>).some(f=>f.path===path);
  if(!found||entry.status==="blocked")return fail("NOT_FOUND",404);
- const storagePath=entry.owner_id+"/"+entry.id+"/"+(entry.current_storage_prefix??"package")+"/"+path;
+ const storagePath=(entry.storage_owner_id??entry.owner_id)+"/"+entry.id+"/"+(entry.current_storage_prefix??"package")+"/"+path;
  const {data,error}=await db.storage.from(BUCKET).createSignedUrl(storagePath,60,{download:path.split("/").pop()||"package"});
  return error||!data?fail("FILE_UNAVAILABLE",503):ok({url:data.signedUrl,expires_in:60});
 }
 export function communityAreaAllowed(version:ApiVersion,area:string):boolean{
- return version!=="v1"||["profiles","follows","notifications","collections","collection-items","collection-follows"].includes(area);
+ return version!=="v1"||["profiles","follows","notifications","collections","collection-items","collection-follows","privacy","security"].includes(area);
 }
 export async function handleCommunity(req:NextRequest,version:ApiVersion,path:string[]):Promise<NextResponse>{
  const [area,id,detail]=path;
  if(!communityAreaAllowed(version,area))return fail("NOT_FOUND",404);
+ const sec=await handleSecurityCenter(req,version,path);
+ if(sec)return sec;
+ if(req.method!=="GET"){
+  const user=await auth(req);const admin=dbAdmin();
+  if(user&&admin){const restriction=await restrictWrite(admin,user.id);if(restriction)return restriction;}
+ }
  const phase4=await handleCommunityPhase4(req,version,path);
  if(phase4)return phase4;
  const db=dbAdmin();
@@ -325,7 +339,10 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    const parsed=ReactionInput.safeParse(result.value);if(!parsed.success)return fail("INVALID_REACTION");
    const entry=await submission(db,parsed.data.submission_id);
    if(!entry||entry.status!=="approved"||!allowedKind(version,entry.kind))return fail("NOT_FOUND",404);
+   if(entry.owner_id===user.id)return fail("SELF_REACTION_FORBIDDEN",403);
    if(method==="PUT"){
+    const risk=await flagSuspiciousInteraction(db,req,user,entry.id,parsed.data.kind==="star"?"star":"hype");
+    if(risk.suspicious)return ok({status:"held",error:"COORDINATED_ACTIVITY_REVIEW_REQUIRED"},202);
     const {error:err}=await db.from("community_reactions").upsert({...parsed.data,user_id:user.id},{onConflict:"submission_id,user_id,kind",ignoreDuplicates:true});
     return err?fail("REACTION_FAILED",503):ok({active:true});
    }
@@ -355,7 +372,8 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    const entry=await submission(db,parsed.data.submission_id);
    if(!entry||entry.status!=="approved"||!allowedKind(version,entry.kind))return fail("NOT_FOUND",404);
    const {error:err}=await db.from("community_reports").upsert({...parsed.data,user_id:user.id},{onConflict:"submission_id,user_id"});
-   return err?fail("REPORT_FAILED",503):ok({reported:true});
+   if(err)return fail("REPORT_FAILED",503);
+   return ok({reported:true,notice:"Denúncias de boa-fé não são punidas por resultado inconclusivo. Denúncias deliberadamente fraudulentas podem ser sancionadas."});
   }
   return fail("NOT_FOUND",404);
  }catch(err){

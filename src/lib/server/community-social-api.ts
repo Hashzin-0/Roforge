@@ -1,3 +1,4 @@
+import {restrictWrite} from "./security-access";
 import {createHash,randomUUID} from "node:crypto";
 import {NextRequest,NextResponse} from "next/server";
 import {createClient,type SupabaseClient} from "@supabase/supabase-js";
@@ -102,6 +103,9 @@ export async function handleCommunitySocial(req:NextRequest,namespace:Namespace,
  const method=req.method;
  try{
   const actor=await authenticated(req);
+  if(actor&&method!=="GET"){
+   const restriction=await restrictWrite(db,actor.id);if(restriction)return restriction;
+  }
   if(method==="GET"){
    if(area==="follows"){
     if(id){

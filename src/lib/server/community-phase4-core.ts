@@ -4,6 +4,7 @@ import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "@/lib/supabase/config";
 import {readBoundedJson,getRateLimitKey} from "@/lib/server/request-guard";
 import {checkRateLimit} from "@/lib/server/rate-limit";
 import {resolveResource,type Resource} from "@/lib/community/resource-keys";
+import {restrictWrite} from "./security-access";
 export type DB=SupabaseClient;
 export type User={id:string;app_metadata:Record<string,unknown>};
 export type Namespace="v1"|"v3"|"v3.5";
