@@ -47,3 +47,78 @@ paths:
       responses:
         "200": { description: Perfil atualizado }
         "401": { description: JWT Supabase exigido }
+  /community/follows:
+    get:
+      summary: Consultar autores seguidos e filtros
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/follows/{author_id}:
+    get:
+      summary: Seguir autor, consultar e atualizar categorias
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+    put:
+      summary: Seguir autor, consultar e atualizar categorias
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Seguir autor, consultar e atualizar categorias
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/notifications:
+    get:
+      summary: Notificações e contagem não lida
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/notifications/{id}:
+    patch:
+      summary: Marcar notificação como lida
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/notifications/read-all:
+    post:
+      summary: Marcar todas como lidas
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }

@@ -398,3 +398,164 @@ paths:
         "403": { description: Permissão negada }
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
         "503": { description: Dependência de segurança não configurada }
+  /community/threads/{submission_id}:
+    get:
+      summary: Listar discussões ou pedidos agrupados por status
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/threads:
+    post:
+      summary: Criar discussão ou pedido
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/thread/{id}:
+    get:
+      summary: Ler tópico e alterar status autorizado
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+    patch:
+      summary: Ler tópico e alterar status autorizado
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/thread-replies:
+    post:
+      summary: Responder ao tópico
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/request-votes:
+    put:
+      summary: Adicionar ou remover apoio a pedido
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Adicionar ou remover apoio a pedido
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/watches:
+    get:
+      summary: Listar e gerenciar acompanhamento individual
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+    put:
+      summary: Listar e gerenciar acompanhamento individual
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Listar e gerenciar acompanhamento individual
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/watches/{id}:
+    get:
+      summary: Consultar acompanhamento da publicação
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/versions:
+    post:
+      summary: Enviar versão nova auditada com changelog
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/versions/{submission_id}:
+    get:
+      summary: Listar versões e lançamentos pendentes próprios
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/versions/{submission_id}/download:
+    get:
+      summary: Obter download temporário da versão aprovada
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }
+  /community/support/{id}:
+    patch:
+      summary: Atualizar status de suporte do pacote
+      responses:
+        "200": { description: Operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório em operações privadas }
+        "403": { description: Operação sem autorização }
+        "404": { description: Não encontrado }
+        "503": { description: Dependência indisponível }

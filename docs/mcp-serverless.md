@@ -53,3 +53,8 @@ Envie com Content-Type: application/json e Accept: application/json, text/event-
 ## Comunidade (V3 e V4)
 
 Ferramentas adicionais `community_upload`, `community_list`, `community_status`, `community_audit`, `community_update`, `community_delete`, `community_star`, `community_hype`, `community_comment`, `community_comments`, `community_review`, `community_reviews`, `community_evidence`, `community_rankings`, `community_profile`, `community_profile_update`, `community_report` e `community_moderate` compartilham o backend e a segurança do REST. Use `namespace:"v4"` para assets ou `namespace:"v3"` para capacidades. Ações de escrita requerem OAuth Supabase, pacote em quarentena e auditoria, com limites próprios. Consulte `docs/api/community.md`.
+
+
+### Community Social — V1, V3 e V4
+
+Ferramentas: community_follow, community_unfollow, community_follows, community_notifications, community_notification_read, community_notification_read_all, community_watch, community_unwatch, community_watches, community_threads, community_thread_create, community_thread_detail, community_thread_status, community_thread_reply, community_request_vote, community_versions, community_version_upload, community_version_download e community_support. Seguem os mesmos endpoints REST e permissões; detalhes em docs/api/community.md.

@@ -46,3 +46,20 @@ A migração aplica RLS a todas as tabelas; público vê apenas publicações ap
 ## MCP
 
 O servidor \`/api/mcp\` expõe \`community_upload\`, \`community_list\`, \`community_status\`, \`community_audit\`, \`community_update\`, \`community_delete\`, \`community_star\`, \`community_hype\`, \`community_comment\`, \`community_comments\`, \`community_review\`, \`community_reviews\`, \`community_evidence\`, \`community_rankings\`, \`community_profile\`, \`community_profile_update\`, \`community_report\` e \`community_moderate\`. A propriedade \`namespace\` aceita \`v3\` ou \`v4\`, a API V1 trata perfis. Ferramentas com escrita exigem JWT Supabase autenticado. O transporte limita o JSON a 2 MB: evidências grandes devem ser enviadas pela API com suporte de scanner; MCP não permite ignorar verificação.
+
+
+## Discussões, pedidos, following, notificações e versões
+
+Comentários positivos, negativos ou neutros são separados das avaliações verificadas. Cards exibem total de avaliações, ▲ positivas (Excelente/Bom) e ▼ negativas (Ruim/Péssimo), sem contar Regular como positiva ou negativa.
+
+Discussões abertas e fechadas têm tópicos e respostas. Pedidos usam três páginas: pendentes (não visto/visto), andamento (analisando/em andamento) e finalizados (finalizado/recusado/duplicado). Alterar um status dentro do grupo muda apenas o indicador da mesma página. Votos de apoio a pedidos são únicos por usuário.
+
+Following de autores: GET /api/v1/community/follows, GET/PUT/DELETE /api/v1/community/follows/{author_id}. A lista de categorias vazia significa todas; caso contrário, apenas as categorias escolhidas geram avisos de novas publicações.
+
+Acompanhamento de publicação: GET /watches/{id}, GET /watches, PUT/DELETE /watches com on_release, on_security, on_support, on_discussion e on_request. Central: GET /api/v1/community/notifications, PATCH /notifications/{id}, POST /notifications/read-all. As notificações ficam no banco com RLS, Supabase Realtime e atualização periódica enquanto a página está aberta; não há envio por e-mail ou push externo.
+
+Versões: GET /versions/{submission_id}, POST /versions (submission_id, version, changelog, files), GET /versions/{submission_id}/download?version=...&path=... . Uma versão nova tem auditoria própria e armazenamento privado, nunca herda a aprovação anterior. Arquivos pendentes não substituem a versão vigente. O autor vê as versões pendentes; somente versões aprovadas podem ser baixadas. A promoção usa uma transação de Postgres restrita ao serviço.
+
+Manutenção da publicação: PATCH /support/{id} com active, limited, paused, discontinued, one_off ou unspecified. A V3 cobre Skills/Agents/MCPs e outras capacidades; a V4 cobre assets. Operações em escrita requerem JWT Supabase validado.
+
+MCP expõe community_follow, community_unfollow, community_follows, community_notifications, community_notification_read, community_notification_read_all, community_watch, community_unwatch, community_watches, community_threads, community_thread_create, community_thread_detail, community_thread_status, community_thread_reply, community_request_vote, community_versions, community_version_upload, community_version_download e community_support.
