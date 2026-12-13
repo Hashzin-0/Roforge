@@ -2,7 +2,7 @@ export const assetCategories=[
  {slug:"3d",title:"Modelos 3D",description:"Objetos, cenários e criaturas tridimensionais."},
  {slug:"2d",title:"Assets 2D",description:"Sprites, imagens e ilustrações."},
  {slug:"r6",title:"Rigs R6",description:"Personagens e modelos compatíveis com R6."},
- {slug:"r15",title:"Rigs R15",description:"Personagens e modelos compatíveis com R15."},
+ {slug:"r15",title:"R15 — Rigs e animações",description:"Personagens, rigs e animações compatíveis com R15."},
  {slug:"vfx",title:"VFX",description:"Partículas, explosões, efeitos e flipbooks."},
  {slug:"ui",title:"UI",description:"Componentes, ícones, HUDs e interfaces."},
  {slug:"ux",title:"UX",description:"Interações, fluxos e padrões de experiência."},

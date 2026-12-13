@@ -1,11 +1,30 @@
 import {describe,it,expect} from "vitest";
-import {existsSync} from "node:fs";
+import {existsSync,readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
 import {join} from "node:path";
 import {assetCategories,getAssetIndex,getVaultEntry,getVaultIndex} from "./resource-catalog";
 import {getVantaFiles,getVantaArchiveParts,readVantaFile,archiveVantaFiles,resolveVaultWikilinks} from "./vault-files";
 describe("Vaults e Assets do catálogo",()=>{
  it("tem slugs únicos e as subcategorias obrigatórias",()=>{expect(new Set(assetCategories.map(item=>item.slug)).size).toBe(assetCategories.length);for(const slug of ["3d","2d","r6","r15","vfx","ui","ux","sfx"])expect(assetCategories.some(item=>item.slug===slug)).toBe(true);});
- it("publica somente assets com fonte, formato e licença identificados",async()=>{const assets=await getAssetIndex();expect(assets).toHaveLength(8);expect(assets.every(item=>item.sourceUrl.startsWith("https://")&&item.license&&item.format==="WEBP")).toBe(true);expect((await getAssetIndex("ui")).length).toBe(2);expect((await getAssetIndex("maps")).length).toBe(3);});
+ it("publica somente assets com fonte, formato e licença identificados",async()=>{const assets=await getAssetIndex();expect(assets).toHaveLength(9);expect(assets.every(item=>item.sourceUrl.startsWith("https://")&&item.license&&["WEBP","RBXMX"].includes(item.format))).toBe(true);expect((await getAssetIndex("ui")).length).toBe(2);expect((await getAssetIndex("maps")).length).toBe(3);});
+ it("publica o primeiro asset de animação R15 sem alterar a sequência original",async()=>{
+  const items=await getAssetIndex("animations");
+  const r15=await getAssetIndex("r15");
+  const asset=items.find(item=>item.slug==="npcmotion-a-person-throwing-something");
+  expect(asset).toBeDefined();
+  expect(r15.some(item=>item.slug===asset?.slug)).toBe(true);
+  expect(asset?.author).toBe("NPCMotion");
+  expect(asset?.authorUrl).toBe("https://www.npcmotion.com/");
+  expect(asset?.sourceUrl).toBe("https://www.npcmotion.com/free-roblox-animations/a-person-throwing-something-f31bacaf");
+  expect(asset?.previewKind).toBe("none");
+  const file=readFileSync(join(process.cwd(),"public/assets/files/npcmotion/a-person-throwing-something.rbxmx"));
+  expect(file.length).toBe(709755);
+  expect(createHash("sha256").update(file).digest("hex")).toBe("c8cb4ac2e2757571f956be8aed23b357b61d9c3a1ae94c8029a4e22ef0560558");
+  const xml=file.toString("utf8");
+  expect(xml).toContain('<Item class="KeyframeSequence" referent="RBXSEQ">');
+  expect((xml.match(/<Item class="Keyframe" /g)??[])).toHaveLength(90);
+  expect(xml).not.toMatch(/<Item class="(?:Script|LocalScript|ModuleScript)"/);
+ });
  it("Vanta V2.5 indica autorização especial sem apagar termos originais",async()=>{const vault=await getVaultEntry("vanta-v2-5");expect(vault?.redistribution).toBe("permitted");expect(vault?.license).toContain("Licença original");expect(vault?.sections.length).toBeGreaterThan(5);expect((await getVaultIndex()).length).toBe(1);});
  it("publica apenas arquivos originais importados e bloqueia traversal",async()=>{
   const files=await getVantaFiles("vanta-v2-5");

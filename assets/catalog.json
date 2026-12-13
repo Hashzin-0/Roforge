@@ -1,5 +1,33 @@
 [
   {
+    "slug": "npcmotion-a-person-throwing-something",
+    "title": "A Person Throwing Something — arremesso R15",
+    "description": "Animação R15 de arremesso de objeto em uma sequência de aproximadamente 3 segundos, não repetitiva, com 90 keyframes e prioridade Action. Arquivo KeyframeSequence original para importar no Roblox Studio.",
+    "categories": [
+      "animations",
+      "r15"
+    ],
+    "origin": "external",
+    "author": "NPCMotion",
+    "authorUrl": "https://www.npcmotion.com/",
+    "license": "Download gratuito no NPCMotion; uso sujeito aos termos do autor e às licenças do modelo de geração.",
+    "sourceUrl": "https://www.npcmotion.com/free-roblox-animations/a-person-throwing-something-f31bacaf",
+    "tags": [
+      "R15",
+      "animação",
+      "arremesso",
+      "Action",
+      "90 keyframes",
+      "não loop",
+      "NPCMotion",
+      "roblox studio"
+    ],
+    "format": "RBXMX",
+    "sizeBytes": 709755,
+    "downloadUrl": "/assets/files/npcmotion/a-person-throwing-something.rbxmx",
+    "previewKind": "none"
+  },
+  {
     "slug": "showcase-build-blue-roof-inn",
     "title": "Blue Roof Inn — renderização de cenário",
     "description": "Imagem de referência de uma construção com telhado azul, não um modelo 3D editável.",
