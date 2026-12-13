@@ -13,6 +13,6 @@ export async function GET(request:NextRequest,{params}:Props){
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))return new Response("Vault não encontrado.",{status:404});
  try{
   const archive=await archiveVantaFiles(slug,part);if(!archive)return new Response("Arquivos indisponíveis.",{status:404});
-  return new Response(new Uint8Array(archive),{headers:{"Content-Type":"application/zip","Content-Disposition":'attachment; filename="'+slug+'-arquivos-disponiveis.zip"',"Content-Length":String(archive.length),"Cache-Control":"private,no-store","X-Content-Type-Options":"nosniff"}});
+  return new Response(new Uint8Array(archive),{headers:{"Content-Type":"application/zip","Content-Disposition":'attachment; filename="'+slug+'-parte-'+part+'.zip"',"Content-Length":String(archive.length),"Cache-Control":"private,no-store","X-Content-Type-Options":"nosniff"}});
  }catch(error){const status=error instanceof Error&&/limite|excede/i.test(error.message)?413:500;return new Response("Não foi possível preparar o pacote.",{status,headers:{"Cache-Control":"no-store"}});}
 }
