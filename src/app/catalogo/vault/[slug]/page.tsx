@@ -1,3 +1,4 @@
+import {CatalogResourceExtras} from "@/components/community/catalog-resource-extras";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {Archive,ArrowLeft,Download,ExternalLink,FolderOpen} from "lucide-react";
@@ -23,5 +24,5 @@ export default async function VaultDetail({params}:Props){
  <section className="resource-section"><div className="resource-section-header"><h2>Downloads em partes</h2><span>{archiveParts.length} pacote(s)</span></div><div className="resource-actions">{archiveParts.map(part=><a key={part.number} className="button-secondary" href={"/api/v3/vaults/"+slug+"/archive?part="+part.number}><Download size={15}/>Parte {part.number} · {part.fileCount} arquivos</a>)}</div></section>
  <section className="resource-section"><div className="resource-section-header"><h2>Explorar arquivos</h2><span>{available} disponíveis</span></div><VaultFileBrowser slug={slug} files={files}/></section>
  {item.sourceUrl&&<a className="resource-source" href={item.sourceUrl} target="_blank" rel="noreferrer">Arquivos no GitHub <ExternalLink size={15}/></a>}
- <footer className="site-footer"><Link href="/catalogo/vault">Todos os Vaults</Link><Link href="/catalogo">Catálogo completo</Link></footer></main>;
+ <CatalogResourceExtras resourceKey={"catalog:vault:"+slug}/><footer className="site-footer"><Link href="/catalogo/vault">Todos os Vaults</Link><Link href="/catalogo">Catálogo completo</Link></footer></main>;
 }
