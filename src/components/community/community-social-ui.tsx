@@ -149,8 +149,14 @@ export function CommunityThread({id,threadId,namespace}:{id:string;threadId:stri
  const {user}=useAuthUser(),[thread,setThread]=useState<Thread|null>(null),[entry,setEntry]=useState<Entry|null>(null),[replies,setReplies]=useState<Reply[]>([]),[reply,setReply]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const refresh=useCallback(async()=>{
   const [detail,publication]=await Promise.all([api(root(namespace)+"/thread/"+threadId),api(root(namespace)+"/submissions/"+id)]);
-  setThread(detail.thread as Thread);setReplies(detail.replies as Reply[]);setEntry(publication.entry as Entry);
- },[namespace,threadId,id]);
+  let current=detail.thread as Thread;
+  const parent=publication.entry as Entry;
+  if(current.kind==="request"&&current.status==="unseen"&&user?.id===parent.owner_id){
+   try{await api(root(namespace)+"/thread/"+threadId+"/seen","POST");current={...current,status:"seen"};}
+   catch(e){setError(errText(e));}
+  }
+  setThread(current);setReplies(detail.replies as Reply[]);setEntry(parent);
+ },[namespace,threadId,id,user?.id]);
  useEffect(()=>{void refresh().catch(e=>setError(errText(e)));},[refresh]);
  async function changeStatus(status:string){
   setBusy(true);setError("");

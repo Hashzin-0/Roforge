@@ -38,6 +38,7 @@ const defs=[
  ["community_thread_detail","Ler tópico e respostas.",{namespace:text,id}],
  ["community_thread_status","Mudar indicador do tópico em sua mesma página.",{namespace:text,id,status:text}],
  ["community_thread_reply","Responder a discussão ou pedido.",{namespace:text,thread_id:id,body:text}],
+ ["community_request_seen","Marcar pedido não visto como visto pelo autor da publicação.",{namespace:text,id}],
  ["community_request_vote","Apoiar ou retirar apoio de pedido.",{namespace:text,thread_id:id,active:{type:"boolean"}}],
  ["community_versions","Listar versões auditadas e changelog.",{namespace:text,submission_id:id}],
  ["community_version_upload","Enviar nova versão para auditoria e publicação, sem herdar aprovação anterior.",{namespace:text,submission_id:id,version:text,changelog:text,files:{type:"array",items:basic}}],
@@ -48,7 +49,7 @@ export const COMMUNITY_WRITE_TOOLS=[
  "community_upload","community_update","community_delete","community_star","community_hype","community_comment",
  "community_review","community_profile_update","community_report","community_moderate",
  "community_follow","community_unfollow","community_notification_read","community_notification_read_all",
- "community_watch","community_unwatch","community_thread_create","community_thread_status","community_thread_reply",
+ "community_watch","community_unwatch","community_thread_create","community_thread_status","community_thread_reply","community_request_seen",
  "community_request_vote","community_version_upload","community_support"
 ] as const;
 export const COMMUNITY_TOOL_NAMES=defs.map(d=>d[0]);
@@ -99,6 +100,7 @@ export async function callCommunityTool(request:NextRequest,name:string,args:unk
   case "community_thread_create":path=v("threads");method="POST";body={submission_id:args.submission_id,kind:args.kind,title:args.title,body:args.body};break;
   case "community_thread_detail":path=v("thread/"+u("id"));break;
   case "community_thread_status":path=v("thread/"+u("id"));method="PATCH";body={status:args.status};break;
+  case "community_request_seen":path=v("thread/"+u("id")+"/seen");method="POST";break;
   case "community_thread_reply":path=v("thread-replies");method="POST";body={thread_id:args.thread_id,body:args.body};break;
   case "community_request_vote":path=v("request-votes");method=args.active===false?"DELETE":"PUT";body={thread_id:args.thread_id};break;
   case "community_versions":path=v("versions/"+u("submission_id"));break;

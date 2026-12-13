@@ -232,6 +232,19 @@ export async function handleCommunitySocial(req:NextRequest,namespace:Namespace,
    }).select("id,status").single();
    return error?fail("THREAD_SAVE_FAILED",503):send(data,201);
   }
+  if(area==="thread"&&id&&detail==="seen"&&method==="POST"){
+   const {data:thread}=await db.from("community_threads").select("submission_id,kind,status").eq("id",id).maybeSingle();
+   if(!thread)return fail("NOT_FOUND",404);
+   const parent=await publicEntry(db,thread.submission_id,namespace);
+   if(!parent)return fail("NOT_FOUND",404);
+   if(parent.owner_id!==actor.id&&!admin(actor))return fail("FORBIDDEN",403);
+   if(thread.kind!=="request")return fail("NOT_A_REQUEST",409);
+   if(thread.status==="unseen"){
+    const {error}=await db.from("community_threads").update({status:"seen"}).eq("id",id).eq("status","unseen");
+    if(error)return fail("THREAD_UPDATE_FAILED",503);
+   }
+   return send({status:thread.status==="unseen"?"seen":thread.status});
+  }
   if(area==="thread"&&id&&method==="PATCH"){
    const decoded=await payload(req);if("error" in decoded)return decoded.error!;
    const parsed=ThreadStatusInput.safeParse(decoded.data);if(!parsed.success)return fail("INVALID_THREAD_STATUS");
