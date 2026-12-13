@@ -18,3 +18,46 @@
 @media(max-width:650px){.community-tabs,.community-subtabs{gap:5px}.community-tabs a,.community-subtabs a{padding:8px;font-size:12px}}
 
 .community-notifications-link{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:34px;color:inherit}.community-notifications-count{position:absolute;right:-8px;top:-8px;min-width:19px;height:19px;padding:0 4px;border-radius:100px;background:#a6d780;color:#172015;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+/* Fase 4 — relacionamentos, coleções, roadmap, FAQ e Showcase */
+.phase4-module{max-width:1140px;width:100%;margin:20px auto 46px;padding:20px;border:1px solid #35412f;border-radius:14px;background:#171e15;box-sizing:border-box}
+.community-section .phase4-module{margin:24px 0}
+.phase4-module h2{margin:0 0 15px;color:#eef6e6}
+.phase4-module h3{margin:18px 0 10px;color:#dbeccc}
+.phase4-module p{margin:8px 0 15px}
+.phase4-module .community-row{justify-content:flex-start}
+.phase4-module .community-row button{min-width:0}
+.phase4-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin:22px 0}
+.phase4-card,.phase4-column{min-width:0;background:#20281d;border:1px solid #415039;border-radius:12px;padding:17px;box-sizing:border-box}
+.phase4-card h2,.phase4-card h3{font-size:17px;margin:0 0 10px}
+.phase4-card p{font-size:14px;overflow-wrap:anywhere}
+.phase4-card small,.phase4-linked small{color:#acc39f;font-size:12px}
+.phase4-cover{display:block;width:100%;max-height:270px;object-fit:cover;border-radius:9px;margin-bottom:12px}
+.phase4-board{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:14px;overflow-x:auto;margin:22px 0}
+.phase4-column{display:flex;flex-direction:column;gap:12px;min-width:170px}
+.phase4-column>h3{margin:0 0 4px}
+.phase4-column .phase4-card{padding:13px}
+.phase4-progress{height:9px;border:1px solid #526347;background:#121912;border-radius:999px;overflow:hidden;margin:12px 0 4px}
+.phase4-progress>span{display:block;height:100%;background:#a4ce7a;border-radius:999px;max-width:100%}
+.phase4-linked{display:grid;gap:10px;margin:15px 0;padding-left:21px}
+.phase4-linked li{padding:10px 12px;border:1px solid #3b4935;background:#1b2519;border-radius:9px;overflow-wrap:anywhere}
+.phase4-linked li p{margin:5px 0}
+.phase4-linked li .community-row{gap:7px}
+.phase4-form{max-width:740px;width:100%;margin:20px 0}
+.phase4-picker{position:relative}
+.phase4-picker input{min-width:180px;flex:1}
+.phase4-search-results{display:grid;gap:4px;list-style:none;margin:7px 0;padding:6px;background:#10180f;border:1px solid #526347;border-radius:9px;max-height:250px;overflow-y:auto}
+.phase4-search-results li button{display:block;text-align:left;width:100%;background:none!important}
+.phase4-search-results li small{display:block}
+.phase4-faq details{background:#1e281c;border:1px solid #415039;border-radius:10px;margin-bottom:9px;padding:13px 17px}
+.phase4-faq summary{cursor:pointer;color:#e8f6dc;font-weight:650}
+.phase4-faq details>p{white-space:pre-wrap;overflow-wrap:anywhere}
+.phase4-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.phase4-gallery figure{margin:0;background:#1c241a;border:1px solid #3d4a36;border-radius:12px;padding:12px}
+.phase4-gallery img,.phase4-gallery video{max-width:100%;width:100%;max-height:440px;object-fit:contain}
+.phase4-gallery figcaption{font-size:12px;color:#c1d1b6;padding:8px 0}
+.community-tabs button{display:inline-flex;padding:9px 12px;border:1px solid #3b4834!important;border-radius:8px!important;color:#c7dbc0!important;background:#20291c!important;text-decoration:none;font-size:13px}
+.community-tabs button.selected,.phase4-module .community-row button.selected{background:#344630!important;border-color:#a6d780!important;color:#e4f6d6!important}
+.catalog-resource-extras .phase4-module{padding:12px 0;border:none;background:transparent}
+@media(max-width:850px){.phase4-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.phase4-module{padding:14px;margin:12px auto 26px}.phase4-board{grid-template-columns:1fr;overflow:visible}.phase4-card-grid{grid-template-columns:1fr}.phase4-module .community-row{gap:6px}.phase4-module button{font-size:12px}.phase4-search-results{max-height:190px}}
