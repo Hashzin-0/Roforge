@@ -9,6 +9,8 @@ type RightsRequest={id:string;kind:string;message:string;status:string;created_a
 export function PrivacyDashboard(){
  const {user,loading}=useAuthUser();
  const [choices,setChoices]=useState<PrivacyChoices>({analytics:false,personalization:false,terms_version:null});
+ const [anonymousChoices,setAnonymousChoices]=useState({analytics:false,personalization:false});
+ useEffect(()=>{try{const raw=localStorage.getItem("roforge-privacy-consent-v1");if(raw){const existing=JSON.parse(raw) as {analytics?:boolean;personalization?:boolean};setAnonymousChoices({analytics:existing.analytics===true,personalization:existing.personalization===true});}}catch{}},[]);
  const [error,setError]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[challenge,setChallenge]=useState(""),[confirmation,setConfirmation]=useState(""),[removePublic,setRemovePublic]=useState(true);
  const [rightsKind,setRightsKind]=useState("access"),[rightsMessage,setRightsMessage]=useState(""),[rights,setRights]=useState<RightsRequest[]>([]);
  const load=useCallback(async()=>{
@@ -68,7 +70,13 @@ export function PrivacyDashboard(){
  }
  return <section className="community-section security-dashboard"><h1>Privacidade, consentimento e meus dados</h1>
  <p>Controle suas preferências, solicite informações, exporte ou exclua sua conta. <Link href="/legal/dados">Leia a política de gestão de dados</Link>.</p>
- {loading?<p>Verificando autenticação...</p>:!user?<p>Entre com sua conta Google para consultar dados pessoais e exercer os controles disponíveis. Você pode consultar as <Link href="/legal">políticas</Link> sem login.</p>:<>
+ {loading?<p>Verificando autenticação...</p>:!user?<div className="security-panel"><h2>Preferências para visitantes</h2>
+ <p>Você pode revogar cookies opcionais mesmo sem entrar na conta. Para exportar e excluir dados da conta, faça login. Consulte as <Link href="/legal">políticas</Link>.</p>
+ <label><input type="checkbox" checked={anonymousChoices.analytics} onChange={e=>setAnonymousChoices(x=>({...x,analytics:e.target.checked}))}/> Analytics opcionais</label>
+ <label><input type="checkbox" checked={anonymousChoices.personalization} onChange={e=>setAnonymousChoices(x=>({...x,personalization:e.target.checked}))}/> Personalização opcional</label>
+ <button type="button" onClick={()=>{localStorage.setItem("roforge-privacy-consent-v1",JSON.stringify({...anonymousChoices,version:"2026-12-13"}));setMessage("Preferências locais salvas ou revogadas.");}}>Salvar preferências locais</button>
+ {message&&<p role="status">{message}</p>}
+ </div>:<>
  {error&&<p className="community-error" role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
  <section className="security-panel"><h2>Consentimentos opcionais</h2>
  <label><input type="checkbox" disabled checked/> Cookies essenciais: autenticação e segurança</label>
