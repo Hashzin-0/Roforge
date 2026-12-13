@@ -18,6 +18,7 @@ O site possui rotas independentes para cada área:
 - `/catalogo/agent` e `/catalogo/agent/:slug` — agentes catalogados.
 - `/catalogo/mcp` — servidores MCP registrados.
 - `/catalogo/api` e `/catalogo/api/:slug` — contratos próprios e referências de APIs externas.
+- `/catalogo/plugin` — catálogo de plugins e integrações (**em breve**; nenhuma listagem ou instalação disponível nesta etapa).
 - `/catalogo/jailbreak` e `/catalogo/jailbreak/:slug` — pesquisa de ataques contra LLMs, com fontes e avaliações explicitamente não verificadas.
 - `/catalogo/diretriz` e `/catalogo/diretriz/:slug` — diretrizes gerais e de projeto com autoria, proveniência, limite de caracteres, cópia e download.
 - `/catalogo/vault`, `/catalogo/vault/:slug` e `/catalogo/vault/:slug/arquivo/:path*` — Vaults, visualização de arquivos, busca, download de materiais disponíveis e licença de uso explícita.
