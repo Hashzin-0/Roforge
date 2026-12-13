@@ -127,6 +127,35 @@ export async function handlePrivacy(req:NextRequest,db:DB,path:string[]):Promise
    },{onConflict:"user_id"});
    return error?denied("TERMS_SAVE_FAILED",503):answer({accepted:true,version:POLICY_VERSION});
   }
+  if(area==="rights"){
+   if(req.method==="GET"&&path[1]==="all"){
+    if(actor.app_metadata?.roforge_role!=="admin")return denied("FORBIDDEN",403);
+    const {data,error}=await db.from("privacy_rights_requests").select("id,user_id,kind,message,status,reply,created_at").order("created_at",{ascending:false}).limit(100);
+    return error?denied("PRIVACY_RIGHTS_UNAVAILABLE",503):answer({results:data??[]});
+   }
+   if(req.method==="GET"&&!path[1]){
+    const {data,error}=await db.from("privacy_rights_requests").select("id,kind,message,status,reply,created_at").eq("user_id",actor.id).order("created_at",{ascending:false}).limit(100);
+    return error?denied("PRIVACY_RIGHTS_UNAVAILABLE",503):answer({results:data??[]});
+   }
+   if(req.method==="POST"&&!path[1]){
+    const input=await jsonInput(req);if("error" in input)return input.error!;
+    const parsed=z.object({kind:z.enum(["access","correction","portability","opposition","erasure","review","other"]),message:z.string().trim().min(10).max(4000)}).strict().safeParse(input.value);
+    if(!parsed.success)return denied("INVALID_RIGHTS_REQUEST");
+    const {count}=await db.from("privacy_rights_requests").select("id",{count:"exact",head:true}).eq("user_id",actor.id).eq("status","pending");
+    if((count??0)>=5)return denied("PENDING_REQUESTS_LIMIT",409);
+    const {data,error}=await db.from("privacy_rights_requests").insert({user_id:actor.id,...parsed.data}).select("id,status").single();
+    return error?denied("RIGHTS_REQUEST_FAILED",503):answer({request:data},201);
+   }
+   if(req.method==="PATCH"&&path[1]){
+    if(actor.app_metadata?.roforge_role!=="admin")return denied("FORBIDDEN",403);
+    const input=await jsonInput(req);if("error" in input)return input.error!;
+    const parsed=z.object({status:z.enum(["processing","fulfilled","rejected"]),reply:z.string().trim().min(10).max(3000)}).strict().safeParse(input.value);
+    if(!parsed.success)return denied("INVALID_RIGHTS_RESOLUTION");
+    const {error}=await db.from("privacy_rights_requests").update({...parsed.data,resolved_at:new Date().toISOString()}).eq("id",path[1]);
+    return error?denied("RIGHTS_RESOLUTION_FAILED",503):answer({updated:true});
+   }
+   return denied("METHOD_NOT_ALLOWED",405);
+  }
   if(req.method==="GET"&&area==="export"){
    const data=await ownedData(db,actor.id);
    return answer({...data,exported_at:new Date().toISOString()});

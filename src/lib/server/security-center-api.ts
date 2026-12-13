@@ -131,7 +131,8 @@ export async function handleSecurityCenter(req:NextRequest,ns:Namespace,path:str
    if(found.submission_id){
     const {data:entry}=await db.from("community_submissions").select("status,audit_summary").eq("id",found.submission_id).maybeSingle();
     if(decision==="approved"&&entry?.audit_summary?.antivirus?.status!=="clean")return denied("AUDIT_NOT_CLEAN",422);
-    const status=decision==="malicious"?"blocked":decision==="approved"?"approved":"review";
+    const safe=entry?.audit_summary?.antivirus?.status==="clean";
+    const status=decision==="malicious"?"blocked":safe?"approved":"review";
     const {error}=await db.from("community_submissions").update({status,published_at:status==="approved"?new Date().toISOString():null}).eq("id",found.submission_id);
     if(error)return denied("RESOURCE_UPDATE_FAILED",503);
    }
@@ -146,6 +147,13 @@ export async function handleSecurityCenter(req:NextRequest,ns:Namespace,path:str
     if(!pending?.length)await db.from("security_account_state").update({frozen_case_id:null,frozen_since:null}).eq("user_id",found.accused_id);
    }
    return answer({resolved:true,status:decision});
+  }
+  if(id==="report-fraud"&&action&&uuid.test(action)&&req.method==="PATCH"){
+   const input=await jsonInput(req);if("error" in input)return input.error!;
+   const parsed=z.object({evidence:z.string().trim().min(30).max(1600)}).strict().safeParse(input.value);
+   if(!parsed.success)return denied("DOCUMENTED_EVIDENCE_REQUIRED");
+   const {data,error}=await db.rpc("security_confirm_abusive_report",{p_report:action,p_reason:parsed.data.evidence});
+   return error?denied("REPORT_ABUSE_NOT_PROVEN",422):answer({penalty:data});
   }
   if(id==="appeals"&&action&&uuid.test(action)&&req.method==="PATCH"){
    const input=await jsonInput(req);if("error" in input)return input.error!;
