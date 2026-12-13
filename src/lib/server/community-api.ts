@@ -307,6 +307,10 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    return err?fail("COMMENT_FAILED",503):ok({id:data.id},201);
   }
   if(area==="comments"&&id&&method==="DELETE"){
+   const {data:comment}=await db.from("community_comments").select("id,submission_id,user_id").eq("id",id).maybeSingle();
+   if(!comment||comment.user_id!==user.id)return fail("NOT_FOUND",404);
+   const parent=await submission(db,comment.submission_id);
+   if(!parent||!allowedKind(version,parent.kind))return fail("NOT_FOUND",404);
    const {error:err}=await db.from("community_comments").delete().eq("id",id).eq("user_id",user.id);
    return err?fail("COMMENT_DELETE_FAILED",503):ok({deleted:true});
   }
