@@ -156,7 +156,11 @@ async function advanceAux(db:Db,task:Task):Promise<void>{
     }
     const asText=JSON.stringify(result);
     if(asText.length>1750000)throw new Error("Resultado excede tamanho máximo. Divida em tarefas menores.");
-    await db.from("mcp_tasks").update({status:"completed",result_json:result,completed_at:new Date().toISOString()}).eq("id",task.id).eq("status","running").eq("cancel_requested",false);
+    const {data:lateControl}=await db.from("mcp_tasks").select("pause_requested,cancel_requested").eq("id",task.id).single();
+    const finalResult=lateControl?.pause_requested||lateControl?.cancel_requested
+      ? {result,notice:"A tarefa auxiliar concluiu antes da interrupção cooperativa. O resultado foi preservado."} : result;
+    await db.from("mcp_tasks").update({status:"completed",result_json:finalResult,completed_at:new Date().toISOString(),
+      pause_requested:false,cancel_requested:false}).eq("id",task.id).eq("status","running");
   } catch(error) {
     await db.from("mcp_tasks").update({status:"failed",error_message:error instanceof Error?error.message.slice(0,1800):"Falha no trabalho auxiliar",completed_at:new Date().toISOString()}).eq("id",task.id).eq("status","running");
   }

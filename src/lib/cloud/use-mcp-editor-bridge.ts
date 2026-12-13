@@ -102,9 +102,15 @@ export function useMcpEditorBridge({
           result={format:"rbxmx",mode,warnings:exported.warnings,xml:exported.xml};
           if(JSON.stringify(result).length>1700000) result={format:"rbxmx",mode,warnings:exported.warnings,error:"Arquivo grande demais para resposta MCP; exporte pela interface do editor.",too_large:true};
         }else throw new Error("Tipo de tarefa não suportado pelo editor.");
+        const {data:lateControl}=await client.from("mcp_tasks")
+          .select("pause_requested,cancel_requested").eq("id",task.id).single();
+        const finalResult=lateControl?.pause_requested||lateControl?.cancel_requested
+          ? {result,notice:"A etapa já havia sido executada quando a pausa/cancelamento chegou. O efeito não foi revertido."}
+          : result;
         const {error:doneError}=await client.from("mcp_tasks").update({
-          status:"completed",result_json:result,completed_at:new Date().toISOString()
-        }).eq("id",task.id).eq("status","running").eq("cancel_requested",false);
+          status:"completed",result_json:finalResult,completed_at:new Date().toISOString(),
+          pause_requested:false,cancel_requested:false
+        }).eq("id",task.id).eq("status","running");
         if(doneError)throw doneError;
       }catch(error){
         await client.from("mcp_tasks").update({
