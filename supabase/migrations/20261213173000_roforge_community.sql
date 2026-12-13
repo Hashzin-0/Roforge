@@ -3,7 +3,7 @@ alter table public.profiles add column if not exists username text;
 alter table public.profiles add column if not exists bio text not null default '' check (char_length(bio) <= 1600);
 alter table public.profiles add column if not exists banner_url text check (banner_url is null or char_length(banner_url) <= 2048);
 alter table public.profiles add column if not exists links jsonb not null default '[]'::jsonb check (jsonb_typeof(links) = 'array' and octet_length(links::text) <= 4096);
-update public.profiles set username = 'u-' || replace(id::text, '-', '') where username is null;
+update public.profiles set username = 'u-' || left(replace(id::text, '-', ''),29) where username is null;
 create unique index if not exists community_profiles_username_unique on public.profiles (lower(username));
 alter table public.profiles add constraint community_profiles_username_check
  check (username is null or username ~ '^[a-z0-9][a-z0-9-]{2,31}$');
@@ -11,7 +11,7 @@ alter table public.profiles add constraint community_profiles_username_check
 create or replace function private.community_default_username()
 returns trigger language plpgsql set search_path = '' as $$
 begin
- if new.username is null then new.username := 'u-' || replace(new.id::text, '-', ''); end if;
+ if new.username is null then new.username := 'u-' || left(replace(new.id::text, '-', ''),29); end if;
  return new;
 end $$;
 drop trigger if exists community_profile_username on public.profiles;

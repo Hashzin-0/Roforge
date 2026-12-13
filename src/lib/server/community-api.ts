@@ -44,10 +44,11 @@ function validMedia(media:{mediaType:string;content:string}):boolean{
  if(media.mediaType==="video/mp4")return b.length>12&&b.toString("ascii",4,8)==="ftyp";
  return false;
 }
-async function metrics(db:Db,ids:string[]){
+type Metric={submission_id:string;stars:number;hypes:number;review_count:number;efficacy:number;efficacy_label:string;community_approved:boolean};
+async function metrics(db:Db,ids:string[]):Promise<Record<string,Metric>>{
  if(!ids.length)return {};
  const {data}=await db.from("community_metrics").select("submission_id,stars,hypes,review_count,efficacy").in("submission_id",ids);
- return Object.fromEntries((data??[]).map(m=>[m.submission_id,{...m,efficacy_label:efficacyLabel(m.efficacy,m.review_count),community_approved:communityApproved(m.efficacy,m.review_count)}]));
+ return Object.fromEntries((data??[]).map(m=>[m.submission_id,{submission_id:m.submission_id,stars:m.stars,hypes:m.hypes,review_count:m.review_count,efficacy:m.efficacy,efficacy_label:efficacyLabel(m.efficacy,m.review_count),community_approved:communityApproved(m.efficacy,m.review_count)}]));
 }
 async function publicEntries(db:Db,version:ApiVersion,sort:string,limit:number,query:string){
  let q=db.from("community_submissions").select("id,owner_id,kind,slug,title,description,version,category,license,source_url,tags,status,audit_status,roforge_verified,published_at,created_at").eq("status","approved");
@@ -232,7 +233,7 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
     const {data,error}=await db.storage.from(BUCKET).createSignedUrl(stage==="before"?review.before_path:review.after_path,60);
     return error||!data?fail("EVIDENCE_UNAVAILABLE",503):ok({url:data.signedUrl,expires_in:60});
    }
-   if(area==="profiles"&&id){
+   if(area==="profiles"&&id&&id!=="me"){
     const {data}=await db.from("profiles").select("id,username,display_name,avatar_url,banner_url,bio,links,created_at").eq("username",id).maybeSingle();
     if(!data)return fail("PROFILE_NOT_FOUND",404);
     const {data:entries}=await db.from("community_submissions").select("id,kind,slug,title,description,status,created_at").eq("owner_id",data.id).eq("status","approved").order("created_at",{ascending:false}).limit(100);
