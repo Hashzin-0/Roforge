@@ -519,3 +519,57 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-3d-camera-settings .roforge-3d-checkbox{flex-direction:row;align-items:center;}
 .roforge-3d-secondary-canvas .roforge-canvas-node{touch-action:none;}
 @media(max-width:700px){.roforge-3d-size-gizmo{width:30px;height:30px;margin:-15px;}}
+
+
+/* Vaults e catálogo de assets */
+.resource-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:16px;margin:24px 0 36px}
+.resource-card{display:flex;flex-direction:column;gap:12px;min-height:240px;padding:22px;background:#191f18;border:1px solid #323d2d;border-radius:12px;color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+.resource-card:hover{border-color:#85ac65;transform:translateY(-2px)}
+.resource-card-heading,.resource-card-meta,.resource-card-link,.resource-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.resource-card-heading{justify-content:space-between;color:#aed58e}
+.resource-card h2{margin:0;font-size:19px;font-weight:650}
+.resource-card p{margin:0;color:#aeb8a5;line-height:1.65;font-size:13px;flex:1}
+.resource-card-meta{color:#9aa993;font-size:12px}
+.resource-card-meta span{display:inline-flex;align-items:center;gap:5px}
+.resource-card-link{margin-top:auto;color:#b4d394;font-weight:650;font-size:12px}
+.resource-notice{display:flex;gap:15px;margin:25px 0;padding:22px;border:1px solid #5a4935;background:#272218;border-radius:12px}
+.resource-notice svg{flex-shrink:0;color:#e2c18a}
+.resource-notice h2{font-size:17px;margin:0 0 10px}
+.resource-notice p{margin:8px 0;color:#d0bd9d;line-height:1.65}
+.resource-section{margin:25px 0 40px;padding:24px;border:1px solid #313d2d;border-radius:12px;background:#171c16}
+.resource-section>h2,.resource-section-header h2{margin:0 0 16px;font-size:20px}
+.resource-section-header{display:flex;justify-content:space-between;align-items:center;color:#dfead7;gap:12px}
+.resource-section-header span{font-size:12px;color:#98a790}
+.resource-tags{display:flex;flex-wrap:wrap;gap:8px}
+.resource-tags span{padding:9px 12px;background:#293227;border:1px solid #3a4933;border-radius:7px;font-size:12px}
+.resource-source{display:inline-flex;gap:8px;align-items:center;color:#b9d49e}
+.asset-category-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:2px 0 16px;scrollbar-width:thin;white-space:nowrap}
+.asset-category-nav a{padding:9px 13px;border:1px solid #35422d;background:#1e251b;color:#becbb4;border-radius:8px;font-size:12px;text-decoration:none}
+.asset-category-nav a.active,.asset-category-nav a:hover{background:#32492a;border-color:#8aaa68;color:#e4f1dc}
+.asset-browser .catalog-controls{margin:16px 0}
+.asset-browser .catalog-empty-page{margin:20px 0 50px}
+.asset-preview{display:grid;place-items:center;min-height:220px;background:#10150f;border:1px solid #303b29;border-radius:9px;overflow:hidden}
+.asset-preview video{width:100%;max-height:520px}
+.asset-preview audio{width:min(90%,580px)}
+.asset-preview-fallback{display:grid;place-items:center;gap:12px;padding:40px 20px;text-align:center;color:#9da995}
+.resource-actions{margin-top:18px}
+@media(max-width:650px){.resource-grid{grid-template-columns:1fr}.resource-card{min-height:180px}.resource-notice{padding:15px}}
+
+/* Navegador de notas do Vault */
+.vault-browser{margin-top:18px}
+.vault-browser .catalog-search{max-width:560px}
+.vault-browser-summary{margin:14px 0;color:#9da995;font-size:12px}
+.vault-folder{margin:10px 0;border:1px solid #36432e;border-radius:9px;overflow:hidden;background:#1b211a}
+.vault-folder>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 15px;color:#d7e4cd}
+.vault-folder>summary::-webkit-details-marker{display:none}
+.vault-folder>summary small{margin-left:auto;color:#94a68c}
+.vault-folder>ul{padding:0;margin:0;list-style:none;max-height:390px;overflow-y:auto;border-top:1px solid #303a2c}
+.vault-folder li+li{border-top:1px solid #2b3528}
+.vault-folder li a{display:flex;align-items:center;gap:9px;padding:9px 15px;text-decoration:none;color:#b7c9a8;font-size:12px}
+.vault-folder li a:hover{background:#273324;color:#e9f5df}
+.vault-folder li a span{flex:1;overflow-wrap:anywhere}
+.vault-folder li a small{white-space:nowrap;color:#8c9c86}
+.vault-browser-empty{padding:20px;color:#97a58f}
+.vault-raw-text{white-space:pre-wrap;overflow-x:auto;overflow-wrap:anywhere;font-size:12px;line-height:1.65}
+
+.resource-card-thumbnail{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#10160f;border:1px solid #303e2b}

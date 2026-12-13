@@ -19,8 +19,18 @@ O site possui rotas independentes para cada área:
 - `/catalogo/mcp` — servidores MCP registrados.
 - `/catalogo/api` e `/catalogo/api/:slug` — contratos próprios e referências de APIs externas.
 - `/catalogo/diretriz` e `/catalogo/diretriz/:slug` — diretrizes gerais e de projeto com autoria, proveniência, limite de caracteres, cópia e download.
+- `/catalogo/vault`, `/catalogo/vault/:slug` e `/catalogo/vault/:slug/arquivo/:path*` — Vaults, visualização de arquivos, busca, download de materiais disponíveis e licença de uso explícita.
+- `/catalogo/assets`, `/catalogo/assets/:category`, `/catalogo/assets/:category/:slug` — biblioteca de assets e categorias extensíveis (3D, 2D, R6, R15, VFX, UI, UX, SFX, música, animações, materiais, mapas, shaders).
 
 As entradas identificam a origem como **próprias**, **externas** ou **parceiros**. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. A área MCP não lista servidores enquanto nenhum estiver implementado ou registrado.
+
+## Vaults e Assets
+
+O catálogo de Vaults usa `vaults/catalog.json`. Vanta V2.5 conserva os termos da licença original de uso pessoal. O usuário informou possuir **autorização específica de disponibilização gratuita no Roforge**, tratada separadamente da licença e sem presumir relicenciamento open source. Os arquivos já incorporados (`00 Start Here`, `01 UI` e `START HERE.txt`, idênticos aos do ZIP fornecido) foram organizados em `vaults/vanta-v2-5/content` e estão navegáveis e disponíveis para download parcial. O ZIP original contém 3.490 entradas, mas 81 arquivos já foram incorporados ao repositório, incluindo dois documentos originais adicionais de animação e inventário; não declarar o pacote de download como completo. O código não executa nenhum script do Vault. Downloads ZIP são particionados automaticamente em pacotes de até 200 arquivos ou 16 MB; páginas de arquivo são dinâmicas para não criar milhares de páginas estáticas durante builds. O nome Vanta V2.5 identifica o pacote fornecido pelo usuário e não afirma versão comercial oficial.
+
+Os endpoints `GET /api/catalog/vault/:slug/file?path=...` e `GET /api/catalog/vault/:slug/archive` servem, respectivamente, arquivos permitidos e ZIP da parte incorporada, com limites de tamanho e rate limits. A árvore de arquivos do Vault é somente leitura e impede acesso fora da pasta de origem.
+
+O catálogo de Assets usa `assets/catalog.json`, validado com Zod, e somente aceita entradas com licença, fonte HTTPS, metadados e caminhos locais seguros para recursos autorizados em `public/assets/files/`. A coleção inicial contém oito imagens de referência do Vanta V2.5, cujos blobs já eram hospedados no GitHub; são **imagens WebP**, não meshes nem ScreenGuis editáveis. Imagens, vídeos e áudios têm prévias nativas quando cadastrados. Arquivos GLB aprovados contam com viewer WebGL interativo carregado sob demanda (Google model-viewer 4.4.0); imagens, vídeos e áudios utilizam controles nativos. Não catalogar assets do Vanta sem permissão.
 
 ## Diretrizes e API
 

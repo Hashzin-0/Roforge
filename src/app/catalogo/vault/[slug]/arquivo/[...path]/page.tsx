@@ -1,0 +1,30 @@
+import Link from "next/link";
+import Image from "next/image";
+import {notFound} from "next/navigation";
+import {ArrowLeft,Download,FileText,Image as ImageIcon} from "lucide-react";
+import {SiteHeader} from "@/components/site-header";
+import {CatalogNav} from "@/components/catalog/catalog-nav";
+import {MarkdownContent} from "@/components/catalog/markdown-content";
+import {getVantaFiles,readVantaFile,resolveVaultWikilinks} from "@/lib/vault-files";
+import {getVaultEntry} from "@/lib/resource-catalog";
+type Props={params:Promise<{slug:string;path:string[]}>};
+export const dynamic="force-dynamic";
+export async function generateMetadata({params}:Props){
+ const {slug,path}=await params;const file=path.join("/");
+ return {title:file+" — "+slug+" | Roforge"};
+}
+export default async function VaultFilePage({params}:Props){
+ const {slug,path}=await params;const file=path.join("/");
+ const vault=await getVaultEntry(slug);if(!vault)notFound();
+ const files=await getVantaFiles(slug);
+ const match=files.find(item=>item.path===file);
+ if(!match)notFound();
+ const buffer=await readVantaFile(slug,file);if(!buffer)notFound();
+ const url="/api/catalog/vault/"+slug+"/file?path="+encodeURIComponent(file);
+ const markdown=file.toLocaleLowerCase().endsWith(".md");
+ const text=match.kind!=="image"?buffer.toString("utf8"):"";
+ return <main className="site-shell"><SiteHeader active="catalogo"/><div className="detail-back"><Link href={"/catalogo/vault/"+slug}><ArrowLeft size={15}/>Voltar ao Vault</Link><span>{file}</span></div><CatalogNav active="vault"/>
+ <section className="catalog-page-heading"><span className="eyebrow">{match.kind==="image"?<ImageIcon size={14}/>:<FileText size={14}/>} VANTA V2.5 / ARQUIVO</span><h1>{path[path.length-1]}</h1><p>{path.slice(0,-1).join(" / ")||"Raiz do Vault"}</p><a className="button-secondary" href={url+"&download=1"}><Download size={15}/>Baixar arquivo</a></section>
+ <section className="detail-content">{match.kind==="image"?<div className="asset-preview"><Image src={url} alt={file} width={1200} height={800} unoptimized style={{width:"100%",height:"auto",objectFit:"contain"}}/></div>:markdown?<MarkdownContent content={resolveVaultWikilinks(text,slug,files)}/>:<pre className="vault-raw-text">{text}</pre>}</section>
+ <footer className="site-footer"><Link href={"/catalogo/vault/"+slug}><ArrowLeft size={14}/>Explorar Vault</Link></footer></main>;
+}

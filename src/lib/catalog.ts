@@ -67,12 +67,14 @@ async function loadCatalogRecords():Promise<CatalogRecord[]>{
  const rawBase=base.replace(/^https:\/\/github\.com\//,"https://raw.githubusercontent.com/");
  for(const id of [...(lih.catalog?.directSkills??[]),...(lih.catalog?.adjacentSkills??[])])records.push({slug:id,title:id,description:descriptions[id]??"Skill externa relacionada ao desenvolvimento Roblox.",category:"Roblox UI & UX",author:up?.author??"LihFolk",authorUrl:"https://github.com/lihfolk-cy",origin:"external",kind:"skill",tags:["roblox","ui","ux","lihfolk"],sourceUrl:base+"/blob/"+commit+"/skills/"+id+"/SKILL.md",sourceLabel:"Abrir Skill original",downloadUrl:rawBase+"/"+commit+"/skills/"+id+"/SKILL.md",packageUrl:base+"/tree/"+commit+"/skills/"+id,installCommands:LIHFOLK_INSTALL_COMMANDS,note:up?.redistributionStatus});
  for(const id of lih.catalog?.agents??[])records.push({slug:id,title:id,description:descriptions[id]??"Agente externo de apoio ao desenvolvimento Roblox.",category:"Agentes de desenvolvimento",author:up?.author??"LihFolk",authorUrl:"https://github.com/lihfolk-cy",origin:"external",kind:"agent",tags:["roblox","agent","lihfolk"],sourceUrl:base+"/blob/"+commit+"/agents/"+id+".md",sourceLabel:"Abrir agente original",downloadUrl:rawBase+"/"+commit+"/agents/"+id+".md",packageUrl:base+"/tree/"+commit+"/agents",installCommands:LIHFOLK_INSTALL_COMMANDS,note:up?.redistributionStatus});
+ const animeRoot=join(SKILLS_ROOT,"external","anime-td-maps");
+ records.push({slug:"anime-td-maps",title:"Anime Tower Defense Maps",description:"Criação de mapas de tower defense anime no Blender com gerador procedural, caminhos, construções, vegetação e prévias.",category:"Mapas e cenários",author:"Autor não informado no arquivo enviado",origin:"external",kind:"skill",tags:["blender","roblox","tower defense","mapas","procedural"],sourceLabel:"Pacote enviado para catalogação",note:"Fonte fornecida pelo usuário; autoria e licença de redistribuição não declaradas no pacote. Scripts são disponibilizados para inspeção, jamais executados no servidor.",contentPath:join(animeRoot,"SKILL.md"),packageRoot:animeRoot,entrypointPath:"SKILL.md"});
  records.push(...apiEntries);
  const unique=new Set<string>();for(const item of records){const key=item.kind+":"+item.slug;if(unique.has(key))throw new Error("Entrada duplicada no catálogo: "+key);unique.add(key);}
  return records.sort((a,b)=>a.title.localeCompare(b.title,"pt-BR"));
 }
 const getCatalogRecords=cache(loadCatalogRecords);
-const DOWNLOADABLE_EXTENSIONS=new Set([".md",".mdx",".txt",".json",".mjs",".js",".ts",".tsx",".yaml",".yml",".toml",".lua",".sh"]);
+const DOWNLOADABLE_EXTENSIONS=new Set([".md",".mdx",".txt",".json",".mjs",".js",".ts",".tsx",".yaml",".yml",".toml",".lua",".luau",".py",".sh"]);
 async function collectPackageFiles(root:string,slug:string,current=root):Promise<CatalogFile[]>{
  const entries=await readdir(current,{withFileTypes:true});const files:CatalogFile[]=[];
  for(const entry of entries.sort((a,b)=>Number(b.isDirectory())-Number(a.isDirectory())||a.name.localeCompare(b.name,"pt-BR"))){

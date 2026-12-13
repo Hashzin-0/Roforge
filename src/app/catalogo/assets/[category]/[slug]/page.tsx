@@ -1,0 +1,17 @@
+import Link from "next/link";
+import Image from "next/image";
+import {ModelPreview} from "@/components/catalog/model-preview";
+import {notFound} from "next/navigation";
+import {Download,ArrowLeft,ExternalLink,Box} from "lucide-react";
+import {SiteHeader} from "@/components/site-header";
+import {CatalogNav} from "@/components/catalog/catalog-nav";
+import {getAssetEntry,getAssetIndex,assetCategories} from "@/lib/resource-catalog";
+type Props={params:Promise<{category:string;slug:string}>};
+export const dynamicParams=false;
+export async function generateStaticParams(){const items=await getAssetIndex();return items.flatMap(item=>item.categories.map(category=>({category,slug:item.slug})));}
+export async function generateMetadata({params}:Props){const {slug}=await params;const item=await getAssetEntry(slug);return {title:item?item.title+" — Assets Roforge":"Asset não encontrado"};}
+export default async function AssetDetail({params}:Props){
+ const {category,slug}=await params;const item=await getAssetEntry(slug);if(!item||!assetCategories.some(entry=>entry.slug===category)||!item.categories.some(name=>name===category))notFound();
+ return <main className="site-shell"><SiteHeader active="catalogo"/><div className="detail-back"><Link href={"/catalogo/assets/"+category}><ArrowLeft size={15}/>Voltar à categoria</Link><span>{category.toUpperCase()}</span></div><CatalogNav active="assets"/><section className="detail-hero"><div className="detail-hero-main"><span className="eyebrow">ASSET / {item.origin.toUpperCase()}</span><h1>{item.title}</h1><p>{item.description}</p><div className="detail-tags">{item.categories.map(entry=><span key={entry}>{entry.toUpperCase()}</span>)}</div></div><aside className="detail-meta"><div><small>Autor</small><strong>{item.author}</strong></div><div><small>Formato</small><strong>{item.format}</strong></div><div><small>Licença</small><strong>{item.license}</strong></div></aside></section>
+ <section className="resource-section"><h2>Pré-visualização</h2><div className="asset-preview">{item.previewUrl&&item.previewKind==="image"?<Image src={item.previewUrl} alt={item.title} width={960} height={540} unoptimized style={{width:"100%",height:"auto",objectFit:"contain"}}/>:item.previewUrl&&item.previewKind==="video"?<video controls preload="metadata" src={item.previewUrl}/>:item.previewUrl&&item.previewKind==="audio"?<audio controls preload="none" src={item.previewUrl}/>:item.previewUrl&&item.previewKind==="model"?<ModelPreview src={item.previewUrl} title={item.title}/>:<div className="asset-preview-fallback"><Box size={36}/><p>{"Pré-visualização não disponível para este arquivo."}</p></div>}</div><div className="resource-actions"><a className="button-secondary" href={item.sourceUrl} target="_blank" rel="noreferrer">Ver fonte <ExternalLink size={15}/></a>{item.downloadUrl&&<a className="button-secondary" href={item.downloadUrl} download>Baixar arquivo <Download size={15}/></a>}</div></section><footer className="site-footer"><Link href="/catalogo/assets">Todos os Assets</Link></footer></main>;
+}
