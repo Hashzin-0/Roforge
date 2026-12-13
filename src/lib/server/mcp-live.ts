@@ -4,7 +4,7 @@ import { z } from "zod";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "@/lib/supabase/config";
 import { getAssetIndex } from "@/lib/resource-catalog";
 import { UiApiOperationSchema, applyApiOperations } from "@/lib/ui/api-operations";
-import { UiDocumentSchema, type UiDocument } from "@/lib/ui/schema";
+import { UiDocumentSchema } from "@/lib/ui/schema";
 
 type Json = Record<string, unknown>;
 type Reply = { content: Array<{ type: "text"; text: string }>; isError?: boolean };

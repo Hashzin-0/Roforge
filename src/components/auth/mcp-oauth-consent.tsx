@@ -28,7 +28,7 @@ export function McpOAuthConsent() {
       else setDetails(data as AuthorizationDetails);
     });
     return()=>{active=false;};
-  },[authorizationId,user?.id]);
+  },[authorizationId,user]);
   async function signIn(){
     if(!authorizationId)return;
     setBusy(true);

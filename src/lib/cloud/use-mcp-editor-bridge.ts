@@ -29,22 +29,25 @@ export function useMcpEditorBridge({
   const [sessionId,setSessionId]=useState<string|null>(null);
   const [message,setMessage]=useState<string|null>(null);
   const workRef=useRef(false);
+  const presenceRef=useRef({projectId,selectedIds,dimension});
+  useEffect(()=>{presenceRef.current={projectId,selectedIds,dimension};},[projectId,selectedIds,dimension]);
   const syncedRef=useRef({document:editorDocument,applyDocument,undoDocument,saveProject});
   useEffect(()=>{syncedRef.current={document:editorDocument,applyDocument,undoDocument,saveProject};},[editorDocument,applyDocument,undoDocument,saveProject]);
   useEffect(()=>{
     if(!user){setStatus("offline");setSessionId(null);return;}
     const client=supabaseBrowser();
     let active=true;
-    let taskChannel:ReturnType<typeof client.channel>|undefined;
-    const id=window.sessionStorage.getItem("roforge-mcp-tab-id")||crypto.randomUUID();
-    window.sessionStorage.setItem("roforge-mcp-tab-id",id);
+    const sessionKey="roforge-mcp-tab-id-"+user.id;
+    const id=window.sessionStorage.getItem(sessionKey)||crypto.randomUUID();
+    window.sessionStorage.setItem(sessionKey,id);
     setSessionId(id);
     setStatus("connecting");
     const updatePresence=async()=>{
       if(!active)return;
       const focused=window.document.hasFocus()&&window.document.visibilityState==="visible";
+      const presence=presenceRef.current;
       const {error}=await client.from("mcp_editor_sessions").upsert({
-        id,owner_id:user.id,project_id:projectId,engine:dimension,selected_ids:selectedIds,
+        id,owner_id:user.id,project_id:presence.projectId,engine:presence.dimension,selected_ids:presence.selectedIds,
         is_focused:focused,last_seen_at:new Date().toISOString(),
         ...(focused?{last_focused_at:new Date().toISOString()}:{})
       },{onConflict:"id"});
@@ -122,7 +125,7 @@ export function useMcpEditorBridge({
       finally{workRef.current=false;}
     };
     void updatePresence().then(()=>{if(active)void poll();});
-    taskChannel=client.channel("roforge-editor-mcp-"+id)
+    const taskChannel=client.channel("roforge-editor-mcp-"+id)
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"mcp_tasks",filter:"session_id=eq."+id},()=>void poll()).subscribe();
     const heartbeat=window.setInterval(()=>void updatePresence(),10000);
     const polling=window.setInterval(()=>void poll(),1600);
@@ -137,9 +140,9 @@ export function useMcpEditorBridge({
       window.removeEventListener("focus",onFocus);
       window.removeEventListener("blur",onBlur);
       window.document.removeEventListener("visibilitychange",onFocus);
-      if(taskChannel)void client.removeChannel(taskChannel);
+      void client.removeChannel(taskChannel);
     };
-  },[user?.id,projectId,dimension,JSON.stringify(selectedIds)]);
+  },[user]);
   return {status,sessionId,message};
 }
 function countNodes(node:{children:Array<{children:unknown[]}>}):number {
