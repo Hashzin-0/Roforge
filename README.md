@@ -22,7 +22,7 @@ O site possui rotas independentes para cada área:
 - `/catalogo/vault`, `/catalogo/vault/:slug` e `/catalogo/vault/:slug/arquivo/:path*` — Vaults, visualização de arquivos, busca, download de materiais disponíveis e licença de uso explícita.
 - `/catalogo/assets`, `/catalogo/assets/:category`, `/catalogo/assets/:category/:slug` — biblioteca de assets e categorias extensíveis (3D, 2D, R6, R15, VFX, UI, UX, SFX, música, animações, materiais, mapas, shaders).
 
-As entradas identificam a origem como **próprias**, **externas** ou **parceiros**. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. A área MCP não lista servidores enquanto nenhum estiver implementado ou registrado.
+As entradas identificam a origem como **próprias**, **externas** ou **parceiros**. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. A área MCP registra o Roforge Mini MCP stateless; sua disponibilidade remota depende de deploy autorizado.
 
 ## Vaults e Assets
 

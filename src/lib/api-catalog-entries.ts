@@ -407,5 +407,5 @@ export const apiNamespaceEntries: CatalogItem[] = endpointDefinitions.map(([slug
   method,endpoint,tags:[namespace,"api",namespace==="v2"||namespace==="v2.5"?"engine":"catalog"],
   sourceUrl:"https://github.com/Hashzin-0/Roforge/blob/main/docs/api/"+namespace+".yaml",
   sourceLabel:"Ver contrato OpenAPI",
-  content:"## Contrato\n\n**Método:** "+method+"\n\n**Rota:** `"+endpoint+"`\n\n**Domínio:** "+namespace+"\n\n**Autenticação:** pública e anônima; com validação de entrada e limite de requisições.\n\n"+description+". Consulte o contrato e o guia oficial em /api/v1.5/docs."
+  content:slug==="mcp-serverless" ? "## Roforge MCP Serverless\n\n**Método:** POST\n\n**Rota:** `/api/mcp`\n\n**Transporte:** Streamable HTTP stateless.\n\n**Autenticação:** Bearer opcional via ROFORGE_MCP_TOKEN; bloqueio de Origin cruzada e limites de tráfego.\n\n**Documentação:** docs/mcp-serverless.md.\n\nA rota só existe remotamente após deploy autorizado." : "## Contrato\n\n**Método:** "+method+"\n\n**Rota:** `"+endpoint+"`\n\n**Domínio:** "+namespace+"\n\n**Autenticação:** pública e anônima; com validação de entrada e limite de requisições.\n\n"+description+". Consulte o contrato e o guia oficial em /api/v1.5/docs."
 }));

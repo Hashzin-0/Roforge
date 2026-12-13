@@ -39,18 +39,22 @@ describe("catálogo Roforge",()=>{
 
  it("cobre todas as rotas HTTP efetivamente implementadas no catálogo de APIs",async()=>{
   const own=(await getCatalogIndex("api")).filter(item=>item.origin==="own");
-  const versions = ["/api/v1", "/api/v1.5", "/api/v2", "/api/v2.5", "/api/v3", "/api/v4"];
+  const versions = ["/api/v1", "/api/v1.5", "/api/v2", "/api/v2.5", "/api/v3", "/api/v4", "/api/mcp"];
   expect(own.every(item=>versions.some(version=>item.endpoint?.startsWith(version)))).toBe(true);
   expect(new Set(own.map(item=>item.endpoint)).size).toBe(own.length);
   for(const required of ["/api/v1/health","/api/v1.5/docs","/api/v2/ui/create","/api/v2/ui/operations","/api/v2.5/ui/create","/api/v2.5/ui/operations","/api/v3/vaults","/api/v4/assets"]){
     expect(own.some(item=>item.endpoint===required)).toBe(true);
   }
   expect(own.every(item=>item.method==="GET"||item.method==="POST")).toBe(true);
-  expect(own.every(item=>item.content?.includes("pública e anônima"))).toBe(true);
+  expect(own.every(item=>item.endpoint==="/api/mcp" ? item.content?.includes("Bearer opcional") : item.content?.includes("pública e anônima"))).toBe(true);
   expect(own.some(item=>item.content?.includes("Exige Bearer"))).toBe(false);
  });
- it("não inventa servidores MCP sem implementação ou manifesto",async()=>{
-  expect(await getCatalogIndex("mcp")).toHaveLength(0);
+ it("registra apenas o MCP stateless implementado com endpoint e documentação",async()=>{
+  const items=await getCatalogIndex("mcp");
+  expect(items).toHaveLength(1);
+  expect(items[0].slug).toBe("roforge-serverless");
+  expect(items[0].sourceUrl).toContain("docs/mcp-serverless.md");
+  expect(items[0].note).toContain("somente após hospedagem autorizada");
  });
  it("expõe pacote, download e perfil do autor nas Skills",async()=>{
   const own=await getCatalogEntry("skill","3d-interactive-ui");

@@ -4,6 +4,13 @@
 
 Aplicação web full-stack com editor visual de documentos UI, catálogo de classes Roblox, API pública e biblioteca versionada de Skills. A implementação usa Next.js App Router, React, TypeScript e Zod. O editor visual possui fluxo funcional no cliente, mas ainda não tem persistência de projetos nem sincronização entre dispositivos.
 
+## MCP serverless
+
+- `src/app/api/mcp` recebe Streamable HTTP stateless em Node.js (Vercel Serverless Functions), sem SSE persistente ou sessões em memória.
+- `src/lib/server/mcp-server.ts` expõe Tools, Resources e Prompts com descoberta progressiva e reutiliza os serviços de edição, validação e exportação de UI V2/V2.5 e os índices V3/V4.
+- Identidade por Bearer opcional, checagem de Origin, validação de JSON-RPC e limites de complexidade/bytes; a proteção por IP em memória não substitui WAF/rate limiting distribuído.
+- Documentação: `docs/mcp-serverless.md`. A existência da rota no código não equivale a deploy ativo.
+
 ## Limites de domínio
 
 - registry: metadados de classes e propriedades Roblox.
