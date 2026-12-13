@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState,type FormEvent} from "react";
 import Link from "next/link";
+import {Bell} from "lucide-react";
 import {useAuthUser} from "@/lib/supabase/use-auth";
 import {supabaseBrowser} from "@/lib/supabase/client";
 import {Kind,requestGroup} from "@/lib/community/schema";
@@ -217,4 +218,26 @@ export function CommunityNotifications(){
  return <section className="community-section"><h1>Notificações</h1><div className="community-row"><p>{unread} não lida(s)</p><button onClick={()=>void mark()} disabled={!unread}>Marcar todas como lidas</button></div>{!user&&<p>Entre para receber e gerenciar notificações.</p>}{error&&<p className="community-error" role="alert">{error}</p>}
  <div className="community-thread-list">{rows.map(n=><article key={n.id} className={"community-card "+(!n.read_at?"community-unread":"")}><div className="community-row"><strong>{n.title}</strong><small>{new Date(n.created_at).toLocaleString("pt-BR")}</small></div><p>{n.body}</p>{n.submission_id&&<Link href={detailUrl(n.submission_id,n.namespace??"v3")}>Abrir publicação</Link>}{!n.read_at&&<button onClick={()=>void mark(n.id)}>Marcar como lida</button>}</article>)}</div>
  {user&&!rows.length&&<p>Nenhuma notificação por enquanto.</p>}</section>;
+}
+
+export function CommunityNotificationBell(){
+ const {user}=useAuthUser(),[count,setCount]=useState(0);
+ const refresh=useCallback(async()=>{
+  if(!user)return;
+  try{
+   const result=await api("/api/v1/community/notifications?limit=1");
+   setCount(Number(result.unread??0));
+  }catch{setCount(0);}
+ },[user]);
+ useEffect(()=>{
+  if(!user){setCount(0);return;}
+  void refresh();
+  const client=supabaseBrowser();
+  const channel=client.channel("community-header-"+user.id).on("postgres_changes",
+   {event:"INSERT",schema:"public",table:"community_notifications",filter:"recipient_id=eq."+user.id},
+   ()=>void refresh()).subscribe();
+  const interval=setInterval(()=>void refresh(),60000);
+  return()=>{clearInterval(interval);void client.removeChannel(channel);};
+ },[user,refresh]);
+ return <Link href="/notificacoes" aria-label={"Notificações"+(count?" · "+count+" não lidas":"")} className="community-notifications-link"><Bell size={18}/>{count>0&&<span className="community-notifications-count">{count>99?"99+":count}</span>}</Link>;
 }
