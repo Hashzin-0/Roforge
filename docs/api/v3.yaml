@@ -1,0 +1,160 @@
+openapi: 3.1.0
+info:
+  title: Roforge Catalog
+  version: 1.0.0
+  description: Contrato público de v3. Limites e validação aplicam-se às rotas.
+servers:
+  - url: /api/v3
+paths:
+  /catalog:
+    get:
+      summary: Lista unificada de Skills, Agents, MCPs e APIs
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /catalog/{kind}:
+    get:
+      summary: Lista catálogo por kind
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /catalog/{kind}/{slug}:
+    get:
+      summary: Detalhe de entrada
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /directives:
+    get:
+      summary: Lista diretrizes
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /directives/{slug}:
+    get:
+      summary: Detalhe diretriz
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /vaults:
+    get:
+      summary: Lista Vaults
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /vaults/{slug}:
+    get:
+      summary: Detalhe Vault
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /vaults/{slug}/files:
+    get:
+      summary: Índice paginado de arquivos autorizados
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /vaults/{slug}/file:
+    get:
+      summary: Download seguro de arquivo autorizado
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /vaults/{slug}/archive:
+    get:
+      summary: ZIP parcelado permitido
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /catalog/{kind}/{slug}/archive:
+    get:
+      summary: Pacote ZIP Skill/Agent
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /catalog/skill/{slug}/file:
+    get:
+      summary: Arquivo individual Skill
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /catalog/skill/{slug}/references:
+    get:
+      summary: Referências Skill
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /catalog/skill/{slug}/showcase:
+    get:
+      summary: Showcase Skill
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /catalog/diretriz/{slug}/file:
+    get:
+      summary: Download diretriz
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /capabilities/platforms:
+    get:
+      summary: Adaptadores de IDE
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /capabilities/audit:
+    post:
+      summary: Auditoria de capacidade
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /capabilities/convert:
+    post:
+      summary: Conversão de capacidade
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /capabilities/install:
+    post:
+      summary: Preparação de instalação de capacidade
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }

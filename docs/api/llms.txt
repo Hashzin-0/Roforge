@@ -1,0 +1,15 @@
+# Roforge API — LLM guide
+Core: /api/v1
+Documentation: /api/v1.5/docs
+Engine 2D: /api/v2
+Engine 3D: /api/v2.5
+Catalog: /api/v3
+Assets: /api/v4
+
+Creation: POST /api/v2/ui/create or /api/v2.5/ui/create with {"name":"Example"}. Read response.data (UiDocument).
+Edits: POST /api/v2/ui/operations or /api/v2.5/ui/operations with {"document":..., "operations":[...]}.
+Use addNode(id, className, parentId), setProperty(nodeId, property, value), setMotion, setInteractions.
+Validation: POST /ui/validate; Export: POST /ui/export with {"document":...,"format":"rbxmx","mode":"static"}.
+Use typed Roblox values (UDim2, Color3, EnumItem). No authentication key. Respect rate limits and 8 MB body.
+Docs: /api/v1.5/docs/examples, /api/v1.5/docs/engine/2d and /api/v1.5/docs/engine/3d.
+Preview is a structured scene, not Roblox rendering; tests are static.

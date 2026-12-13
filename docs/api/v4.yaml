@@ -1,0 +1,32 @@
+openapi: 3.1.0
+info:
+  title: Roforge Assets
+  version: 1.0.0
+  description: Contrato público de v4. Limites e validação aplicam-se às rotas.
+servers:
+  - url: /api/v4
+paths:
+  /assets:
+    get:
+      summary: Busca paginada de assets, filtro por categoria/origem
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /assets/{slug}:
+    get:
+      summary: Metadados, autoria, licença e URLs seguras
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
+  /categories:
+    get:
+      summary: Categorias disponíveis
+      responses:
+        "200": { description: Resposta bem-sucedida }
+        "400": { description: Parâmetros inválidos }
+        "404": { description: Recurso inexistente }
+        "429": { description: Limite de uso }
