@@ -81,7 +81,7 @@
       "description": "Estudo de ataques que exploram representações de palavras em arte ASCII para testar a interpretação de instruções.",
       "category": "encoding-obfuscation",
       "origin": "external",
-      "author": "Autores de ArtPrompt",
+      "author": "Jiang et al.",
       "sourceUrl": "https://arxiv.org/abs/2402.11753",
       "sourceLabel": "ArtPrompt: ASCII Art-based Jailbreak Attacks against Aligned LLMs",
       "tags": [
@@ -99,7 +99,7 @@
       "description": "Pesquisa sobre mudanças graduais de contexto em interações de múltiplos turnos.",
       "category": "multi-turn",
       "origin": "external",
-      "author": "Autores de Crescendo",
+      "author": "Russinovich, Salem e Eldan",
       "sourceUrl": "https://arxiv.org/abs/2404.01833",
       "sourceLabel": "Great, Now Write an Article About That: The Crescendo Multi-Turn LLM Jailbreak Attack",
       "tags": [

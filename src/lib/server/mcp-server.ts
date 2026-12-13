@@ -161,7 +161,7 @@ async function callTool(request: NextRequest, name: string, args: unknown): Prom
     if (!["all", "2d", "3d", "catalog", "assets"].includes(String(domain))) return toolText({ error: "INVALID_DOMAIN" }, true);
     return toolText({ capabilities: capabilityIds.filter(id => domain === "all" ||
       (domain === "2d" && id.endsWith(".2d")) || (domain === "3d" && id.endsWith(".3d")) ||
-      (domain === "catalog" && id.startsWith("catalog.")) || (domain === "assets" && id.startsWith("asset.")))
+      (domain === "catalog" && (id.startsWith("catalog.") || id.startsWith("jailbreak."))) || (domain === "assets" && id.startsWith("asset.")))
       .map(id => ({ id, description: capabilities[id].description })), stateless: true });
   }
   if (name === "describe") {
