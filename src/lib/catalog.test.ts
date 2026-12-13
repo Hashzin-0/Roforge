@@ -45,7 +45,11 @@ describe("catálogo Roforge",()=>{
   expect(own?.files?.some(file=>file.path==="evals/cases.json")).toBe(true);
   const partner=await getCatalogEntry("skill","deepwork-2-5");
   expect(partner?.authorUrl).toBe("https://discord.com/users/1554985376731500676");
-  const external=await getCatalogEntry("skill","lihfolk-ui");
+  const anime=await getCatalogEntry("skill","anime-td-maps");
+   expect(anime?.author).toBe("Kim");
+   expect(anime?.authorUrl).toBe("https://discord.com/users/1102529638443528202");
+   expect(anime?.origin).toBe("external");
+   const external=await getCatalogEntry("skill","lihfolk-ui");
   expect(external?.authorUrl).toBe("https://github.com/lihfolk-cy");
   expect(external?.downloadUrl).toContain("raw.githubusercontent.com");
  });
