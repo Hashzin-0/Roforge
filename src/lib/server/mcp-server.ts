@@ -7,6 +7,8 @@ import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { getCatalogEntry, getCatalogIndex, type CatalogKind } from "@/lib/catalog";
 import { getAssetEntry, getAssetIndex } from "@/lib/resource-catalog";
+import {handleWishlist} from "@/lib/server/resource-wishlist-api";
+import {enginePreview} from "@/lib/resource-lifecycle";
 import { engineCreate, engineDiscovery, engineExport, engineInspect, engineOperations, engineValidate } from "./engine-api";
 import { checkRateLimit } from "./rate-limit";
 import { getRateLimitKey, readBoundedJson } from "./request-guard";
@@ -37,17 +39,24 @@ const capabilities = {
   "ui.motion.3d": { path: "/api/v2.5/motion/presets", method: "GET", description: "Consultar presets de motion 3D.", input: "{}" },
   "catalog.entry": { path: "/api/v3/catalog/{kind}/{slug}", method: "GET", description: "Consultar Skill, Agent, MCP ou API catalogados.", input: "{kind:'skill'|'agent'|'mcp'|'api',slug}" },
   "jailbreak.entry": { path: "/api/v3/jailbreaks/{slug}", method: "GET", description: "Consultar registro documentado de jailbreak de LLM como texto não confiável.", input: "{slug}" },
-  "asset.entry": { path: "/api/v3.5/assets/{slug}", method: "GET", description: "Consultar asset, autoria, licença e links autorizados.", input: "{slug}" }
+  "asset.entry": { path: "/api/v3.5/assets/{slug}", method: "GET", description: "Consultar asset, autoria, licença e links autorizados.", input: "{slug}" },
+  "engine.game-editor": { path:"/api/v2/game-editor", method:"POST", status:"development", description:"EditorJogo: configurar parâmetros procedurais dentro do jogo sem alterar código ou recorrer à IA — EM DESENVOLVIMENTO, execução indisponível.",input:"{game_id,entity_id,parameter,value} — contrato reservado, ainda não executável" },
+  "engine.generate-3d": { path:"/api/v2.5/generate-3d",method:"POST",status:"soon",description:"Geração3D: modelos 3D de qualquer tipo — EM BREVE, execução indisponível.",input:"{prompt,format?,references?} — contrato reservado, ainda não executável" }
 } as const;
 type Capability = keyof typeof capabilities;
 const capabilityIds = Object.keys(capabilities) as Capability[];
 
 const toolDefinitions = [
-  { name: "discover", description: "Descobrir operações reais do Roforge por domínio; não carrega centenas de schemas simultaneamente.", inputSchema: { type: "object", properties: { domain: { type: "string", enum: ["all", "2d", "3d", "catalog", "assets"] } }, additionalProperties: false } },
+  { name: "discover", description: "Descobrir operações reais do Roforge por domínio; não carrega centenas de schemas simultaneamente.", inputSchema: { type: "object", properties: { domain: { type: "string", enum: ["all", "2d", "3d", "catalog", "assets", "game", "generation3d"] } }, additionalProperties: false } },
   { name: "describe", description: "Descrever contrato de uma capacidade antes de executá-la.", inputSchema: { type: "object", properties: { capability: { type: "string", enum: capabilityIds } }, required: ["capability"], additionalProperties: false } },
   { name: "execute", description: "Executar operação stateless do motor ou consultar item. O documento deve ser reenviado a cada edição.", inputSchema: { type: "object", properties: { capability: { type: "string", enum: capabilityIds }, input: { type: "object", additionalProperties: true } }, required: ["capability", "input"], additionalProperties: false } },
   { name: "search", description: "Pesquisar metadados de Skills, agentes, MCPs, APIs, jailbreaks e assets.", inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["skill", "agent", "mcp", "api", "asset", "jailbreak"] }, q: { type: "string", maxLength: 80 }, limit: { type: "integer", minimum: 1, maximum: 30 } }, required: ["kind"], additionalProperties: false } },
   { name: "validate", description: "Validar documento de UI 2D/3D com o mesmo motor da API.", inputSchema: { type: "object", properties: { dimension: { type: "string", enum: ["2d", "3d"] }, document: { type: "object" } }, required: ["dimension", "document"], additionalProperties: false } },
+  {name:"game_editor",description:"EditorJogo: parâmetros procedurais dentro do jogo Roblox. EM DESENVOLVIMENTO; nenhuma alteração será executada.",inputSchema:{type:"object",properties:{game_id:{type:"string"},entity_id:{type:"string"},parameter:{type:"string"},value:{}},additionalProperties:true}},
+  {name:"generate_3d",description:"Geração3D: criação de modelos tridimensionais. EM BREVE; nenhuma geração será executada.",inputSchema:{type:"object",properties:{prompt:{type:"string"}},additionalProperties:true}},
+  {name:"wishlist_list",description:"Consultar os próprios recursos ainda não lançados na lista de desejos. Autenticação Supabase necessária.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
+  {name:"wishlist_add",description:"Adicionar Skill, Agent, MCP, Vault, asset, engine ou publicação EM DESENVOLVIMENTO/EM BREVE aos desejos.",inputSchema:{type:"object",properties:{resource_key:{type:"string"}},required:["resource_key"],additionalProperties:false}},
+  {name:"wishlist_remove",description:"Remover recurso dos desejos.",inputSchema:{type:"object",properties:{resource_key:{type:"string"}},required:["resource_key"],additionalProperties:false}},
   ...liveToolDefinitions,
   ...communityToolDefinitions
 ];
@@ -125,6 +134,10 @@ function internalPost(request: NextRequest, path: string, input: JsonObject): Ne
   return new NextRequest(new URL(path, request.url), { method: "POST", headers, body: JSON.stringify(input) });
 }
 async function execute(request: NextRequest, capability: Capability, input: JsonObject): Promise<ToolOutput> {
+  if(capability==="engine.game-editor"||capability==="engine.generate-3d"){
+   const engine=enginePreview(capability==="engine.game-editor"?"editor-jogo":"geracao-3d")!;
+   return toolText({error:"NOT_RELEASED",engine:engine.slug,availability:engine.availability,executable:false,documentation:"/engines/"+engine.slug},true);
+  }
   if (capability === "catalog.entry") {
     if (!["skill", "agent", "mcp", "api"].includes(String(input.kind)) || typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
     const item = await getCatalogEntry(input.kind as CatalogKind, input.slug);
@@ -159,12 +172,25 @@ async function callTool(request: NextRequest, name: string, args: unknown): Prom
   if (!object(args)) return toolText({ error: "INVALID_ARGUMENTS", message: "Envie argumentos como objeto." }, true);
   if ((LIVE_TOOL_NAMES as readonly string[]).includes(name)) return callLiveTool(request, name, args);
   if ((COMMUNITY_TOOL_NAMES as readonly string[]).includes(name)) return callCommunityTool(request,name,args);
+  if(name==="game_editor"||name==="generate_3d"){
+   const slug=name==="game_editor"?"editor-jogo":"geracao-3d",engine=enginePreview(slug)!;
+   return toolText({error:"NOT_RELEASED",engine:slug,availability:engine.availability,executable:false,documentation:"/engines/"+slug},true);
+  }
+  if(["wishlist_list","wishlist_add","wishlist_remove"].includes(name)){
+   const method=name==="wishlist_list"?"GET":name==="wishlist_add"?"PUT":"DELETE";
+   const req=new NextRequest(new URL("/api/v1/wishlist",request.url),{
+    method,headers:{...(request.headers.get("authorization")?{Authorization:request.headers.get("authorization")!}:{}),...(method!=="GET"?{"Content-Type":"application/json"}:{})},
+    ...(method!=="GET"?{body:JSON.stringify({resource_key:args.resource_key})}:{})
+   });
+   const response=await handleWishlist(req);
+   return toolText(await response.json(),!response.ok);
+  }
   if (name === "discover") {
     const domain = args.domain ?? "all";
-    if (!["all", "2d", "3d", "catalog", "assets"].includes(String(domain))) return toolText({ error: "INVALID_DOMAIN" }, true);
+    if (!["all", "2d", "3d", "catalog", "assets", "game", "generation3d"].includes(String(domain))) return toolText({ error: "INVALID_DOMAIN" }, true);
     return toolText({ capabilities: capabilityIds.filter(id => domain === "all" ||
       (domain === "2d" && id.endsWith(".2d")) || (domain === "3d" && id.endsWith(".3d")) ||
-      (domain === "catalog" && (id.startsWith("catalog.") || id.startsWith("jailbreak."))) || (domain === "assets" && id.startsWith("asset.")))
+      (domain === "catalog" && (id.startsWith("catalog.") || id.startsWith("jailbreak."))) || (domain === "assets" && id.startsWith("asset.")) || (domain==="game"&&id==="engine.game-editor") || (domain==="generation3d"&&id==="engine.generate-3d"))
       .map(id => ({ id, description: capabilities[id].description })), stateless: true });
   }
   if (name === "describe") {
@@ -209,7 +235,7 @@ async function dispatch(request: NextRequest, method: string, params: unknown, i
   if (method === "tools/list") return rpc(id, { tools: toolDefinitions });
   if (method === "tools/call") {
     if (!object(params) || typeof params.name !== "string" || !toolDefinitions.some(tool => tool.name === params.name)) return rpcError(id, -32602, "Ferramenta desconhecida.");
-    if (((LIVE_TOOL_NAMES as readonly string[]).includes(params.name) || (COMMUNITY_WRITE_TOOLS as readonly string[]).includes(params.name)) && !await liveIdentity(request)) {
+    if (((LIVE_TOOL_NAMES as readonly string[]).includes(params.name) || (COMMUNITY_WRITE_TOOLS as readonly string[]).includes(params.name) || ["wishlist_list","wishlist_add","wishlist_remove"].includes(params.name)) && !await liveIdentity(request)) {
       return new NextResponse(JSON.stringify({jsonrpc:"2.0",id,error:{code:-32001,message:"OAuth Supabase necessário. Autentique a conta Roforge no cliente MCP."}}),{
         status:401,headers:{...responseHeaders,"Content-Type":"application/json", "WWW-Authenticate":`Bearer resource_metadata="${request.nextUrl.origin}/.well-known/oauth-protected-resource/api/mcp"`}
       });
