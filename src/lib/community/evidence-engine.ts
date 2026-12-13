@@ -65,7 +65,7 @@ export async function analyzeEvidenceWithGemini(before:EvidenceMedia,after:Evide
    body:JSON.stringify(payload),signal:controller.signal,cache:"no-store"
   });
   if(!response.ok)return {status:"unavailable",signals:["GEMINI_REQUEST_FAILED"],human_review_required:true};
-  const result=await response.json() as {candidates?:Array<{content?:{parts?:Array<{text?:string}>}}>}>};
+  const result=await response.json() as {candidates?: {content?: {parts?: {text?:string}[]}}[]};
   const raw=result.candidates?.[0]?.content?.parts?.map(x=>x.text??"").join("")??"";
   const value=JSON.parse(raw) as Record<string,unknown>;
   const allow=new Set(["POSSIBLE_EDIT","UNCLEAR_CONTEXT","VISUAL_DIFFERENCE","INSUFFICIENT_CONTEXT","SENSITIVE_DATA_POSSIBLE"]);
