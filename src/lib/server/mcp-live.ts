@@ -211,16 +211,21 @@ export async function callLiveTool(request:NextRequest,name:string,raw:unknown):
         const {error}=await db.from("mcp_tasks").update(update).eq("id",id).eq("status",current.status);
         if(error)throw error;
       }else if(name==="resume_task"){
-        if(current.status!=="paused")return err("A tarefa ainda não alcançou estado pausado. Aguarde a etapa atual ou consulte get_task_status.","TASK_NOT_PAUSED");
+        if(!["paused","queued","scheduled"].includes(current.status))
+          return err("Tarefa em execução: aguarde a pausa cooperativa ou consulte get_task_status.","TASK_NOT_PAUSED");
         const online=await getSession(db,userId,typeof a.session_id==="string"?a.session_id:undefined);
         if(current.lane==="main"&&!online)return err("Abra o editor e o projeto original antes de retomar uma edição.","SESSION_OFFLINE");
         if(current.lane==="main"&&online?.project_id!==current.project_id)return err("A tarefa pertence a outro projeto. Abra o projeto original na aba antes de retomar.","PROJECT_MISMATCH");
         if(current.lane==="main"&&online?.id!==current.session_id&&!current.project_id)
           return err("Uma tarefa local não salva só pode ser retomada na aba original.","UNSAVED_SESSION");
-        const nextStatus=current.run_at&&new Date(current.run_at).getTime()>Date.now()?"scheduled":"queued";
+        const nextStatus=current.status==="paused"
+          ? current.run_at&&new Date(current.run_at).getTime()>Date.now()?"scheduled":"queued"
+          : current.status;
+        const moved=current.lane==="main"&&online&&online.id!==current.session_id;
+        if(current.status!=="paused"&&!moved)return reply({task:compactTask(current),unchanged:true});
         const patch={status:nextStatus,pause_requested:false,cancel_requested:false,started_at:null,error_message:null,
           ...(current.lane==="main"&&online&&online.id!==current.session_id?{session_id:online.id}:{})};
-        const {error}=await db.from("mcp_tasks").update(patch).eq("id",id).eq("status","paused");
+        const {error}=await db.from("mcp_tasks").update(patch).eq("id",id).eq("status",current.status);
         if(error)throw error;
       }else{
         const update=current.status==="running"?{cancel_requested:true}:{status:"cancelled",completed_at:new Date().toISOString()};
