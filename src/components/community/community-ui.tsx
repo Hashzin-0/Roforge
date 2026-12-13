@@ -40,7 +40,7 @@ function MetricSummary({metrics}:{metrics?:Metric}){
 }
 function Badges({entry}:{entry:Entry}){
  const count=entry.metrics?.review_count??0,score=entry.metrics?.efficacy??0;
- return <div className="community-badges"><span>{entry.version.startsWith("v")?entry.version:"v"+entry.version}</span><span>{({"active":"Suporte ativo","limited":"Suporte limitado","paused":"Em pausa","discontinued":"Descontinuado","one_off":"Versão única · sem suporte","unspecified":"Suporte não informado"} as Record<string,string>)[entry.support_status??"unspecified"]??"Não informado"}</span><span>{entry.status==="approved"?"Auditoria concluída":entry.status}</span>{entry.availability&&entry.availability!=="available"&&<span>{availabilityLabel(entry.availability)}</span>{communityApproved(score,count)&&<span>✓ Aprovado pela comunidade</span>}{entry.roforge_verified&&<span>✓ Aprovado pelo Roforge</span>}</div>;
+ return <div className="community-badges"><span>{entry.version.startsWith("v")?entry.version:"v"+entry.version}</span><span>{({"active":"Suporte ativo","limited":"Suporte limitado","paused":"Em pausa","discontinued":"Descontinuado","one_off":"Versão única · sem suporte","unspecified":"Suporte não informado"} as Record<string,string>)[entry.support_status??"unspecified"]??"Não informado"}</span><span>{entry.status==="approved"?"Auditoria concluída":entry.status}</span>{entry.availability&&entry.availability!=="available"&&<span>{availabilityLabel(entry.availability)}</span>}{communityApproved(score,count)&&<span>✓ Aprovado pela comunidade</span>}{entry.roforge_verified&&<span>✓ Aprovado pelo Roforge</span>}</div>;
 }
 export function CommunityExplorer(){
  const [kind,setKind]=useState("all"),[sort,setSort]=useState("hype"),[q,setQ]=useState("");
