@@ -7,7 +7,7 @@ Aplicação web full-stack com editor visual de documentos UI, catálogo de clas
 ## MCP serverless
 
 - `src/app/api/mcp` recebe Streamable HTTP stateless em Node.js (Vercel Serverless Functions), sem SSE persistente ou sessões em memória.
-- `src/lib/server/mcp-server.ts` expõe Tools, Resources e Prompts com descoberta progressiva e reutiliza os serviços de edição, validação e exportação de UI V2/V2.5 e os índices V3/V3.5.
+- `src/lib/server/mcp-server.ts` expõe Tools, Resources e Prompts com descoberta progressiva e reutiliza os serviços de edição, validação e exportação de UI V2/V2.2 e os índices V3/V3.5.
 - Identidade por Bearer opcional, checagem de Origin, validação de JSON-RPC e limites de complexidade/bytes; a proteção por IP em memória não substitui WAF/rate limiting distribuído.
 - Documentação: `docs/mcp-serverless.md`. A existência da rota no código não equivale a deploy ativo.
 
@@ -34,7 +34,7 @@ A numeração dos namespaces define responsabilidade funcional, não apenas sequ
 - `/api/v3`: catálogo de Skills, Agents, MCPs, diretrizes, capacidades e Vaults.
 - `/api/v3.5`: catálogo de assets com proveniência, licença e URLs seguras.
 
-Os endpoints antigos continuam como aliases temporários. A API é stateless (o cliente fornece o documento a cada alteração). Lotes são validados atomically, inclusive referências entre elementos. Os motores não geram imagens de prévia nem testam o Roblox runtime remotamente: render e test indicam claramente suas limitações.
+A API é stateless (o cliente fornece o documento a cada alteração). Lotes são validados atomically, inclusive referências entre elementos. Os motores não geram imagens de prévia nem testam o Roblox runtime remotamente: render e test indicam claramente suas limitações.
 
 ## Documento de UI
 
@@ -257,7 +257,7 @@ O login Google usa Supabase Auth OAuth PKCE com `@supabase/ssr`, callback server
 - V2: motor de edição 2D. V2.5: motor 3D.
 - V3: catálogo de capacidades. V3.5: catálogo de assets.
 
-Os números de namespace designam domínios funcionais, não a geração de contrato semântico. As URLs V1 de utilitários gerais, V1.5 de documentação e V4 de assets são aliases temporários sem novos recursos; clientes novos devem utilizar V0, V0.5 e V3.5. A entrada de namespace V4 no MCP é normalizada para V3.5.
+Os namespaces definem domínios funcionais: V0 sistema, V0.5 documentação pública, V1 operações de usuários e administração, V2 Editor2D, V2.2 Editor3D, V2.5 EditorJogo, V2.7 Geração3D, V3 catálogo e V3.5 assets. Cada motor possui rotas e contratos próprios.
 
 ## Fase 4 — serviços e relacionamentos cross-catalog (2026-12-13)
 

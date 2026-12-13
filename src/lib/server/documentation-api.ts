@@ -45,8 +45,7 @@ function raw(value: string, contentType = "text/plain; charset=utf-8") {
 }
 export function docsHome(request: NextRequest) {
   const denied = limited(request);
-  return denied ?? json({ namespaces: metadata, documentation: docsIndex,
-    legacy: { openapi: "/api/v0.5/docs/openapi/legacy", note: "Endpoints antigos mantidos temporariamente como aliases." } });
+  return denied ?? json({ namespaces: metadata, documentation: docsIndex });
 }
 export function docsSearch(request: NextRequest) {
   const denied = limited(request);
