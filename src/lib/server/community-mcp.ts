@@ -46,19 +46,807 @@ const defs=[
  ["community_version_download","Obter URL temporária para arquivo de versão aprovada.",{namespace:text,submission_id:id,version:text,path:text}],
  ["community_support","Declarar status de suporte do próprio pacote.",{namespace:text,id,status:text}]
 ] as const;
+
+const phase4ToolDefinitions=[
+ {
+  "name": "community_resource_search",
+  "description": "Pesquisar Skills/agents/MCPs/Vaults/assets e publicações",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "q": {
+     "type": "string"
+    },
+    "limit": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "q"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_relations",
+  "description": "Consultar requisitos, incompatibilidades e combos de um recurso",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "resource_key": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resource_key"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_dependency_tree",
+  "description": "Resolver árvore e ordem teórica de dependências",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "resource_key": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resource_key"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_suggestions",
+  "description": "Sugerir recursos semelhantes por metadados",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "resource_key": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resource_key"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_relation_add",
+  "description": "Cadastrar requisito, biblioteca externa ou sugestão de combinação",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "source_key": {
+     "type": "string"
+    },
+    "target_key": {
+     "type": "string"
+    },
+    "relation": {
+     "type": "string"
+    },
+    "version_constraint": {
+     "type": "string"
+    },
+    "notes": {
+     "type": "string"
+    },
+    "target_label": {
+     "type": "string"
+    },
+    "target_url": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "source_key",
+    "target_key",
+    "relation"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_relation_moderate",
+  "description": "Aprovar ou rejeitar sugestão enviada por terceiros",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "status": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "status"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_relation_remove",
+  "description": "Excluir relação de catálogo",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_collections",
+  "description": "Listar coleções públicas, minhas ou seguidas",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "mode": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_collection_detail",
+  "description": "Consultar coleção e recursos relacionados",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_collection_for_resource",
+  "description": "Coleções públicas que incluem este recurso",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "resource_key": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resource_key"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_collection_create",
+  "description": "Criar coleção privada, pública ou não listada",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "slug": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "visibility": {
+     "type": "string"
+    },
+    "cover_url": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "slug",
+    "title"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_collection_update",
+  "description": "Editar coleção própria",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "changes": {
+     "type": "object",
+     "additionalProperties": true
+    }
+   },
+   "required": [
+    "id",
+    "changes"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_collection_delete",
+  "description": "Excluir coleção própria",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_collection_item_add",
+  "description": "Adicionar recurso curado à coleção",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "collection_id": {
+     "type": "string"
+    },
+    "resource_key": {
+     "type": "string"
+    },
+    "position": {
+     "type": "string"
+    },
+    "notes": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "collection_id",
+    "resource_key"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_collection_item_update",
+  "description": "Reordenar item da coleção",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "changes": {
+     "type": "object",
+     "additionalProperties": true
+    }
+   },
+   "required": [
+    "id",
+    "changes"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_collection_item_remove",
+  "description": "Remover item da coleção",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_collection_follow",
+  "description": "Seguir ou deixar de seguir uma coleção",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "active": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_roadmap",
+  "description": "Consultar roadmap por recurso",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "resource_key": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resource_key"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_roadmap_create",
+  "description": "Criar etapa do roadmap",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "resource_key": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "status": {
+     "type": "string"
+    },
+    "target_version": {
+     "type": "string"
+    },
+    "progress": {
+     "type": "string"
+    },
+    "position": {
+     "type": "string"
+    },
+    "request_thread_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resource_key",
+    "title"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_roadmap_update",
+  "description": "Editar etapa de roadmap",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "changes": {
+     "type": "object",
+     "additionalProperties": true
+    }
+   },
+   "required": [
+    "id",
+    "changes"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_roadmap_delete",
+  "description": "Remover etapa de roadmap",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_roadmap_from_request",
+  "description": "Converter pedido em item de roadmap",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "resource_key": {
+     "type": "string"
+    },
+    "thread_id": {
+     "type": "string"
+    },
+    "target_version": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resource_key",
+    "thread_id"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_faq",
+  "description": "Consultar perguntas frequentes de recurso",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "resource_key": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resource_key"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_faq_create",
+  "description": "Criar pergunta frequente",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "resource_key": {
+     "type": "string"
+    },
+    "question": {
+     "type": "string"
+    },
+    "answer": {
+     "type": "string"
+    },
+    "position": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resource_key",
+    "question",
+    "answer"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_faq_update",
+  "description": "Editar FAQ do autor",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "changes": {
+     "type": "object",
+     "additionalProperties": true
+    }
+   },
+   "required": [
+    "id",
+    "changes"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_faq_delete",
+  "description": "Excluir FAQ",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_faq_from_discussion",
+  "description": "Converter resposta de discussão em FAQ",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "resource_key": {
+     "type": "string"
+    },
+    "thread_id": {
+     "type": "string"
+    },
+    "reply_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resource_key",
+    "thread_id",
+    "reply_id"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_showcases",
+  "description": "Listar demonstrações aprovadas ou próprias",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "resource_key": {
+     "type": "string"
+    },
+    "mode": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_showcase_detail",
+  "description": "Consultar demonstração e URLs temporárias de mídia",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_showcase_create",
+  "description": "Enviar demonstração multimídia auditada para moderação",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "primary_resource_key": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "resource_keys": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": true
+     }
+    },
+    "media": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": true
+     }
+    },
+    "demo_url": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "primary_resource_key",
+    "title",
+    "description",
+    "resource_keys",
+    "media"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_showcase_update",
+  "description": "Editar demonstração própria, reenviando-a para moderação",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "changes": {
+     "type": "object",
+     "additionalProperties": true
+    }
+   },
+   "required": [
+    "id",
+    "changes"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_showcase_moderate",
+  "description": "Aprovar ou recusar showcase, somente moderador",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "status": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "status"
+   ],
+   "additionalProperties": true
+  }
+ },
+ {
+  "name": "community_showcase_delete",
+  "description": "Excluir demonstração própria",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": true
+  }
+ }
+];
+
 export const COMMUNITY_WRITE_TOOLS=[
  "community_upload","community_update","community_delete","community_star","community_hype","community_comment",
  "community_review","community_evidence_precheck","community_profile_update","community_report","community_moderate",
  "community_follow","community_unfollow","community_notification_read","community_notification_read_all",
  "community_watch","community_unwatch","community_thread_create","community_thread_status","community_thread_reply","community_request_seen",
- "community_request_vote","community_version_upload","community_support"
+ "community_request_vote","community_version_upload","community_support",
+ "community_relation_add","community_relation_moderate","community_relation_remove","community_collection_create","community_collection_update","community_collection_delete","community_collection_item_add","community_collection_item_update","community_collection_item_remove","community_collection_follow","community_roadmap_create","community_roadmap_update","community_roadmap_delete","community_roadmap_from_request","community_faq_create","community_faq_update","community_faq_delete","community_faq_from_discussion","community_showcase_create","community_showcase_update","community_showcase_moderate","community_showcase_delete"
 ] as const;
-export const COMMUNITY_TOOL_NAMES=defs.map(d=>d[0]);
+export const COMMUNITY_TOOL_NAMES=[...defs.map(d=>d[0]),...phase4ToolDefinitions.map(d=>d.name)];
 const optional=new Set(["namespace","sort","q","limit","active","roforge_verified","categories","group","status","on_release","on_security","on_support","on_discussion","on_request","sentiment"]);
-export const communityToolDefinitions=defs.map(([name,description,props])=>({
+export const communityToolDefinitions=[...defs.map(([name,description,props])=>({
  name,description,
  inputSchema:{type:"object",properties:props,required:Object.keys(props).filter(key=>!optional.has(key)||(key==="status"&&["community_thread_status","community_support"].includes(name))),additionalProperties:true}
-}));
+})),...phase4ToolDefinitions];
 const isObj=(value:unknown):value is Obj=>typeof value==="object"&&value!==null&&!Array.isArray(value);
 function output(data:unknown,error=false):ResponseText {
  const string=JSON.stringify(data);
@@ -70,6 +858,7 @@ export async function callCommunityTool(request:NextRequest,name:string,args:unk
  const v=(p:string)=>"/api/"+namespace+"/community/"+p;
  const u=(key:string)=>typeof args[key]==="string"?encodeURIComponent(args[key]):"";
  let path="",method="GET",body:Obj|undefined;
+ const pick=(...keys:string[]):Obj=>Object.fromEntries(keys.filter(k=>args[k]!==undefined).map(k=>[k,args[k]]));
  switch(name){
   case "community_upload":method="POST";path=v("submissions");body={...args};delete body.namespace;break;
   case "community_list":path=v("submissions")+"?"+new URLSearchParams({sort:String(args.sort??"hype"),q:String(args.q??""),limit:String(args.limit??20)}).toString();break;
@@ -109,6 +898,39 @@ export async function callCommunityTool(request:NextRequest,name:string,args:unk
   case "community_version_upload":path=v("versions");method="POST";body={submission_id:args.submission_id,version:args.version,changelog:args.changelog,files:args.files};break;
   case "community_version_download":path=v("versions/"+u("submission_id")+"/download")+"?"+new URLSearchParams({version:String(args.version??""),path:String(args.path??"")});break;
   case "community_support":path=v("support/"+u("id"));method="PATCH";body={status:args.status};break;
+  case "community_resource_search":path=v("resources")+"?"+new URLSearchParams({q:String(args.q??""),limit:String(args.limit??20)});break;
+  case "community_relations":path=v("relations/"+u("resource_key"));break;
+  case "community_dependency_tree":path=v("dependency-tree/"+u("resource_key"));break;
+  case "community_suggestions":path=v("suggestions/"+u("resource_key"));break;
+  case "community_relation_add":path=v("relations");method="POST";body=pick("source_key","target_key","relation","version_constraint","notes","target_label","target_url");break;
+  case "community_relation_moderate":path=v("relations/"+u("id"));method="PATCH";body=pick("status");break;
+  case "community_relation_remove":path=v("relations/"+u("id"));method="DELETE";break;
+  case "community_collections":path=v("collections"+(args.mode==="mine"?"/mine":args.mode==="following"?"/following":""));break;
+  case "community_collection_detail":path=v("collections/"+u("id"));break;
+  case "community_collection_for_resource":path=v("collections/for/"+u("resource_key"));break;
+  case "community_collection_create":path=v("collections");method="POST";body=pick("slug","title","description","visibility","cover_url");break;
+  case "community_collection_update":path=v("collections/"+u("id"));method="PATCH";if(!isObj(args.changes))return output({error:"INVALID_CHANGES"},true);body=args.changes;break;
+  case "community_collection_delete":path=v("collections/"+u("id"));method="DELETE";break;
+  case "community_collection_item_add":path=v("collection-items");method="POST";body=pick("collection_id","resource_key","position","notes");break;
+  case "community_collection_item_update":path=v("collection-items/"+u("id"));method="PATCH";if(!isObj(args.changes))return output({error:"INVALID_CHANGES"},true);body=args.changes;break;
+  case "community_collection_item_remove":path=v("collection-items/"+u("id"));method="DELETE";break;
+  case "community_collection_follow":path=v("collection-follows/"+u("id"));method=args.active===false?"DELETE":"PUT";break;
+  case "community_roadmap":path=v("roadmap/"+u("resource_key"));break;
+  case "community_roadmap_create":path=v("roadmap");method="POST";body=pick("resource_key","title","description","status","target_version","progress","position","request_thread_id");break;
+  case "community_roadmap_update":path=v("roadmap/"+u("id"));method="PATCH";if(!isObj(args.changes))return output({error:"INVALID_CHANGES"},true);body=args.changes;break;
+  case "community_roadmap_delete":path=v("roadmap/"+u("id"));method="DELETE";break;
+  case "community_roadmap_from_request":path=v("roadmap/from-request");method="POST";body=pick("resource_key","thread_id","target_version");break;
+  case "community_faq":path=v("faq/"+u("resource_key"));break;
+  case "community_faq_create":path=v("faq");method="POST";body=pick("resource_key","question","answer","position");break;
+  case "community_faq_update":path=v("faq/"+u("id"));method="PATCH";if(!isObj(args.changes))return output({error:"INVALID_CHANGES"},true);body=args.changes;break;
+  case "community_faq_delete":path=v("faq/"+u("id"));method="DELETE";break;
+  case "community_faq_from_discussion":path=v("faq/from-discussion");method="POST";body=pick("resource_key","thread_id","reply_id");break;
+  case "community_showcases":path=v("showcases"+(args.mode==="mine"?"/mine":""))+(args.resource_key?"?resource_key="+u("resource_key"):"");break;
+  case "community_showcase_detail":path=v("showcases/"+u("id"));break;
+  case "community_showcase_create":path=v("showcases");method="POST";body=pick("primary_resource_key","title","description","demo_url","resource_keys","media");break;
+  case "community_showcase_update":path=v("showcases/"+u("id"));method="PATCH";if(!isObj(args.changes))return output({error:"INVALID_CHANGES"},true);body=args.changes;break;
+  case "community_showcase_moderate":path=v("showcases/"+u("id"));method="PATCH";body=pick("status");break;
+  case "community_showcase_delete":path=v("showcases/"+u("id"));method="DELETE";break;
   default:return output({error:"UNKNOWN_TOOL"},true);
  }
  if(!path||path.includes("//")||path.includes("%2F"))return output({error:"INVALID_PATH"},true);
