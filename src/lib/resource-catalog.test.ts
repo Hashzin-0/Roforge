@@ -25,7 +25,7 @@ describe("Vaults e Assets do catálogo",()=>{
   expect((xml.match(/<Item class="Keyframe" /g)??[])).toHaveLength(90);
   expect(xml).not.toMatch(/<Item class="(?:Script|LocalScript|ModuleScript)"/);
  });
- it("Vanta V2.5 indica autorização especial sem apagar termos originais",async()=>{const vault=await getVaultEntry("vanta-v2-5");expect(vault?.redistribution).toBe("permitted");expect(vault?.license).toContain("Licença original");expect(vault?.sections.length).toBeGreaterThan(5);expect((await getVaultIndex()).length).toBe(2);expect((await getVaultEntry("doom"))?.itemCount).toBe(9);});
+ it("Vanta V2.5 indica autorização especial sem apagar termos originais",async()=>{const vault=await getVaultEntry("vanta-v2-5");expect(vault?.redistribution).toBe("permitted");expect(vault?.license).toContain("Licença original");expect(vault?.sections.length).toBeGreaterThan(5);expect((await getVaultIndex()).length).toBe(2);expect((await getVaultEntry("doom"))?.itemCount).toBe((await getVantaFiles("doom")).length);});
  it("publica apenas arquivos originais importados e bloqueia traversal",async()=>{
   const files=await getVantaFiles("vanta-v2-5");
   expect(files.length).toBe(3285);
