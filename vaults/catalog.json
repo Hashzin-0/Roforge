@@ -46,7 +46,7 @@
   {
     "slug": "doom",
     "title": "Doom Vault",
-    "description": "Vault original Roblox com índices de assets Top G, 1.188 efeitos VFXmith, referências Isaiah, 100STYLE, Kenney, fontes oficiais, licenças e engenharia de UI/UX.",
+    "description": "Vault de fontes originais, Skills e documentação Roblox com arquivos e hashes verificados, índices de assets, VFX, animação, Kenney e UI/UX.",
     "origin": "own",
     "author": "Roforge",
     "authorUrl": "https://github.com/Hashzin-0/Roforge",
@@ -54,7 +54,7 @@
     "version": "1.0",
     "license": "Textos do Doom originais; licenças das fontes externas conforme RIGHTS_AND_SOURCES.md",
     "redistribution": "permitted",
-    "notice": "Vault independente do Vanta. Inclui somente textos originais, índices e links para fontes externas. Os ~55GB do Top G não foram incorporados; nenhum binário de terceiros foi redistribuído.",
+    "notice": "Vault independente do Vanta. Contém 2.033 documentos e fontes originais importados e indexados (hash Git de origem), com créditos e licenças preservados; assets e mídias em arquivos externos têm proveniência própria. Arquivos binários do conjunto privado ~55 GB Top G não foram importados. A importação Kenney CC0 em arquivos ZIP é uma etapa adicional e só será declarada concluída após validação.",
     "tags": [
       "roblox",
       "doom",
@@ -77,7 +77,7 @@
       "UI/UX",
       "Engenharia e segurança"
     ],
-    "itemCount": 30,
-    "documentCount": 30
+    "itemCount": 2033,
+    "documentCount": 2033
   }
 ]

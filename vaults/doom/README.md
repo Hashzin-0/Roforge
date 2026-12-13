@@ -1,9 +1,11 @@
 # Doom Vault
 
-Vault Roblox novo e independente do **Vanta V2.5**, voltado a desenvolvimento de UI/UX, VFX, animação, programação e assets. O arquivo `DOOM_CATALOGS.json` indexa links sem copiar os arquivos de terceiros.
+Vault Roblox independente do Vanta V2.5, voltado a UI/UX, VFX, animacao, programacao e assets.
 
-**Inventário de fontes verificado pelo GitHub:** 1917 caminhos de assets do Top G Showcase, 1629 links para notas originais Top G, 1188 cards de VFXmith, 4279 referências multimídia Isaiah, 100 estilos 100STYLE e 49 grupos Kenney.
+Em 13 de dezembro de 2026, o indice `index.json` contem **2.033 arquivos presentes** de documentos, Skills e codigo-fonte com licencas de redistribuicao identificadas. Cada importacao possui um ledger de integridade em `ingest/`, com caminho, bytes, SHA Git da fonte e SHA Git do destino. Nenhum arquivo importado foi executado.
 
-O conteúdo original TDOD do Top G tem direitos reservados; o pacote privado declarado de ~55GB **não está disponível integralmente no repositório público** e não foi baixado. Os catálogos são links, não FBX nem mídia redistribuída.
+O catalogo `content/14 Reference Library/DOOM_CATALOGS.json` adicionalmente contem **referencias e links**, que nao equivalem a importacoes de bytes. Os ~55 GB anunciados pelo Top G nao estao integralmente disponiveis em uma fonte publica verificada.
 
-Próxima leitura: [Direitos e fontes](../00%20META/RIGHTS_AND_SOURCES.md).
+A importacao adicional de arquivos binarios Kenney CC0 usa um mirror verificavel em `shorepine/kenney` e ZIPs lossless em `archives/kenney-cc0/`, separados dos 2.033 documentos. Verifique a existencia de `archives/kenney-cc0/index.json` e todos os hashes antes de considerar esses assets importados.
+
+Fontes e direitos: [RIGHTS_AND_SOURCES.md](content/00%20META/RIGHTS_AND_SOURCES.md). Licenca MIT de projetos terceiros nao concede direitos sobre material externo incorporado neles.

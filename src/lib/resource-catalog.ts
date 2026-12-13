@@ -51,9 +51,12 @@ export async function getAssetIndex(category?:AssetCategory):Promise<AssetItem[]
  return category?data.filter(item=>item.categories.includes(category)):data;
 }
 export async function getAssetEntry(slug:string){return (await getAssetIndex()).find(item=>item.slug===slug)??null;}
+const doomFileSchema=z.object({path:z.string().min(1).max(600),size:z.number().int().nonnegative(),kind:z.enum(["image","text","other"])}).strict();
+const loadDoomFiles=cache(()=>readCatalog("vaults/doom/index.json",z.array(doomFileSchema)));
 export async function getVaultIndex():Promise<VaultItem[]>{
  const data=await loadVaults();const seen=new Set<string>();
  for(const entry of data){if(seen.has(entry.slug))throw new Error("Vault duplicado: "+entry.slug);seen.add(entry.slug);}
- return data;
+ const files=data.some(item=>item.slug==="doom")?await loadDoomFiles():null;
+ return data.map(item=>item.slug==="doom"&&files?{...item,itemCount:files.length,documentCount:files.filter(file=>file.kind==="text").length}:item);
 }
 export async function getVaultEntry(slug:string){return (await getVaultIndex()).find(item=>item.slug===slug)??null;}
