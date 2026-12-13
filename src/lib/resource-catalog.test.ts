@@ -41,7 +41,7 @@ describe("Vaults e Assets do catálogo",()=>{
   const parts=await getVantaArchiveParts("vanta-v2-5");expect(parts.reduce((total,part)=>total+part.fileCount,0)).toBe(files.length);const archive=await archiveVantaFiles("vanta-v2-5",1);expect(archive?.readUInt32LE(0)).toBe(0x04034b50);expect(await archiveVantaFiles("vanta-v2-5",99)).toBeNull();
   expect(parts.some(part=>part.size>20_000_000)).toBe(true);
  });
- it("mantém Doom separado e seus índices disponíveis sem expor outros arquivos",async()=>{const files=await getVantaFiles("doom");expect(files).toHaveLength(9);expect(files.some(x=>x.path==="14 Reference Library/DOOM_CATALOGS.json")).toBe(true);expect((await readVantaFile("doom","00 Start Here/Home.md"))?.toString("utf8")).toContain("Doom");expect(await readVantaFile("doom","../vanta-v2-5/index.json")).toBeNull();});
+ it("mantém Doom separado e seus índices disponíveis sem expor outros arquivos",async()=>{const files=await getVantaFiles("doom");expect(files.length).toBeGreaterThanOrEqual(9);expect(files.length).toBe((await getVaultEntry("doom"))?.itemCount);expect(files.some(x=>x.path==="14 Reference Library/DOOM_CATALOGS.json")).toBe(true);expect((await readVantaFile("doom","00 Start Here/Home.md"))?.toString("utf8")).toContain("Doom");expect(await readVantaFile("doom","../vanta-v2-5/index.json")).toBeNull();});
  it("traduz links internos de notas Obsidian sem executar conteúdo",async()=>{
   const links=resolveVaultWikilinks("Consulte [[Home]] e [[missing]].","vanta-v2-5",await getVantaFiles("vanta-v2-5"));
   expect(links).toContain("/catalogo/vault/vanta-v2-5/arquivo/00%20Start%20Here/Home.md");
