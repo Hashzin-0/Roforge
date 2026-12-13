@@ -859,6 +859,9 @@ const phase4ToolDefinitions=[
     },
     "resource_keys": {
      "type": "array",
+     "items": {
+      "type": "string"
+     },
      "minItems": 1,
      "maxItems": 8
     },
