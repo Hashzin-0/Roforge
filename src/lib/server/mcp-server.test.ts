@@ -20,7 +20,7 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
     const list = await (await handleMcpPost(request("tools/list"))).json();
     const names = list.result.tools.map((tool: { name: string }) => tool.name);
     expect(names.slice(0,5)).toEqual(["discover", "describe", "execute", "search", "validate"]);
-    for (const tool of ["autentix", "multi_edit", "multi_task", "btw", "schedule", "pause_task", "resume_task", "cancel_task", "get_task_status", "get_task_result"]) expect(names).toContain(tool);
+    for (const tool of ["autentix", "multi_edit", "multi_task", "btw", "schedule", "chedule", "pause_task", "resume_task", "cancel_task", "get_task_status", "get_task_result"]) expect(names).toContain(tool);
     const detail = await (await handleMcpPost(request("tools/call", { name: "discover", arguments: { domain: "3d" } }))).json();
     const found = JSON.parse(detail.result.content[0].text);
     expect(found.capabilities.map((c: { id: string }) => c.id)).toContain("ui.edit.3d");

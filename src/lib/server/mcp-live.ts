@@ -10,12 +10,12 @@ type Json = Record<string, unknown>;
 type Reply = { content: Array<{ type: "text"; text: string }>; isError?: boolean };
 type Db = SupabaseClient;
 type Session = { id: string; owner_id: string; project_id: string | null; engine: "2d" | "3d"; selected_ids: string[]; is_focused: boolean; last_seen_at: string; last_focused_at: string };
-type Task = { id: string; owner_id: string; session_id: string; request_id: string; kind: string; lane: "main" | "aux"; status: string; payload: Json; result_json: unknown; error_message: string | null; pause_requested: boolean; cancel_requested: boolean; created_at: string; updated_at: string };
+type Task = { id: string; owner_id: string; session_id: string; project_id: string | null; run_at: string | null; request_id: string; kind: string; lane: "main" | "aux"; status: string; payload: Json; result_json: unknown; error_message: string | null; pause_requested: boolean; cancel_requested: boolean; created_at: string; updated_at: string };
 
 export const LIVE_TOOL_NAMES = [
   "autentix", "get_active_session", "list_sessions", "select_session", "get_editor_state", "get_selection",
   "apply_changes", "multi_edit", "undo_changes", "save_project", "test_ui", "export_rbxmx",
-  "multi_task", "btw", "get_task_status", "get_task_result", "pause_task", "resume_task", "cancel_task"
+  "multi_task", "btw", "schedule", "chedule", "get_task_status", "get_task_result", "pause_task", "resume_task", "cancel_task"
 ] as const;
 const operation = z.array(UiApiOperationSchema).min(1).max(100);
 const uuid = z.string().uuid();
@@ -42,6 +42,8 @@ const toolInputs: Record<string, z.ZodTypeAny> = {
   export_rbxmx: z.object({ session_id: uuid.optional(), mode: z.enum(["static", "scripted"]).default("static") }).strict(),
   multi_task: z.object({ session_id: uuid.optional(), tasks: z.array(taskSpec).min(2).max(8) }).strict(),
   btw: z.object({ session_id: uuid.optional(), task: taskSpec }).strict(),
+  schedule: z.object({ session_id: uuid.optional(), task: taskSpec, at: z.string().datetime({offset:true}) }).strict(),
+  chedule: z.object({ session_id: uuid.optional(), task: taskSpec, at: z.string().datetime({offset:true}) }).strict(),
   get_task_status: z.object({ task_ids: z.array(uuid).min(1).max(20) }).strict(),
   get_task_result: z.object({ task_id: uuid }).strict(),
   pause_task: z.object({ task_id: uuid }).strict(),
@@ -63,6 +65,8 @@ const descriptions: Record<string,string> = {
   export_rbxmx: "Exportar pacote RBXMX da sessão; resultados maiores devem ser exportados pelo navegador.",
   multi_task: "Enfileirar tarefas independentes no mesmo pedido; resultados consultáveis individualmente; não bloqueia o editor.",
   btw: "Abrir mini-requisição isolada (lane auxiliar) para pesquisar assets ou transformar documento separado, sem alterar a edição principal.",
+  schedule: "Agendar tarefa persistente com hora ISO 8601, liberada pelo Supabase pg_cron (minuto), sem Vercel Cron.",
+  chedule: "Alias de schedule; agenda pelo Supabase pg_cron, não pela Vercel.",
   get_task_status: "Consultar progresso de 1 a 20 tarefas; avança tarefas auxiliares sob demanda sem worker permanente.",
   get_task_result: "Recuperar entrega independente de uma tarefa concluída.",
   pause_task: "Pausar tarefas aguardando execução ou pedir pausa cooperativa na próxima etapa segura.",
@@ -75,9 +79,10 @@ export const liveToolDefinitions = LIVE_TOOL_NAMES.map(name => ({
     ? { type: "object", properties: { session_id: { type:"string",format:"uuid" }, dimension: { type:"string", enum:["2d","3d"] }, operations: { type:"array",minItems:1,maxItems:100,items:{type:"object"} } }, required:["operations"], additionalProperties:false }
     : name === "multi_task" ? { type:"object",properties:{ session_id:{type:"string",format:"uuid"},tasks:{type:"array",minItems:2,maxItems:8,items:{type:"object"}}},required:["tasks"],additionalProperties:false }
     : name === "btw" ? {type:"object",properties:{session_id:{type:"string",format:"uuid"},task:{type:"object"}},required:["task"],additionalProperties:false}
+    : ["schedule","chedule"].includes(name) ? {type:"object",properties:{session_id:{type:"string",format:"uuid"},task:{type:"object"},at:{type:"string",format:"date-time"}},required:["task","at"],additionalProperties:false}
     : name === "autentix" ? {type:"object",properties:{mode:{type:"string",enum:["auto","manual"]},session_id:{type:"string",format:"uuid"}},additionalProperties:false}
     : name === "get_task_status" ? {type:"object",properties:{task_ids:{type:"array",items:{type:"string",format:"uuid"},minItems:1,maxItems:20}},required:["task_ids"],additionalProperties:false}
-    : ["pause_task","resume_task","cancel_task","get_task_result"].includes(name) ? {type:"object",properties:{task_id:{type:"string",format:"uuid"}},required:["task_id"],additionalProperties:false}
+    : ["pause_task","resume_task","cancel_task","get_task_result"].includes(name) ? {type:"object",properties:{task_id:{type:"string",format:"uuid"},session_id:{type:"string",format:"uuid"}},required:["task_id"],additionalProperties:false}
     : name === "select_session" ? {type:"object",properties:{session_id:{type:["string","null"],format:"uuid"}},required:["session_id"],additionalProperties:false}
     : {type:"object",properties:{session_id:{type:"string",format:"uuid"},include_document:{type:"boolean"},mode:{type:"string",enum:["static","scripted"]}},additionalProperties:false}
 }));
@@ -111,13 +116,13 @@ async function getSession(db:Db,userId:string,requested?:string):Promise<Session
   const {data}=await db.from("mcp_session_pins").select("session_id").eq("user_id",userId).maybeSingle();
   return list.find(s=>s.id===data?.session_id)??list.find(s=>s.is_focused)??list[0]??null;
 }
-type AddTask={kind:Task["kind"];lane:"main"|"aux";payload:Json};
+type AddTask={kind:Task["kind"];lane:"main"|"aux";payload:Json;run_at?:string};
 async function addTasks(db:Db,userId:string,session:Session,items:AddTask[]) {
   const requestId=crypto.randomUUID();
-  const insert=items.map(item=>({owner_id:userId,session_id:session.id,request_id:requestId,lane:item.lane,kind:item.kind,payload:item.payload}));
+  const insert=items.map(item=>({owner_id:userId,session_id:session.id,project_id:session.project_id,request_id:requestId,lane:item.lane,kind:item.kind,payload:item.kind==="edit"&&item.lane==="main"?{dimension:session.engine,...item.payload}:item.payload,status:item.run_at?"scheduled":"queued",run_at:item.run_at??null}));
   const {data,error}=await db.from("mcp_tasks").insert(insert).select("id,kind,lane,status,request_id");
   if(error)throw error;
-  return {request_id:requestId,tasks:data??[],notice:"Consulte get_task_status/get_task_result por ID; as entregas são independentes. A execução avança ao haver editor conectado ou consulta ao MCP."};
+  return {request_id:requestId,tasks:data??[],notice:"Cada tarefa possui ID e resultado independentes. Tarefas agendadas são liberadas pelo Supabase pg_cron. O trabalho main executa na aba conectada; tarefas aux avançam em consultas MCP."};
 }
 function taskFromSpec(spec:z.infer<typeof taskSpec>,lane:"main"|"aux"):AddTask{
   if(spec.kind==="edit"&&!spec.operations?.length)throw new Error("Tarefa edit exige operations.");
@@ -127,7 +132,7 @@ function taskFromSpec(spec:z.infer<typeof taskSpec>,lane:"main"|"aux"):AddTask{
   if(lane==="main"&&spec.kind==="edit"&&spec.document)throw new Error("Edição do editor principal não aceita document externo; use btw para edição isolada.");
   return {kind:spec.kind,lane,payload:{...(spec.operations?{operations:spec.operations}:{}),...(spec.q?{q:spec.q}:{}),...(spec.document?{document:spec.document}:{}),...(spec.dimension?{dimension:spec.dimension}:{})}};
 }
-function compactTask(t:Task){return {id:t.id,request_id:t.request_id,kind:t.kind,lane:t.lane,status:t.status,created_at:t.created_at,updated_at:t.updated_at,error:t.error_message,pause_requested:t.pause_requested,cancel_requested:t.cancel_requested};}
+function compactTask(t:Task){return {id:t.id,request_id:t.request_id,kind:t.kind,lane:t.lane,status:t.status,run_at:t.run_at,created_at:t.created_at,updated_at:t.updated_at,error:t.error_message,pause_requested:t.pause_requested,cancel_requested:t.cancel_requested};}
 async function advanceAux(db:Db,task:Task):Promise<void>{
   if(task.status!=="queued"||task.lane!=="aux")return;
   if(task.kind!=="asset_search"&&task.kind!=="edit"&&task.kind!=="inspect")return;
@@ -200,12 +205,22 @@ export async function callLiveTool(request:NextRequest,name:string,raw:unknown):
       const current=(await loadTasks(db,userId,[id]))[0];
       if(!current)return err("Tarefa não encontrada.","TASK_NOT_FOUND");
       if(["completed","failed","cancelled"].includes(current.status))return reply({task:compactTask(current),unchanged:true});
+      if(name==="pause_task"&&current.status==="paused")return reply({task:compactTask(current),unchanged:true});
       if(name==="pause_task"){
-        const update=current.status==="queued"?{status:"paused"}:{pause_requested:true};
+        const update=["queued","scheduled"].includes(current.status)?{status:"paused"}:{pause_requested:true};
         const {error}=await db.from("mcp_tasks").update(update).eq("id",id).eq("status",current.status);
         if(error)throw error;
       }else if(name==="resume_task"){
-        const {error}=await db.from("mcp_tasks").update({status:"queued",pause_requested:false}).eq("id",id).eq("status","paused");
+        if(current.status!=="paused")return err("A tarefa ainda não alcançou estado pausado. Aguarde a etapa atual ou consulte get_task_status.","TASK_NOT_PAUSED");
+        const online=await getSession(db,userId,typeof a.session_id==="string"?a.session_id:undefined);
+        if(current.lane==="main"&&!online)return err("Abra o editor e o projeto original antes de retomar uma edição.","SESSION_OFFLINE");
+        if(current.lane==="main"&&online?.project_id!==current.project_id)return err("A tarefa pertence a outro projeto. Abra o projeto original na aba antes de retomar.","PROJECT_MISMATCH");
+        if(current.lane==="main"&&online?.id!==current.session_id&&!current.project_id)
+          return err("Uma tarefa local não salva só pode ser retomada na aba original.","UNSAVED_SESSION");
+        const nextStatus=current.run_at&&new Date(current.run_at).getTime()>Date.now()?"scheduled":"queued";
+        const patch={status:nextStatus,pause_requested:false,cancel_requested:false,started_at:null,error_message:null,
+          ...(current.lane==="main"&&online&&online.id!==current.session_id?{session_id:online.id}:{})};
+        const {error}=await db.from("mcp_tasks").update(patch).eq("id",id).eq("status","paused");
         if(error)throw error;
       }else{
         const update=current.status==="running"?{cancel_requested:true}:{status:"cancelled",completed_at:new Date().toISOString()};
@@ -230,12 +245,22 @@ export async function callLiveTool(request:NextRequest,name:string,raw:unknown):
     if(name==="export_rbxmx")return reply(await addTasks(db,userId,s,[{kind:"export",lane:"main",payload:{mode:a.mode}}]));
     if(name==="multi_task"){
       const list=a.tasks as Array<z.infer<typeof taskSpec>>;
-      return reply(await addTasks(db,userId,s,list.map(t=>taskFromSpec(t,t.kind==="asset_search"||(t.kind==="edit"&&Boolean(t.document))?"aux":"main"))));
+      return reply(await addTasks(db,userId,s,list.map(t=>taskFromSpec(t,t.kind==="asset_search"||t.kind==="inspect"||(t.kind==="edit"&&Boolean(t.document))?"aux":"main"))));
     }
     if(name==="btw"){
       const t=a.task as z.infer<typeof taskSpec>;
       if(!["asset_search","edit","inspect"].includes(t.kind))return err("BTW aceita asset_search, inspect ou edit isolado.");
       return reply(await addTasks(db,userId,s,[taskFromSpec(t,"aux")]));
+    }
+    if(name==="schedule"||name==="chedule"){
+      const t=a.task as z.infer<typeof taskSpec>;
+      const at=String(a.at);
+      const when=new Date(at).getTime();
+      if(!Number.isFinite(when)||when<Date.now()+5000||when>Date.now()+366*86400000)
+        return err("A data precisa estar entre 5 segundos e 366 dias no futuro. O pg_cron libera tarefas a cada minuto.");
+      const lane=t.kind==="asset_search"||t.kind==="inspect"||(t.kind==="edit"&&Boolean(t.document))?"aux":"main";
+      if(lane==="aux"&&!["asset_search","edit","inspect"].includes(t.kind))return err("Tipo auxiliar não suportado.");
+      return reply(await addTasks(db,userId,s,[{...taskFromSpec(t,lane),run_at:new Date(when).toISOString()}]));
     }
     return err("Ferramenta desconhecida.","UNKNOWN_TOOL");
   } catch(error){return err(error instanceof Error?error.message:"Falha de operação.","TASK_FAILED");}

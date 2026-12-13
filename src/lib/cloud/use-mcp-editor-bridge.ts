@@ -10,7 +10,7 @@ import { z } from "zod";
 
 type EditKind = "2d" | "3d";
 type SessionStatus = "offline" | "connecting" | "connected" | "error";
-type QueuedTask = { id:string; kind:"edit"|"undo"|"save"|"test"|"export"; status:string; payload:Record<string,unknown> };
+type QueuedTask = { id:string; kind:"edit"|"undo"|"save"|"test"|"export"; status:string; project_id:string|null; payload:Record<string,unknown> };
 const operations = z.array(UiApiOperationSchema).min(1).max(100);
 
 export function useMcpEditorBridge({
@@ -60,6 +60,10 @@ export function useMcpEditorBridge({
         .eq("id",task.id).eq("session_id",id).eq("status","queued")
         .eq("pause_requested",false).eq("cancel_requested",false).select("id").maybeSingle();
       if(claimError||!claimed)return;
+      if(task.project_id!==presenceRef.current.projectId){
+        await client.from("mcp_tasks").update({status:"paused",error_message:"Projeto ativo mudou. Abra o projeto original e retome esta tarefa."}).eq("id",task.id).eq("status","running");
+        return;
+      }
       try{
         const {data:control,error:controlError}=await client.from("mcp_tasks").select("pause_requested,cancel_requested").eq("id",task.id).single();
         if(controlError)throw controlError;
@@ -112,7 +116,7 @@ export function useMcpEditorBridge({
       if(!active||workRef.current)return;
       workRef.current=true;
       try{
-        const {data,error}=await client.from("mcp_tasks").select("id,kind,status,payload")
+        const {data,error}=await client.from("mcp_tasks").select("id,kind,status,project_id,payload")
           .eq("session_id",id).eq("owner_id",user.id).eq("lane","main").eq("status","queued")
           .order("created_at",{ascending:true}).limit(8);
         if(error)throw error;
