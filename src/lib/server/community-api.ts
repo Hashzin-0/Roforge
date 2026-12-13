@@ -257,7 +257,8 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
     }
     const {data:author}=await db.from("profiles").select("username,display_name,avatar_url").eq("id",entry.owner_id).maybeSingle();
     const score=await metrics(db,[entry.id]);
-    const {audit_summary:privateAudit,...publicEntry}=entry;
+    const {audit_summary:privateAudit,storage_owner_id:_storageOwner,...publicEntry}=entry;
+    void _storageOwner;
     return ok({entry:{...publicEntry,author,metrics:score[entry.id]??null,audit_summary:entry.owner_id===actor?.id?privateAudit:{antivirus:privateAudit?.antivirus}}});
    }
    if(area==="comments"&&id){

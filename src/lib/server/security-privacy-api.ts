@@ -51,6 +51,7 @@ async function eraseAccount(db:DB,id:string,erasePublic:boolean):Promise<void>{
  if(sub.error||versions.error||show.error||collections.error)throw new Error("ACCOUNT_DATA_UNAVAILABLE");
  if([sub.data,versions.data,show.data,collections.data].some(x=>(x??[]).length>=3000))throw new Error("ACCOUNT_DATA_LIMIT");
  const keepResources=new Set((sub.data??[]).filter(x=>x.status==="approved"&&!erasePublic).map(x=>x.id));
+ // A signed resource prefix is an opaque storage locator, not a public author ID; never expose it in catalog JSON.
  const removeSub=(sub.data??[]).filter(x=>!keepResources.has(x.id)).map(x=>x.id);
  const removeVersions=(versions.data??[]).filter(v=>!keepResources.has(v.submission_id)||v.status!=="approved").map(v=>v.id);
  const keepPaths=new Set<string>();
@@ -96,6 +97,7 @@ async function eraseAccount(db:DB,id:string,erasePublic:boolean):Promise<void>{
  }
  const {error:privacyError}=await db.from("security_penalties").update({reason:"Registro administrativo anonimizado após exclusão da conta."}).eq("user_id",id);
  if(privacyError)throw new Error("ACCOUNT_PENALTY_ANONYMIZATION_FAILED");
+ // Delete database-owned content first; do not claim fully transactional erasure across Auth and Storage.
  const {error:deleteError}=await db.auth.admin.deleteUser(id);
  if(deleteError)throw new Error("ACCOUNT_AUTH_ERASURE_FAILED");
  await db.from("privacy_erasure_receipts").insert({scope:erasePublic?"all_author_owned_data":"account_private_and_anonymized_public"});
