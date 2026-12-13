@@ -13,3 +13,5 @@ Validation: POST /ui/validate; Export: POST /ui/export with {"document":...,"for
 Use typed Roblox values (UDim2, Color3, EnumItem). No authentication key. Respect rate limits and 8 MB body.
 Docs: /api/v1.5/docs/examples, /api/v1.5/docs/engine/2d and /api/v1.5/docs/engine/3d.
 Preview is a structured scene, not Roblox rendering; tests are static.
+
+Machine-readable JSON Schema: GET /api/v2/schemas and GET /api/v2.5/schemas (generated from Zod, with operation-specific variants).

@@ -13,6 +13,7 @@ import { components, getComponentProperties } from "@/lib/registry/components";
 import { MOTION_PRESETS } from "@/lib/ui/motion-presets";
 import { createDefaultDocument } from "@/lib/ui/editor-document";
 import { DEFAULT_SPATIAL3D, DEFAULT_GAMEPLAY_CAMERA, surfaceDimensions } from "@/lib/ui/editor3d";
+import { engineJsonSchemas } from "@/lib/ui/api-json-schemas";
 
 const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 function error(code: string, message: string, status = 400, details?: unknown) {
@@ -209,6 +210,7 @@ export function engineDiscovery(request: NextRequest, dimension: EngineDimension
   if (subject === "camera/presets") return NextResponse.json({ data: [DEFAULT_GAMEPLAY_CAMERA] }, { headers });
   if (subject === "parts/types") return NextResponse.json({ data: ["Part", "SurfaceGui"] }, { headers });
   if (subject === "interaction/types") return NextResponse.json({ data: ["show", "hide", "toggleVisible", "setText"] }, { headers });
+  if (subject === "schemas") return NextResponse.json({ data: engineJsonSchemas(dimension) }, { headers });
   return NextResponse.json({ data: {
     dimension, documentSchemaVersion: "1.0", operations: [
       "addNode", "removeNode", "replaceNode", "renameNode", "setProperty", "removeProperty",

@@ -15,7 +15,7 @@ A engine utiliza o mesmo documento UiDocument schemaVersion 1.0 usado pelo edito
 Todos os valores de propriedade usam a representação Roblox tipada já definida pelo Roforge. Exemplo Size:
 {"type":"UDim2","x":{"scale":0.5,"offset":0},"y":{"scale":0.7,"offset":0}}
 
-Ações e animações de motion usam triggers Roblox (Activated, MouseEnter, MouseLeave, Auto, PointerMove) e não "click". Consulte os presets em /api/v2/motion/presets e o schema em /api/v1.5/docs/openapi/v2.
+Ações e animações de motion usam triggers Roblox (Activated, MouseEnter, MouseLeave, Auto, PointerMove) e não "click". Consulte os presets em /api/v2/motion/presets, o JSON Schema derivado do Zod em GET /api/v2/schemas e o contrato OpenAPI em /api/v1.5/docs/openapi/v2.
 
 ## Operações
 
