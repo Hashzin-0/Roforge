@@ -88,11 +88,13 @@ export async function handleSecurityCenter(req:NextRequest,ns:Namespace,path:str
     return score?answer(score):denied("REPUTATION_UNAVAILABLE",503);
    }
    if(id==="cases"){
+    if(actor&&await restrictWrite(db,actor.id))return denied("FORBIDDEN",403);
     if(!isAdmin(actor))return denied("FORBIDDEN",403);
     const {data,error}=await db.from("security_cases").select("id,submission_id,accused_id,reason,status,created_at,resolved_at,previous_status,resolution_notes").order("created_at",{ascending:false}).limit(100);
     return error?denied("CASES_UNAVAILABLE",503):answer({results:data??[]});
    }
    if(id==="appeals"){
+    if(actor&&await restrictWrite(db,actor.id))return denied("FORBIDDEN",403);
     if(!isAdmin(actor))return denied("FORBIDDEN",403);
     const {data,error}=await db.from("security_appeals").select("*").order("created_at",{ascending:false}).limit(100);
     return error?denied("APPEALS_UNAVAILABLE",503):answer({results:data??[]});
@@ -122,6 +124,7 @@ export async function handleSecurityCenter(req:NextRequest,ns:Namespace,path:str
    return error?denied("APPEAL_FAILED",503):answer({appeal:data},201);
   }
   if(!isAdmin(actor))return denied("FORBIDDEN",403);
+  if(await restrictWrite(db,actor.id))return denied("FORBIDDEN",403);
   const activeRole=await staffRole(db,actor.id);
   if(!activeRole||roleRank(activeRole)<3)return denied("FORBIDDEN",403);
   if(id==="cases"&&action&&uuid.test(action)&&req.method==="PATCH"){

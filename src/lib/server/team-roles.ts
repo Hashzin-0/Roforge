@@ -3,6 +3,7 @@ import {cookies} from "next/headers";
 import {createServerClient} from "@supabase/ssr";
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "@/lib/supabase/config";
 import {adminClient} from "@/lib/server/community-phase4-core";
+import {accountState,blocked} from "@/lib/server/security-access";
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {roleRank,canManageRole,type StaffRole} from "@/lib/team/role-rules";
 export {roleRank,canManageRole};
@@ -26,5 +27,7 @@ export async function serverTeamSession():Promise<{id:string;role:StaffRole}|nul
  const db=adminClient();
  if(!db)return null;
  const role=await staffRole(db,user.id).catch(()=>null);
- return role?{id:user.id,role}:null;
+ if(!role)return null;
+ try{if(blocked(await accountState(db,user.id)))return null;}catch{return null;}
+ return {id:user.id,role};
 }

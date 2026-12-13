@@ -1,3 +1,4 @@
+import {restrictWrite} from "./security-access";
 import {createHash,randomBytes,timingSafeEqual} from "node:crypto";
 import {NextRequest,NextResponse} from "next/server";
 import {z} from "zod";
@@ -150,6 +151,7 @@ export async function handlePrivacy(req:NextRequest,db:DB,path:string[]):Promise
   if(area==="rights"){
    if(req.method==="GET"&&path[1]==="all"){
     if(actor.app_metadata?.roforge_role!=="admin")return denied("FORBIDDEN",403);
+    if(await restrictWrite(db,actor.id))return denied("FORBIDDEN",403);
     const {data,error}=await db.from("privacy_rights_requests").select("id,user_id,kind,message,status,reply,created_at").order("created_at",{ascending:false}).limit(100);
     return error?denied("PRIVACY_RIGHTS_UNAVAILABLE",503):answer({results:data??[]});
    }
@@ -168,6 +170,7 @@ export async function handlePrivacy(req:NextRequest,db:DB,path:string[]):Promise
    }
    if(req.method==="PATCH"&&path[1]){
     if(actor.app_metadata?.roforge_role!=="admin")return denied("FORBIDDEN",403);
+    if(await restrictWrite(db,actor.id))return denied("FORBIDDEN",403);
     const input=await jsonInput(req);if("error" in input)return input.error!;
     const parsed=z.object({status:z.enum(["processing","fulfilled","rejected"]),reply:z.string().trim().min(10).max(3000)}).strict().safeParse(input.value);
     if(!parsed.success)return denied("INVALID_RIGHTS_RESOLUTION");

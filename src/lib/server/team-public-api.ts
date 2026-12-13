@@ -2,6 +2,7 @@ import {NextRequest} from "next/server";
 import {z} from "zod";
 import {adminClient,actorFrom,answer,denied,jsonInput,guard} from "@/lib/server/community-phase4-core";
 import {staffRole} from "@/lib/server/team-roles";
+import {restrictWrite} from "@/lib/server/security-access";
 export async function handleTeamPublic(req:NextRequest){
  const limit=guard(req);if(limit)return limit;
  const db=adminClient();if(!db)return denied("SERVICE_UNAVAILABLE",503);
@@ -20,6 +21,8 @@ export async function handleTeamPublic(req:NextRequest){
   if(req.method!=="POST")return denied("METHOD_NOT_ALLOWED",405);
   const actor=await actorFrom(req);
   if(!actor)return denied("AUTH_REQUIRED",401);
+  const restriction=await restrictWrite(db,actor.id);
+  if(restriction)return restriction;
   const {data:account}=await db.auth.admin.getUserById(actor.id);
   if(!account?.user?.email_confirmed_at)return denied("CONFIRMED_ACCOUNT_REQUIRED",403);
   if(await staffRole(db,actor.id))return denied("ALREADY_TEAM_MEMBER",409);

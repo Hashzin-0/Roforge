@@ -4,6 +4,7 @@ import {adminClient,actorFrom,answer,denied,jsonInput,guard} from "@/lib/server/
 import {canActOnAccount,canManageRole,roleRank,staffRole,type StaffRole} from "@/lib/server/team-roles";
 import {derivePenaltyState} from "@/lib/team/role-rules";
 import type {SupabaseClient} from "@supabase/supabase-js";
+import {accountState,blocked} from "@/lib/server/security-access";
 
 const uuid=z.string().uuid();
 const recruitRole=z.enum(["admin","moderator","reviewer"]);
@@ -27,6 +28,7 @@ export async function handleTeamAdmin(req:NextRequest){
  let role:StaffRole|null;
  try{role=await staffRole(db,actor.id);}catch{return denied("SERVICE_UNAVAILABLE",503);}
  if(!role)return forbidden();
+ try{if(blocked(await accountState(db,actor.id)))return forbidden();}catch{return forbidden();}
  try{
   if(req.method==="GET"){
    const area=req.nextUrl.searchParams.get("area")||"overview";
@@ -93,6 +95,7 @@ export async function handleTeamAdmin(req:NextRequest){
    if(!p.success)return denied("INVALID_APPLICATION_DECISION");
    const {data:application}=await db.from("team_recruitment_applications").select("id,role,user_id,status").eq("id",p.data.id).maybeSingle();
    if(!application||!canManageRole(role,application.role)||!await canActOnAccount(db,actor.id,role,application.user_id))return forbidden();
+   if(p.data.decision==="accept"&&blocked(await accountState(db,application.user_id)))return denied("CANDIDATE_RESTRICTED",409);
    if(p.data.decision==="revoke"){
     if(application.status!=="accepted")return denied("APPLICATION_NOT_ACCEPTED",409);
     const existing=await staffRole(db,application.user_id);
