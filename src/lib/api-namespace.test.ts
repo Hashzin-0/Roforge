@@ -16,7 +16,7 @@ describe("Roforge API domains",()=>{
   const request=new NextRequest("http://localhost/api/v0.5/docs");
   const a=(await docsHome(request).json()).data;
   const b=(await docsOpenapiIndex(request).json()).data;
-  expect(a.namespaces.map((n:{version:string})=>n.version)).toEqual(["v0","v0.5","v1","v2","v2.5","v3","v3.5"]);
+  expect(a.namespaces.map((n:{version:string})=>n.version)).toEqual(["v0","v0.5","v1","v2","v2.2","v2.5","v2.7","v3","v3.5"]);
   expect(b.versions).toContain("v3.5");
   expect(b.base).toBe("/api/v0.5/docs/openapi/{version}");
  });

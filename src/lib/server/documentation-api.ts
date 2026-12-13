@@ -7,13 +7,15 @@ import { getRateLimitKey } from "./request-guard";
 import { checkRateLimit } from "./rate-limit";
 
 const headers = { "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" };
-const namespaceVersions = ["v0", "v0.5", "v1", "v2", "v2.5", "v3", "v3.5"] as const;
+const namespaceVersions = ["v0", "v0.5", "v1", "v2", "v2.2", "v2.5", "v2.7", "v3", "v3.5"] as const;
 const metadata = [
   { version: "v0", domain: "system", description: "Estado, instalação, auditoria, conversão, configurações e saúde." },
   { version: "v0.5", domain: "documentation", description: "Contratos, exemplos, documentação técnica e guias LLM." },
   { version: "v1", domain: "users", description: "Perfis, seguidores, preferências e notificações." },
   { version: "v2", domain: "engine2d", description: "Criação, operações em lote, validação e exportação de UI 2D." },
-  { version: "v2.5", domain: "engine3d", description: "Engine espacial, Parts, câmera e exportação 3D." },
+  { version: "v2.2", domain: "engine3d", description: "Editor3D: Parts, SurfaceGui, câmera e exportação 3D." },
+  { version: "v2.5", domain: "game-editor", description: "EditorJogo: parâmetros dinâmicos dentro do jogo Roblox; em desenvolvimento, não executável." },
+  { version: "v2.7", domain: "generation3d", description: "Geração3D de modelos; em breve, não executável." },
   { version: "v3", domain: "catalog", description: "Skills, agentes, MCPs, diretrizes, capacidades, APIs e Vaults." },
   { version: "v3.5", domain: "assets", description: "Assets Roblox, autores, licença, prévia, download e categorias." }
 ];
@@ -59,7 +61,9 @@ export function docsSchema(request: NextRequest) {
   return denied ?? json({
     document: { version: "1.0", root: "ScreenGui", source: "/api/v0.5/docs/openapi/legacy#/components/schemas/UiDocument" },
     engineOperations: { source: "/api/v0.5/docs/openapi/v2", endpoint: "/api/v2/ui/operations" },
-    engine3dOperations: { source: "/api/v0.5/docs/openapi/v2.5", endpoint: "/api/v2.5/ui/operations" },
+    engine3dOperations: { source: "/api/v0.5/docs/openapi/v2.2", endpoint: "/api/v2.2/ui/operations" },
+    gameEditor: { source: "/api/v0.5/docs/openapi/v2.5", endpoint: "/api/v2.5/game-editor", availability: "development" },
+    generation3d: { source: "/api/v0.5/docs/openapi/v2.7", endpoint: "/api/v2.7/generate-3d", availability: "soon" },
     capabilities: { source: "/api/v0.5/docs/openapi/legacy-capabilities" }
   });
 }
@@ -67,15 +71,17 @@ export function docsExamples(request: NextRequest) {
   const denied = limited(request);
   return denied ?? json({
     create2d: { method: "POST", url: "/api/v2/ui/create", body: { name: "Inventory" } },
-    create3d: { method: "POST", url: "/api/v2.5/ui/create", body: { name: "Hologram" } },
+    create3d: { method: "POST", url: "/api/v2.2/ui/create", body: { name: "Hologram" } },
     operations2d: { method: "POST", url: "/api/v2/ui/operations", body: {
       document: createDefaultDocument(), operations: [
         { op: "addNode", parentId: "screen-root", id: "inventory-panel", className: "Frame", name: "InventoryPanel" },
         { op: "setProperty", nodeId: "inventory-panel", property: "Size",
           value: { type: "UDim2", x: { scale: 0.5, offset: 0 }, y: { scale: 0.7, offset: 0 } } }
       ] } },
+    gameEditor: { method: "POST", url: "/api/v2.5/game-editor", availability: "development", executable: false },
+    generation3d: { method: "POST", url: "/api/v2.7/generate-3d", availability: "soon", executable: false },
     spatial: { spatial3d: DEFAULT_SPATIAL3D, camera: DEFAULT_GAMEPLAY_CAMERA },
-    export: { method: "POST", url: "/api/v2.5/ui/export",
+    export: { method: "POST", url: "/api/v2.2/ui/export",
       body: { document: { ...createDefaultDocument(), spatial3d: DEFAULT_SPATIAL3D }, format: "rbxmx", mode: "static" } }
   });
 }

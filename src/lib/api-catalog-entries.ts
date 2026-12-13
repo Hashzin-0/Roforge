@@ -347,8 +347,8 @@ const endpointDefinitions: Array<[string,string,string,"GET"|"POST"|"PUT"|"PATCH
     "/api/v2/properties",
     "Propriedades Roblox por classe"
   ],
-  ["engine-game-editor","EditorJogo: painel de parâmetros dentro do jogo","v2","POST","/api/v2/game-editor","EM DESENVOLVIMENTO (HTTP 501). Contrato reservado para alteração de loot, atributos e regras procedurais dentro do Roblox; não aplica mudanças ainda."],
-  ["engine-generate-3d","Geração3D de modelos tridimensionais","v2.5","POST","/api/v2.5/generate-3d","EM BREVE (HTTP 501). Geração de objetos, personagens e cenários 3D indisponível por enquanto."],
+  ["engine-game-editor","EditorJogo: painel de parâmetros dentro do jogo","v2.5","POST","/api/v2.5/game-editor","EM DESENVOLVIMENTO (HTTP 501). Contrato reservado para alteração de loot, atributos e regras procedurais dentro do Roblox; não aplica mudanças ainda."],
+  ["engine-generate-3d","Geração3D de modelos tridimensionais","v2.7","POST","/api/v2.7/generate-3d","EM BREVE (HTTP 501). Geração de objetos, personagens e cenários 3D indisponível por enquanto."],
   ["engine-status","Consultar o estado das engines","v1","GET","/api/v1/engines","Metadados públicos com estados de disponibilidade e execução false."],
   ["wishlist-status","Consultar meus desejos","v1","GET","/api/v1/wishlist","JWT obrigatório; apenas recursos ainda não lançados."],
   ["wishlist-add","Adicionar recurso aos desejos","v1","PUT","/api/v1/wishlist","JWT obrigatório; rejeita recursos já disponíveis com HTTP 409."],
@@ -357,113 +357,113 @@ const endpointDefinitions: Array<[string,string,string,"GET"|"POST"|"PUT"|"PATCH
   [
     "engine3d-create",
     "Criar UI 3D",
-    "v2.5",
+    "v2.2",
     "POST",
-    "/api/v2.5/ui/create",
+    "/api/v2.2/ui/create",
     "Cria SurfaceGui espacial programaticamente"
   ],
   [
     "engine3d-import",
     "Importar UI 3D",
-    "v2.5",
+    "v2.2",
     "POST",
-    "/api/v2.5/ui/import",
+    "/api/v2.2/ui/import",
     "Importa e valida documento com spatial3d"
   ],
   [
     "engine3d-operations",
     "Editar UI 3D em lote",
-    "v2.5",
+    "v2.2",
     "POST",
-    "/api/v2.5/ui/operations",
+    "/api/v2.2/ui/operations",
     "CRUD de elementos/Parts, câmera, motion e interações"
   ],
   [
     "engine3d-validate",
     "Validar UI 3D",
-    "v2.5",
+    "v2.2",
     "POST",
-    "/api/v2.5/ui/validate",
+    "/api/v2.2/ui/validate",
     "Valida documento e estrutura espacial"
   ],
   [
     "engine3d-export",
     "Exportar UI 3D",
-    "v2.5",
+    "v2.2",
     "POST",
-    "/api/v2.5/ui/export",
+    "/api/v2.2/ui/export",
     "Exportação RBXMX estática ou scriptada"
   ],
   [
     "engine3d-render",
     "Descrever cena 3D",
-    "v2.5",
+    "v2.2",
     "POST",
-    "/api/v2.5/ui/render",
+    "/api/v2.2/ui/render",
     "Cena JSON sem rasterização real"
   ],
   [
     "engine3d-test",
     "Testes estáticos de UI 3D",
-    "v2.5",
+    "v2.2",
     "POST",
-    "/api/v2.5/ui/test",
+    "/api/v2.2/ui/test",
     "Diagnóstico sem executar Roblox Engine"
   ],
   [
     "engine3d-optimize",
     "Analisar UI 3D",
-    "v2.5",
+    "v2.2",
     "POST",
-    "/api/v2.5/ui/optimize",
+    "/api/v2.2/ui/optimize",
     "Análise espacial não destrutiva"
   ],
   [
     "engine3d-convert",
     "Converter UI 3D em 2D",
-    "v2.5",
+    "v2.2",
     "POST",
-    "/api/v2.5/ui/convert/2d",
+    "/api/v2.2/ui/convert/2d",
     "Conversão com aprovação para perda de Parts/câmera"
   ],
   [
     "engine3d-camera",
     "Presets de câmera 3D",
-    "v2.5",
+    "v2.2",
     "GET",
-    "/api/v2.5/camera/presets",
+    "/api/v2.2/camera/presets",
     "Câmera e efeitos vinculados ao cursor"
   ],
   [
     "engine3d-parts",
     "Tipos espaciais",
-    "v2.5",
+    "v2.2",
     "GET",
-    "/api/v2.5/parts/types",
+    "/api/v2.2/parts/types",
     "Parts e SurfaceGui"
   ],
   [
     "engine3d-motion",
     "Motion 3D",
-    "v2.5",
+    "v2.2",
     "GET",
-    "/api/v2.5/motion/presets",
+    "/api/v2.2/motion/presets",
     "Presets de motion disponíveis"
   ],
   [
     "engine3d-interactions",
     "Interações 3D",
-    "v2.5",
+    "v2.2",
     "GET",
-    "/api/v2.5/interaction/types",
+    "/api/v2.2/interaction/types",
     "Ações interativas disponíveis"
   ],
   [
     "engine3d-schema",
     "Operações programáticas 3D",
-    "v2.5",
+    "v2.2",
     "GET",
-    "/api/v2.5/schemas",
+    "/api/v2.2/schemas",
     "Descritores de edição espacial"
   ],
   [
@@ -552,7 +552,7 @@ const endpointDefinitions: Array<[string,string,string,"GET"|"POST"|"PUT"|"PATCH
 export const apiNamespaceEntries: CatalogItem[] = endpointDefinitions.map(([slug,title,namespace,method,endpoint,description]) => ({
   slug,title,description,category:"Roforge API "+namespace,author:"Roforge",origin:"own",kind:"api",
   availability:slug==="engine-game-editor"?"development":slug==="engine-generate-3d"?"soon":"available",
-  method,endpoint,tags:[namespace,"api",namespace==="v2"||namespace==="v2.5"?"engine":namespace==="v0"?"system":namespace==="v0.5"?"documentation":namespace==="v1"?"users":namespace==="v3.5"?"assets":"catalog"],
+  method,endpoint,tags:[namespace,"api",["v2","v2.2","v2.5","v2.7"].includes(namespace)?"engine":namespace==="v0"?"system":namespace==="v0.5"?"documentation":namespace==="v1"?"users":namespace==="v3.5"?"assets":"catalog"],
   sourceUrl:"https://github.com/Hashzin-0/Roforge/blob/main/docs/api/"+namespace+".yaml",
   sourceLabel:"Ver contrato OpenAPI",
   content:slug==="mcp-serverless" ? "## Roforge MCP Serverless\n\n**Método:** POST\n\n**Rota:** `/api/mcp`\n\n**Transporte:** Streamable HTTP stateless.\n\n**Autenticação:** Bearer opcional via ROFORGE_MCP_TOKEN; bloqueio de Origin cruzada e limites de tráfego.\n\n**Documentação:** docs/mcp-serverless.md.\n\nA rota só existe remotamente após deploy autorizado." : "## Contrato\n\n**Método:** "+method+"\n\n**Rota:** `"+endpoint+"`\n\n**Domínio:** "+namespace+"\n\n**Autenticação:** "+((slug.startsWith("community-")||slug.startsWith("phase4-")||slug.startsWith("security-")||slug.startsWith("privacy-")||slug.startsWith("usage-")) && method!=="GET" ? "JWT Supabase obrigatório, com auditoria e permissões." : (slug.startsWith("community-")||slug.startsWith("phase4-")||slug.startsWith("security-")||slug.startsWith("privacy-")||slug.startsWith("usage-")) ? "leitura pública; alterações mediante autenticação. JWT Supabase obrigatório para dados privados." : "pública e anônima; com validação de entrada e limite de requisições.")+"\n\n"+description+". Consulte o contrato e o guia oficial em /api/v0.5/docs."
