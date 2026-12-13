@@ -14,7 +14,7 @@ const defs=[
  ["community_delete","Remover contribuição própria.",{namespace:text,id}],
  ["community_star","Adicionar ou remover estrela de uma publicação.",{namespace:text,submission_id:id,active:{type:"boolean"}}],
  ["community_hype","Adicionar ou remover Hype para ranking Top.",{namespace:text,submission_id:id,active:{type:"boolean"}}],
- ["community_comment","Criar comentário na publicação.",{namespace:text,submission_id:id,body:text}],
+ ["community_comment","Criar comentário com sentimento positivo, negativo ou neutro.",{namespace:text,submission_id:id,body:text,sentiment:text}],
  ["community_comments","Listar comentários.",{namespace:text,id}],
  ["community_review","Enviar avaliação com evidência de uso e de resultado, imagens/vídeos Base64; exige antivírus ativo.",{namespace:text,submission_id:id,rating:text,task_description:text,commentary:text,before:basic,after:basic}],
  ["community_reviews","Listar avaliações verificadas.",{namespace:text,id}],
@@ -52,10 +52,10 @@ export const COMMUNITY_WRITE_TOOLS=[
  "community_request_vote","community_version_upload","community_support"
 ] as const;
 export const COMMUNITY_TOOL_NAMES=defs.map(d=>d[0]);
-const optional=new Set(["namespace","sort","q","limit","active","roforge_verified","categories","group","status","on_release","on_security","on_support","on_discussion","on_request"]);
+const optional=new Set(["namespace","sort","q","limit","active","roforge_verified","categories","group","status","on_release","on_security","on_support","on_discussion","on_request","sentiment"]);
 export const communityToolDefinitions=defs.map(([name,description,props])=>({
  name,description,
- inputSchema:{type:"object",properties:props,required:Object.keys(props).filter(key=>!optional.has(key)),additionalProperties:true}
+ inputSchema:{type:"object",properties:props,required:Object.keys(props).filter(key=>!optional.has(key)||(key==="status"&&["community_thread_status","community_support"].includes(name))),additionalProperties:true}
 }));
 const isObj=(value:unknown):value is Obj=>typeof value==="object"&&value!==null&&!Array.isArray(value);
 function output(data:unknown,error=false):ResponseText {
