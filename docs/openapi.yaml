@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Roforge API
   version: 0.1.0
-  description: API inicial para catálogo, validação e exportação de documentos de UI Roblox.
+  description: Contrato histórico de aliases legados em /api/v1. Para novas integrações use /api/v1.5/docs e os namespaces separados V1 a V4.
 servers:
   - url: /api/v1
 paths:

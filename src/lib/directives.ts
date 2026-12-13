@@ -42,7 +42,7 @@ async function loadEntry(manifest:DirectiveManifest):Promise<DirectiveDetail>{
   const characters=validateDirectiveText(manifest.scope,content);
   const {file:unused,...item}=manifest;
   void unused;
-  return {...item,characters,downloadUrl:"/api/catalog/diretriz/"+manifest.slug+"/file",content};
+  return {...item,characters,downloadUrl:"/api/v3/catalog/diretriz/"+manifest.slug+"/file",content};
 }
 export async function getDirectiveIndex():Promise<DirectiveItem[]>{
   const all=await Promise.all(ENTRIES.map(loadEntry));

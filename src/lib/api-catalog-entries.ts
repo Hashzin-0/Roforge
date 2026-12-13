@@ -385,6 +385,14 @@ const endpointDefinitions: Array<[string,string,string,"GET"|"POST",string,strin
     "Asset, créditos, origem, licença e URLs"
   ],
   [
+    "assets-download-v4",
+    "Baixar arquivo de asset",
+    "v4",
+    "GET",
+    "/api/v4/assets/{slug}/download",
+    "Download binário de arquivo autorizado e protegido por validação de catálogo"
+  ],
+  [
     "assets-categories-v4",
     "Categorias de assets",
     "v4",

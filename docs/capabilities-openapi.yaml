@@ -3,7 +3,7 @@ info:
   title: Roforge API
   version: 1.3.0
   description: >-
-    API allowlisted for the Roforge catalog, UI validation/export, and Kardec
+    Legacy V1 aliases retained for compatibility. Canonical V3 now hosts the Kardec
     capability audit/conversion. All /api/v1 endpoints are publicly accessible without a key. Rate limits and
     input validation apply. Optional sandbox ClamAV/YARA never executes submitted files.
 servers:

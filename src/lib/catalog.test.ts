@@ -38,7 +38,7 @@ describe("catálogo Roforge",()=>{
  });
  it("expõe pacote, download e perfil do autor nas Skills",async()=>{
   const own=await getCatalogEntry("skill","3d-interactive-ui");
-  expect(own?.downloadUrl).toContain("/api/catalog/skill/3d-interactive-ui/file");
+  expect(own?.downloadUrl).toContain("/api/v3/catalog/skill/3d-interactive-ui/file");
   expect(own?.files?.some(file=>file.path==="references/container-selection.md")).toBe(true);
   expect(own?.files?.some(file=>file.path==="evals/cases.json")).toBe(true);
   const partner=await getCatalogEntry("skill","deepwork-2-5");

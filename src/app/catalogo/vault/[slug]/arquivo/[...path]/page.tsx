@@ -21,7 +21,7 @@ export default async function VaultFilePage({params}:Props){
  if(!match)notFound();
  const buffer=match.kind==="text"?await readVantaFile(slug,file):null;
  if(match.kind==="text"&&!buffer)notFound();
- const url="/api/catalog/vault/"+slug+"/file?path="+encodeURIComponent(file);
+ const url="/api/v3/vaults/"+slug+"/file?path="+encodeURIComponent(file);
  const markdown=file.toLocaleLowerCase().endsWith(".md");
  const text=buffer?.toString("utf8")??"";
  const video=file.toLowerCase().endsWith(".mp4"),audio=file.toLowerCase().endsWith(".mp3");

@@ -22,6 +22,14 @@ paths:
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
+  /assets/{slug}/download:
+    get:
+      summary: Baixa arquivo de asset autorizado com cabeçalhos seguros
+      responses:
+        "200": { description: Arquivo binário com licença registrada no catálogo }
+        "404": { description: Asset indisponível }
+        "413": { description: Arquivo excede o limite }
+        "429": { description: Limite de uso }
   /categories:
     get:
       summary: Categorias disponíveis
