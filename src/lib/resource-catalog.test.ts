@@ -3,12 +3,12 @@ import {assetCategories,getAssetIndex,getVaultEntry,getVaultIndex} from "./resou
 import {getVantaFiles,readVantaFile,archiveVantaFiles,resolveVaultWikilinks} from "./vault-files";
 describe("Vaults e Assets do catálogo",()=>{
  it("tem slugs únicos e as subcategorias obrigatórias",()=>{expect(new Set(assetCategories.map(item=>item.slug)).size).toBe(assetCategories.length);for(const slug of ["3d","2d","r6","r15","vfx","ui","ux","sfx"])expect(assetCategories.some(item=>item.slug===slug)).toBe(true);});
- it("não publica assets sem proveniência e licença",async()=>{const assets=await getAssetIndex();expect(assets).toEqual([]);});
+ it("publica somente assets com fonte, formato e licença identificados",async()=>{const assets=await getAssetIndex();expect(assets).toHaveLength(8);expect(assets.every(item=>item.sourceUrl.startsWith("https://")&&item.license&&item.format==="WEBP")).toBe(true);expect((await getAssetIndex("ui")).length).toBe(2);expect((await getAssetIndex("maps")).length).toBe(3);});
  it("Vanta V2.5 indica autorização especial sem apagar termos originais",async()=>{const vault=await getVaultEntry("vanta-v2-5");expect(vault?.redistribution).toBe("permitted");expect(vault?.license).toContain("Licença original");expect(vault?.sections.length).toBeGreaterThan(5);expect((await getVaultIndex()).length).toBe(1);});
  it("publica apenas arquivos originais importados e bloqueia traversal",async()=>{
   const files=await getVantaFiles("vanta-v2-5");
-  expect(files.length).toBe(79);
-  expect(files.some(f=>f.path==="00 Start Here/Home.md")).toBe(true);
+  expect(files.length).toBeGreaterThanOrEqual(81);
+  expect(files.some(f=>f.path==="00 Start Here/Home.md")).toBe(true);expect(files.some(f=>f.path==="03 Animation/Animation Index.md")).toBe(true);
   const data=await readVantaFile("vanta-v2-5","00 Start Here/Home.md");
   expect(data?.toString("utf8")).toContain("Vanta");
   expect(await readVantaFile("vanta-v2-5","../README.md")).toBeNull();

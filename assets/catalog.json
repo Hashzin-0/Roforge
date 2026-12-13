@@ -1,1 +1,193 @@
-[]
+[
+  {
+    "slug": "showcase-build-blue-roof-inn",
+    "title": "Blue Roof Inn — renderização de cenário",
+    "description": "Imagem de referência de uma construção com telhado azul, não um modelo 3D editável.",
+    "categories": [
+      "2d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Vanta Studios",
+    "authorUrl": "https://discord.gg/VantaStudios",
+    "license": "Licença original de uso pessoal; compartilhamento gratuito autorizado conforme declaração do usuário.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge/blob/main/vaults/vanta-v2-5/content/00%20Start%20Here/Showcase/showcase-build-blue-roof-inn.webp",
+    "tags": [
+      "vanta-v2-5",
+      "referência visual",
+      "roblox"
+    ],
+    "format": "WEBP",
+    "sizeBytes": 62928,
+    "previewUrl": "/assets/files/vanta-v2-5/showcase-build-blue-roof-inn.webp",
+    "downloadUrl": "/assets/files/vanta-v2-5/showcase-build-blue-roof-inn.webp",
+    "previewKind": "image"
+  },
+  {
+    "slug": "showcase-map-haunted-mansion-plaza",
+    "title": "Haunted Mansion Plaza — mapa de referência",
+    "description": "Imagem de referência de um cenário de mansão assombrada.",
+    "categories": [
+      "2d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Vanta Studios",
+    "authorUrl": "https://discord.gg/VantaStudios",
+    "license": "Licença original de uso pessoal; compartilhamento gratuito autorizado conforme declaração do usuário.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge/blob/main/vaults/vanta-v2-5/content/00%20Start%20Here/Showcase/showcase-map-haunted-mansion-plaza.webp",
+    "tags": [
+      "vanta-v2-5",
+      "referência visual",
+      "roblox"
+    ],
+    "format": "WEBP",
+    "sizeBytes": 91202,
+    "previewUrl": "/assets/files/vanta-v2-5/showcase-map-haunted-mansion-plaza.webp",
+    "downloadUrl": "/assets/files/vanta-v2-5/showcase-map-haunted-mansion-plaza.webp",
+    "previewKind": "image"
+  },
+  {
+    "slug": "showcase-map-spirit-graveyard",
+    "title": "Spirit Graveyard — mapa de referência",
+    "description": "Imagem de referência de um cenário de cemitério estilizado.",
+    "categories": [
+      "2d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Vanta Studios",
+    "authorUrl": "https://discord.gg/VantaStudios",
+    "license": "Licença original de uso pessoal; compartilhamento gratuito autorizado conforme declaração do usuário.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge/blob/main/vaults/vanta-v2-5/content/00%20Start%20Here/Showcase/showcase-map-spirit-graveyard.webp",
+    "tags": [
+      "vanta-v2-5",
+      "referência visual",
+      "roblox"
+    ],
+    "format": "WEBP",
+    "sizeBytes": 95886,
+    "previewUrl": "/assets/files/vanta-v2-5/showcase-map-spirit-graveyard.webp",
+    "downloadUrl": "/assets/files/vanta-v2-5/showcase-map-spirit-graveyard.webp",
+    "previewKind": "image"
+  },
+  {
+    "slug": "showcase-model-witch-avatar",
+    "title": "Witch Avatar — referência visual",
+    "description": "Renderização 2D de um avatar, não um rig importável.",
+    "categories": [
+      "2d"
+    ],
+    "origin": "external",
+    "author": "Vanta Studios",
+    "authorUrl": "https://discord.gg/VantaStudios",
+    "license": "Licença original de uso pessoal; compartilhamento gratuito autorizado conforme declaração do usuário.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge/blob/main/vaults/vanta-v2-5/content/00%20Start%20Here/Showcase/showcase-model-witch-avatar.webp",
+    "tags": [
+      "vanta-v2-5",
+      "referência visual",
+      "roblox"
+    ],
+    "format": "WEBP",
+    "sizeBytes": 28258,
+    "previewUrl": "/assets/files/vanta-v2-5/showcase-model-witch-avatar.webp",
+    "downloadUrl": "/assets/files/vanta-v2-5/showcase-model-witch-avatar.webp",
+    "previewKind": "image"
+  },
+  {
+    "slug": "showcase-ui-christmas-shop",
+    "title": "Christmas Shop — referência de interface",
+    "description": "Imagem de uma interface de loja sazonal, sem hierarquia ScreenGui.",
+    "categories": [
+      "2d",
+      "ui",
+      "ux"
+    ],
+    "origin": "external",
+    "author": "Vanta Studios",
+    "authorUrl": "https://discord.gg/VantaStudios",
+    "license": "Licença original de uso pessoal; compartilhamento gratuito autorizado conforme declaração do usuário.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge/blob/main/vaults/vanta-v2-5/content/00%20Start%20Here/Showcase/showcase-ui-christmas-shop.webp",
+    "tags": [
+      "vanta-v2-5",
+      "referência visual",
+      "roblox"
+    ],
+    "format": "WEBP",
+    "sizeBytes": 131194,
+    "previewUrl": "/assets/files/vanta-v2-5/showcase-ui-christmas-shop.webp",
+    "downloadUrl": "/assets/files/vanta-v2-5/showcase-ui-christmas-shop.webp",
+    "previewKind": "image"
+  },
+  {
+    "slug": "showcase-ui-exclusive-ice-shop",
+    "title": "Exclusive Ice Shop — referência de interface",
+    "description": "Imagem de uma interface de loja temática, sem hierarquia ScreenGui.",
+    "categories": [
+      "2d",
+      "ui",
+      "ux"
+    ],
+    "origin": "external",
+    "author": "Vanta Studios",
+    "authorUrl": "https://discord.gg/VantaStudios",
+    "license": "Licença original de uso pessoal; compartilhamento gratuito autorizado conforme declaração do usuário.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge/blob/main/vaults/vanta-v2-5/content/00%20Start%20Here/Showcase/showcase-ui-exclusive-ice-shop.webp",
+    "tags": [
+      "vanta-v2-5",
+      "referência visual",
+      "roblox"
+    ],
+    "format": "WEBP",
+    "sizeBytes": 145722,
+    "previewUrl": "/assets/files/vanta-v2-5/showcase-ui-exclusive-ice-shop.webp",
+    "downloadUrl": "/assets/files/vanta-v2-5/showcase-ui-exclusive-ice-shop.webp",
+    "previewKind": "image"
+  },
+  {
+    "slug": "showcase-weapon-purple-crystal-shears",
+    "title": "Purple Crystal Shears — referência visual",
+    "description": "Renderização de arma estilizada em imagem WebP; não contém malha 3D.",
+    "categories": [
+      "2d"
+    ],
+    "origin": "external",
+    "author": "Vanta Studios",
+    "authorUrl": "https://discord.gg/VantaStudios",
+    "license": "Licença original de uso pessoal; compartilhamento gratuito autorizado conforme declaração do usuário.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge/blob/main/vaults/vanta-v2-5/content/00%20Start%20Here/Showcase/showcase-weapon-purple-crystal-shears.webp",
+    "tags": [
+      "vanta-v2-5",
+      "referência visual",
+      "roblox"
+    ],
+    "format": "WEBP",
+    "sizeBytes": 26402,
+    "previewUrl": "/assets/files/vanta-v2-5/showcase-weapon-purple-crystal-shears.webp",
+    "downloadUrl": "/assets/files/vanta-v2-5/showcase-weapon-purple-crystal-shears.webp",
+    "previewKind": "image"
+  },
+  {
+    "slug": "showcase-weapon-water-trident",
+    "title": "Water Trident — referência visual",
+    "description": "Imagem de referência de um tridente, sem mesh ou rig.",
+    "categories": [
+      "2d"
+    ],
+    "origin": "external",
+    "author": "Vanta Studios",
+    "authorUrl": "https://discord.gg/VantaStudios",
+    "license": "Licença original de uso pessoal; compartilhamento gratuito autorizado conforme declaração do usuário.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge/blob/main/vaults/vanta-v2-5/content/00%20Start%20Here/Showcase/showcase-weapon-water-trident.webp",
+    "tags": [
+      "vanta-v2-5",
+      "referência visual",
+      "roblox"
+    ],
+    "format": "WEBP",
+    "sizeBytes": 15724,
+    "previewUrl": "/assets/files/vanta-v2-5/showcase-weapon-water-trident.webp",
+    "downloadUrl": "/assets/files/vanta-v2-5/showcase-weapon-water-trident.webp",
+    "previewKind": "image"
+  }
+]

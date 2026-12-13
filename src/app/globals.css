@@ -571,3 +571,5 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .vault-folder li a small{white-space:nowrap;color:#8c9c86}
 .vault-browser-empty{padding:20px;color:#97a58f}
 .vault-raw-text{white-space:pre-wrap;overflow-x:auto;overflow-wrap:anywhere;font-size:12px;line-height:1.65}
+
+.resource-card-thumbnail{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#10160f;border:1px solid #303e2b}
