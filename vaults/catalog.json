@@ -42,5 +42,42 @@
     "itemCount": 3285,
     "documentCount": 1428,
     "sourceUrl": "https://github.com/Hashzin-0/Roforge/tree/main/vaults/vanta-v2-5/content"
+  },
+  {
+    "slug": "doom",
+    "title": "Doom Vault",
+    "description": "Vault original Roblox com índices de assets Top G, 1.188 efeitos VFXmith, referências Isaiah, 100STYLE, Kenney, fontes oficiais, licenças e engenharia de UI/UX.",
+    "origin": "own",
+    "author": "Roforge",
+    "authorUrl": "https://github.com/Hashzin-0/Roforge",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge/tree/fix/anime-td-maps-kim-credit/vaults/doom",
+    "version": "1.0",
+    "license": "Textos do Doom originais; licenças das fontes externas conforme RIGHTS_AND_SOURCES.md",
+    "redistribution": "permitted",
+    "notice": "Vault independente do Vanta. Inclui somente textos originais, índices e links para fontes externas. Os ~55GB do Top G não foram incorporados; nenhum binário de terceiros foi redistribuído.",
+    "tags": [
+      "roblox",
+      "doom",
+      "vault",
+      "assets",
+      "vfx",
+      "motion",
+      "ui",
+      "ux",
+      "luau"
+    ],
+    "sections": [
+      "Introdução",
+      "Direitos e fontes",
+      "Referências multimídia",
+      "VFXmith",
+      "Top G",
+      "Animação 100STYLE",
+      "Kenney",
+      "UI/UX",
+      "Engenharia e segurança"
+    ],
+    "itemCount": 3,
+    "documentCount": 3
   }
 ]
