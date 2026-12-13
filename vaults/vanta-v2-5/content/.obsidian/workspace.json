@@ -1,0 +1,269 @@
+{
+  "main": {
+    "id": "vmain",
+    "type": "split",
+    "children": [
+      {
+        "id": "vtabs",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "vhome",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Visualização em gráfico"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "vleft",
+    "type": "split",
+    "children": [
+      {
+        "id": "vlt",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "vfiles",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Explorador de arquivos"
+            }
+          },
+          {
+            "id": "vsearch",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "0ee0146486c32b1a",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "vright",
+    "type": "split",
+    "children": [
+      {
+        "id": "vrt",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "vback",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "vlocal",
+            "type": "leaf",
+            "state": {
+              "type": "localgraph",
+              "state": {
+                "options": {
+                  "collapse-filter": true,
+                  "search": "",
+                  "localJumps": 1,
+                  "localBacklinks": true,
+                  "localForelinks": true,
+                  "localInterlinks": false,
+                  "showTags": false,
+                  "showAttachments": false,
+                  "hideUnresolved": false,
+                  "collapse-color-groups": true,
+                  "colorGroups": [],
+                  "collapse-display": true,
+                  "showArrow": false,
+                  "textFadeMultiplier": 0,
+                  "nodeSizeMultiplier": 1,
+                  "lineSizeMultiplier": 1,
+                  "collapse-forces": true,
+                  "centerStrength": 0.518713248970312,
+                  "repelStrength": 10,
+                  "linkStrength": 1,
+                  "linkDistance": 250,
+                  "scale": 1,
+                  "close": false
+                }
+              },
+              "icon": "lucide-git-fork",
+              "title": "Local graph"
+            }
+          },
+          {
+            "id": "548dfc24718b1853",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "be063fdd1da92f44",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "6de5369ae3523071",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "db18479cbe3375f0",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Abrir a troca rápida": false,
+      "graph:Abrir visualização em gráfico": false,
+      "canvas:Criar novo canvas": false,
+      "templates:Inserir modelo": false,
+      "command-palette:Abrir paleta de comandos": false,
+      "random-note:Abrir nota aleatória": false,
+      "bases:Criar nova base": false
+    }
+  },
+  "active": "vhome",
+  "lastOpenFiles": [
+    "file:C:/Users/W-10/Downloads/learn(2).md",
+    "09 Sound and Music/Game Audio Guide (2026).md",
+    "00 Start Here/Roblox RPG Starter.md",
+    "09 Sound and Music/FPS Port Weapon, Footstep, and Impact Audio.md",
+    "09 Sound and Music/FPS Port Ambient Audio Layer Recipe.md",
+    "09 Sound and Music/Essential Sound List for a Complete Game Loop.md",
+    "09 Sound and Music/3D Sound Rolloff and Spatial Mix.md",
+    "Dimensions/03 Roadmap/Dimensions Roadmap.md",
+    "Dimensions/Dimensions Index.md",
+    "00 Start Here/Naruto RPG.md",
+    "00 Start Here/Images and R6 Characters.md",
+    "Dimensions/04 Know-how/Modeling notes/Cool rebuild brief (2026-12-01).md",
+    "Dimensions/Media/defender-pilot-chris-bracie.jpg",
+    "Dimensions/Dimensions - Início.md",
+    "Dimensions/04 Know-how/VFX notes/Tools/python/roles.py",
+    "Dimensions/04 Know-how/VFX notes/08 Reference/Raw/recipes unsorted.md",
+    "Dimensions/04 Know-how/VFX notes/Tools/python/recipe.py",
+    "Dimensions/04 Know-how/VFX notes/Tools/python/rbxparse.py",
+    "Dimensions/04 Know-how/VFX notes/06 Pack Effects/data/pack_003.lua",
+    "Dimensions/04 Know-how/VFX notes/Tools/python/export_vfx.py",
+    "Dimensions/04 Know-how/VFX notes/Tools/python/data_to_luau.py",
+    "Dimensions/04 Know-how/VFX notes/Tools/python/catalog.py",
+    "Dimensions/04 Know-how/VFX notes/Tools/python/analyze.py",
+    "Dimensions/04 Know-how/VFX notes/08 Scientific Game Study/Maps/Void Map.md",
+    "Dimensions/04 Know-how/VFX notes/08 Scientific Game Study/Maps/Overworld Map.md",
+    "Dimensions/04 Know-how/VFX notes/08 Scientific Game Study/Maps/Map Building.md",
+    "Dimensions/04 Know-how/VFX notes/08 Scientific Game Study/Blocks Built/void trio (lastlight, plasmaveil, eclipsar).md",
+    "Dimensions/04 Know-how/VFX notes/08 Scientific Game Study/Blocks Built/thalassyn.md",
+    "Dimensions/04 Know-how/VFX notes/08 Scientific Game Study/Blocks Built/singulith.md",
+    "Dimensions/04 Know-how/VFX notes/08 Scientific Game Study/Blocks Built/seraphel.md",
+    "Dimensions/04 Know-how/VFX notes/08 Scientific Game Study/Blocks Built/seasonheart.md",
+    "Dimensions/04 Know-how/VFX notes/08 Scientific Game Study/Blocks Built/pyroclast.md",
+    "Dimensions/04 Know-how/VFX notes/08 Scientific Game Study/Blocks Built/obscura.md",
+    "Dimensions/04 Know-how/VFX notes/08 Scientific Game Study/Blocks Built/noctiflora.md",
+    "Dimensions/04 Know-how/VFX notes/08 Scientific Game Study/Blocks Built/mossbloom.md",
+    "Dimensions/04 Know-how/VFX notes/08 Reference/Raw/role stats.txt",
+    "Dimensions/04 Know-how/VFX notes/07 Our Effects/data/FireballExplosion.lua",
+    "Dimensions/04 Know-how/VFX notes/attachments/void_nova.jpg",
+    "Dimensions/04 Know-how/VFX notes/attachments/tier8_1b-plus.webp",
+    "Dimensions/04 Know-how/VFX notes/attachments/tier4_10m-30m.webp",
+    "Dimensions/04 Know-how/VFX notes/attachments/tier7_500m-plus.webp",
+    "Dimensions/04 Know-how/VFX notes/attachments/tier6_100m-300m.webp",
+    "Dimensions/04 Know-how/VFX notes/attachments/tier5_30m-99m.webp",
+    "Dimensions/04 Know-how/VFX notes/attachments/overworld_iris.jpg",
+    "Dimensions/04 Know-how/VFX notes/attachments/ocean_whirlpool.jpg",
+    "Dimensions/04 Know-how/VFX notes/attachments/tier3_800k-9m.webp"
+  ]
+}

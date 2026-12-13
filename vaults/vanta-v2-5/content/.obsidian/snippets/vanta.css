@@ -1,0 +1,198 @@
+/* Vanta Obsidian Vault: black and chrome. Plugin-free; turn off in Settings > Appearance > CSS snippets. */
+
+/* ---------- palette ---------- */
+.theme-dark {
+  --vanta-ink: #050608;
+  --vanta-0: #08090c;
+  --vanta-1: #0d0f13;
+  --vanta-2: #13161c;
+  --vanta-3: #1b1f27;
+  --vanta-line: rgba(220, 228, 240, 0.09);
+  --vanta-line-2: rgba(220, 228, 240, 0.16);
+  --vanta-text: #d8dde5;
+  --vanta-muted: #8a93a1;
+  --vanta-chrome: linear-gradient(180deg, #ffffff 0%, #dfe5ee 38%, #8e98a8 62%, #e9edf3 100%);
+
+  --background-primary: var(--vanta-0);
+  --background-primary-alt: var(--vanta-1);
+  --background-secondary: var(--vanta-ink);
+  --background-secondary-alt: var(--vanta-1);
+  --background-modifier-border: var(--vanta-line);
+  --background-modifier-border-hover: var(--vanta-line-2);
+  --background-modifier-hover: rgba(220, 228, 240, 0.05);
+  --background-modifier-active-hover: rgba(220, 228, 240, 0.08);
+  --text-normal: var(--vanta-text);
+  --text-muted: var(--vanta-muted);
+  --text-faint: #5c6573;
+  --text-accent: #e6ebf2;
+  --text-accent-hover: #ffffff;
+  --interactive-accent: #c9d3e0;
+  --interactive-accent-hover: #ffffff;
+  --text-on-accent: #07080a;
+  --text-selection: rgba(201, 211, 224, 0.22);
+  --link-color: #e3e9f1;
+  --link-color-hover: #ffffff;
+  --link-unresolved-color: #6d7685;
+  --tag-color: #c9d3e0;
+  --tag-background: rgba(201, 211, 224, 0.07);
+  --tag-border-color: rgba(201, 211, 224, 0.18);
+  --code-background: var(--vanta-1);
+  --blockquote-border-color: #9aa5b5;
+  --hr-color: var(--vanta-line-2);
+  --table-border-color: var(--vanta-line);
+  --table-header-background: var(--vanta-1);
+  --table-row-alt-background: rgba(255, 255, 255, 0.015);
+  --titlebar-background: var(--vanta-ink);
+  --titlebar-background-focused: var(--vanta-ink);
+  --tab-container-background: var(--vanta-ink);
+  --ribbon-background: var(--vanta-ink);
+  --scrollbar-thumb-bg: rgba(220, 228, 240, 0.12);
+
+  /* graph view */
+  --graph-line: rgba(220, 228, 240, 0.10);
+  --graph-node: #d6dce5;
+  --graph-node-unresolved: #3a414c;
+  --graph-node-focused: #ffffff;
+  --graph-node-tag: #8a93a1;
+  --graph-node-attachment: #59626f;
+  --graph-text: #c3cad4;
+}
+
+/* soft smoke behind every note */
+.theme-dark .workspace-leaf-content[data-type="markdown"] .view-content {
+  background:
+    radial-gradient(1200px 520px at 50% -180px, rgba(210, 220, 235, 0.07), transparent 70%),
+    radial-gradient(700px 400px at 100% 100%, rgba(150, 165, 190, 0.035), transparent 70%),
+    var(--vanta-0);
+}
+.theme-dark .graph-view.color-fill { color: var(--graph-node); }
+.theme-dark .workspace-leaf-content[data-type="graph"] .view-content,
+.theme-dark .workspace-leaf-content[data-type="localgraph"] .view-content {
+  background: radial-gradient(circle at 50% 45%, #10131a 0%, #050608 70%);
+}
+
+/* ---------- type ---------- */
+.theme-dark .markdown-rendered h1, .theme-dark .HyperMD-header-1, .theme-dark .inline-title {
+  background: var(--vanta-chrome);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em; font-weight: 800;
+}
+.theme-dark .markdown-rendered h2, .theme-dark .HyperMD-header-2 {
+  color: #eef1f5; letter-spacing: -0.01em; font-weight: 700;
+  padding-bottom: 0.25em; border-bottom: 1px solid var(--vanta-line);
+}
+.theme-dark .markdown-rendered h3, .theme-dark .HyperMD-header-3 { color: #dfe4eb; }
+.theme-dark .markdown-rendered h4, .theme-dark .markdown-rendered h5, .theme-dark .markdown-rendered h6 {
+  color: var(--vanta-muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85em;
+}
+.theme-dark .markdown-rendered strong, .theme-dark .cm-strong { color: #f2f4f7; }
+
+/* links: chrome underline glow */
+.theme-dark .markdown-rendered a.internal-link, .theme-dark .cm-hmd-internal-link {
+  text-decoration: none; border-bottom: 1px solid rgba(220, 228, 240, 0.25);
+  transition: border-color .15s, text-shadow .15s;
+}
+.theme-dark .markdown-rendered a.internal-link:hover {
+  border-bottom-color: #fff; text-shadow: 0 0 12px rgba(230, 236, 245, 0.45);
+}
+
+/* ---------- blocks ---------- */
+.theme-dark .markdown-rendered table { border-radius: 10px; overflow: hidden; border: 1px solid var(--vanta-line); }
+.theme-dark .markdown-rendered th { color: #f0f3f7; font-weight: 600; text-transform: uppercase; font-size: .78em; letter-spacing: .06em; }
+.theme-dark .markdown-rendered code { color: #e6ebf2; border: 1px solid var(--vanta-line); border-radius: 5px; }
+.theme-dark .markdown-rendered pre { border: 1px solid var(--vanta-line); border-radius: 10px; background: var(--vanta-1); }
+.theme-dark .markdown-rendered img { border-radius: 10px; }
+.theme-dark .markdown-rendered hr { border-top: 1px solid var(--vanta-line-2); }
+
+/* callouts: dark glass, chrome edge */
+.theme-dark .callout {
+  --callout-radius: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01));
+  border: 1px solid var(--vanta-line);
+  border-left: 3px solid rgb(var(--callout-color));
+  box-shadow: 0 10px 30px -18px rgba(0,0,0,.9);
+}
+.theme-dark .callout[data-callout="tip"] { --callout-color: 201, 211, 224; }
+
+/* [!vanta] hero callout */
+.theme-dark .callout[data-callout="vanta"] {
+  --callout-color: 255, 255, 255;
+  --callout-icon: lucide-sparkles;
+  padding: 2.2em 2em;
+  border: 1px solid var(--vanta-line-2); border-left-width: 1px;
+  background:
+    radial-gradient(600px 220px at 20% 0%, rgba(255,255,255,0.10), transparent 70%),
+    radial-gradient(500px 260px at 90% 100%, rgba(160,175,200,0.08), transparent 70%),
+    linear-gradient(180deg, #0f1218, #07080a);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 30px 60px -30px #000;
+}
+.theme-dark .callout[data-callout="vanta"] .callout-title { font-size: 2.1em; font-weight: 900; letter-spacing: 0.18em; }
+.theme-dark .callout[data-callout="vanta"] .callout-title-inner {
+  background: var(--vanta-chrome); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.theme-dark .callout[data-callout="vanta"] .callout-icon { display: none; }
+.theme-dark .callout[data-callout="vanta"] .callout-content { color: var(--vanta-muted); font-size: 1.05em; }
+
+/* ---------- home dashboard (cssclasses: vanta-home) ---------- */
+.vanta-home .markdown-rendered, .markdown-rendered.vanta-home { --file-line-width: 1080px; }
+.vanta-home .inline-title, .vanta-home .metadata-container, .vanta-home .frontmatter-container { display: none !important; }
+.vanta-home .callout[data-callout="grid"] { background: none; border: 0; box-shadow: none; padding: 0; }
+.vanta-home .callout[data-callout="grid"] > .callout-title { display: none; }
+.vanta-home .callout[data-callout="grid"] > .callout-content > ul {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px;
+}
+.vanta-home .callout[data-callout="grid"] > .callout-content > ul > li {
+  margin: 0; padding: 14px 16px; border-radius: 12px;
+  border: 1px solid var(--vanta-line);
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+  transition: border-color .15s, transform .15s, box-shadow .15s;
+  color: var(--vanta-muted); font-size: .9em; line-height: 1.45;
+}
+.vanta-home .callout[data-callout="grid"] > .callout-content > ul > li:hover {
+  border-color: rgba(230,236,245,0.35); transform: translateY(-2px);
+  box-shadow: 0 14px 30px -18px rgba(220,228,240,0.35);
+}
+.vanta-home .callout[data-callout="grid"] > .callout-content > ul > li::before,
+.vanta-home .callout[data-callout="grid"] .list-bullet { display: none; }
+.vanta-home .callout[data-callout="grid"] > .callout-content > ul > li > strong:first-of-type,
+.vanta-home .callout[data-callout="grid"] > .callout-content > ul > li > a:first-of-type {
+  display: block; color: #f3f5f8; font-size: 1.12em; font-weight: 700; margin-bottom: 4px; border-bottom: 0;
+}
+.vanta-home .callout[data-callout="gallery"] { background: none; border: 0; box-shadow: none; padding: 0; }
+.vanta-home .callout[data-callout="gallery"] > .callout-title { display: none; }
+.vanta-home .callout[data-callout="gallery"] > .callout-content > p {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;
+}
+.vanta-home .callout[data-callout="gallery"] img {
+  width: 100%; aspect-ratio: 16/9; object-fit: cover; border: 1px solid var(--vanta-line);
+}
+.vanta-home .callout[data-callout="gallery"] br { display: none; }
+
+/* ---------- sidebar ---------- */
+.theme-dark .nav-folder-title, .theme-dark .nav-file-title { border-radius: 6px; }
+.theme-dark .nav-folder-title[data-path]:not([data-path*="/"]) { font-weight: 600; color: #e7ebf1; }
+.theme-dark .nav-folder-title[data-path]:not([data-path*="/"])::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; flex: none;
+  background: var(--vf, #c9d3e0); box-shadow: 0 0 8px var(--vf, #c9d3e0);
+}
+.theme-dark .nav-file-title.is-active { background: rgba(220,228,240,0.09); color: #fff; }
+
+/* folder colours (match the graph colour groups) */
+.nav-folder-title[data-path="00 Start Here"] { --vf: #ffffff; }
+.nav-folder-title[data-path="01 UI"] { --vf: #8fb6ff; }
+.nav-folder-title[data-path="02 VFX"] { --vf: #b596ff; }
+.nav-folder-title[data-path="03 Animation"] { --vf: #ff9cc0; }
+.nav-folder-title[data-path="04 Game Systems"] { --vf: #7fe3c8; }
+.nav-folder-title[data-path="05 Genres"] { --vf: #ffd58a; }
+.nav-folder-title[data-path="06 Maps and Lighting"] { --vf: #a5db82; }
+.nav-folder-title[data-path="07 Luau and Engine"] { --vf: #7cc9ff; }
+.nav-folder-title[data-path="08 3D, Blender and Avatars"] { --vf: #e8ad86; }
+.nav-folder-title[data-path="09 Sound and Music"] { --vf: #cdb0ff; }
+.nav-folder-title[data-path="10 Game Feel and Polish"] { --vf: #ff9f86; }
+.nav-folder-title[data-path="11 Business and Growth"] { --vf: #f2e27e; }
+.nav-folder-title[data-path="12 Workflows and AI Tools"] { --vf: #b4bfcc; }
+.nav-folder-title[data-path="13 Project Lessons"] { --vf: #f5f7fa; }
+.nav-folder-title[data-path="14 References"] { --vf: #6f7b8b; }
+.nav-folder-title[data-path="99 Templates"] { --vf: #4a525e; }
