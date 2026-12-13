@@ -166,7 +166,7 @@ async function reviewSubmit(req:NextRequest,version:ApiVersion){
  }
  const {error:dbError}=await db.from("community_reviews").insert({
   id,submission_id:entry.id,user_id:user.id,rating:input.rating,score:RatingPoints[input.rating],
-  task_description:input.task_description,commentary:input.commentary,before_path:paths[0],after_path:paths[1],
+  task_description:input.task_description,commentary:input.commentary,before_path:paths[0],after_path:paths[1],gemini_triage:geminiTriage,
   version:entry.version,status:"pending"
  });
  if(dbError){await db.storage.from(BUCKET).remove(saved);return fail("REVIEW_SAVE_FAILED",503);}

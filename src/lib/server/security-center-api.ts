@@ -3,6 +3,7 @@ import {z} from "zod";
 import {ResourceKey,resolveResource} from "@/lib/community/resource-keys";
 import {adminClient,actorFrom,answer,denied,guard,isAdmin,jsonInput,uuid,type DB,type Namespace} from "@/lib/server/community-phase4-core";
 import {accountState,restrictWrite} from "./security-access";
+import {canActOnAccount,staffRole,roleRank} from "./team-roles";
 import {handlePrivacy} from "./security-privacy-api";
 
 async function reputation(db:DB,userId:string){
@@ -121,12 +122,15 @@ export async function handleSecurityCenter(req:NextRequest,ns:Namespace,path:str
    return error?denied("APPEAL_FAILED",503):answer({appeal:data},201);
   }
   if(!isAdmin(actor))return denied("FORBIDDEN",403);
+  const activeRole=await staffRole(db,actor.id);
+  if(!activeRole||roleRank(activeRole)<3)return denied("FORBIDDEN",403);
   if(id==="cases"&&action&&uuid.test(action)&&req.method==="PATCH"){
    const input=await jsonInput(req);if("error" in input)return input.error!;
    const parsed=z.object({decision:z.enum(["approved","malicious","dismissed"]),notes:z.string().trim().min(8).max(3000)}).strict().safeParse(input.value);
    if(!parsed.success)return denied("INVALID_DECISION");
    const {data:found}=await db.from("security_cases").select("*").eq("id",action).maybeSingle();
    if(!found||found.status!=="pending")return denied("CASE_NOT_PENDING",409);
+   if(found.accused_id&&!await canActOnAccount(db,actor.id,activeRole,found.accused_id))return denied("FORBIDDEN",403);
    const {decision,notes}=parsed.data;
    if(found.submission_id){
     const {data:entry}=await db.from("community_submissions").select("status,audit_summary").eq("id",found.submission_id).maybeSingle();
@@ -152,6 +156,8 @@ export async function handleSecurityCenter(req:NextRequest,ns:Namespace,path:str
    const input=await jsonInput(req);if("error" in input)return input.error!;
    const parsed=z.object({evidence:z.string().trim().min(30).max(1600)}).strict().safeParse(input.value);
    if(!parsed.success)return denied("DOCUMENTED_EVIDENCE_REQUIRED");
+   const {data:reported}=await db.from("community_reports").select("user_id").eq("id",action).maybeSingle();
+   if(!reported?.user_id||!await canActOnAccount(db,actor.id,activeRole,reported.user_id))return denied("FORBIDDEN",403);
    const {data,error}=await db.rpc("security_confirm_abusive_report",{p_report:action,p_reason:parsed.data.evidence});
    return error?denied("REPORT_ABUSE_NOT_PROVEN",422):answer({penalty:data});
   }
@@ -161,6 +167,10 @@ export async function handleSecurityCenter(req:NextRequest,ns:Namespace,path:str
    if(!parsed.success)return denied("INVALID_DECISION");
    const {data:appeal}=await db.from("security_appeals").select("*").eq("id",action).maybeSingle();
    if(!appeal||appeal.status!=="pending")return denied("APPEAL_NOT_PENDING",409);
+   const {data:penaltyActor}=appeal.penalty_id?await db.from("security_penalties").select("user_id").eq("id",appeal.penalty_id).maybeSingle():{data:null};
+   const {data:caseActor}=appeal.case_id?await db.from("security_cases").select("accused_id").eq("id",appeal.case_id).maybeSingle():{data:null};
+   const appealTarget=penaltyActor?.user_id??caseActor?.accused_id??appeal.author_id;
+   if(appealTarget&&!await canActOnAccount(db,actor.id,activeRole,appealTarget))return denied("FORBIDDEN",403);
    if(parsed.data.decision==="accepted"&&appeal.penalty_id){
     const {data:penalty}=await db.from("security_penalties").select("*").eq("id",appeal.penalty_id).maybeSingle();
     if(penalty&&penalty.status==="active"){
