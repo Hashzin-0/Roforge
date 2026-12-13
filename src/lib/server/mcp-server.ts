@@ -1,0 +1,251 @@
+import { timingSafeEqual } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { NextRequest, NextResponse } from "next/server";
+import { getCatalogEntry, getCatalogIndex, type CatalogKind } from "@/lib/catalog";
+import { getAssetEntry, getAssetIndex } from "@/lib/resource-catalog";
+import { engineCreate, engineDiscovery, engineExport, engineInspect, engineOperations, engineValidate } from "./engine-api";
+import { checkRateLimit } from "./rate-limit";
+import { getRateLimitKey, readBoundedJson } from "./request-guard";
+
+const version = "2025-11-25";
+const supportedVersions = new Set(["2025-03-26", "2025-06-18", "2025-11-25"]);
+const responseHeaders = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Vary": "Origin" };
+const MAX_BODY_BYTES = 2_000_000;
+const MAX_RESULT_CHARS = 750_000;
+type Id = string | number | null;
+type JsonObject = Record<string, unknown>;
+type ToolOutput = { content: Array<{ type: "text"; text: string }>; isError?: boolean };
+
+const capabilities = {
+  "ui.create.2d": { path: "/api/v2/ui/create", method: "POST", description: "Criar documento ScreenGui 2D (stateless).", input: "{name?,document?,root?,motion?,responsive?,interactions?,tokens?}" },
+  "ui.create.3d": { path: "/api/v2.5/ui/create", method: "POST", description: "Criar painel espacial SurfaceGui 3D (stateless).", input: "{name?,document?,root?,spatial3d?,spatialParts?,gameplayCamera?}" },
+  "ui.edit.2d": { path: "/api/v2/ui/operations", method: "POST", description: "Aplicar lote atômico de operações 2D.", input: "{document,operations:[...],dryRun?}" },
+  "ui.edit.3d": { path: "/api/v2.5/ui/operations", method: "POST", description: "Aplicar operações 3D, Parts, câmera e motion.", input: "{document,operations:[...],dryRun?}" },
+  "ui.validate.2d": { path: "/api/v2/ui/validate", method: "POST", description: "Validar documento 2D sem executar Roblox.", input: "{document}" },
+  "ui.validate.3d": { path: "/api/v2.5/ui/validate", method: "POST", description: "Validar documento espacial 3D sem executar Roblox.", input: "{document}" },
+  "ui.test.2d": { path: "/api/v2/ui/test", method: "POST", description: "Teste estático, não Roblox runtime.", input: "{document}" },
+  "ui.test.3d": { path: "/api/v2.5/ui/test", method: "POST", description: "Teste estático de UI espacial, não Roblox runtime.", input: "{document}" },
+  "ui.export.2d": { path: "/api/v2/ui/export", method: "POST", description: "Exportar JSON/Luau/RBXMX/manifest (com limite de resposta MCP).", input: "{document,format?:'json'|'luau'|'rbxmx'|'manifest',mode?:'static'|'scripted'}" },
+  "ui.export.3d": { path: "/api/v2.5/ui/export", method: "POST", description: "Exportar RBXMX 3D com Parts e scripts.", input: "{document,format?:'json'|'rbxmx'|'manifest',mode?:'static'|'scripted'}" },
+  "ui.schema.2d": { path: "/api/v2/schemas", method: "GET", description: "Consultar JSON Schemas e operações 2D.", input: "{}" },
+  "ui.schema.3d": { path: "/api/v2.5/schemas", method: "GET", description: "Consultar JSON Schemas e operações 3D.", input: "{}" },
+  "ui.motion.2d": { path: "/api/v2/motion/presets", method: "GET", description: "Consultar presets de motion 2D.", input: "{}" },
+  "ui.motion.3d": { path: "/api/v2.5/motion/presets", method: "GET", description: "Consultar presets de motion 3D.", input: "{}" },
+  "catalog.entry": { path: "/api/v3/catalog/{kind}/{slug}", method: "GET", description: "Consultar Skill, Agent, MCP ou API catalogados.", input: "{kind:'skill'|'agent'|'mcp'|'api',slug}" },
+  "asset.entry": { path: "/api/v4/assets/{slug}", method: "GET", description: "Consultar asset, autoria, licença e links autorizados.", input: "{slug}" }
+} as const;
+type Capability = keyof typeof capabilities;
+const capabilityIds = Object.keys(capabilities) as Capability[];
+
+const toolDefinitions = [
+  { name: "discover", description: "Descobrir operações reais do Roforge por domínio; não carrega centenas de schemas simultaneamente.", inputSchema: { type: "object", properties: { domain: { type: "string", enum: ["all", "2d", "3d", "catalog", "assets"] } }, additionalProperties: false } },
+  { name: "describe", description: "Descrever contrato de uma capacidade antes de executá-la.", inputSchema: { type: "object", properties: { capability: { type: "string", enum: capabilityIds } }, required: ["capability"], additionalProperties: false } },
+  { name: "execute", description: "Executar operação stateless do motor ou consultar item. O documento deve ser reenviado a cada edição.", inputSchema: { type: "object", properties: { capability: { type: "string", enum: capabilityIds }, input: { type: "object", additionalProperties: true } }, required: ["capability", "input"], additionalProperties: false } },
+  { name: "search", description: "Pesquisar metadados de Skills, agentes, MCPs, APIs e assets.", inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["skill", "agent", "mcp", "api", "asset"] }, q: { type: "string", maxLength: 80 }, limit: { type: "integer", minimum: 1, maximum: 30 } }, required: ["kind"], additionalProperties: false } },
+  { name: "validate", description: "Validar documento de UI 2D/3D com o mesmo motor da API.", inputSchema: { type: "object", properties: { dimension: { type: "string", enum: ["2d", "3d"] }, document: { type: "object" } }, required: ["dimension", "document"], additionalProperties: false } }
+];
+
+const resourceDefinitions = [
+  { uri: "roforge://docs/2d", name: "Engine 2D", mimeType: "text/markdown", description: "Manual oficial do motor 2D do projeto." },
+  { uri: "roforge://docs/3d", name: "Engine 3D", mimeType: "text/markdown", description: "Manual oficial do motor espacial 3D." },
+  { uri: "roforge://docs/mcp", name: "MCP Serverless", mimeType: "text/markdown", description: "Conexão, exemplos, segurança e limitações do MCP." }
+] as const;
+const resources: Record<string, string> = {
+  "roforge://docs/2d": "docs/api/engine-2d.md",
+  "roforge://docs/3d": "docs/api/engine-3d.md",
+  "roforge://docs/mcp": "docs/mcp-serverless.md"
+};
+const promptDefinitions = [
+  { name: "build-roblox-ui-2d", description: "Orientar criação incremental de UI 2D por API com exportação RBXMX.", arguments: [{ name: "request", description: "Descrição da interface desejada.", required: true }] },
+  { name: "build-roblox-ui-3d", description: "Orientar criação de painel 3D, Parts e câmera via API.", arguments: [{ name: "request", description: "Descrição da interface espacial.", required: true }] }
+];
+
+function rpc(id: Id, result: unknown, status = 200): NextResponse {
+  return NextResponse.json({ jsonrpc: "2.0", id, result }, { status, headers: responseHeaders });
+}
+function rpcError(id: Id, code: number, message: string, status = 400): NextResponse {
+  return NextResponse.json({ jsonrpc: "2.0", id, error: { code, message } }, { status, headers: responseHeaders });
+}
+function toolText(value: unknown, failed = false): ToolOutput {
+  let text = typeof value === "string" ? value : JSON.stringify(value);
+  if (text.length > MAX_RESULT_CHARS) {
+    text = JSON.stringify({ error: "RESULT_TOO_LARGE", message: "Resultado ultrapassa limite do MCP. Use a rota REST indicada em describe para baixar o RBXMX ou reduzir o documento." });
+    failed = true;
+  }
+  return { content: [{ type: "text", text }], ...(failed ? { isError: true } : {}) };
+}
+function validCapability(value: unknown): value is Capability {
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(capabilities, value);
+}
+function object(value: unknown): value is JsonObject {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function authorize(request: NextRequest): NextResponse | null {
+  const origin = request.headers.get("origin");
+  if (origin) {
+    const allowed = [request.nextUrl.origin, ...(process.env.ROFORGE_MCP_ALLOWED_ORIGINS ?? "").split(",").map(x => x.trim()).filter(Boolean)];
+    if (!allowed.includes(origin)) return rpcError(null, -32000, "Origin não autorizado.", 403);
+  }
+  const token = process.env.ROFORGE_MCP_TOKEN;
+  if (token) {
+    const supplied = request.headers.get("authorization")?.replace(/^Bearer /i, "") ?? "";
+    const first = Buffer.from(token), second = Buffer.from(supplied);
+    if (first.length !== second.length || !timingSafeEqual(first, second)) {
+      return new NextResponse(null, { status: 401, headers: { ...responseHeaders, "WWW-Authenticate": 'Bearer realm="Roforge MCP"' } });
+    }
+  }
+  const rate = checkRateLimit("mcp:" + getRateLimitKey(request), 45, 60_000);
+  if (!rate.allowed) return new NextResponse(null, { status: 429, headers: { ...responseHeaders, "Retry-After": String(Math.ceil((rate.resetAt - Date.now()) / 1000)) } });
+  return null;
+}
+function inspectComplexity(value: unknown): boolean {
+  const stack = [{ value, depth: 0 }];
+  let count = 0;
+  while (stack.length) {
+    const current = stack.pop()!;
+    if (++count > 40000 || current.depth > 48) return false;
+    if (current.value && typeof current.value === "object") {
+      for (const child of Object.values(current.value)) stack.push({ value: child, depth: current.depth + 1 });
+    }
+  }
+  return true;
+}
+function internalPost(request: NextRequest, path: string, input: JsonObject): NextRequest {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  const ip = request.headers.get("x-vercel-forwarded-for");
+  if (ip) headers["x-vercel-forwarded-for"] = ip;
+  return new NextRequest(new URL(path, request.url), { method: "POST", headers, body: JSON.stringify(input) });
+}
+async function execute(request: NextRequest, capability: Capability, input: JsonObject): Promise<ToolOutput> {
+  if (capability === "catalog.entry") {
+    if (!["skill", "agent", "mcp", "api"].includes(String(input.kind)) || typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
+    const item = await getCatalogEntry(input.kind as CatalogKind, input.slug);
+    return toolText(item ?? { error: "NOT_FOUND" }, !item);
+  }
+  if (capability === "asset.entry") {
+    if (typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
+    const item = await getAssetEntry(input.slug);
+    return toolText(item ?? { error: "NOT_FOUND" }, !item);
+  }
+  const dimension = capability.endsWith(".3d") ? "3d" : "2d";
+  const info = capabilities[capability];
+  const req = internalPost(request, info.path, input);
+  let response: Response;
+  if (capability.startsWith("ui.create.")) response = await engineCreate(req, dimension);
+  else if (capability.startsWith("ui.edit.")) response = await engineOperations(req, dimension);
+  else if (capability.startsWith("ui.validate.")) response = await engineValidate(req, dimension);
+  else if (capability.startsWith("ui.test.")) response = await engineInspect(req, dimension, "test");
+  else if (capability.startsWith("ui.export.")) response = await engineExport(req, dimension);
+  else if (capability.startsWith("ui.schema.")) response = engineDiscovery(new NextRequest(new URL(info.path, request.url)), dimension, "schemas");
+  else response = engineDiscovery(new NextRequest(new URL(info.path, request.url)), dimension, "motion/presets");
+  const contentType = response.headers.get("content-type") ?? "";
+  const data = contentType.includes("json") ? await response.json() as unknown : await response.text();
+  return toolText(data, !response.ok);
+}
+async function callTool(request: NextRequest, name: string, args: unknown): Promise<ToolOutput> {
+  if (!object(args)) return toolText({ error: "INVALID_ARGUMENTS", message: "Envie argumentos como objeto." }, true);
+  if (name === "discover") {
+    const domain = args.domain ?? "all";
+    if (!["all", "2d", "3d", "catalog", "assets"].includes(String(domain))) return toolText({ error: "INVALID_DOMAIN" }, true);
+    return toolText({ capabilities: capabilityIds.filter(id => domain === "all" ||
+      (domain === "2d" && id.endsWith(".2d")) || (domain === "3d" && id.endsWith(".3d")) ||
+      (domain === "catalog" && id.startsWith("catalog.")) || (domain === "assets" && id.startsWith("asset.")))
+      .map(id => ({ id, description: capabilities[id].description })), stateless: true });
+  }
+  if (name === "describe") {
+    return validCapability(args.capability) ? toolText({ id: args.capability, ...capabilities[args.capability],
+      schemas: args.capability.endsWith(".3d") ? "/api/v2.5/schemas" : "/api/v2/schemas" })
+      : toolText({ error: "UNKNOWN_CAPABILITY" }, true);
+  }
+  if (name === "execute") {
+    if (!validCapability(args.capability) || !object(args.input)) return toolText({ error: "INVALID_CAPABILITY_OR_INPUT" }, true);
+    return execute(request, args.capability, args.input);
+  }
+  if (name === "validate") {
+    if (!["2d", "3d"].includes(String(args.dimension)) || !object(args.document)) return toolText({ error: "INVALID_INPUT" }, true);
+    return execute(request, args.dimension === "3d" ? "ui.validate.3d" : "ui.validate.2d", { document: args.document });
+  }
+  if (name === "search") {
+    if (!["skill", "agent", "mcp", "api", "asset"].includes(String(args.kind)) ||
+      (args.q !== undefined && (typeof args.q !== "string" || args.q.length > 80)) ||
+      (args.limit !== undefined && (!Number.isInteger(args.limit) || (args.limit as number) < 1 || (args.limit as number) > 30))) {
+      return toolText({ error: "INVALID_SEARCH" }, true);
+    }
+    const kind = args.kind as CatalogKind | "asset";
+    const entries = kind === "asset" ? await getAssetIndex() : await getCatalogIndex(kind);
+    const q = String(args.q ?? "").toLocaleLowerCase("pt-BR").trim();
+    const results = entries.filter(item => !q || [item.slug, item.title, item.description, item.author, ...item.tags]
+      .join(" ").toLocaleLowerCase("pt-BR").includes(q)).slice(0, Number(args.limit ?? 15))
+      .map(item => ({ slug: item.slug, title: item.title, description: item.description, author: item.author, origin: item.origin, sourceUrl: item.sourceUrl }));
+    return toolText({ kind, results, count: results.length });
+  }
+  return toolText({ error: "UNKNOWN_TOOL" }, true);
+}
+async function dispatch(request: NextRequest, method: string, params: unknown, id: Id): Promise<NextResponse> {
+  if (method === "initialize") {
+    if (!object(params) || typeof params.protocolVersion !== "string") return rpcError(id, -32602, "initialize requer protocolVersion.");
+    const selected = supportedVersions.has(params.protocolVersion) ? params.protocolVersion : version;
+    return rpc(id, { protocolVersion: selected, capabilities: {
+      tools: { listChanged: false }, resources: { listChanged: false }, prompts: { listChanged: false }
+    }, serverInfo: { name: "roforge-serverless", version: "1.0.0" },
+    instructions: "Use discover -> describe -> execute. UI é stateless: preserve e reenvie o documento entre operações. Exportações não substituem teste no Roblox Studio." });
+  }
+  if (method === "ping") return rpc(id, {});
+  if (method === "tools/list") return rpc(id, { tools: toolDefinitions });
+  if (method === "tools/call") {
+    if (!object(params) || typeof params.name !== "string" || !toolDefinitions.some(tool => tool.name === params.name)) return rpcError(id, -32602, "Ferramenta desconhecida.");
+    try { return rpc(id, await callTool(request, params.name, params.arguments ?? {})); }
+    catch { return rpc(id, toolText({ error: "INTERNAL_ERROR", message: "Não foi possível concluir a operação." }, true)); }
+  }
+  if (method === "resources/list") return rpc(id, { resources: resourceDefinitions });
+  if (method === "resources/read") {
+    const uri = object(params) ? params.uri : null;
+    if (typeof uri !== "string" || !Object.prototype.hasOwnProperty.call(resources, uri)) return rpcError(id, -32602, "Resource não encontrado.");
+    try {
+      const value = await readFile(join(process.cwd(), resources[uri]), "utf8");
+      return rpc(id, { contents: [{ uri, mimeType: "text/markdown", text: value.slice(0, MAX_RESULT_CHARS) }] });
+    } catch { return rpcError(id, -32603, "Documento indisponível.", 500); }
+  }
+  if (method === "prompts/list") return rpc(id, { prompts: promptDefinitions });
+  if (method === "prompts/get") {
+    const name = object(params) ? params.name : null;
+    const prompt = promptDefinitions.find(item => item.name === name);
+    if (!prompt) return rpcError(id, -32602, "Prompt desconhecido.");
+    const args = object(params) && object(params.arguments) ? params.arguments : {};
+    if (typeof args.request !== "string" || !args.request.trim() || args.request.length > 5000) return rpcError(id, -32602, "request obrigatório (máximo 5000 caracteres).");
+    const mode = name === "build-roblox-ui-3d" ? "3d" : "2d";
+    return rpc(id, { description: prompt.description, messages: [{ role: "user", content: { type: "text", text:
+      "Construa a UI Roblox usando o MCP Roforge. Comece com discover e describe, consulte ui.schema." + mode +
+      ", crie documento, aplique operações em lote, valide e exporte RBXMX. Preserve o documento a cada chamada; não invente propriedades Roblox nem declare teste no Studio. Pedido: " + args.request } }] });
+  }
+  return rpcError(id, -32601, "Método não implementado.", 404);
+}
+export async function handleMcpPost(request: NextRequest): Promise<Response> {
+  const denied = authorize(request);
+  if (denied) return denied;
+  const accept = request.headers.get("accept");
+  if (accept && !accept.includes("application/json") && !accept.includes("*/*")) return rpcError(null, -32600, "Accept deve permitir application/json.", 406);
+  const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (!parsed.ok) return parsed.response;
+  const value = parsed.data;
+  if (!object(value) || !inspectComplexity(value) || value.jsonrpc !== "2.0" ||
+    typeof value.method !== "string" || !/^[A-Za-z][A-Za-z0-9_./-]{0,79}$/.test(value.method) ||
+    (value.id !== undefined && !(typeof value.id === "string" || (typeof value.id === "number" && Number.isFinite(value.id))))) {
+    return rpcError(null, -32600, "Requisição JSON-RPC inválida.");
+  }
+  const headerVersion = request.headers.get("mcp-protocol-version");
+  if (headerVersion && !supportedVersions.has(headerVersion)) return rpcError(value.id as Id ?? null, -32600, "Versão MCP não suportada.", 400);
+  if (value.id === undefined) {
+    if (value.method === "notifications/initialized" || value.method === "notifications/cancelled") {
+      return new NextResponse(null, { status: 202, headers: responseHeaders });
+    }
+    return rpcError(null, -32600, "Notificação desconhecida.");
+  }
+  return dispatch(request, value.method, value.params, value.id as Id);
+}
+export function handleMcpUnsupported(request: NextRequest): Response {
+  const denied = authorize(request);
+  if (denied) return denied;
+  return new NextResponse(null, { status: 405, headers: { ...responseHeaders, Allow: "POST" } });
+}

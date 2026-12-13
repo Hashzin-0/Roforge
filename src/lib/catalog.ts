@@ -74,6 +74,15 @@ async function loadCatalogRecords():Promise<CatalogRecord[]>{
   const packageRoot=join(vikRoot,slug),contentPath=join(packageRoot,"SKILL.md");
   records.push({slug,title,description:summaryFromMarkdown(await readFile(contentPath,"utf8"),"Skill Roblox enviada para catalogação."),category,author:"Vik",authorUrl:"https://discord.com/users/439815122265964549",origin:"external",kind:"skill",tags:[...tags],sourceLabel:"Skill enviada pelo usuário",note:"Autoria atribuída a Vik conforme informação do usuário; origem e licença não verificadas. Dependências externas Ropilot/Check-UI não estão incluídas nem são executadas no Roforge.",contentPath,packageRoot,entrypointPath:"SKILL.md"});
  }
+ records.push({
+  slug:"roforge-serverless",title:"Roforge Mini MCP Serverless",
+  description:"Servidor MCP Streamable HTTP stateless para edição de UI 2D/3D, busca de Skills/assets e exportação Roblox.",
+  category:"Roblox UI/UX · MCP",author:"Roforge",authorUrl:"https://github.com/Hashzin-0",
+  origin:"own",kind:"mcp",tags:["mcp","serverless","vercel","roblox","ui","2d","3d"],
+  sourceUrl:REPOSITORY+"/blob/main/docs/mcp-serverless.md",sourceLabel:"Documentação do servidor",
+  note:"Implementado no código da PR; disponível remotamente somente após hospedagem autorizada. Transporte stateless sem armazenamento de sessão.",
+  content:"## Roforge Mini MCP\n\n**Endpoint:** POST /api/mcp\n\n**Transporte:** Streamable HTTP stateless (JSON-RPC).\n\n**Ferramentas:** discover, describe, execute, search e validate.\n\n**Recursos:** documentação dos motores 2D/3D e do MCP.\n\n**Prompts:** criação de UI 2D e 3D.\n\nAutenticação Bearer opcional via variável de ambiente, Origin exato e limites de tráfego. Consulte docs/mcp-serverless.md."
+ });
  records.push(...apiEntries);
  const unique=new Set<string>();for(const item of records){const key=item.kind+":"+item.slug;if(unique.has(key))throw new Error("Entrada duplicada no catálogo: "+key);unique.add(key);}
  return records.sort((a,b)=>a.title.localeCompare(b.title,"pt-BR"));

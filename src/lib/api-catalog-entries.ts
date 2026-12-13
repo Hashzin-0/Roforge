@@ -1,5 +1,6 @@
 import type { CatalogItem } from "./catalog";
 const endpointDefinitions: Array<[string,string,string,"GET"|"POST",string,string]> = [
+  ["mcp-serverless", "Roforge MCP Serverless", "v1.5", "POST", "/api/mcp", "Servidor MCP Streamable HTTP sem sessões, cinco ferramentas, Resources e Prompts"],
   [
     "core-overview",
     "Roforge Core",

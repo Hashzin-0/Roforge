@@ -140,3 +140,8 @@ O catálogo `/catalogo/assets/animations` inclui **A Person Throwing Something**
 
 
 Veja [arquitetura dos namespaces](docs/api/engine-2d.md), [Engine 3D](docs/api/engine-3d.md) e [índice de contratos](docs/api/v1.5.yaml).
+
+
+## Mini MCP Serverless
+
+A integração de agentes MCP usa `POST /api/mcp` (Streamable HTTP stateless), com cinco ferramentas de descoberta/execução, Resources e Prompts. Reutiliza V2, V2.5, V3 e V4 sem sessão em memória ou infraestrutura dedicada. Consulte [guia MCP](docs/mcp-serverless.md) para autenticação Bearer opcional, conexão e limites. A rota só fica acessível remotamente após deploy autorizado.

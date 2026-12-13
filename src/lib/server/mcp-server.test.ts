@@ -1,0 +1,75 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { handleMcpPost, handleMcpUnsupported } from "./mcp-server";
+
+const url = "https://roforge.example/api/mcp";
+const request = (method: string, params: unknown = {}, id: string | number | undefined = 1, headers: Record<string, string> = {}) =>
+  new NextRequest(url, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers },
+    body: JSON.stringify({ jsonrpc: "2.0", ...(id === undefined ? {} : { id }), method, params }) });
+afterEach(() => vi.unstubAllEnvs());
+describe("Roforge MCP Streamable HTTP stateless", () => {
+  it("negocia protocolo e anuncia três famílias MCP", async () => {
+    const response = await handleMcpPost(request("initialize", { protocolVersion: "2025-11-25", clientInfo: { name: "test", version: "1" }, capabilities: {} }));
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.result.protocolVersion).toBe("2025-11-25");
+    expect(Object.keys(body.result.capabilities).sort()).toEqual(["prompts", "resources", "tools"]);
+    expect(response.headers.get("mcp-session-id")).toBeNull();
+  });
+  it("lista cinco ferramentas e descobre 2D / 3D sob demanda", async () => {
+    const list = await (await handleMcpPost(request("tools/list"))).json();
+    expect(list.result.tools.map((tool: { name: string }) => tool.name)).toEqual(["discover", "describe", "execute", "search", "validate"]);
+    const detail = await (await handleMcpPost(request("tools/call", { name: "discover", arguments: { domain: "3d" } }))).json();
+    const found = JSON.parse(detail.result.content[0].text);
+    expect(found.capabilities.map((c: { id: string }) => c.id)).toContain("ui.edit.3d");
+    expect(found.capabilities.map((c: { id: string }) => c.id)).not.toContain("ui.create.2d");
+  });
+  it("cria, edita e valida documento 2D pelo serviço real", async () => {
+    const created = await (await handleMcpPost(request("tools/call", { name: "execute",
+      arguments: { capability: "ui.create.2d", input: { name: "McpInventory" } } }))).json();
+    const document = JSON.parse(created.result.content[0].text).data;
+    expect(document.name).toBe("McpInventory");
+    const edited = await (await handleMcpPost(request("tools/call", { name: "execute",
+      arguments: { capability: "ui.edit.2d", input: { document, operations: [{ op: "setName", name: "McpInventoryUpdated" }] } } }))).json();
+    const updated = JSON.parse(edited.result.content[0].text).data;
+    expect(updated.name).toBe("McpInventoryUpdated");
+    const validated = await (await handleMcpPost(request("tools/call", { name: "validate",
+      arguments: { dimension: "2d", document: updated } }))).json();
+    expect(JSON.parse(validated.result.content[0].text).valid).toBe(true);
+  });
+  it("nega corpo de validação inválido sem crash", async () => {
+    const result = await (await handleMcpPost(request("tools/call", { name: "validate",
+      arguments: { dimension: "2d", document: {} } }))).json();
+    expect(result.result.isError).toBe(true);
+  });
+  it("lista Resources/Prompts e rejeita prompts sem request", async () => {
+    const resources = await (await handleMcpPost(request("resources/list"))).json();
+    const prompts = await (await handleMcpPost(request("prompts/list"))).json();
+    expect(resources.result.resources).toHaveLength(3);
+    expect(prompts.result.prompts).toHaveLength(2);
+    const invalid = await (await handleMcpPost(request("prompts/get", { name: "build-roblox-ui-3d" }))).json();
+    expect(invalid.error.code).toBe(-32602);
+  });
+  it("aceita notificação sem id e rejeita GET/DELETE com 405", async () => {
+    expect((await handleMcpPost(request("notifications/initialized", {}, undefined))).status).toBe(202);
+    expect((await handleMcpUnsupported(new NextRequest(url))).status).toBe(405);
+  });
+  it("bloqueia origem cruzada e token inválido", async () => {
+    expect((await handleMcpPost(request("ping", {}, 1, { origin: "https://evil.example" }))).status).toBe(403);
+    vi.stubEnv("ROFORGE_MCP_TOKEN", "secret-token");
+    expect((await handleMcpPost(request("ping"))).status).toBe(401);
+    expect((await handleMcpPost(request("ping", {}, 1, { authorization: "Bearer secret-token" }))).status).toBe(200);
+  });
+  it("rejeita protocolo não suportado, batches e métodos desconhecidos", async () => {
+    expect((await handleMcpPost(request("ping", {}, 1, { "mcp-protocol-version": "1900-01-01" }))).status).toBe(400);
+    const batch = new NextRequest(url, { method: "POST", headers: { "content-type": "application/json" }, body: "[]" });
+    expect((await handleMcpPost(batch)).status).toBe(400);
+    const unknown = await (await handleMcpPost(request("nonexistent"))).json();
+    expect(unknown.error.code).toBe(-32601);
+  });
+  it("restringe complexidade e respostas excessivas", async () => {
+    const large = new NextRequest(url, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping", padding: "x".repeat(2_000_001) }) });
+    expect((await handleMcpPost(large)).status).toBe(413);
+  });
+});
