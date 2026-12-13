@@ -5,3 +5,6 @@ export const dynamic="force-dynamic";
 type P={params:Promise<{action?:string[]}>};
 export async function GET(req:NextRequest,{params}:P){return handleCommunity(req,"v1",(await params).action??[]);}
 export async function PATCH(req:NextRequest,{params}:P){return handleCommunity(req,"v1",(await params).action??[]);}
+export async function POST(req:NextRequest,{params}:P){return handleCommunity(req,"v1",(await params).action??[]);}
+export async function PUT(req:NextRequest,{params}:P){return handleCommunity(req,"v1",(await params).action??[]);}
+export async function DELETE(req:NextRequest,{params}:P){return handleCommunity(req,"v1",(await params).action??[]);}
