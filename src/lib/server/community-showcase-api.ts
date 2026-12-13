@@ -86,6 +86,8 @@ export async function handleCommunityShowcase(req:NextRequest,ns:Namespace,path:
    const resources=await Promise.all(keys.map(k=>resolveResource(db,k)));
    if(resources.some(r=>!r))return denied("RESOURCE_NOT_FOUND",404);
    const media=x.media;
+   const {count}=await db.from("community_showcases").select("id",{count:"exact",head:true}).eq("owner_id",actor.id);
+   if((count??0)>=100)return denied("SHOWCASE_QUOTA",409);
    const manifests:Media[]=[];
    const id=randomUUID(),saved:string[]=[];
    for(let i=0;i<media.length;i++){
