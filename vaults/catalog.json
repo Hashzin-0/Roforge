@@ -1,0 +1,45 @@
+[
+  {
+    "slug": "vanta-v2-5",
+    "title": "Vanta V2.5",
+    "description": "Biblioteca Obsidian sobre criação de jogos Roblox, UI, VFX, animação, mapas, rigging, Luau e fluxos de produção.",
+    "origin": "external",
+    "author": "Vanta Studios",
+    "authorUrl": "https://discord.gg/VantaStudios",
+    "version": "2.5 (identificação do usuário)",
+    "license": "Uso pessoal — uma compra, um usuário; redistribuição proibida.",
+    "redistribution": "restricted",
+    "notice": "O arquivo fornecido declara expressamente que seu conteúdo não pode ser compartilhado ou revendido. Por isso o Roforge exibe apenas metadados e tópicos, sem notas, imagens ou ZIP para download.",
+    "tags": [
+      "roblox",
+      "obsidian",
+      "ui",
+      "ux",
+      "vfx",
+      "r6",
+      "r15",
+      "animation",
+      "maps",
+      "luau"
+    ],
+    "sections": [
+      "Introdução",
+      "UI / UX",
+      "VFX",
+      "Animação",
+      "Sistemas de jogo",
+      "Gêneros",
+      "Mapas e iluminação",
+      "Luau e Engine",
+      "Blender e avatares",
+      "Áudio",
+      "Game feel",
+      "Negócios",
+      "Workflows e ferramentas",
+      "Referências",
+      "Dimensions"
+    ],
+    "itemCount": 3490,
+    "documentCount": 1428
+  }
+]

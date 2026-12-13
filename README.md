@@ -19,8 +19,16 @@ O site possui rotas independentes para cada área:
 - `/catalogo/mcp` — servidores MCP registrados.
 - `/catalogo/api` e `/catalogo/api/:slug` — contratos próprios e referências de APIs externas.
 - `/catalogo/diretriz` e `/catalogo/diretriz/:slug` — diretrizes gerais e de projeto com autoria, proveniência, limite de caracteres, cópia e download.
+- `/catalogo/vault` e `/catalogo/vault/:slug` — Vaults e bibliotecas com proveniência e licença de uso explícitas.
+- `/catalogo/assets`, `/catalogo/assets/:category`, `/catalogo/assets/:category/:slug` — biblioteca de assets e categorias extensíveis (3D, 2D, R6, R15, VFX, UI, UX, SFX, música, animações, materiais, mapas, shaders).
 
 As entradas identificam a origem como **próprias**, **externas** ou **parceiros**. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. A área MCP não lista servidores enquanto nenhum estiver implementado ou registrado.
+
+## Vaults e Assets
+
+O catálogo de Vaults usa `vaults/catalog.json`. Vanta V2.5 é identificado como material de uso pessoal com **redistribuição proibida** (termos declarados no `START HERE.txt` do ZIP recebido). Sua entrada pública disponibiliza apenas metadados e temas, sem expor arquivos ou oferecer download. O nome Vanta V2.5 identifica o pacote fornecido pelo usuário e não afirma versão comercial oficial.
+
+O catálogo de Assets usa `assets/catalog.json`, validado com Zod, e somente aceita entradas com licença, fonte HTTPS, metadados e caminhos locais seguros para recursos autorizados em `public/assets/files/`. A coleção inicial é vazia; imagens, vídeos e áudios têm prévias nativas quando cadastrados. Modelos 3D ainda não têm viewer WebGL nesta fase. Não catalogar assets do Vanta sem permissão.
 
 ## Diretrizes e API
 
