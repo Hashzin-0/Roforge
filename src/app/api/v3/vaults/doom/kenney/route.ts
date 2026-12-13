@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import {getVaultEntry} from "@/lib/resource-catalog";
 
 const partSchema=z.object({
  filename:z.string().regex(/^kenney-cc0-[0-9]{3}\.zip$/),
@@ -23,6 +24,8 @@ const schema=z.object({
 const origin="https://raw.githubusercontent.com/Hashzin-0/Roforge/fix/anime-td-maps-kim-credit/vaults/doom/archives/kenney-cc0/";
 
 export async function GET(){
+ const vault=await getVaultEntry("doom");
+ if(vault?.availability!=="available")return NextResponse.json({error:"NOT_RELEASED",availability:vault?.availability??"development"},{status:423,headers:{"Cache-Control":"no-store"}});
  try{
   const raw=await readFile(join(process.cwd(),"vaults/doom/archives/kenney-cc0/index.json"),"utf8");
   const data=schema.parse(JSON.parse(raw));

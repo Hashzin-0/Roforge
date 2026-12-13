@@ -20,6 +20,7 @@ export function vaultFileUrl(slug:string,path:string){
  return "/catalogo/vault/"+encodeURIComponent(slug)+"/arquivo/"+path.split("/").map(encodeURIComponent).join("/");
 }
 export async function readVantaFile(slug:string,path:string):Promise<Buffer|null>{
+ if((await getVaultEntry(slug))?.availability!=="available")return null;
  const allowedDotParts=new Set(slug==="doom"?[".obsidian",".plugins",".claude-plugin",".agent",".agents",".cursor",".codex-plugin",".devin"]:[".obsidian"]);
  if(path.length>600||path.startsWith("/")||path.includes("\\")||path.split("/").some(s=>!s||s==="."||s===".."||(s.startsWith(".")&&!allowedDotParts.has(s))))return null;
  const f=(await getVantaFiles(slug)).find(x=>x.path===path);
@@ -46,6 +47,7 @@ export const getVantaArchiveParts=cache(async(slug:string):Promise<VaultArchiveP
  return parts;
 });
 export async function archiveVantaFiles(slug:string,partNumber=1):Promise<Buffer|null>{
+ if((await getVaultEntry(slug))?.availability!=="available")return null;
  const parts=await getVantaArchiveParts(slug);
  if(!Number.isInteger(partNumber)||partNumber<1||partNumber>parts.length)return null;
  const files=await getVantaFiles(slug);

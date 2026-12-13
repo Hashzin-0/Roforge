@@ -15,7 +15,7 @@ export async function generateMetadata({params}:Props){
 }
 export default async function VaultFilePage({params}:Props){
  const {slug,path}=await params;const file=path.join("/");
- const vault=await getVaultEntry(slug);if(!vault)notFound();
+ const vault=await getVaultEntry(slug);if(!vault||vault.availability!=="available")notFound();
  const files=await getVantaFiles(slug);
  const match=files.find(item=>item.path===file);
  if(!match)notFound();
