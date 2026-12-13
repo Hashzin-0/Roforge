@@ -1,0 +1,110 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getCatalogIndex, getCatalogEntry, type CatalogKind } from "@/lib/catalog";
+import { getAssetIndex, getAssetEntry, getVaultIndex, getVaultEntry } from "@/lib/resource-catalog";
+import { getVantaFiles, getVantaArchiveParts } from "@/lib/vault-files";
+import { assetCategories, type AssetCategory } from "@/lib/asset-categories";
+import { getRateLimitKey } from "./request-guard";
+import { checkRateLimit } from "./rate-limit";
+
+const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
+function fail(status: number, code: string, message: string) {
+  return NextResponse.json({ error: { code, message } }, { status, headers });
+}
+function guard(request: NextRequest, area: string) {
+  const rate = checkRateLimit("domain:" + area + ":" + getRateLimitKey(request), 60, 60_000);
+  return rate.allowed ? null : NextResponse.json({ error: { code: "RATE_LIMITED", message: "Limite excedido." } },
+    { status: 429, headers: { ...headers, "Retry-After": String(Math.ceil((rate.resetAt - Date.now()) / 1000)) } });
+}
+const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const kinds = new Set<CatalogKind>(["skill", "agent", "mcp", "api"]);
+function filters(request: NextRequest, names: string[]) {
+  const params = request.nextUrl.searchParams;
+  for (const [key] of params) if (!names.includes(key) || params.getAll(key).length !== 1) return null;
+  const q = params.get("q")?.trim().toLocaleLowerCase("pt-BR") ?? "";
+  if (q.length > 80) return null;
+  const page = Number(params.get("page") ?? "1");
+  const limit = Number(params.get("limit") ?? "30");
+  if (!Number.isInteger(page) || page < 1 || page > 1000 ||
+      !Number.isInteger(limit) || limit < 1 || limit > 100) return null;
+  return { params, q, page, limit };
+}
+function paged<T>(items: T[], page: number, limit: number) {
+  return { data: items.slice((page - 1) * limit, page * limit),
+    meta: { total: items.length, page, limit, nextPage: page * limit < items.length ? page + 1 : null } };
+}
+export async function catalogList(request: NextRequest, kind?: string) {
+  const denied = guard(request, "catalog");
+  if (denied) return denied;
+  if (kind && !kinds.has(kind as CatalogKind)) return fail(404, "NOT_FOUND", "Categoria de catálogo desconhecida.");
+  const f = filters(request, ["q", "origin", "page", "limit"]);
+  if (!f) return fail(400, "INVALID_QUERY", "Filtros inválidos.");
+  const origin = f.params.get("origin");
+  if (origin && !["own", "external", "partner"].includes(origin)) return fail(400, "INVALID_ORIGIN", "Origem inválida.");
+  const items = (await getCatalogIndex(kind as CatalogKind | undefined)).filter(item =>
+    (!origin || item.origin === origin) && (!f.q ||
+      [item.title, item.description, item.author, ...item.tags].join(" ").toLocaleLowerCase("pt-BR").includes(f.q)));
+  return NextResponse.json(paged(items, f.page, f.limit), { headers });
+}
+export async function catalogDetail(request: NextRequest, kind: string, entrySlug: string) {
+  const denied = guard(request, "catalog");
+  if (denied) return denied;
+  if (!kinds.has(kind as CatalogKind) || !slug.test(entrySlug)) return fail(404, "NOT_FOUND", "Entrada inexistente.");
+  const data = await getCatalogEntry(kind as CatalogKind, entrySlug);
+  return data ? NextResponse.json({ data }, { headers }) : fail(404, "NOT_FOUND", "Entrada inexistente.");
+}
+export async function vaultList(request: NextRequest) {
+  const denied = guard(request, "vaults");
+  if (denied) return denied;
+  const f = filters(request, ["q", "page", "limit"]);
+  if (!f) return fail(400, "INVALID_QUERY", "Filtros inválidos.");
+  const items = (await getVaultIndex()).filter(item =>
+    !f.q || [item.title, item.description, item.author].join(" ").toLocaleLowerCase("pt-BR").includes(f.q));
+  return NextResponse.json(paged(items, f.page, f.limit), { headers });
+}
+export async function vaultDetail(request: NextRequest, entrySlug: string) {
+  const denied = guard(request, "vaults");
+  if (denied) return denied;
+  if (!slug.test(entrySlug)) return fail(404, "NOT_FOUND", "Vault inexistente.");
+  const item = await getVaultEntry(entrySlug);
+  if (!item) return fail(404, "NOT_FOUND", "Vault inexistente.");
+  const parts = item.redistribution === "permitted" ? await getVantaArchiveParts(entrySlug) : [];
+  return NextResponse.json({ data: { ...item, archiveParts: parts } }, { headers });
+}
+export async function vaultFiles(request: NextRequest, entrySlug: string) {
+  const denied = guard(request, "vault-files");
+  if (denied) return denied;
+  const f = filters(request, ["q", "page", "limit"]);
+  if (!f) return fail(400, "INVALID_QUERY", "Filtros inválidos.");
+  if (!slug.test(entrySlug)) return fail(404, "NOT_FOUND", "Vault inexistente.");
+  const vault = await getVaultEntry(entrySlug);
+  if (!vault || vault.redistribution !== "permitted") return fail(404, "NOT_FOUND", "Arquivos não disponíveis.");
+  const entries = (await getVantaFiles(entrySlug)).filter(item => !f.q || item.path.toLocaleLowerCase("pt-BR").includes(f.q));
+  return NextResponse.json(paged(entries.map(item => ({
+    ...item, downloadUrl: "/api/v3/vaults/" + encodeURIComponent(entrySlug) + "/file?path=" + encodeURIComponent(item.path)
+  })), f.page, f.limit), { headers });
+}
+export async function assetList(request: NextRequest) {
+  const denied = guard(request, "assets");
+  if (denied) return denied;
+  const f = filters(request, ["q", "category", "origin", "page", "limit"]);
+  if (!f) return fail(400, "INVALID_QUERY", "Filtros inválidos.");
+  const category = f.params.get("category");
+  const origin = f.params.get("origin");
+  if (category && !assetCategories.some(item => item.slug === category)) return fail(400, "INVALID_CATEGORY", "Categoria inválida.");
+  if (origin && !["own", "external", "partner"].includes(origin)) return fail(400, "INVALID_ORIGIN", "Origem inválida.");
+  const entries = (await getAssetIndex(category as AssetCategory | undefined)).filter(item =>
+    (!origin || item.origin === origin) && (!f.q ||
+      [item.title, item.description, item.author, ...item.tags].join(" ").toLocaleLowerCase("pt-BR").includes(f.q)));
+  return NextResponse.json(paged(entries, f.page, f.limit), { headers });
+}
+export async function assetDetail(request: NextRequest, entrySlug: string) {
+  const denied = guard(request, "assets");
+  if (denied) return denied;
+  if (!slug.test(entrySlug)) return fail(404, "NOT_FOUND", "Asset inexistente.");
+  const item = await getAssetEntry(entrySlug);
+  return item ? NextResponse.json({ data: item }, { headers }) : fail(404, "NOT_FOUND", "Asset inexistente.");
+}
+export function assetCategoryList(request: NextRequest) {
+  const denied = guard(request, "assets");
+  return denied ?? NextResponse.json({ data: assetCategories, meta: { count: assetCategories.length } }, { headers });
+}
