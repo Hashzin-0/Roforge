@@ -35,7 +35,7 @@ async function payload(req:NextRequest){
 const throttled=(req:NextRequest)=>!checkRateLimit("community-social:"+getRateLimitKey(req),35,60_000).allowed;
 async function publicEntry(db:DB,id:string,namespace:Namespace){
  if(!z.string().uuid().safeParse(id).success)return null;
- const {data}=await db.from("community_submissions").select("id,owner_id,storage_owner_id,kind,status,title,version,support_status").eq("id",id).maybeSingle();
+ const {data}=await db.from("community_submissions").select("id,owner_id,storage_owner_id,kind,status,title,version,support_status,availability").eq("id",id).maybeSingle();
  return data&&allowed(namespace,data.kind)&&data.status==="approved"?data:null;
 }
 async function authorMap(db:DB,ids:string[]){
@@ -121,7 +121,7 @@ export async function handleCommunitySocial(req:NextRequest,namespace:Namespace,
    if(area==="notifications"){
     if(!actor)return fail("AUTH_REQUIRED",401);
     const limit=Math.min(100,Math.max(1,Number(req.nextUrl.searchParams.get("limit")??30)||30));
-    const {data,error}=await db.from("community_notifications").select("id,submission_id,kind,title,body,created_at,read_at").eq("recipient_id",actor.id).order("created_at",{ascending:false}).limit(limit);
+    const {data,error}=await db.from("community_notifications").select("id,submission_id,kind,title,body,created_at,read_at,target_url").eq("recipient_id",actor.id).order("created_at",{ascending:false}).limit(limit);
     if(error)return fail("NOTIFICATIONS_UNAVAILABLE",503);
     const {count}=await db.from("community_notifications").select("id",{head:true,count:"exact"}).eq("recipient_id",actor.id).is("read_at",null);
     const ids=[...new Set((data??[]).map(n=>n.submission_id).filter((n):n is string=>typeof n==="string"))];
@@ -173,6 +173,7 @@ export async function handleCommunitySocial(req:NextRequest,namespace:Namespace,
    if(area==="versions"&&id){
     const entry=await publicEntry(db,id,namespace);if(!entry)return fail("NOT_FOUND",404);
     if(detail==="download"){
+     if(entry.availability!=="available")return fail("NOT_RELEASED",423);
      const name=req.nextUrl.searchParams.get("version")??"";
      const filename=req.nextUrl.searchParams.get("path")??"";
      const {data:version}=await db.from("community_versions").select("file_manifest,storage_prefix,status,owner_id").eq("submission_id",id).eq("version",name).maybeSingle();

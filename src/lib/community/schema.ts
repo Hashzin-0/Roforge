@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {Availability} from "@/lib/resource-lifecycle";
 export const Kind = z.enum(["skill","agent","mcp","api","diretriz","vault","asset","template","script"]);
 export const FileInput = z.object({
  path:z.string().min(1).max(300).regex(/^[a-zA-Z0-9_./ ()-]+$/).refine(p=>!p.startsWith("/")&&!p.split("/").some(s=>s==="."||s===".."||!s)),
@@ -14,12 +15,14 @@ export const SubmissionInput = z.object({
  source_url:z.string().url().startsWith("https://").max(2048).nullable().optional(),
  tags:z.array(z.string().trim().min(1).max(40)).max(12).default([]),
  support_status:z.enum(["active","limited","paused","discontinued","one_off","unspecified"]).default("unspecified"),
+ availability:Availability.default("available"),
  files:z.array(FileInput).min(1).max(40)
 }).strict();
 export const UpdateSubmissionInput=z.object({
  title:z.string().trim().min(3).max(120).optional(),description:z.string().trim().min(10).max(4000).optional(),
  category:z.string().trim().min(1).max(80).optional(),source_url:z.string().url().startsWith("https://").max(2048).nullable().optional(),
- tags:z.array(z.string().trim().min(1).max(40)).max(12).optional()
+ tags:z.array(z.string().trim().min(1).max(40)).max(12).optional(),
+ availability:Availability.optional()
 }).strict().refine(v=>Object.keys(v).length>0);
 export const ReactionInput=z.object({submission_id:z.string().uuid(),kind:z.enum(["star","hype"])}).strict();
 export const CommentInput=z.object({submission_id:z.string().uuid(),body:z.string().trim().min(2).max(3000),sentiment:z.enum(["positive","negative","neutral"]).default("neutral")}).strict();

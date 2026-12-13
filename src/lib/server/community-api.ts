@@ -56,7 +56,7 @@ async function metrics(db:Db,ids:string[]):Promise<Record<string,Metric>>{
  return Object.fromEntries((data??[]).map(m=>[m.submission_id,{submission_id:m.submission_id,stars:m.stars,hypes:m.hypes,review_count:m.review_count,efficacy:m.efficacy,positive_reviews:m.positive_reviews,negative_reviews:m.negative_reviews,efficacy_label:efficacyLabel(m.efficacy,m.review_count),community_approved:communityApproved(m.efficacy,m.review_count)}]));
 }
 async function publicEntries(db:Db,version:ApiVersion,sort:string,limit:number,query:string){
- let q=db.from("community_submissions").select("id,owner_id,kind,slug,title,description,version,category,license,source_url,tags,status,audit_status,roforge_verified,published_at,created_at,support_status").eq("status","approved");
+ let q=db.from("community_submissions").select("id,owner_id,kind,slug,title,description,version,category,license,source_url,tags,status,audit_status,roforge_verified,published_at,created_at,support_status,availability").eq("status","approved");
  q=version==="v3.5"?q.eq("kind","asset"):q.neq("kind","asset");
  if(query)q=q.ilike("title","%"+query.replace(/[%_]/g,"")+"%");
  const {data,error}=await q.order("published_at",{ascending:false}).limit(500);
@@ -120,7 +120,7 @@ async function uploadSubmission(req:NextRequest,version:ApiVersion){
   }
  }
  const {error:dbError}=await db.from("community_submissions").insert({
-  id,owner_id:user.id,...Object.fromEntries(["kind","slug","title","description","version","category","license","source_url","tags","support_status"].map(k=>[k,input[k as keyof typeof input]??null])),
+  id,owner_id:user.id,...Object.fromEntries(["kind","slug","title","description","version","category","license","source_url","tags","support_status","availability"].map(k=>[k,input[k as keyof typeof input]??null])),
   content_sha256:hash,file_manifest:manifest,status,audit_status:audit.status,
   audit_summary:{findings:audit.findings,antivirus:audit.antivirus,disclaimer:audit.disclaimer},
   published_at:status==="approved"?new Date().toISOString():null
@@ -140,6 +140,7 @@ async function reviewSubmit(req:NextRequest,version:ApiVersion){
  const input=parsed.data;
  const entry=await submission(db,input.submission_id);
  if(!entry||entry.status!=="approved"||!allowedKind(version,entry.kind))return fail("NOT_FOUND",404);
+ if(entry.availability!=="available")return fail("NOT_RELEASED",423);
  if(entry.owner_id===user.id)return fail("SELF_REVIEW_FORBIDDEN",403);
  const risk=await flagSuspiciousInteraction(db,req,user,entry.id,"review");
  if(risk.suspicious)return fail("COORDINATED_ACTIVITY_REVIEW_REQUIRED",409);
@@ -202,6 +203,7 @@ async function moderation(req:NextRequest){
 }
 async function fileLink(db:Db,entry:Record<string,unknown>,path:string){
  if(entry.status!=="approved")return fail("NOT_FOUND",404);
+ if(entry.availability!=="available")return fail("NOT_RELEASED",423);
  const found=(entry.file_manifest as Array<{path:string}>).some(f=>f.path===path);
  if(!found)return fail("NOT_FOUND",404);
  const storagePath=(entry.storage_owner_id??entry.owner_id)+"/"+entry.id+"/"+(entry.current_storage_prefix??"package")+"/"+path;
@@ -242,7 +244,7 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    }
    if(area==="mine"){
     if(!actor)return fail("AUTH_REQUIRED",401);
-    const {data,error}=await db.from("community_submissions").select("id,kind,title,slug,status,audit_status,created_at").eq("owner_id",actor.id).order("created_at",{ascending:false}).limit(100);
+    const {data,error}=await db.from("community_submissions").select("id,kind,title,slug,status,audit_status,availability,created_at").eq("owner_id",actor.id).order("created_at",{ascending:false}).limit(100);
     return error?fail("DATABASE_ERROR",503):ok({results:(data??[]).filter(e=>allowedKind(version,e.kind))});
    }
    if(area==="submissions"&&id){
@@ -338,7 +340,8 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    const parsed=UpdateSubmissionInput.safeParse(result.value);if(!parsed.success)return fail("INVALID_UPDATE");
    // Metadata-only corrections retain the original binary SHA and scan result.
    // Revisions with different files must be resubmitted and scanned as a new version.
-   const {error:err}=await db.from("community_submissions").update({...parsed.data,roforge_verified:false}).eq("id",id).eq("owner_id",user.id);
+   if(parsed.data.availability==="available"&&entry.availability!=="available"&&(entry.status!=="approved"||entry.audit_status!=="no-static-indicators"||entry.audit_summary?.antivirus?.status!=="clean"))return fail("RELEASE_AUDIT_REQUIRED",422);
+   const {error:err}=await db.from("community_submissions").update({...parsed.data,roforge_verified:parsed.data.availability===undefined?false:entry.roforge_verified}).eq("id",id).eq("owner_id",user.id);
    return err?fail("UPDATE_FAILED",503):ok({updated:true,status:entry.status});
   }
   if(area==="reactions"&&(method==="PUT"||method==="DELETE")){
@@ -346,6 +349,7 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    const parsed=ReactionInput.safeParse(result.value);if(!parsed.success)return fail("INVALID_REACTION");
    const entry=await submission(db,parsed.data.submission_id);
    if(!entry||entry.status!=="approved"||!allowedKind(version,entry.kind))return fail("NOT_FOUND",404);
+   if(entry.availability!=="available")return fail("NOT_RELEASED",423);
    if(entry.owner_id===user.id)return fail("SELF_REACTION_FORBIDDEN",403);
    if(method==="PUT"){
     const risk=await flagSuspiciousInteraction(db,req,user,entry.id,parsed.data.kind==="star"?"star":"hype");
@@ -361,6 +365,7 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    const parsed=CommentInput.safeParse(result.value);if(!parsed.success)return fail("INVALID_COMMENT");
    const entry=await submission(db,parsed.data.submission_id);
    if(!entry||entry.status!=="approved"||!allowedKind(version,entry.kind))return fail("NOT_FOUND",404);
+   if(entry.availability!=="available")return fail("NOT_RELEASED",423);
    const {data,error:err}=await db.from("community_comments").insert({...parsed.data,user_id:user.id}).select("id").single();
    return err?fail("COMMENT_FAILED",503):ok({id:data.id},201);
   }
