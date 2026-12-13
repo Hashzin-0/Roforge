@@ -606,3 +606,12 @@ button:disabled { cursor: not-allowed; opacity: .35; }
   .roforge-cloud-workspace{width:100%;flex-wrap:wrap}
   .roforge-cloud-workspace select{max-width:40vw}
 }
+
+
+.availability-notice{margin:20px 0;padding:19px 20px;border:1px solid rgba(175,209,143,.32);background:rgba(38,56,34,.24);border-radius:14px;max-width:720px}
+.availability-notice>strong{font-size:15px;color:#b5db99}
+.availability-notice>p{margin:9px 0 14px;font-size:13px;line-height:1.6;color:#aebfab}
+.availability-tag{display:inline-flex;align-items:center;align-self:flex-start;border:1px solid rgba(177,208,153,.45);border-radius:20px;padding:5px 10px;color:#c4e4ac;background:rgba(66,84,52,.38);font-size:11px;font-weight:700}
+.wish-control{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.wish-control button{display:inline-flex;align-items:center;gap:8px}.wish-control small{font-size:11px;color:#bfceac}
+.wish-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px}.wish-list>.resource-card{display:block;text-decoration:none}
+.vault-file-unreleased{display:flex;justify-content:space-between;gap:8px;padding:8px;color:var(--text-muted,#a7b4a3);font-size:12px}
