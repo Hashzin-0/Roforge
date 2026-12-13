@@ -41,6 +41,27 @@ describe("API stateless de edição 2D", () => {
     ], "2d")).toThrow("circular");
     expect(doc.root.children).toHaveLength(0);
   });
+  it("edita vértices vetoriais independentemente e permite adicionar presets de Motion", () => {
+    const doc = createDefaultDocument();
+    const after = applyApiOperations(doc, [
+      { op: "addNode", parentId: "screen-root", id: "shape", className: "ImageLabel" },
+      { op: "setVectorShape", nodeId: "shape", vectorShape: {
+        kind: "polygon", closed: true, points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0.5, y: 1 }],
+        fill: "#ffffff", stroke: "#000000", strokeWidth: 1
+      } },
+      { op: "setVectorPoint", nodeId: "shape", index: 1, point: { x: 0.8, y: 0.2 } },
+      { op: "addMotionPreset", nodeId: "shape", presetId: "float" }
+    ], "2d");
+    const points = after.root.children[0].editorData?.vectorShape?.points;
+    expect(points?.[0]).toEqual({ x: 0, y: 0 });
+    expect(points?.[1]).toEqual({ x: 0.8, y: 0.2 });
+    expect(after.motion?.[0].preset).toBe("float");
+    expect(() => applyApiOperations(after, [
+      { op: "setVectorPoint", nodeId: "shape", index: 99, point: { x: 1, y: 1 } }
+    ], "2d")).toThrow("Vértice inexistente");
+    const removed = applyApiOperations(after, [{ op: "removeVectorShape", nodeId: "shape" }], "2d");
+    expect(removed.root.children[0].editorData?.vectorShape).toBeUndefined();
+  });
   it("não aceita operações de Parts na engine 2D", () => {
     expect(() => applyApiOperations(createDefaultDocument(), [
       { op: "setSpatial3d", config: DEFAULT_SPATIAL3D }

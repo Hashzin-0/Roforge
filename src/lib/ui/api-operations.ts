@@ -2,8 +2,9 @@ import { z } from "zod";
 import { createDefaultDocument, createNodeForClass } from "./editor-document";
 import { DEFAULT_GAMEPLAY_CAMERA, DEFAULT_SPATIAL3D } from "./editor3d";
 import { RobloxPropertyValueSchema } from "./roblox-values";
+import { createPresetAction } from "./motion-presets";
 import {
-  UiDocumentSchema, UiNodeSchema, UiMotionActionSchema, UiResponsiveRuleSchema,
+  UiDocumentSchema, UiNodeSchema, UiMotionActionSchema, VectorShapeSchema, VectorPointSchema, UiResponsiveRuleSchema,
   UiInteractionActionSchema, UiSpatial3DSchema, UiSpatialPartSchema, UiGameplayCameraSchema,
   UiDesignTokenSchema, UiComponentDefinitionSchema,
   type UiDocument, type UiNode, type UiSpatialPart
@@ -25,6 +26,10 @@ export const UiApiOperationSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("setProperty"), nodeId: id, property: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/),
     value: RobloxPropertyValueSchema, ...scope }).strict(),
   z.object({ op: z.literal("removeProperty"), nodeId: id, property: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/), ...scope }).strict(),
+  z.object({ op: z.literal("setVectorShape"), nodeId: id, vectorShape: VectorShapeSchema, ...scope }).strict(),
+  z.object({ op: z.literal("setVectorPoint"), nodeId: id, index: z.number().int().min(0).max(511), point: VectorPointSchema, ...scope }).strict(),
+  z.object({ op: z.literal("removeVectorShape"), nodeId: id, ...scope }).strict(),
+  z.object({ op: z.literal("addMotionPreset"), nodeId: id, presetId: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/) }).strict(),
   z.object({ op: z.literal("moveNode"), nodeId: id, targetParentId: id.optional(),
     sourcePartId: partId.optional(), targetPartId: partId.optional(), index }).strict(),
   z.object({ op: z.literal("setName"), name }).strict(),
@@ -140,6 +145,11 @@ function applyOne(document: UiDocument, operation: UiApiOperation, dimension: En
   switch (operation.op) {
     case "setName": return { ...document, name: operation.name };
     case "setMotion": return { ...document, motion: operation.actions };
+    case "addMotionPreset": {
+      const known = find([document.root, ...(document.spatialParts ?? []).flatMap(part => part.nodes)], operation.nodeId);
+      if (!known) throw new Error("Elemento não encontrado para Motion.");
+      return { ...document, motion: [...document.motion ?? [], createPresetAction(operation.nodeId, operation.presetId)] };
+    }
     case "setResponsive": return { ...document, responsive: operation.rules };
     case "setInteractions": return { ...document, interactions: operation.actions };
     case "setTokens": return { ...document, tokens: operation.tokens };
@@ -196,7 +206,10 @@ function applyOne(document: UiDocument, operation: UiApiOperation, dimension: En
     case "replaceNode":
     case "renameNode":
     case "setProperty":
-    case "removeProperty": {
+    case "removeProperty":
+    case "setVectorShape":
+    case "setVectorPoint":
+    case "removeVectorShape": {
       if (dimension === "2d" && operation.partId) throw new Error("Parts exigem Engine 3D.");
       const roots = nodesIn(document, operation.partId);
       const target = find(roots, operation.nodeId);
@@ -209,6 +222,20 @@ function applyOne(document: UiDocument, operation: UiApiOperation, dimension: En
         throw new Error("A raiz precisa permanecer ScreenGui.");
       }
       return withNodes(document, operation.partId, mapNodes(roots, operation.nodeId, current => {
+        if (operation.op === "setVectorShape") {
+          if (!["ImageLabel", "ImageButton"].includes(current.className)) throw new Error("Vetores exigem ImageLabel ou ImageButton.");
+          return { ...current, editorData: { ...current.editorData, vectorShape: operation.vectorShape } };
+        }
+        if (operation.op === "setVectorPoint") {
+          const shape = current.editorData?.vectorShape;
+          if (!shape || operation.index >= shape.points.length) throw new Error("Vértice inexistente.");
+          return { ...current, editorData: { ...current.editorData, vectorShape: { ...shape, points: shape.points.map((point, index) => index === operation.index ? operation.point : point) } } };
+        }
+        if (operation.op === "removeVectorShape") {
+          const data = { ...current.editorData };
+          delete data.vectorShape;
+          return { ...current, editorData: Object.keys(data).length ? data : undefined };
+        }
         if (operation.op === "replaceNode") return operation.node;
         if (operation.op === "renameNode") return { ...current, name: operation.name };
         if (operation.op === "removeProperty") {

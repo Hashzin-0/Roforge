@@ -213,7 +213,7 @@ export function engineDiscovery(request: NextRequest, dimension: EngineDimension
   if (subject === "schemas") return NextResponse.json({ data: engineJsonSchemas(dimension) }, { headers });
   return NextResponse.json({ data: {
     dimension, documentSchemaVersion: "1.0", operations: [
-      "addNode", "removeNode", "replaceNode", "renameNode", "setProperty", "removeProperty",
+      "addNode", "removeNode", "replaceNode", "renameNode", "setProperty", "removeProperty", "setVectorShape", "setVectorPoint", "removeVectorShape", "addMotionPreset",
       "moveNode", "setName", "setMotion", "setResponsive", "setInteractions", "setTokens", "setComponents",
       ...(dimension === "3d" ? ["setSpatial3d", "addPart", "replacePart", "removePart", "setCamera"] : [])
     ], stateless: true, atomicBatch: true, viewport: dimension === "3d" ? surfaceDimensions(DEFAULT_SPATIAL3D) : null,

@@ -229,7 +229,7 @@ components:
       properties:
         op:
           type: string
-          enum: [addNode, removeNode, replaceNode, renameNode, setProperty, removeProperty, moveNode, setName, setMotion, setResponsive, setInteractions, setTokens, setComponents]
+          enum: [addNode, removeNode, replaceNode, renameNode, setProperty, removeProperty, setVectorShape, setVectorPoint, removeVectorShape, addMotionPreset, moveNode, setName, setMotion, setResponsive, setInteractions, setTokens, setComponents]
     EngineBatch:
       type: object
       additionalProperties: false

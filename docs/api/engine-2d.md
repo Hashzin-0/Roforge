@@ -33,3 +33,12 @@ Imagens binárias anexadas ao documento são bloqueadas sem scanner; assets exte
 ## Limitações
 
 O registry ainda é um subconjunto curado das classes Roblox. Render responde uma scene-description JSON, não pixels. Test responde validação estática, não execução real de animações. Optimize apenas analisa o documento e sugere melhorias: não altera layout automaticamente. A validação final deve ocorrer no Roblox Studio.
+
+## Edição de vetores e presets diretamente por LLM
+
+- `setVectorShape`: `nodeId` de ImageLabel/ImageButton e objeto `vectorShape` (kind, points, fill, stroke, strokeWidth, closed).
+- `setVectorPoint`: `nodeId`, `index` do vértice (zero-based) e `point` com coordenadas x/y entre 0 e 1, e handles Bézier opcionais. Altera somente o vértice escolhido.
+- `removeVectorShape`: remove os metadados de vetor do nó indicado.
+- `addMotionPreset`: `nodeId` e `presetId` de GET /api/v2/motion/presets. Acrescenta a animação correspondente à coleção do documento.
+
+Todos os efeitos persistem no documento serializável e são interpretados pelo pipeline existente; formas vetoriais ainda podem exigir publicação de assets para equivalência nativa no Studio.

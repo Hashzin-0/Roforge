@@ -7,12 +7,12 @@ const VectorCoordinateSchema = z.object({
   y: z.number().finite().min(0).max(1)
 }).strict();
 
-const VectorPointSchema = VectorCoordinateSchema.extend({
+export const VectorPointSchema = VectorCoordinateSchema.extend({
   inHandle: VectorCoordinateSchema.optional(),
   outHandle: VectorCoordinateSchema.optional()
 }).strict();
 
-const VectorShapeSchema = z.object({
+export const VectorShapeSchema = z.object({
   kind: z.enum(["polygon", "freeform", "path"]),
   points: z.array(VectorPointSchema).min(2).max(512),
   fill: z.string().regex(/^#[0-9a-fA-F]{6}$/),

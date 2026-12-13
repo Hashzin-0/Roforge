@@ -24,3 +24,5 @@ A Engine 3D partilha o schema UiDocument com a engine 2D, mas exige spatial3d. U
 A API é stateless; não salva documentos nem executa Luau. Render devolve uma representação estruturada, não render 3D; Test faz validação estática, não teste funcional no Studio. A exportação de interfaces 3D precisa de verificação em Roblox Studio para fidelidade de câmera, iluminação, interação, SurfaceGui, BillboardGui e objetos.
 
 O endpoint GET /api/v2.5/schemas expõe JSON Schemas de documento, criação e operações espaciais, gerados dos validadores Zod.
+
+A Engine 3D também oferece `setVectorShape`, `setVectorPoint`, `removeVectorShape` e `addMotionPreset`, inclusive para elementos em Parts secundárias quando informado `partId`.
