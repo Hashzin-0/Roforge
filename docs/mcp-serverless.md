@@ -58,3 +58,5 @@ Ferramentas adicionais `community_upload`, `community_list`, `community_status`,
 ### Community Social — V1, V3 e V4
 
 Ferramentas: community_follow, community_unfollow, community_follows, community_notifications, community_notification_read, community_notification_read_all, community_watch, community_unwatch, community_watches, community_threads, community_thread_create, community_thread_detail, community_thread_status, community_thread_reply, community_request_vote, community_versions, community_version_upload, community_version_download e community_support. Seguem os mesmos endpoints REST e permissões; detalhes em docs/api/community.md.
+
+Leitura de pedidos: community_request_seen (somente proprietário/moderador, de não visto para visto, não modifica a rota atual).

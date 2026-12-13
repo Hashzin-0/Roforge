@@ -403,3 +403,11 @@ paths:
         "403": { description: Operação sem autorização }
         "404": { description: Não encontrado }
         "503": { description: Dependência indisponível }
+  /community/thread/{id}/seen:
+    post:
+      summary: Marcar pedido como visto quando o autor da publicação abrir o tópico
+      responses:
+        "200": { description: Indicador atualizado }
+        "401": { description: JWT Supabase obrigatório }
+        "403": { description: Apenas o autor da publicação ou moderador }
+        "404": { description: Tópico não encontrado }

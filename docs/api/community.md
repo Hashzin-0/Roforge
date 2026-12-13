@@ -63,3 +63,5 @@ Versões: GET /versions/{submission_id}, POST /versions (submission_id, version,
 Manutenção da publicação: PATCH /support/{id} com active, limited, paused, discontinued, one_off ou unspecified. A V3 cobre Skills/Agents/MCPs e outras capacidades; a V4 cobre assets. Operações em escrita requerem JWT Supabase validado.
 
 MCP expõe community_follow, community_unfollow, community_follows, community_notifications, community_notification_read, community_notification_read_all, community_watch, community_unwatch, community_watches, community_threads, community_thread_create, community_thread_detail, community_thread_status, community_thread_reply, community_request_vote, community_versions, community_version_upload, community_version_download e community_support.
+
+**Indicador de leitura do pedido:** o autor abre o tópico e a interface aciona POST /thread/{id}/seen. Se ainda estiver não visto, passa automaticamente para visto sem mudar da página de pendentes; a operação exige propriedade da publicação, é idempotente e possui ferramenta MCP community_request_seen.
