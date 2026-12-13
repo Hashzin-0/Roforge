@@ -26,7 +26,7 @@ export const POLICIES:LegalPolicy[]=[
  ]},
  {slug:"privacidade",title:"Política de privacidade",summary:"Quais dados são efetivamente tratados, finalidades, fundamentos e direitos do titular.",sections:[
   {heading:"Quais dados podem ser tratados",paragraphs:[
-   "Contas utilizam autenticação Supabase/Google. Podem existir identificador de conta, e-mail e dados de perfil retornados pelo provedor, nome público, imagem, preferências, arquivos enviados, interações, comentários, avaliações, denúncias, sessões e registros técnicos da infraestrutura.",
+   "Contas utilizam autenticação Supabase/Google. Podem existir identificador de conta, e-mail e dados de perfil retornados pelo provedor, nome público, imagem, preferências, arquivos enviados, interações, comentários, avaliações, denúncias, sessões e registros técnicos da infraestrutura. Candidaturas opcionais à equipe também armazenam o cargo escolhido, justificativa, situação da inscrição e histórico de análise administrativa.",
    "O Roforge adota minimização: não solicita CPF, RG, telefone, endereço residencial, data de nascimento, dados de saúde, biometria ou outras categorias sensíveis para criar contas. Dados pessoais comuns de autenticação e uso continuam protegidos pela LGPD. Arquivos e textos fornecidos voluntariamente podem conter dados pessoais; não envie dados sensíveis, credenciais, segredos ou informações de terceiros sem fundamento legal."
   ]},
   {heading:"Finalidades e bases legais",paragraphs:[

@@ -107,8 +107,8 @@ export function AdminDashboard({area,role}:{area:string;role:Role}){
        {["id","user_id","owner_id","submission_id","role","kind","version","created_at","audit_status","username"].filter(k=>row[k]!==undefined).map(k=><span key={k}>{k}: {str(row[k])}</span>)}
       </div>
       {["body","description","reason","motivation","commentary","message","explanation","response"].filter(k=>row[k]!==undefined).map(k=><p key={k}>{str(row[k]).slice(0,900)}</p>)}
-      {row.gemini_triage&&<details><summary>Parecer Gemini (consultivo)</summary><pre>{JSON.stringify(row.gemini_triage,null,2)}</pre></details>}
-      {row.audit_summary&&<details><summary>Auditoria técnica</summary><pre>{JSON.stringify(row.audit_summary,null,2).slice(0,3000)}</pre></details>}
+      {Boolean(row.gemini_triage)&&<details><summary>Parecer Gemini (consultivo)</summary><pre>{JSON.stringify(row.gemini_triage,null,2)}</pre></details>}
+      {Boolean(row.audit_summary)&&<details><summary>Auditoria técnica</summary><pre>{JSON.stringify(row.audit_summary,null,2).slice(0,3000)}</pre></details>}
       {area==="openings"&&<div className="admin-actions">
        <input aria-label={"Descrição para "+str(row.role)} value={recruitDraft[str(row.role)]??str(row.description)} onChange={e=>setRecruitDraft({...recruitDraft,[str(row.role)]:e.target.value})}/>
        {rank(role)>=(row.role==="admin"?4:3)&&<button disabled={busy} onClick={()=>void run({action:"opening",role:row.role,is_open:!row.is_open,description:recruitDraft[str(row.role)]??str(row.description)})}>{row.is_open?"Encerrar inscrições":"Abrir inscrições"}</button>}
@@ -130,7 +130,7 @@ export function AdminDashboard({area,role}:{area:string;role:Role}){
       {area==="privacy"&&["pending","processing"].includes(state)&&<div className="admin-actions">{(["processing","fulfilled","rejected"] as const).map(status=><button key={status} disabled={busy||notes.trim().length<10} onClick={()=>void run({action:"privacy",id,status,reply:notes})}>{({processing:"Em análise",fulfilled:"Atendido",rejected:"Recusar"} as const)[status]}</button>)}</div>}
       {area==="users"&&<div className="admin-actions"><button onClick={()=>setUserId(id)}>Selecionar conta</button><Link href="/admin/bans" onClick={()=>setUserId(id)}>Banimentos</Link></div>}
       {area==="members"&&rank(role)>=3&&<div className="admin-actions"><button onClick={()=>setUserId(id)}>Selecionar membro</button></div>}
-      {area==="bans"&&row.user_id&&<button onClick={()=>setUserId(str(row.user_id))}>Selecionar conta</button>}
+      {area==="bans"&&Boolean(row.user_id)&&<button onClick={()=>setUserId(str(row.user_id))}>Selecionar conta</button>}
       {area==="reports"&&<Link href="/admin/cases">Analisar casos de segurança</Link>}
      </article>;
     })}

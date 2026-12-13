@@ -4,11 +4,10 @@ import {createServerClient} from "@supabase/ssr";
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "@/lib/supabase/config";
 import {adminClient} from "@/lib/server/community-phase4-core";
 import type {SupabaseClient} from "@supabase/supabase-js";
+import {roleRank,canManageRole,type StaffRole} from "@/lib/team/role-rules";
+export {roleRank,canManageRole};
+export type {StaffRole};
 
-export const ROLES=["reviewer","moderator","admin","owner"] as const;
-export type StaffRole=typeof ROLES[number];
-export const roleRank=(role:string|null|undefined)=>role==="owner"?4:role==="admin"?3:role==="moderator"?2:role==="reviewer"?1:0;
-export const canManageRole=(actor:StaffRole,target:string)=>roleRank(actor)>=3&&roleRank(actor)>roleRank(target)&&target!=="owner";
 export async function staffRole(db:SupabaseClient,id:string):Promise<StaffRole|null>{
  const {data,error}=await db.from("team_members").select("role").eq("user_id",id).maybeSingle();
  if(error)throw error;
