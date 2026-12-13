@@ -1,0 +1,54 @@
+name: Import NPCMotion R15 attachment (temporary)
+on:
+  pull_request:
+    types: [opened, synchronize]
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/npcmotion-first-r15-animation'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/npcmotion-first-r15-animation
+      - name: Download, verify, and import the original Roblox XML
+        shell: bash
+        run: |
+          set -euo pipefail
+          destination="public/assets/files/npcmotion/a-person-throwing-something.rbxmx"
+          if [ -f "$destination" ]; then
+            echo 'c8cb4ac2e2757571f956be8aed23b357b61d9c3a1ae94c8029a4e22ef0560558  '"$destination" | sha256sum -c -
+            exit 0
+          fi
+          curl --fail --location --silent --show-error --retry 3 --max-time 120 'https://d2ol7oe51mr4n9.cloudfront.net/user_3HrLgsEcccJU9BuZN6LPt0BF8mD/480c68ea-9357-44e2-8807-b3b4e1afb9af.xml' -o /tmp/npcmotion-original.xml
+          echo 'c8cb4ac2e2757571f956be8aed23b357b61d9c3a1ae94c8029a4e22ef0560558  /tmp/npcmotion-original.xml' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+          src=Path('/tmp/npcmotion-original.xml')
+          data=src.read_bytes()
+          if b'<!DOCTYPE' in data.upper() or b'<!ENTITY' in data.upper():
+              raise SystemExit('DTD and entities are prohibited')
+          root=ElementTree.fromstring(data)
+          seq=root.findall('./Item[@class="KeyframeSequence"]')
+          if root.tag!='roblox' or len(seq)!=1 or len(seq[0].findall('./Item[@class="Keyframe"]'))!=90:
+              raise SystemExit('Unexpected KeyframeSequence or keyframe count')
+          if any(item.attrib.get('class') in ('Script','LocalScript','ModuleScript') for item in root.iter('Item')):
+              raise SystemExit('Scripts are not accepted as animation assets')
+          out=Path('public/assets/files/npcmotion/a-person-throwing-something.rbxmx')
+          out.parent.mkdir(parents=True,exist_ok=True)
+          out.write_bytes(data)
+          print('Original verified; 90 keyframes and no executable scripts')
+          PY
+      - name: Commit original file to pull request branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f public/assets/files/npcmotion/a-person-throwing-something.rbxmx
+          if ! git diff --cached --quiet; then
+            git commit -m 'feat(assets): add original NPCMotion R15 keyframes'
+            git push origin HEAD:feat/npcmotion-first-r15-animation
+          fi

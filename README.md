@@ -123,3 +123,7 @@ A Engine Editor3D trabalha com PanelPart, SurfaceGui, escolha de face, câmera o
 ### Editor3D multipart
 
 Crie várias Parts com SurfaceGuis e profundidades próprias, redimensione Parts por indicadores espaciais e configure uma câmera de gameplay com Parallax, Tilt, Idle Sway, Click Impulse e Dynamic FOV. A exportação RBXMX suporta interfaces estáticas e totalmente geradas em Luau; consulte docs/editor3d.md.
+
+## Primeira animação R15
+
+O catálogo `/catalogo/assets/animations` inclui **A Person Throwing Something**, animação R15 de arremesso fornecida pelo usuário e atribuída ao [NPCMotion](https://www.npcmotion.com/). O arquivo original `.rbxmx` (709.755 bytes; SHA-256 `c8cb4ac2e2757571f956be8aed23b357b61d9c3a1ae94c8029a4e22ef0560558`) está em `public/assets/files/npcmotion/`, sem processamento dos keyframes. O mesmo asset consta na categoria R15 e pode ser baixado diretamente; a prévia visual é oferecida por link ao [catálogo de origem](https://www.npcmotion.com/free-roblox-animations/a-person-throwing-something-f31bacaf), sem simular uma reprodução local. Créditos e termos do autor são expostos no detalhe. O arquivo contém uma `KeyframeSequence` com 90 keyframes, cerca de 3 s, sem loop, e nenhum `Script`, `LocalScript` ou `ModuleScript`.
