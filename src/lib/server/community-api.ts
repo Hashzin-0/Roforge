@@ -281,8 +281,10 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    }
    const result=await body(req);if("response" in result)return result.response!;
    const parsed=UpdateSubmissionInput.safeParse(result.value);if(!parsed.success)return fail("INVALID_UPDATE");
-   const {error:err}=await db.from("community_submissions").update({...parsed.data,status:"review",roforge_verified:false,published_at:null}).eq("id",id).eq("owner_id",user.id);
-   return err?fail("UPDATE_FAILED",503):ok({updated:true,status:"review"});
+   // Metadata-only corrections retain the original binary SHA and scan result.
+   // Revisions with different files must be resubmitted and scanned as a new version.
+   const {error:err}=await db.from("community_submissions").update({...parsed.data,roforge_verified:false}).eq("id",id).eq("owner_id",user.id);
+   return err?fail("UPDATE_FAILED",503):ok({updated:true,status:entry.status});
   }
   if(area==="reactions"&&(method==="PUT"||method==="DELETE")){
    const result=await body(req);if("response" in result)return result.response!;
