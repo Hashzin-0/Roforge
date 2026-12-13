@@ -862,9 +862,6 @@ const phase4ToolDefinitions=[
      "minItems": 1,
      "maxItems": 8
     },
-    "items": {
-     "type": "string"
-    },
     "media": {
      "type": "array",
      "items": {
