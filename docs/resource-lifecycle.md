@@ -21,10 +21,10 @@ O estado é exposto em `GET /api/v3/catalog`, `/api/v3/vaults`, `/api/v3.5/asset
 
 Arquitetura futura: schema de parâmetros, registry por entidade/atributo, binding para módulos de jogo e DataStores, autorização administrativa exclusivamente no servidor Roblox, validação tipada, atualização incremental e confirmação transacional de mudanças (incluindo rollback/versionamento). Um painel de jogador jamais deve editar arbitrariamente qualquer ModuleScript nem confiar em Remotes sem checagem. Estes componentes **não estão implementados**.
 
-API reservada `GET/POST /api/v2/game-editor` responde HTTP 501 com `availability:"development", executable:false`, sem tocar estado do jogo. MCP: `engine.game-editor` em `discover/describe/execute` e ferramenta `game_editor` retornam `NOT_RELEASED`.
+API reservada `GET/POST /api/v2.5/game-editor` responde HTTP 501 com `availability:"development", executable:false`, sem tocar estado do jogo. MCP: `engine.game-editor` em `discover/describe/execute` e ferramenta `game_editor` retornam `NOT_RELEASED`.
 
 ## Geração3D: em breve
 
-`/engines/geracao-3d` para qualquer modelo tridimensional (props, personagens, mapas, cenas). A geração, modelagem, texturização, rigging e exportação reais **não estão implementadas**. API reservada `GET/POST /api/v2.5/generate-3d` responde HTTP 501 com `availability:"soon"`; MCP `engine.generate-3d` e ferramenta `generate_3d` respondem `NOT_RELEASED`, sem simulação de render ou geração.
+`/engines/geracao-3d` para qualquer modelo tridimensional (props, personagens, mapas, cenas). A geração, modelagem, texturização, rigging e exportação reais **não estão implementadas**. API reservada `GET/POST /api/v2.7/generate-3d` responde HTTP 501 com `availability:"soon"`; MCP `engine.generate-3d` e ferramenta `generate_3d` respondem `NOT_RELEASED`, sem simulação de render ou geração.
 
-MCP também publica `wishlist_list`, `wishlist_add` e `wishlist_remove` por autenticação, mantendo o escopo do usuário.
+MCP também publica `wishlist`, `wishlist_add` e `wishlist_remove` por autenticação, mantendo o escopo do usuário.

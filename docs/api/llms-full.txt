@@ -3,12 +3,12 @@ System: /api/v0
 Users: /api/v1
 Documentation: /api/v0.5/docs
 Engine 2D: /api/v2
-Engine 3D: /api/v2.5
+Editor3D: /api/v2.2
 Catalog: /api/v3
 Assets: /api/v3.5
 
-Creation: POST /api/v2/ui/create or /api/v2.5/ui/create with {"name":"Example"}. Read response.data (UiDocument).
-Edits: POST /api/v2/ui/operations or /api/v2.5/ui/operations with {"document":..., "operations":[...]}.
+Creation: POST /api/v2/ui/create or /api/v2.2/ui/create with {"name":"Example"}. Read response.data (UiDocument).
+Edits: POST /api/v2/ui/operations or /api/v2.2/ui/operations with {"document":..., "operations":[...]}.
 Use addNode(id, className, parentId), setProperty(nodeId, property, value), setMotion, setInteractions.
 Validation: POST /ui/validate; Export: POST /ui/export with {"document":...,"format":"rbxmx","mode":"static"}.
 Use typed Roblox values (UDim2, Color3, EnumItem). No authentication key. Respect rate limits and 8 MB body.
@@ -53,27 +53,32 @@ Imagens binárias anexadas ao documento são bloqueadas sem scanner; assets exte
 O registry ainda é um subconjunto curado das classes Roblox. Render responde uma scene-description JSON, não pixels. Test responde validação estática, não execução real de animações. Optimize apenas analisa o documento e sugere melhorias: não altera layout automaticamente. A validação final deve ocorrer no Roblox Studio.
 
 
-# Roforge Engine 3D — /api/v2.5
+# Roforge Engine 3D — /api/v2.2
 
-A Engine 3D partilha o schema UiDocument com a engine 2D, mas exige spatial3d. Utilize POST /api/v2.5/ui/create para criar um painel SurfaceGui espacial padrão, ou envie um documento completo com spatial3d, spatialParts e gameplayCamera.
+A Engine 3D partilha o schema UiDocument com a engine 2D, mas exige spatial3d. Utilize POST /api/v2.2/ui/create para criar um painel SurfaceGui espacial padrão, ou envie um documento completo com spatial3d, spatialParts e gameplayCamera.
 
 ## Fluxo para ferramentas e LLMs
 
-1. Consulte /api/v2.5/components, /properties, /parts/types, /camera/presets e /schemas.
-2. Crie o documento com POST /api/v2.5/ui/create, por exemplo {"name":"Hologram"}.
+1. Consulte /api/v2.2/components, /properties, /parts/types, /camera/presets e /schemas.
+2. Crie o documento com POST /api/v2.2/ui/create, por exemplo {"name":"Hologram"}.
 3. Defina a PanelPart principal com setSpatial3d. Configurações: partName, face, position, rotation, size, pixelsPerStud, anchored, canCollide, transparency, alwaysOnTop e lightInfluence.
 4. Adicione Parts secundárias com addPart. Cada part tem id, name, transform, size, face, appearance e nodes[] (UiNodes), além de cor e label. Use replacePart/rem​​ovePart para edição.
 5. Use addNode/setProperty/replaceNode etc. Para manipular filhos de uma Part, informe partId. Para mover elementos entre Parts use sourcePartId, targetPartId e targetParentId.
 6. Configure gameplayCamera com setCamera (offset, rotation, FOV, transition, parallax, tilt, idleSway, clickImpulse, dynamicFov).
-7. Configure motion e interações exatamente como na Engine 2D e valide via /api/v2.5/ui/validate.
-8. Exporte RBXMX com /api/v2.5/ui/export e escolha static ou scripted. Os mesmos dados poderão ser abertos no editor visual.
+7. Configure motion e interações exatamente como na Engine 2D e valide via /api/v2.2/ui/validate.
+8. Exporte RBXMX com /api/v2.2/ui/export e escolha static ou scripted. Os mesmos dados poderão ser abertos no editor visual.
 
 ## Conversão
 
 - POST /api/v2/ui/convert/3d recebe {"document": UiDocument} e adiciona PanelPart e câmera padrão.
-- POST /api/v2.5/ui/convert/2d recebe {"document": UiDocument}. Se houver Parts secundárias ou câmera habilitada, exige dropSpatialData=true e sinaliza perda de metadados.
+- POST /api/v2.2/ui/convert/2d recebe {"document": UiDocument}. Se houver Parts secundárias ou câmera habilitada, exige dropSpatialData=true e sinaliza perda de metadados.
 - Não há conversão automática de meshes, física, rigs ou comportamento real do Roblox.
 
 ## Limites
 
 A API é stateless; não salva documentos nem executa Luau. Render devolve uma representação estruturada, não render 3D; Test faz validação estática, não teste funcional no Studio. A exportação de interfaces 3D precisa de verificação em Roblox Studio para fidelidade de câmera, iluminação, interação, SurfaceGui, BillboardGui e objetos.
+
+EditorJogo: /api/v2.5/game-editor (EM DESENVOLVIMENTO; HTTP 501)
+Geração3D: /api/v2.7/generate-3d (EM BREVE; HTTP 501)
+Desejos do usuário: GET/PUT/DELETE /api/v1/wishlist (JWT obrigatório). Lançamentos: POST /api/v1/releases (equipe autorizada).
+MCP: wishlist (consulta), wishlist_add, wishlist_remove. Descoberta por namespace: v2, v2.2, v2.5 e v2.7.

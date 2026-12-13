@@ -82,3 +82,7 @@ As ferramentas `community_resource_search`, `community_relations`, `community_de
 - Páginas legais: `/legal`, `/legal/{termos|privacidade|cookies|comunidade|moderacao|seguranca|penalidades|direitos-autorais|dados|transparencia}`. Estes modelos devem ser revisados por assessoria jurídica qualificada antes de publicação em produção e identificar o controlador de dados e canal formal de contato.
 
 Migrações `20261213220000_roforge_security_reputation_privacy.sql`, `20261213221500_roforge_account_erasure_published_anonymization.sql`, `20261213223000_roforge_usage_counts.sql`, `20261213224500_roforge_false_reports_security_alerts.sql`, `20261213230000_roforge_privacy_rights_requests.sql`. As tabelas de segurança têm RLS e nenhuma permissão de escrita client-side, com funções privilegiadas exclusivas de service_role.
+
+## Domínios exclusivos dos motores
+
+V2 = Editor2D (`/api/v2`); V2.2 = Editor3D (`/api/v2.2`); V2.5 = EditorJogo (`/api/v2.5`, EM DESENVOLVIMENTO); V2.7 = Geração3D (`/api/v2.7`, EM BREVE). O MCP permite `discover(domain:"v2"|"v2.2"|"v2.5"|"v2.7")` para descobrir o segmento correspondente; `game_editor` e `generate_3d` não executam operações. `wishlist` consulta desejos próprios, enquanto `wishlist_add` e `wishlist_remove` gerenciam a lista. Administração de lançamento é V1, com cargo de equipe, não ferramenta comum de usuário.

@@ -17,7 +17,7 @@ Aplicação web full-stack com editor visual de documentos UI, catálogo de clas
 - ui: schema versionado de documentos, valores Roblox serializáveis, validação, operações imutáveis de árvore e exportadores.
 - components/editor: apresentação do editor, canvas, árvore de camadas, inspector e interações de ponteiro.
 - server: controles de tráfego e utilitários exclusivos do servidor.
-- app/api/v1: core, status e configuração pública.\n- app/api/v0.5: documentação e contratos.\n- app/api/v2 e app/api/v2.5: motores 2D e 3D, respectivamente.\n- app/api/v3: catálogo de capacidades, diretrizes e Vaults.\n- app/api/v3.5: catálogo de assets Roblox.
+- app/api/v1: core, status e configuração pública.\n- app/api/v0.5: documentação e contratos.\n- app/api/v2: Editor2D; app/api/v2.2: Editor3D; app/api/v2.5: EditorJogo (desenvolvimento); app/api/v2.7: Geração3D (em breve).\n- app/api/v3: catálogo de capacidades, diretrizes e Vaults.\n- app/api/v3.5: catálogo de assets Roblox.
 - app: rotas e composição da interface.
 - skills: pacotes de instruções especializadas versionadas. Skills são conteúdo documental; scripts são validadores/evaluators determinísticos, nunca executores de código de usuário.
 
@@ -28,7 +28,9 @@ A numeração dos namespaces define responsabilidade funcional, não apenas sequ
 - `/api/v1`: Core, health e config.
 - `/api/v0.5`: documentação, OpenAPI, exemplos e guias LLM.
 - `/api/v2`: Engine 2D com CRUD de nós, propriedades, motion, responsividade e interações.
-- `/api/v2.5`: Engine 3D, Parts secundárias, SurfaceGui, câmera e operações espaciais.
+- `/api/v2.2`: Editor3D, Parts secundárias, SurfaceGui, câmera e operações espaciais.
+- `/api/v2.5`: EditorJogo: interface de parâmetros diretamente no Roblox (em desenvolvimento).
+- `/api/v2.7`: Geração3D: modelos tridimensionais (em breve).
 - `/api/v3`: catálogo de Skills, Agents, MCPs, diretrizes, capacidades e Vaults.
 - `/api/v3.5`: catálogo de assets com proveniência, licença e URLs seguras.
 
@@ -83,7 +85,7 @@ Fontes: [API GuiObject](https://create.roblox.com/docs/reference/engine/classes/
 
 ## Segurança
 
-- As rotas /api/v1, /api/v0.5, /api/v2, /api/v2.5, /api/v3 e /api/v3.5 são públicas e anônimas. Mantêm limites de payload, schemas estritos e throttling. É necessário configurar WAF/rate limit distribuído na borda em produção.
+- As rotas /api/v1, /api/v0.5, /api/v2, /api/v2.2, /api/v3 e /api/v3.5 são públicas e anônimas. Mantêm limites de payload, schemas estritos e throttling. É necessário configurar WAF/rate limit distribuído na borda em produção.
 - Validar payload externo com Zod estrito no servidor; rejeitar campos extras, métodos, identificadores, formatos e parâmetros fora das allowlists.
 - Ler corpos em streaming e interromper quando o limite real de bytes for excedido; não confiar somente em Content-Length.
 - Aplicar rate limit por rota e limitar o crescimento do armazenamento em memória. Em produção multi-instância, substituir por armazenamento compartilhado/WAF.
