@@ -1,7 +1,7 @@
 # Roforge Mini MCP — Serverless Vercel
 
 ## Resumo
-Endpoint **POST /api/mcp** no Next.js App Router com transporte **MCP Streamable HTTP stateless**, compatível com clientes de 2025-03-26, 2025-06-18 e 2025-11-25. Respostas JSON-RPC via application/json; **GET e DELETE retornam 405**, sem sessões longas nem SSE permanente. Não usa Redis, jobs em background nem processo dedicado. Runtime Node.js e limite sugerido de 30s por chamada na Vercel.
+Endpoint **POST /api/mcp** no Next.js App Router com transporte **MCP Streamable HTTP stateless**, compatível com clientes de 2025-03-26, 2025-06-18 e 2025-11-25. Respostas JSON-RPC via application/json; **GET e DELETE retornam 405**, sem sessões longas nem SSE permanente. Não usa Redis, processos MCP dedicados nem SSE permanente. **A camada de sessões do editor e tarefas MCP autenticadas é persistida no Supabase**, não na memória da função Vercel; consulte [MCP live e tarefas](mcp-live-sessions.md). Runtime Node.js e limite sugerido de 30s por chamada na Vercel.
 
 A rota fica disponível **apenas quando houver hospedagem/deploy autorizado**; alterações no GitHub não publicam o endpoint por si só.
 
@@ -12,11 +12,12 @@ Configure um cliente MCP com a URL HTTPS do seu deploy no caminho /api/mcp, tran
 - Para clientes que enviam Origin, adicione a origem exata em ROFORGE_MCP_ALLOWED_ORIGINS, separada por vírgulas. Nunca use curingas.
 
 ## O que é exposto
-- **Tools**: discover, describe, execute, search e validate.
+- **Tools stateless legadas**: discover, describe, execute, search e validate.
+- **Tools autenticadas**: autentix, sessões, multi_edit, multi_task, btw, pause_task, resume_task, cancel_task, get_task_status/result e schedule (alias chedule). Veja [especificação live](mcp-live-sessions.md).
 - **Resources**: roforge://docs/2d, roforge://docs/3d, roforge://docs/mcp.
 - **Prompts**: build-roblox-ui-2d e build-roblox-ui-3d.
 
-Fluxo: tools/list -> discover(domain) -> describe(capability) -> execute(capability, input). Os recursos consumidos compartilham os serviços e validações Zod das APIs **V2 (2D), V2.5 (3D), V3 (catálogo) e V4 (assets)**. Nenhuma operação persiste documentos do usuário no servidor. O cliente preserva o documento retornado e o reenvia para operações posteriores. A exportação RBXMX é feita pelo mesmo exportador do editor, em XML como conteúdo de ferramenta; saídas acima de 750 mil caracteres exigem usar o endpoint REST correspondente.
+Fluxo: tools/list -> discover(domain) -> describe(capability) -> execute(capability, input). Os recursos consumidos compartilham os serviços e validações Zod das APIs **V2 (2D), V2.5 (3D), V3 (catálogo) e V4 (assets)**. **As cinco ferramentas stateless anteriores** continuam sem persistência automática: o cliente preserva o documento retornado e o reenvia. **As novas ferramentas live** usam as tabelas com RLS no Supabase, conectam-se ao editor e guardam estado/resultado independente de cada tarefa. A exportação RBXMX é feita pelo mesmo exportador do editor, em XML como conteúdo de ferramenta; saídas acima de 750 mil caracteres exigem usar o endpoint REST correspondente.
 
 ### Exemplo JSON-RPC
 Envie com Content-Type: application/json e Accept: application/json, text/event-stream:
@@ -30,17 +31,18 @@ Envie com Content-Type: application/json e Accept: application/json, text/event-
 ```
 
 ## Segurança e limites
-- O transporte suporta Bearer estático **opcional** por variável de ambiente ROFORGE_MCP_TOKEN; sem a variável, o MCP fica público, assim como a API existente. Recomenda-se configurar o token em produção se houver custos por execução.
+- O transporte preserva Bearer estático **opcional** para APIs antigas via ROFORGE_MCP_TOKEN. **As operações live exigem JWT OAuth validado no Supabase, independentemente da variável estática**. Para a integração completa, habilite Google Auth e OAuth 2.1 Server no Dashboard e configure a página /oauth/consent.
 - Verificação de Origin exato para clientes que enviam esse header; sem Origin, clientes server-to-server podem conectar.
 - Limite de **2 MB** de request, complexidade máxima de 40 mil nós e 48 níveis de profundidade; JSON-RPC batch não é aceito.
 - Rate limit em memória por instância: **45 requests/minuto por identificação de origem**, *não distribuído*. Configurar rate limiting/WAF na borda para produção multi-instância.
 - Nenhuma execução de Luau, scripts de Skills ou arquivos enviados; imagens não inspecionadas são rejeitadas pelos serviços dos motores.
 - Exportação e testes são estáticos; **não equivalem a execução de Roblox Studio**.
-- As respostas não são armazenadas nem retomáveis. Operações demoradas devem ser divididas em chamadas independentes. Sem promessas de tarefas em segundo plano ou processamento persistente.
+- As respostas das ferramentas stateless continuam não retomáveis. A camada live persiste tarefas no PostgreSQL: cada ID pode ser consultado, pausado ou retomado e agendado pelo **Supabase pg_cron**. Não existe entrega espontânea de SSE do servidor; tarefas main requerem aba de editor conectada e auxiliares avançam sob consulta MCP.
 
 ## Variáveis de ambiente
 - ROFORGE_MCP_TOKEN — opcional, segredo Bearer, somente servidor; não usar NEXT_PUBLIC_.
 - ROFORGE_MCP_ALLOWED_ORIGINS — opcional, origens adicionais exatas separadas por vírgulas.
+- A configuração Google OAuth, OAuth Server e redirect allowlist pertence ao Supabase Auth Dashboard (nunca salvar credenciais em git).
 
 ## Testes
 `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`. O teste `src/lib/server/mcp-server.test.ts` verifica inicialização, descoberta, fluxo real 2D, validação, métodos, notificações, autenticação e limites. Integração real com um cliente MCP remoto e validação Roblox Studio continuam necessárias após um deploy permitido.
