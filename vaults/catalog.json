@@ -7,9 +7,9 @@
     "author": "Vanta Studios",
     "authorUrl": "https://discord.gg/VantaStudios",
     "version": "2.5 (identificação do usuário)",
-    "license": "Uso pessoal — uma compra, um usuário; redistribuição proibida.",
-    "redistribution": "restricted",
-    "notice": "O arquivo fornecido declara expressamente que seu conteúdo não pode ser compartilhado ou revendido. Por isso o Roforge exibe apenas metadados e tópicos, sem notas, imagens ou ZIP para download.",
+    "license": "Licença original: uso pessoal (sem redistribuição geral). Exceção de compartilhamento informada pelo comprador para o Roforge.",
+    "redistribution": "permitted",
+    "notice": "O usuário informa ter recebido autorização especial para disponibilização gratuita do Vault no Roforge. A licença original continua identificada; a autorização específica não equivale a relicenciar todo o material como open source. Publicamos progressivamente apenas os arquivos efetivamente incorporados ao repositório.",
     "tags": [
       "roblox",
       "obsidian",
@@ -40,6 +40,7 @@
       "Dimensions"
     ],
     "itemCount": 3490,
-    "documentCount": 1428
+    "documentCount": 1428,
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge/tree/main/vaults/vanta-v2-5/content"
   }
 ]
