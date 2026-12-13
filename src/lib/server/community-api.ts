@@ -167,7 +167,7 @@ async function moderation(req:NextRequest){
  const {entity,id,decision,roforge_verified}=parsed.data;
  if(entity==="submission"){
   const row=await submission(db,id);if(!row)return fail("NOT_FOUND",404);
-  if(decision==="approve"&&row.audit_status==="blocked")return fail("AUDIT_BLOCKED",422);
+  if(decision==="approve"&&(row.audit_status==="blocked"||row.audit_summary?.antivirus?.status!=="clean"))return fail("AUDIT_NOT_CLEAN",422);
   const {error:err}=await db.from("community_submissions").update({status:decision==="approve"?"approved":"blocked",roforge_verified:decision==="approve"&&roforge_verified===true,published_at:decision==="approve"?new Date().toISOString():null}).eq("id",id);
   if(err)return fail("MODERATION_FAILED",503);
  }else{
