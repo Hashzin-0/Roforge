@@ -98,9 +98,11 @@ async function eraseAccount(db:DB,id:string,erasePublic:boolean):Promise<void>{
  const {error:privacyError}=await db.from("security_penalties").update({reason:"Registro administrativo anonimizado após exclusão da conta."}).eq("user_id",id);
  if(privacyError)throw new Error("ACCOUNT_PENALTY_ANONYMIZATION_FAILED");
  // Delete database-owned content first; do not claim fully transactional erasure across Auth and Storage.
+ // Only report success after Auth deletion and an anonymous receipt.
  const {error:deleteError}=await db.auth.admin.deleteUser(id);
  if(deleteError)throw new Error("ACCOUNT_AUTH_ERASURE_FAILED");
- await db.from("privacy_erasure_receipts").insert({scope:erasePublic?"all_author_owned_data":"account_private_and_anonymized_public"});
+ const {error:receiptError}=await db.from("privacy_erasure_receipts").insert({scope:erasePublic?"all_author_owned_data":"account_private_and_anonymized_public"});
+ if(receiptError)throw new Error("ACCOUNT_RECEIPT_FAILED");
 }
 export async function handlePrivacy(req:NextRequest,db:DB,path:string[]):Promise<NextResponse>{
  const [area]=path;
