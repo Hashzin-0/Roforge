@@ -1,0 +1,15 @@
+import {NextRequest} from "next/server";
+import {getRateLimitKey} from "@/lib/server/request-guard";
+import {checkRateLimit} from "@/lib/server/rate-limit";
+import {archiveVantaFiles} from "@/lib/vault-files";
+type Props={params:Promise<{slug:string}>};
+export async function GET(request:NextRequest,{params}:Props){
+ const limit=checkRateLimit("vault-archive:"+getRateLimitKey(request),8,60_000);
+ if(!limit.allowed)return new Response("Muitos downloads.",{status:429,headers:{"Retry-After":String(Math.ceil((limit.resetAt-Date.now())/1000))}});
+ const {slug}=await params;
+ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))return new Response("Vault não encontrado.",{status:404});
+ try{
+  const archive=await archiveVantaFiles(slug);if(!archive)return new Response("Arquivos indisponíveis.",{status:404});
+  return new Response(new Uint8Array(archive),{headers:{"Content-Type":"application/zip","Content-Disposition":'attachment; filename="'+slug+'-arquivos-disponiveis.zip"',"Content-Length":String(archive.length),"Cache-Control":"private,no-store","X-Content-Type-Options":"nosniff"}});
+ }catch(error){const status=error instanceof Error&&/limite|excede/i.test(error.message)?413:500;return new Response("Não foi possível preparar o pacote.",{status,headers:{"Cache-Control":"no-store"}});}
+}
