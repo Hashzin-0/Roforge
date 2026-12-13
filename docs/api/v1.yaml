@@ -6,6 +6,46 @@ info:
 servers:
   - url: /api/v1
 paths:
+  /wishlist:
+    get:
+      summary: Consultar a lista pessoal de desejos ou um recurso pelo resource_key
+      security:
+        - SupabaseBearer: []
+      responses:
+        "200": { description: Desejos do usuário autenticado }
+        "401": { description: JWT Supabase obrigatório }
+    put:
+      summary: Adicionar aos desejos um recurso ainda não lançado
+      security:
+        - SupabaseBearer: []
+      responses:
+        "200": { description: Desejo registrado }
+        "409": { description: Recurso já disponível ou limite de itens }
+    delete:
+      summary: Remover um recurso da lista de desejos
+      security:
+        - SupabaseBearer: []
+      responses:
+        "200": { description: Desejo removido }
+  /releases:
+    post:
+      summary: Administrar o lançamento de recurso catalogado
+      description: >-
+        Rota administrativa mantida em V1 por estar ligada a permissões de equipe,
+        notificações e estados dos usuários. Requer JWT de membro autorizado;
+        não concede permissão de lançamento ao usuário comum.
+      security:
+        - SupabaseBearer: []
+      responses:
+        "200": { description: Disponibilidade alterada e notificações enfileiradas no banco }
+        "401": { description: Autenticação necessária }
+        "404": { description: Não autorizado ou recurso não encontrado }
+        "409": { description: Engine ainda não implementada ou recurso já lançado }
+  /engines:
+    get:
+      summary: Estados públicos das engines Roforge
+      responses:
+        "200": { description: EditorJogo em desenvolvimento e Geração3D em breve }
   /community/profiles/{username}:
     get:
       summary: Perfil público do autor, links externos e publicações
@@ -542,3 +582,10 @@ paths:
         "423": { description: Conta congelada ou suspensa }
         "428": { description: Termos atuais ainda não aceitos }
         "503": { description: Serviço indisponível }
+
+components:
+  securitySchemes:
+    SupabaseBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

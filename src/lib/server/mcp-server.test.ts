@@ -26,6 +26,28 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
     expect(found.capabilities.map((c: { id: string }) => c.id)).toContain("ui.edit.3d");
     expect(found.capabilities.map((c: { id: string }) => c.id)).not.toContain("ui.create.2d");
   });
+  it("separa domínios V2, V2.2, V2.5 e V2.7 e expõe apenas wishlist",async()=>{
+    const listed=await (await handleMcpPost(request("tools/list"))).json();
+    const names=listed.result.tools.map((tool:{name:string})=>tool.name);
+    expect(names).toContain("wishlist");
+    expect(names).toContain("wishlist_add");
+    expect(names).not.toContain("wishlist_list");
+    for(const [namespace,expected] of [["v2","ui.edit.2d"],["v2.2","ui.edit.3d"],["v2.5","engine.game-editor"],["v2.7","engine.generate-3d"]] as const){
+      const discovered=await (await handleMcpPost(request("tools/call",{name:"discover",arguments:{domain:namespace}}))).json();
+      const items=JSON.parse(discovered.result.content[0].text).capabilities.map((v:{id:string})=>v.id);
+      expect(items).toContain(expected);
+      expect(items).not.toContain(namespace==="v2"?"ui.edit.3d":"ui.edit.2d");
+    }
+    const metadata=await (await handleMcpPost(request("tools/call",{name:"describe",arguments:{capability:"ui.create.3d"}}))).json();
+    expect(JSON.parse(metadata.result.content[0].text).path).toBe("/api/v2.2/ui/create");
+    const future=await (await handleMcpPost(request("tools/call",{name:"execute",arguments:{capability:"engine.game-editor",input:{}}}))).json();
+    expect(future.result.isError).toBe(true);
+    expect(JSON.parse(future.result.content[0].text).availability).toBe("development");
+    const upcoming=await (await handleMcpPost(request("tools/call",{name:"generate_3d",arguments:{prompt:"chest"}}))).json();
+    expect(upcoming.result.isError).toBe(true);
+    expect(JSON.parse(upcoming.result.content[0].text).availability).toBe("soon");
+    expect((await handleMcpPost(request("tools/call",{name:"wishlist",arguments:{}}))).status).toBe(401);
+  });
   it("consulta jailbreaks sem executar prompts",async()=>{
     const discovery=await (await handleMcpPost(request("tools/call",{name:"discover",arguments:{domain:"catalog"}}))).json();
     expect(JSON.parse(discovery.result.content[0].text).capabilities.map((c:{id:string})=>c.id)).toContain("jailbreak.entry");
