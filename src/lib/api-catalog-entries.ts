@@ -1,0 +1,402 @@
+import type { CatalogItem } from "./catalog";
+const endpointDefinitions: Array<[string,string,string,"GET"|"POST",string,string]> = [
+  [
+    "core-overview",
+    "Roforge Core",
+    "v1",
+    "GET",
+    "/api/v1",
+    "Informações gerais e namespaces"
+  ],
+  [
+    "core-health",
+    "Health check",
+    "v1",
+    "GET",
+    "/api/v1/health",
+    "Sinal básico de disponibilidade"
+  ],
+  [
+    "core-config",
+    "Configurações públicas",
+    "v1",
+    "GET",
+    "/api/v1/config",
+    "Configuração pública sem segredos"
+  ],
+  [
+    "docs-index",
+    "Documentação da API",
+    "v1.5",
+    "GET",
+    "/api/v1.5/docs",
+    "Índice de documentação e namespaces"
+  ],
+  [
+    "docs-search",
+    "Pesquisar documentação",
+    "v1.5",
+    "GET",
+    "/api/v1.5/docs/search",
+    "Pesquisa por nome de recurso documental"
+  ],
+  [
+    "docs-openapi",
+    "Contratos OpenAPI",
+    "v1.5",
+    "GET",
+    "/api/v1.5/docs/openapi/{version}",
+    "Especificação YAML por versão"
+  ],
+  [
+    "docs-examples",
+    "Exemplos para LLMs",
+    "v1.5",
+    "GET",
+    "/api/v1.5/docs/examples",
+    "Exemplos estruturados de criação e edição"
+  ],
+  [
+    "docs-llms",
+    "Guia de LLM",
+    "v1.5",
+    "GET",
+    "/api/v1.5/docs/llms.txt",
+    "Instruções curtas para agentes de IA"
+  ],
+  [
+    "docs-full",
+    "Guia completo de LLM",
+    "v1.5",
+    "GET",
+    "/api/v1.5/docs/llms-full.txt",
+    "Fluxo técnico de construção de UI por API"
+  ],
+  [
+    "docs-schema",
+    "Descobrir schemas",
+    "v1.5",
+    "GET",
+    "/api/v1.5/docs/schemas",
+    "Referências aos contratos de documentos e operações"
+  ],
+  [
+    "docs-roblox",
+    "Fontes Roblox",
+    "v1.5",
+    "GET",
+    "/api/v1.5/docs/roblox",
+    "Referências oficiais ao Roblox Studio"
+  ],
+  [
+    "docs-engine2d",
+    "Guia do editor 2D",
+    "v1.5",
+    "GET",
+    "/api/v1.5/docs/engine/2d",
+    "Documentação de criação de UI 2D"
+  ],
+  [
+    "docs-engine3d",
+    "Guia do editor 3D",
+    "v1.5",
+    "GET",
+    "/api/v1.5/docs/engine/3d",
+    "Documentação de criação de UI 3D"
+  ],
+  [
+    "docs-changelog",
+    "Histórico de mudanças",
+    "v1.5",
+    "GET",
+    "/api/v1.5/docs/changelog",
+    "Histórico da reorganização dos contratos"
+  ],
+  [
+    "engine2d-create",
+    "Criar UI 2D",
+    "v2",
+    "POST",
+    "/api/v2/ui/create",
+    "Criação de documento ScreenGui via JSON/LLM"
+  ],
+  [
+    "engine2d-import",
+    "Importar UI 2D",
+    "v2",
+    "POST",
+    "/api/v2/ui/import",
+    "Importação de documento existente"
+  ],
+  [
+    "engine2d-operations",
+    "Editar UI 2D em lote",
+    "v2",
+    "POST",
+    "/api/v2/ui/operations",
+    "Adição, alteração e remoção atômica de elementos e efeitos"
+  ],
+  [
+    "engine2d-export",
+    "Exportar UI 2D",
+    "v2",
+    "POST",
+    "/api/v2/ui/export",
+    "Exportação JSON, Luau, RBXMX ou manifesto"
+  ],
+  [
+    "engine2d-render",
+    "Descrever prévia 2D",
+    "v2",
+    "POST",
+    "/api/v2/ui/render",
+    "Cena estruturada, não imagem rasterizada"
+  ],
+  [
+    "engine2d-test",
+    "Validar testes estáticos 2D",
+    "v2",
+    "POST",
+    "/api/v2/ui/test",
+    "Diagnóstico de documento, sem Roblox runtime"
+  ],
+  [
+    "engine2d-optimize",
+    "Analisar UI 2D",
+    "v2",
+    "POST",
+    "/api/v2/ui/optimize",
+    "Análise não destrutiva de documento"
+  ],
+  [
+    "engine2d-convert",
+    "Converter 2D em 3D",
+    "v2",
+    "POST",
+    "/api/v2/ui/convert/3d",
+    "Adiciona painel espacial e câmera padrão"
+  ],
+  [
+    "engine2d-motion",
+    "Presets de Motion 2D",
+    "v2",
+    "GET",
+    "/api/v2/motion/presets",
+    "Descoberta de presets animáveis"
+  ],
+  [
+    "engine2d-schema",
+    "Operações programáticas 2D",
+    "v2",
+    "GET",
+    "/api/v2/schemas",
+    "Tipos de operações aceitos"
+  ],
+  [
+    "engine2d-templates",
+    "Templates 2D",
+    "v2",
+    "GET",
+    "/api/v2/templates",
+    "Modelo de UI base"
+  ],
+  [
+    "engine2d-properties",
+    "Propriedades 2D",
+    "v2",
+    "GET",
+    "/api/v2/properties",
+    "Propriedades Roblox por classe"
+  ],
+  [
+    "engine3d-create",
+    "Criar UI 3D",
+    "v2.5",
+    "POST",
+    "/api/v2.5/ui/create",
+    "Cria SurfaceGui espacial programaticamente"
+  ],
+  [
+    "engine3d-import",
+    "Importar UI 3D",
+    "v2.5",
+    "POST",
+    "/api/v2.5/ui/import",
+    "Importa e valida documento com spatial3d"
+  ],
+  [
+    "engine3d-operations",
+    "Editar UI 3D em lote",
+    "v2.5",
+    "POST",
+    "/api/v2.5/ui/operations",
+    "CRUD de elementos/Parts, câmera, motion e interações"
+  ],
+  [
+    "engine3d-validate",
+    "Validar UI 3D",
+    "v2.5",
+    "POST",
+    "/api/v2.5/ui/validate",
+    "Valida documento e estrutura espacial"
+  ],
+  [
+    "engine3d-export",
+    "Exportar UI 3D",
+    "v2.5",
+    "POST",
+    "/api/v2.5/ui/export",
+    "Exportação RBXMX estática ou scriptada"
+  ],
+  [
+    "engine3d-render",
+    "Descrever cena 3D",
+    "v2.5",
+    "POST",
+    "/api/v2.5/ui/render",
+    "Cena JSON sem rasterização real"
+  ],
+  [
+    "engine3d-test",
+    "Testes estáticos de UI 3D",
+    "v2.5",
+    "POST",
+    "/api/v2.5/ui/test",
+    "Diagnóstico sem executar Roblox Engine"
+  ],
+  [
+    "engine3d-optimize",
+    "Analisar UI 3D",
+    "v2.5",
+    "POST",
+    "/api/v2.5/ui/optimize",
+    "Análise espacial não destrutiva"
+  ],
+  [
+    "engine3d-convert",
+    "Converter UI 3D em 2D",
+    "v2.5",
+    "POST",
+    "/api/v2.5/ui/convert/2d",
+    "Conversão com aprovação para perda de Parts/câmera"
+  ],
+  [
+    "engine3d-camera",
+    "Presets de câmera 3D",
+    "v2.5",
+    "GET",
+    "/api/v2.5/camera/presets",
+    "Câmera e efeitos vinculados ao cursor"
+  ],
+  [
+    "engine3d-parts",
+    "Tipos espaciais",
+    "v2.5",
+    "GET",
+    "/api/v2.5/parts/types",
+    "Parts e SurfaceGui"
+  ],
+  [
+    "engine3d-motion",
+    "Motion 3D",
+    "v2.5",
+    "GET",
+    "/api/v2.5/motion/presets",
+    "Presets de motion disponíveis"
+  ],
+  [
+    "engine3d-interactions",
+    "Interações 3D",
+    "v2.5",
+    "GET",
+    "/api/v2.5/interaction/types",
+    "Ações interativas disponíveis"
+  ],
+  [
+    "engine3d-schema",
+    "Operações programáticas 3D",
+    "v2.5",
+    "GET",
+    "/api/v2.5/schemas",
+    "Descritores de edição espacial"
+  ],
+  [
+    "catalog-list-v3",
+    "Listar catálogo",
+    "v3",
+    "GET",
+    "/api/v3/catalog",
+    "Lista paginada de Skills, Agents, MCPs e APIs"
+  ],
+  [
+    "catalog-kind-v3",
+    "Filtrar catálogo",
+    "v3",
+    "GET",
+    "/api/v3/catalog/{kind}",
+    "Filtros por categoria, origem e pesquisa"
+  ],
+  [
+    "catalog-detail-v3",
+    "Consultar item de catálogo",
+    "v3",
+    "GET",
+    "/api/v3/catalog/{kind}/{slug}",
+    "Metadados, fontes e arquivos de catálogo"
+  ],
+  [
+    "vault-list-v3",
+    "Listar Vaults",
+    "v3",
+    "GET",
+    "/api/v3/vaults",
+    "Índice de coleções Vault"
+  ],
+  [
+    "vault-detail-v3",
+    "Detalhar Vault",
+    "v3",
+    "GET",
+    "/api/v3/vaults/{slug}",
+    "Metadados e partes de ZIP"
+  ],
+  [
+    "vault-files-v3",
+    "Consultar arquivos de Vault",
+    "v3",
+    "GET",
+    "/api/v3/vaults/{slug}/files",
+    "Lista paginada de recursos autorizados"
+  ],
+  [
+    "assets-list-v4",
+    "Listar assets Roblox",
+    "v4",
+    "GET",
+    "/api/v4/assets",
+    "Assets com busca, categoria e origem"
+  ],
+  [
+    "assets-detail-v4",
+    "Consultar asset Roblox",
+    "v4",
+    "GET",
+    "/api/v4/assets/{slug}",
+    "Asset, créditos, origem, licença e URLs"
+  ],
+  [
+    "assets-categories-v4",
+    "Categorias de assets",
+    "v4",
+    "GET",
+    "/api/v4/categories",
+    "Lista categorias do catálogo de assets"
+  ]
+];
+export const apiNamespaceEntries: CatalogItem[] = endpointDefinitions.map(([slug,title,namespace,method,endpoint,description]) => ({
+  slug,title,description,category:"Roforge API "+namespace,author:"Roforge",origin:"own",kind:"api",
+  method,endpoint,tags:[namespace,"api",namespace==="v2"||namespace==="v2.5"?"engine":"catalog"],
+  sourceUrl:"https://github.com/Hashzin-0/Roforge/blob/main/docs/api/"+namespace+".yaml",
+  sourceLabel:"Ver contrato OpenAPI",
+  content:"## Contrato\n\n**Método:** "+method+"\n\n**Rota:** `"+endpoint+"`\n\n**Domínio:** "+namespace+"\n\n**Autenticação:** pública e anônima; com validação de entrada e limite de requisições.\n\n"+description+". Consulte o contrato e o guia oficial em /api/v1.5/docs."
+}));

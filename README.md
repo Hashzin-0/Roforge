@@ -86,16 +86,26 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 - npm run evaluate:kardec
 - npm run build
 
-## API
+## API por domínios
 
-- GET /api/v1/components
-- GET /api/v1/components/:className
-- POST /api/v1/ui/validate
-- POST /api/v1/ui/export/luau
-- GET /api/v1/capabilities/platforms
-- POST /api/v1/capabilities/audit
-- POST /api/v1/capabilities/convert
-- POST /api/v1/capabilities/install
+| Namespace | Responsabilidade |
+| --- | --- |
+| `/api/v1` | Core: status, health e configuração pública |
+| `/api/v1.5` | Documentação, exemplos, guias LLM e contratos OpenAPI |
+| `/api/v2` | Engine 2D: criar/editar/testar/validar/exportar documentos UI |
+| `/api/v2.5` | Engine 3D: criar/editar Parts, SurfaceGui, câmera e exportação |
+| `/api/v3` | Catálogo: Skills, Agents, MCPs, diretrizes, capacidades, Vaults e APIs |
+| `/api/v4` | Assets: metadados, categorias, licenças e downloads catalogados |
+
+### Criação por API / LLMs
+
+- `POST /api/v2/ui/create` / `POST /api/v2.5/ui/create`: criam documentos validáveis.
+- `POST /api/v2/ui/operations` / `POST /api/v2.5/ui/operations`: editam hierarquia, propriedades, motion, interações, responsividade e, em 3D, Parts e câmera.
+- `POST /api/v2/ui/validate` / `POST /api/v2.5/ui/validate`: validam schema e consistência.
+- `POST /api/v2/ui/export` / `POST /api/v2.5/ui/export`: exportam documento e pacote Roblox.
+- `GET /api/v1.5/docs` oferece contratos, guias e instruções para agentes.
+
+Endpoints antigos de `/api/v1` e `/api/catalog` continuam operantes como aliases de compatibilidade; não devem ser utilizados em novas integrações. A API permanece stateless e não executa Luau. A rota render produz representação estruturada, não pixels, e a rota test faz validação estática, não testes em Roblox Studio.
 
 A especificação OpenAPI principal é mantida em docs/openapi.yaml; os novos endpoints estão em docs/capabilities-openapi.yaml. Consulte docs/capability-installer.md.
 
@@ -127,3 +137,6 @@ Crie várias Parts com SurfaceGuis e profundidades próprias, redimensione Parts
 ## Primeira animação R15
 
 O catálogo `/catalogo/assets/animations` inclui **A Person Throwing Something**, animação R15 de arremesso fornecida pelo usuário e atribuída ao [NPCMotion](https://www.npcmotion.com/). O arquivo original `.rbxmx` (709.755 bytes; SHA-256 `c8cb4ac2e2757571f956be8aed23b357b61d9c3a1ae94c8029a4e22ef0560558`) está em `public/assets/files/npcmotion/`, sem processamento dos keyframes. O mesmo asset consta na categoria R15 e pode ser baixado diretamente; a prévia visual é oferecida por link ao [catálogo de origem](https://www.npcmotion.com/free-roblox-animations/a-person-throwing-something-f31bacaf), sem simular uma reprodução local. Créditos e termos do autor são expostos no detalhe. O arquivo contém uma `KeyframeSequence` com 90 keyframes, cerca de 3 s, sem loop, e nenhum `Script`, `LocalScript` ou `ModuleScript`.
+
+
+Veja [arquitetura dos namespaces](docs/api/engine-2d.md), [Engine 3D](docs/api/engine-3d.md) e [índice de contratos](docs/api/v1.5.yaml).

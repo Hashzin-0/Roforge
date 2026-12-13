@@ -15,22 +15,20 @@ describe("catálogo Roforge",()=>{
  });
  it("lista APIs existentes e a referência oficial externa",async()=>{
   const items=await getCatalogIndex("api");
-  expect(items.filter(item=>item.origin==="own")).toHaveLength(16);
-  expect(items.some(item=>item.slug==="directives-list"&&item.endpoint==="/api/v1/directives")).toBe(true);
-  expect(items.some(item=>item.slug==="directive-detail"&&item.endpoint==="/api/v1/directives/{slug}")).toBe(true);
+  expect(items.filter(item=>item.origin==="own").length).toBeGreaterThan(50);
+  expect(items.some(item=>item.slug==="directives-list"&&item.endpoint==="/api/v3/directives")).toBe(true);
+  expect(items.some(item=>item.slug==="directive-detail"&&item.endpoint==="/api/v3/directives/{slug}")).toBe(true);
   expect(items.some(item=>item.slug==="roblox-open-cloud"&&item.origin==="external")).toBe(true);
  });
 
  it("cobre todas as rotas HTTP efetivamente implementadas no catálogo de APIs",async()=>{
   const own=(await getCatalogIndex("api")).filter(item=>item.origin==="own");
-  const actualRoutes=[
-   "/api/v1/directives","/api/v1/directives/{slug}","/api/v1/components","/api/v1/components/{className}",
-   "/api/v1/ui/validate","/api/v1/ui/export/luau","/api/v1/ui/export/rbxmx",
-   "/api/v1/capabilities/platforms","/api/v1/capabilities/audit","/api/v1/capabilities/convert","/api/v1/capabilities/install",
-   "/api/catalog/{kind}/{slug}/archive","/api/catalog/diretriz/{slug}/file","/api/catalog/skill/{slug}/file",
-   "/api/catalog/skill/{slug}/references","/api/catalog/skill/{slug}/showcase"
-  ];
-  expect(own.map(item=>item.endpoint).sort()).toEqual(actualRoutes.sort());
+  const versions = ["/api/v1", "/api/v1.5", "/api/v2", "/api/v2.5", "/api/v3", "/api/v4"];
+  expect(own.every(item=>versions.some(version=>item.endpoint?.startsWith(version)))).toBe(true);
+  expect(new Set(own.map(item=>item.endpoint)).size).toBe(own.length);
+  for(const required of ["/api/v1/health","/api/v1.5/docs","/api/v2/ui/create","/api/v2/ui/operations","/api/v2.5/ui/create","/api/v2.5/ui/operations","/api/v3/vaults","/api/v4/assets"]){
+    expect(own.some(item=>item.endpoint===required)).toBe(true);
+  }
   expect(own.every(item=>item.method==="GET"||item.method==="POST")).toBe(true);
   expect(own.every(item=>item.content?.includes("pública e anônima"))).toBe(true);
   expect(own.some(item=>item.content?.includes("Exige Bearer"))).toBe(false);

@@ -24,7 +24,21 @@ function allow(request: NextRequest, dimension: EngineDimension, operation: stri
     { status: 429, headers: { ...headers, "Retry-After": String(Math.ceil((rate.resetAt - Date.now()) / 1000)) } });
 }
 async function body(request: NextRequest) {
-  return readBoundedJson(request, 8_000_000);
+  const result = await readBoundedJson(request, 8_000_000);
+  if (!result.ok) return result;
+  const stack: Array<{ value: unknown; depth: number }> = [{ value: result.data, depth: 0 }];
+  let count = 0;
+  while (stack.length) {
+    const { value, depth } = stack.pop()!;
+    if (++count > 120_000 || depth > 48) {
+      return { ok: false as const, response: error("JSON_COMPLEXITY_LIMIT", "Profundidade ou complexidade do JSON excedida.", 413) };
+    }
+    if (value && typeof value === "object") {
+      const values: unknown[] = Array.isArray(value) ? value : Object.values(value);
+      for (const child of values) stack.push({ value: child, depth: depth + 1 });
+    }
+  }
+  return result;
 }
 function parseDocument(value: unknown, dimension: EngineDimension) {
   const parsed = UiDocumentSchema.safeParse(value);
@@ -103,6 +117,8 @@ export async function engineExport(request: NextRequest, dimension: EngineDimens
   if (check.response) return check.response;
   const document = check.document!;
   if (parsed.data.format === "json") return NextResponse.json({ data: document }, { headers });
+  if (parsed.data.format === "luau" && dimension === "3d") return error("USE_RBXMX_SCRIPTED",
+    "Para scripts 3D completos, exporte format=rbxmx com mode=scripted; Luau isolado contém apenas a ScreenGui.", 422);
   if (parsed.data.format === "luau") return new NextResponse(exportLuau(document), {
     headers: { ...headers, "Content-Type": "text/plain; charset=utf-8",
       "Content-Disposition": 'attachment; filename="roforge-ui.lua"' }
