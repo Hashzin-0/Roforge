@@ -69,7 +69,7 @@ export function SecurityCenterPage({focusAppeal=false}:{focusAppeal?:boolean}){
  <button type="button" onClick={()=>setSelectedCase(c.id)}>Analisar</button></li>)}</ul>
  {selectedCase&&<form className="community-form" onSubmit={e=>{e.preventDefault();void act("/api/v1/community/security/cases/"+selectedCase,"PATCH",{decision,notes:caseNotes}).then(success=>{if(success)setSelectedCase("");});}}>
  <h3>Decisão do processo {selectedCase}</h3>
- <label>Resultado<select value={decision} onChange={e=>setDecision(e.target.value)}><option value="approved">Recurso seguro — restaurar</option><option value="malicious">Malicioso confirmado — bloquear e penalizar</option><option value="dismissed">Encerrar sem conclusão</option></select></label>
+ <label>Resultado<select value={decision} onChange={e=>setDecision(e.target.value)}><option value="approved">Recurso seguro — restaurar</option><option value="malicious">Malicioso confirmado — bloquear e penalizar</option><option value="dismissed">Remover do catálogo sem punir o autor</option></select></label>
  <label>Justificativa técnica<textarea required minLength={8} maxLength={3000} value={caseNotes} onChange={e=>setCaseNotes(e.target.value)}/></label>
  <button disabled={busy}>Registrar decisão</button></form>}
  <h2>Moderação de recursos</h2>
