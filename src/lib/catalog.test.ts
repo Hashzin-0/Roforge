@@ -8,6 +8,22 @@ describe("catálogo Roforge",()=>{
   expect(items.some(item=>item.slug==="deepwork-2-5"&&item.origin==="partner")).toBe(true);
   expect(items.some(item=>item.slug==="rbxui-studio"&&item.origin==="external")).toBe(true);
  });
+ it("cataloga três Skills de Vik com créditos, Markdown original e pacote",async()=>{
+  for(const slug of ["roblox-ui-design","roblox-sim-ui","roblox-scripting"]){
+   const skill=await getCatalogEntry("skill",slug);
+   expect(skill?.author).toBe("Vik");
+   expect(skill?.authorUrl).toBe("https://discord.com/users/439815122265964549");
+   expect(skill?.origin).toBe("external");
+   expect(skill?.content).toContain("name: "+slug);
+   expect(skill?.files?.map(file=>file.path).sort()).toEqual(["README.md","SKILL.md"]);
+   expect(skill?.downloadUrl).toBe("/api/v3/catalog/skill/"+slug+"/file?path=SKILL.md");
+   expect(skill?.note).toContain("licença não verificadas");
+   expect((await getCatalogArchive("skill",slug))?.readUInt32LE(0)).toBe(0x04034b50);
+  }
+  expect((await getCatalogEntry("skill","roblox-ui-design"))?.content).toContain("ropilot_search");
+  expect((await getCatalogEntry("skill","roblox-sim-ui"))?.content).toContain("Check-UI");
+  expect((await getCatalogEntry("skill","roblox-scripting"))?.content).toContain("OnServerEvent");
+ });
  it("separa os três agentes externos de LihFolk das Skills",async()=>{
   const items=await getCatalogIndex("agent");
   expect(items).toHaveLength(3);
