@@ -1,0 +1,7 @@
+import {NextRequest} from "next/server";
+import {handleCommunity} from "@/lib/server/community-api";
+export const runtime="nodejs";
+export const dynamic="force-dynamic";
+type P={params:Promise<{action?:string[]}>};
+export async function GET(req:NextRequest,{params}:P){return handleCommunity(req,"v1",(await params).action??[]);}
+export async function PATCH(req:NextRequest,{params}:P){return handleCommunity(req,"v1",(await params).action??[]);}
