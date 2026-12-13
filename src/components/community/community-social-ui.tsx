@@ -49,7 +49,12 @@ export function CommunityNavigation({id,namespace,active}:{id:string;namespace:N
   {key:"geral",title:"Visão geral",url:detailUrl(id,namespace)},
   {key:"discussoes",title:"Discussões",url:actionUrl(id,"discussoes",namespace)},
   {key:"pedidos",title:"Pedidos",url:actionUrl(id,"pedidos/pendentes",namespace)},
-  {key:"versoes",title:"Versões",url:actionUrl(id,"versoes",namespace)}
+  {key:"versoes",title:"Versões",url:actionUrl(id,"versoes",namespace)},
+  {key:"dependencias",title:"Dependências / combos",url:actionUrl(id,"dependencias",namespace)},
+  {key:"colecoes",title:"Coleções",url:actionUrl(id,"colecoes",namespace)},
+  {key:"roadmap",title:"Roadmap",url:actionUrl(id,"roadmap",namespace)},
+  {key:"faq",title:"FAQ",url:actionUrl(id,"faq",namespace)},
+  {key:"showcase",title:"Showcase",url:actionUrl(id,"showcase",namespace)}
  ];
  return <nav className="community-tabs" aria-label="Seções da publicação">{items.map(v=><Link key={v.key} className={active===v.key?"selected":""} href={v.url}>{v.title}</Link>)}</nav>;
 }
@@ -172,7 +177,8 @@ export function CommunityThread({id,threadId,namespace}:{id:string;threadId:stri
  {!thread?<p>Carregando tópico...</p>:<><div className="community-row"><span className="community-status">{label[thread.status]??thread.status}</span>{thread.kind==="request"&&<span>▲ {thread.votes??0} apoios</span>}</div><h1>{thread.title}</h1><p>{thread.body}</p><p>{thread.author?<Link href={"/perfil/"+thread.author.username}>{thread.author.display_name}</Link>:"Comunidade"} · {new Date(thread.created_at).toLocaleDateString("pt-BR")}</p>
  <Link href={thread.kind==="request"?actionUrl(id,"pedidos/"+requestGroup(thread.status),namespace):actionUrl(id,"discussoes",namespace)}>Voltar para {thread.kind==="request"?"pedidos":"discussões"}</Link>
  {(user?.id===entry?.owner_id||thread.kind==="discussion"&&user?.id===thread.author_id)&&<label className="community-status-control">Status<select disabled={busy} value={thread.status} onChange={e=>void changeStatus(e.target.value)}>{(thread.kind==="request"?requestStates:["open","closed"]).map(s=><option key={s} value={s}>{label[s]}</option>)}</select></label>}
- <h2>Respostas</h2><div className="community-thread-list">{replies.map(r=><article key={r.id} className="community-comment"><p>{r.body}</p><small>{r.author?<Link href={"/perfil/"+r.author.username}>{r.author.display_name}</Link>:"Comunidade"} · {new Date(r.created_at).toLocaleDateString("pt-BR")}</small></article>)}</div>
+ {thread.kind==="request"&&user?.id===entry?.owner_id&&<button type="button" disabled={busy} onClick={async()=>{try{await api(root(namespace)+"/roadmap/from-request","POST",{resource_key:"community:"+id,thread_id:threadId});window.location.assign(actionUrl(id,"roadmap",namespace));}catch(e){setError(errText(e));}}}>Adicionar pedido ao roadmap</button>}
+ <h2>Respostas</h2><div className="community-thread-list">{replies.map(r=><article key={r.id} className="community-comment"><p>{r.body}</p><small>{r.author?<Link href={"/perfil/"+r.author.username}>{r.author.display_name}</Link>:"Comunidade"} · {new Date(r.created_at).toLocaleDateString("pt-BR")}</small>{thread.kind==="discussion"&&user?.id===entry?.owner_id&&<button type="button" disabled={busy} onClick={async()=>{try{await api(root(namespace)+"/faq/from-discussion","POST",{resource_key:"community:"+id,thread_id:threadId,reply_id:r.id});window.location.assign(actionUrl(id,"faq",namespace));}catch(e){setError(errText(e));}}}>Converter resposta em FAQ</button>}</article>)}</div>
  {!(thread.kind==="discussion"&&thread.status==="closed")&&<form className="community-form" onSubmit={e=>void sendReply(e)}><label>Responder<textarea required minLength={2} maxLength={3000} value={reply} onChange={e=>setReply(e.target.value)}/></label><button disabled={!user||busy}>Enviar resposta</button></form>}</>}
  </section>;
 }

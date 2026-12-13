@@ -21,23 +21,24 @@ export function ResourcePicker({onPick}:{onPick:(resource:Resource)=>void}){
  {error&&<p role="alert" className="community-error">{error}</p>}
  {found.length>0&&<ul className="phase4-search-results">{found.map(item=><li key={item.key}><button type="button" onClick={()=>{onPick(item);setFound([]);setQ(item.title);}}>{item.title} <small>{item.kind} · {item.category}</small></button></li>)}</ul>}</div>;
 }
-export function ResourceConnections({resourceKey,ownerId,full=true}:{resourceKey:string;ownerId?:string|null;full?:boolean}){
+export function ResourceConnections({resourceKey,ownerId,full=true,namespace}:{resourceKey:string;ownerId?:string|null;full?:boolean;namespace?:"v3"|"v3.5"}){
  const {user}=useAuthUser();
- const namespace=nsForKey(resourceKey);
- const root="/api/"+namespace+"/community";
+ const ns=namespace??nsForKey(resourceKey);
+ const root="/api/"+ns+"/community";
  const [deps,setDeps]=useState<Rel[]>([]),[combos,setCombos]=useState<Rel[]>([]);
  const [suggestions,setSuggestions]=useState<Array<Resource&{reason:string}>>([]);
- const [collections,setCollections]=useState<Collections[]>([]);
+ const [collections,setCollections]=useState<Collections[]>([]),[sourceOwner,setSourceOwner]=useState<string|null>(null);
  const [relation,setRelation]=useState(defaultKind),[target,setTarget]=useState(""),[externalName,setExternalName]=useState(""),[externalUrl,setExternalUrl]=useState(""),[notes,setNotes]=useState(""),[version,setVersion]=useState("");
  const [order,setOrder]=useState<string[]|null>(null),[warnings,setWarnings]=useState<string[]>([]);
  const [error,setError]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
- const canManage=Boolean(user&&(user.id===ownerId||user.app_metadata?.roforge_role==="admin"));
+ const canManage=Boolean(user&&(user.id===(ownerId??sourceOwner)||user.app_metadata?.roforge_role==="admin"));
  const load=useCallback(async()=>{
   const [a,b,c]=await Promise.all([
    communityRequest(root+"/relations/"+enc(resourceKey)),
    communityRequest(root+"/suggestions/"+enc(resourceKey)),
    communityRequest(root+"/collections/for/"+enc(resourceKey))
   ]);
+  setSourceOwner((a.resource as Resource|undefined)?.owner_id??null);
   setDeps((a.dependencies??[]) as Rel[]);setCombos((a.combinations??[]) as Rel[]);
   setSuggestions((b.results??[]) as Array<Resource&{reason:string}>);
   setCollections((c.results??[]) as Collections[]);

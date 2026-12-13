@@ -97,3 +97,30 @@ export function CommunityCollectionDetail({id}:{id:string}){
  <button type="button" onClick={async()=>{if(!window.confirm("Excluir esta coleção?"))return;await act("/collections/"+id,"DELETE");window.location.assign("/catalogo/colecoes");}}>Excluir coleção</button></>}
  </section>;
 }
+
+export function ResourceCollections({resourceKey}:{resourceKey:string}){
+ const {user}=useAuthUser();const [entries,setEntries]=useState<Collection[]>([]),[mine,setMine]=useState<Collection[]>([]),[target,setTarget]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
+ const load=useCallback(async()=>{
+  const [publicRows,myRows]=await Promise.all([
+   communityRequest(root+"/collections/for/"+enc(resourceKey)),
+   user?communityRequest(root+"/collections/mine"):Promise.resolve({results:[]})
+  ]);
+  setEntries((publicRows.results??[]) as Collection[]);
+  setMine((myRows.results??[]) as Collection[]);
+ },[resourceKey,user]);
+ useEffect(()=>{void load().catch(e=>setError(errorText(e)));},[load]);
+ async function add(e:FormEvent){
+  e.preventDefault();if(!target)return;setBusy(true);setError("");setMessage("");
+  try{await communityRequest(root+"/collection-items","POST",{collection_id:target,resource_key:resourceKey});setMessage("Recurso adicionado à coleção.");await load();}
+  catch(e){setError(errorText(e));}finally{setBusy(false);}
+ }
+ return <section className="community-section phase4-module"><h2>Coleções que incluem este recurso</h2>
+ <p>Inclui conjuntos públicos da comunidade e seus próprios conjuntos privados.</p>
+ {error&&<p role="alert" className="community-error">{error}</p>}{message&&<p role="status">{message}</p>}
+ {entries.length?<ul className="phase4-linked">{entries.map(c=><li key={c.id}><Link href={"/catalogo/colecoes/"+c.id}>{c.title}</Link> · {c.visibility}</li>)}</ul>:<p>Este recurso ainda não aparece em coleções públicas.</p>}
+ {user&&<form className="community-form phase4-form" onSubmit={e=>void add(e)}><h3>Adicionar à minha coleção</h3>
+ <label>Coleção<select required value={target} onChange={e=>setTarget(e.target.value)}><option value="">Escolher coleção</option>{mine.map(c=><option key={c.id} value={c.id}>{c.title} · {c.visibility}</option>)}</select></label>
+ <button disabled={!target||busy}>Adicionar recurso</button>
+ <Link href="/catalogo/colecoes">Criar uma nova coleção</Link></form>}
+ </section>;
+}

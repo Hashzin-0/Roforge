@@ -19,7 +19,7 @@ export function resourceUrl(key:string):string{
  const parts=key.split(":");
  if(parts[0]==="community")return "/catalogo/comunidade/"+parts[1];
  const kind=parts[1],slug=parts[2];
- if(kind==="asset")return "/catalogo/assets/"+slug;
+ if(kind==="asset")return "/catalogo/assets";
  if(kind==="vault")return "/catalogo/vault/"+slug;
  if(kind==="diretriz")return "/catalogo/diretriz/"+slug;
  if(kind==="mcp")return "/catalogo/mcp";
@@ -42,7 +42,7 @@ export async function resolveResource(db:SupabaseClient,key:string):Promise<Reso
  }
  if(kind==="asset"){
   const x=await getAssetEntry(slug);
-  return x?{key,title:x.title,description:x.description,kind,tags:x.tags,category:x.categories.join(", "),owner_id:null,url:resourceUrl(key),source_url:x.sourceUrl}:null;
+  return x?{key,title:x.title,description:x.description,kind,tags:x.tags,category:x.categories.join(", "),owner_id:null,url:"/catalogo/assets/"+x.categories[0]+"/"+slug,source_url:x.sourceUrl}:null;
  }
  if(kind==="vault"){
   const x=await getVaultEntry(slug);
@@ -72,7 +72,7 @@ export async function searchResources(db:SupabaseClient,q:string,limit=20):Promi
   db.from("community_submissions").select("id,owner_id,kind,title,description,category,tags,version,source_url").eq("status","approved").ilike("title","%"+query.replace(/[%_]/g,"")+"%").limit(40)
  ]);
  for(const x of c)rows.push({key:"catalog:"+x.kind+":"+x.slug,title:x.title,description:x.description,kind:x.kind,tags:x.tags,category:x.category,owner_id:null,url:resourceUrl("catalog:"+x.kind+":"+x.slug),source_url:x.sourceUrl});
- for(const x of assets)rows.push({key:"catalog:asset:"+x.slug,title:x.title,description:x.description,kind:"asset",tags:x.tags,category:x.categories.join(", "),owner_id:null,url:resourceUrl("catalog:asset:"+x.slug),source_url:x.sourceUrl});
+ for(const x of assets)rows.push({key:"catalog:asset:"+x.slug,title:x.title,description:x.description,kind:"asset",tags:x.tags,category:x.categories.join(", "),owner_id:null,url:"/catalogo/assets/"+x.categories[0]+"/"+x.slug,source_url:x.sourceUrl});
  for(const x of vaults)rows.push({key:"catalog:vault:"+x.slug,title:x.title,description:x.description,kind:"vault",tags:x.tags,category:"Vault",owner_id:null,url:resourceUrl("catalog:vault:"+x.slug),source_url:x.sourceUrl});
  for(const x of directives)rows.push({key:"catalog:diretriz:"+x.slug,title:x.title,description:x.description,kind:"diretriz",tags:x.tags,category:x.scope,owner_id:null,url:resourceUrl("catalog:diretriz:"+x.slug),source_url:x.sourceUrl});
  for(const x of community.data??[])rows.push({key:"community:"+x.id,title:x.title,description:x.description,kind:x.kind,tags:x.tags??[],category:x.category,owner_id:x.owner_id,url:resourceUrl("community:"+x.id)+"?namespace="+resourceNamespace(x.kind),version:x.version,source_url:x.source_url});
