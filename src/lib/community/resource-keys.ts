@@ -19,7 +19,7 @@ export function resourceUrl(key:string):string{
  const parts=key.split(":");
  if(parts[0]==="community")return "/catalogo/comunidade/"+parts[1];
  const kind=parts[1],slug=parts[2];
- if(kind==="asset")return "/catalogo/assets";
+ if(kind==="asset")return "/catalogo/assets/"+slug;
  if(kind==="vault")return "/catalogo/vault/"+slug;
  if(kind==="diretriz")return "/catalogo/diretriz/"+slug;
  if(kind==="mcp")return "/catalogo/mcp";
@@ -61,7 +61,7 @@ export function rankRelated(source:Resource,candidates:Resource[],limit=8):Array
   const sameCategory=source.category.toLocaleLowerCase("pt-BR")===c.category.toLocaleLowerCase("pt-BR");
   const score=tags.length*3+(sameCategory?2:0)+(source.kind!==c.kind?1:0);
   return {...c,shared_tags:tags,reason:tags.length?"Tags em comum: "+tags.slice(0,3).join(", "):"Categoria relacionada",score};
- }).filter(c=>c.score>=3).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,"pt-BR")).slice(0,limit).map(({score:unused,...c})=>{void unused;return c;});
+ }).filter(c=>c.shared_tags.length>0).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,"pt-BR")).slice(0,limit).map(({score:unused,...c})=>{void unused;return c;});
 }
 export async function searchResources(db:SupabaseClient,q:string,limit=20):Promise<Resource[]>{
  const query=q.trim().toLocaleLowerCase("pt-BR");

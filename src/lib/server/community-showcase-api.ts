@@ -50,7 +50,10 @@ export async function handleCommunityShowcase(req:NextRequest,ns:Namespace,path:
    if(!id||id==="mine"){
     if(id==="mine"&&!actor)return denied("AUTH_REQUIRED",401);
     let q=db.from("community_showcases").select(fields);
-    if(id==="mine")q=q.eq("owner_id",actor!.id);
+    const pending=req.nextUrl.searchParams.get("moderation")==="pending";
+    if(pending&&!isAdmin(actor))return denied("FORBIDDEN",403);
+    if(pending)q=q.eq("status","pending");
+    else if(id==="mine")q=q.eq("owner_id",actor!.id);
     else q=q.eq("status","approved");
     const key=req.nextUrl.searchParams.get("resource_key");
     if(key){

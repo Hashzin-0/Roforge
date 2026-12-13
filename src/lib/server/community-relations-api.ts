@@ -28,7 +28,7 @@ async function getRelations(req:NextRequest,db:DB,actor:User|null,namespace:Name
  if(!source||!allowed(namespace,source))return denied("NOT_FOUND",404);
  const {data,error}=await db.from("community_relations").select(selectRelations).eq("source_key",key).order("created_at",{ascending:false}).limit(150);
  if(error)return denied("RELATIONS_UNAVAILABLE",503);
- const visible=(data??[] as Relation[]).filter(r=>r.status==="approved"||r.submitted_by===actor?.id);
+ const visible=(data??[] as Relation[]).filter(r=>r.status==="approved"||r.submitted_by===actor?.id||isOwner(actor,source));
  const items=await annotate(db,visible);
  return answer({resource:source,dependencies:items.filter(x=>classifyRelation(x.relation)==="dependency"),combinations:items.filter(x=>classifyRelation(x.relation)==="combination")});
 }
