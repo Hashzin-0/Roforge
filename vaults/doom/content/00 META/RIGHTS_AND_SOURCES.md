@@ -29,3 +29,5 @@ Outras Skills especializadas a comparar contra Vanta: https://github.com/MSayib/
 | roblox-optimum (Skills) | https://github.com/andrian-syh/roblox-optimum | MIT; 56 arquivos LICENSE/skills preservados com Git SHA idêntico; complementos externos seguem suas próprias licenças. |
 
 | EL4CTEO roblox-skills (Skills) | https://github.com/EL4CTEO/roblox-skills | MIT; 49 arquivos LICENSE/skills originais com Git SHA idêntico. Recursos externos mantêm licenças próprias. |
+
+| WojciechJelen roblox-dev-kit (Skills e fontes) | https://github.com/WojciechJelen/roblox-dev-kit | MIT; 57 arquivos de código, configuração e documentação `LICENSE`/`skills`, SHA Git de origem preservado; não executados. Elementos externos mantêm licenças próprias. |
