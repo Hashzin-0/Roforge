@@ -139,6 +139,9 @@ export async function handleTeamAdmin(req:NextRequest){
     await db.from("team_members").delete().eq("user_id",p.data.user_id):
     await db.from("team_members").upsert({user_id:p.data.user_id,role:p.data.role,assigned_by:actor.id,updated_at:new Date().toISOString()},{onConflict:"user_id"});
    if(error)return denied("MEMBER_UPDATE_FAILED",503);
+   if(p.data.role==="none"){
+    await db.from("team_recruitment_applications").update({status:"revoked",reviewed_by:actor.id,reviewed_at:new Date().toISOString()}).eq("user_id",p.data.user_id).eq("status","accepted");
+   }
    await audit(db,actor.id,"member_role",p.data.user_id,{role:p.data.role});
    return answer({updated:true});
   }
@@ -161,7 +164,13 @@ export async function handleTeamAdmin(req:NextRequest){
     const {data:entry}=await db.from("community_submissions").select("id,audit_status,audit_summary").eq("id",id).maybeSingle();
     if(!entry)return forbidden();
     if(decision==="approve"&&(entry.audit_status==="blocked"||entry.audit_summary?.antivirus?.status!=="clean"))return denied("AUDIT_NOT_CLEAN",422);
-    const {error}=await db.from("community_submissions").update({status:decision==="approve"?"approved":"blocked",published_at:decision==="approve"?new Date().toISOString():null,roforge_verified:decision==="approve"&&p.data.verified===true}).eq("id",id);
+    const update:{status:string;published_at:string|null;roforge_verified?:boolean}={
+     status:decision==="approve"?"approved":"blocked",published_at:decision==="approve"?new Date().toISOString():null
+    };
+    // A reviewer cannot silently strip a previously conferred Roforge seal.
+    if(decision==="reject")update.roforge_verified=false;
+    else if(roleRank(role)>=3&&p.data.verified!==undefined)update.roforge_verified=p.data.verified;
+    const {error}=await db.from("community_submissions").update(update).eq("id",id);
     if(error)return denied("MODERATION_FAILED",503);
    }else if(entity==="review"){
     const {error}=await db.from("community_reviews").update({status:decision==="approve"?"verified":"rejected"}).eq("id",id);

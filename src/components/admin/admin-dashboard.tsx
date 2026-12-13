@@ -52,6 +52,12 @@ export function AdminDashboard({area,role}:{area:string;role:Role}){
   finally{setLoading(false);}
  },[area,request]);
  useEffect(()=>{void reload();},[reload]);
+ useEffect(()=>{
+  if(area==="bans"){
+   const target=new URLSearchParams(window.location.search).get("user");
+   if(target&&/^[0-9a-f-]{36}$/i.test(target))setUserId(target);
+  }
+ },[area]);
  async function run(payload:Record<string,unknown>){
   setBusy(true);setError("");setMessage("");
   try{await request("POST",payload);setMessage("Operação registrada com sucesso.");await reload();}
@@ -132,7 +138,7 @@ export function AdminDashboard({area,role}:{area:string;role:Role}){
       {area==="cases"&&row.status==="pending"&&<div className="admin-actions">{(["approved","dismissed","malicious"] as const).map(dec=><button key={dec} disabled={busy||notes.trim().length<8} onClick={()=>void run({action:"case",id,decision:dec,notes})}>{({approved:"Liberar",dismissed:"Descartar",malicious:"Confirmar malícia"} as const)[dec]}</button>)}</div>}
       {area==="appeals"&&row.status==="pending"&&<div className="admin-actions"><button disabled={busy||notes.trim().length<10} onClick={()=>void run({action:"appeal",id,decision:"accepted",response:notes})}>Aceitar recurso</button><button disabled={busy||notes.trim().length<10} onClick={()=>void run({action:"appeal",id,decision:"rejected",response:notes})}>Rejeitar recurso</button></div>}
       {area==="privacy"&&["pending","processing"].includes(state)&&<div className="admin-actions">{(["processing","fulfilled","rejected"] as const).map(status=><button key={status} disabled={busy||notes.trim().length<10} onClick={()=>void run({action:"privacy",id,status,reply:notes})}>{({processing:"Em análise",fulfilled:"Atendido",rejected:"Recusar"} as const)[status]}</button>)}</div>}
-      {area==="users"&&<div className="admin-actions"><button onClick={()=>setUserId(id)}>Selecionar conta</button><Link href="/admin/bans" onClick={()=>setUserId(id)}>Banimentos</Link></div>}
+      {area==="users"&&<div className="admin-actions"><button onClick={()=>setUserId(id)}>Selecionar conta</button><Link href={"/admin/bans?user="+encodeURIComponent(id)}>Banimentos</Link></div>}
       {area==="members"&&rank(role)>=3&&<div className="admin-actions"><button onClick={()=>setUserId(id)}>Selecionar membro</button></div>}
       {area==="bans"&&Boolean(row.user_id)&&<button onClick={()=>setUserId(str(row.user_id))}>Selecionar conta</button>}
       {area==="reports"&&<Link href="/admin/cases">Analisar casos de segurança</Link>}
