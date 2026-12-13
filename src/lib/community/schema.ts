@@ -39,3 +39,33 @@ export const RatingPoints={excellent:100,good:80,regular:50,bad:25,terrible:0} a
 export function efficacyLabel(score:number,reviewCount:number){return reviewCount===0?"Não avaliado":score>=80?"Excelente":"Ruim";}
 export function communityApproved(score:number,reviewCount:number){return reviewCount>=5&&score>=80;}
 export const ASSET_KINDS=["asset"] as const;
+
+export const SupportStatus=z.enum(["active","limited","paused","discontinued","one_off","unspecified"]);
+export const SupportStatusInput=z.object({status:SupportStatus}).strict();
+export const CommentSentimentInput=z.enum(["positive","negative","neutral"]);
+export const FollowInput=z.object({categories:z.array(Kind).max(9).default([])}).strict();
+export const WatchInput=z.object({
+ submission_id:z.string().uuid(),
+ on_release:z.boolean().default(true),
+ on_security:z.boolean().default(true),
+ on_support:z.boolean().default(true),
+ on_discussion:z.boolean().default(false),
+ on_request:z.boolean().default(false)
+}).strict();
+export const ThreadInput=z.object({
+ submission_id:z.string().uuid(),kind:z.enum(["discussion","request"]),
+ title:z.string().trim().min(5).max(160),body:z.string().trim().min(10).max(5000)
+}).strict();
+export const ThreadStatusInput=z.object({status:z.enum(["open","closed","unseen","seen","analyzing","in_progress","completed","rejected","duplicate"])}).strict();
+export const ThreadReplyInput=z.object({thread_id:z.string().uuid(),body:z.string().trim().min(2).max(3000)}).strict();
+export const VersionUploadInput=z.object({
+ submission_id:z.string().uuid(),version:z.string().trim().min(1).max(40),
+ changelog:z.string().trim().min(10).max(4000),
+ files:z.array(FileInput).min(1).max(40)
+}).strict();
+export function requestGroup(status:string):"pendentes"|"andamento"|"finalizados"{
+ return status==="unseen"||status==="seen"?"pendentes":status==="analyzing"||status==="in_progress"?"andamento":"finalizados";
+}
+export function reviewPolarity(score:number):"positive"|"neutral"|"negative"{
+ return score>=80?"positive":score<=25?"negative":"neutral";
+}

@@ -1,4 +1,5 @@
 import {createHash} from "node:crypto";
+import {handleCommunitySocial} from "./community-social-api";
 import {NextRequest,NextResponse} from "next/server";
 import {createClient,type SupabaseClient} from "@supabase/supabase-js";
 import {z} from "zod";
@@ -44,14 +45,14 @@ function validMedia(media:{mediaType:string;content:string}):boolean{
  if(media.mediaType==="video/mp4")return b.length>12&&b.toString("ascii",4,8)==="ftyp";
  return false;
 }
-type Metric={submission_id:string;stars:number;hypes:number;review_count:number;efficacy:number;efficacy_label:string;community_approved:boolean};
+type Metric={submission_id:string;stars:number;hypes:number;review_count:number;efficacy:number;positive_reviews:number;negative_reviews:number;efficacy_label:string;community_approved:boolean};
 async function metrics(db:Db,ids:string[]):Promise<Record<string,Metric>>{
  if(!ids.length)return {};
- const {data}=await db.from("community_metrics").select("submission_id,stars,hypes,review_count,efficacy").in("submission_id",ids);
- return Object.fromEntries((data??[]).map(m=>[m.submission_id,{submission_id:m.submission_id,stars:m.stars,hypes:m.hypes,review_count:m.review_count,efficacy:m.efficacy,efficacy_label:efficacyLabel(m.efficacy,m.review_count),community_approved:communityApproved(m.efficacy,m.review_count)}]));
+ const {data}=await db.from("community_metrics").select("submission_id,stars,hypes,review_count,efficacy,positive_reviews,negative_reviews").in("submission_id",ids);
+ return Object.fromEntries((data??[]).map(m=>[m.submission_id,{submission_id:m.submission_id,stars:m.stars,hypes:m.hypes,review_count:m.review_count,efficacy:m.efficacy,positive_reviews:m.positive_reviews,negative_reviews:m.negative_reviews,efficacy_label:efficacyLabel(m.efficacy,m.review_count),community_approved:communityApproved(m.efficacy,m.review_count)}]));
 }
 async function publicEntries(db:Db,version:ApiVersion,sort:string,limit:number,query:string){
- let q=db.from("community_submissions").select("id,owner_id,kind,slug,title,description,version,category,license,source_url,tags,status,audit_status,roforge_verified,published_at,created_at").eq("status","approved");
+ let q=db.from("community_submissions").select("id,owner_id,kind,slug,title,description,version,category,license,source_url,tags,status,audit_status,roforge_verified,published_at,created_at,support_status").eq("status","approved");
  q=version==="v4"?q.eq("kind","asset"):q.neq("kind","asset");
  if(query)q=q.ilike("title","%"+query.replace(/[%_]/g,"")+"%");
  const {data,error}=await q.order("published_at",{ascending:false}).limit(500);
@@ -59,7 +60,7 @@ async function publicEntries(db:Db,version:ApiVersion,sort:string,limit:number,q
  const rows=data??[];
  const score=await metrics(db,rows.map(e=>e.id));
  const authors=await userNames(db,rows.map(e=>e.owner_id));
- const enriched=rows.map(e=>({...e,author:authors[e.owner_id]??null,metrics:score[e.id]??{stars:0,hypes:0,review_count:0,efficacy:0,efficacy_label:"Não avaliado",community_approved:false}}));
+ const enriched=rows.map(e=>({...e,author:authors[e.owner_id]??null,metrics:score[e.id]??{stars:0,hypes:0,review_count:0,efficacy:0,positive_reviews:0,negative_reviews:0,efficacy_label:"Não avaliado",community_approved:false}}));
  enriched.sort((a,b)=>sort==="recent"?new Date(b.published_at??0).getTime()-new Date(a.published_at??0).getTime():sort==="efficacy"?(b.metrics.review_count>=5?b.metrics.efficacy:-1)-(a.metrics.review_count>=5?a.metrics.efficacy:-1)||b.metrics.hypes-a.metrics.hypes:b.metrics.hypes-a.metrics.hypes||b.metrics.stars-a.metrics.stars);
  return {results:enriched.slice(0,limit),total:enriched.length,limit,ranked_sample_limit:500};
 }
@@ -180,7 +181,7 @@ async function fileLink(db:Db,entry:Record<string,unknown>,owner:string|null,pat
  if(entry.status!=="approved"&&entry.owner_id!==owner)return fail("NOT_FOUND",404);
  const found=(entry.file_manifest as Array<{path:string}>).some(f=>f.path===path);
  if(!found||entry.status==="blocked")return fail("NOT_FOUND",404);
- const storagePath=entry.owner_id+"/"+entry.id+"/package/"+path;
+ const storagePath=entry.owner_id+"/"+entry.id+"/"+(entry.current_storage_prefix??"package")+"/"+path;
  const {data,error}=await db.storage.from(BUCKET).createSignedUrl(storagePath,60,{download:path.split("/").pop()||"package"});
  return error||!data?fail("FILE_UNAVAILABLE",503):ok({url:data.signedUrl,expires_in:60});
 }
@@ -189,6 +190,7 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
  if(!db)return fail("COMMUNITY_SERVER_KEY_NOT_CONFIGURED",503);
  const method=req.method;
  const [area,id,detail]=path;
+ if(["threads","thread","thread-replies","request-votes","follows","notifications","watches","versions","support"].includes(area))return handleCommunitySocial(req,version,path) as Promise<NextResponse>;
  try{
   if(method==="GET"){
    const actor=await auth(req);
@@ -221,7 +223,7 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    }
    if(area==="comments"&&id){
     const entry=await submission(db,id);if(!entry||entry.status!=="approved"||!allowedKind(version,entry.kind))return fail("NOT_FOUND",404);
-    const {data}=await db.from("community_comments").select("id,user_id,body,created_at").eq("submission_id",id).order("created_at",{ascending:false}).limit(100);
+    const {data}=await db.from("community_comments").select("id,user_id,body,sentiment,created_at").eq("submission_id",id).order("created_at",{ascending:false}).limit(100);
     const names=await userNames(db,(data??[]).map(c=>c.user_id));
     return ok({results:(data??[]).map(c=>({...c,author:names[c.user_id]??null}))});
    }
@@ -274,7 +276,8 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    if(!entry||!allowedKind(version,entry.kind))return fail("NOT_FOUND",404);
    if(entry.owner_id!==user.id)return fail("FORBIDDEN",403);
    if(method==="DELETE"){
-    const paths=(entry.file_manifest as Array<{path:string}>).map(f=>user.id+"/"+id+"/package/"+f.path);
+    const {data:versions}=await db.from("community_versions").select("file_manifest,storage_prefix").eq("submission_id",id);
+    const paths=(versions??[]).flatMap(v=>(v.file_manifest as Array<{path:string}>).map(f=>user.id+"/"+id+"/"+v.storage_prefix+"/"+f.path));
     if(paths.length)await db.storage.from(BUCKET).remove(paths);
     const {error:err}=await db.from("community_submissions").delete().eq("id",id).eq("owner_id",user.id);
     return err?fail("DELETE_FAILED",503):ok({deleted:true});
