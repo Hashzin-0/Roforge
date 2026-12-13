@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: true
       - name: Verify importer syntax
-        run: python3 -m py_compile scripts/import-public-roblox-vault.py
+        run: python3 -c "import ast; ast.parse(open('scripts/import-public-roblox-vault.py', encoding='utf-8').read())"
       - name: Copy only verified and licensed public source files
         env:
           GITHUB_TOKEN: ${{ github.token }}
