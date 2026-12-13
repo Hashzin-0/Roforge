@@ -14,6 +14,7 @@ export function SecurityCenterPage({focusAppeal=false}:{focusAppeal?:boolean}){
  const [cases,setCases]=useState<Case[]>([]),[allAppeals,setAllAppeals]=useState<Appeal[]>([]),[rights,setRights]=useState<Rights[]>([]);
  const [chosen,setChosen]=useState(""),[explanation,setExplanation]=useState(""),[selectedCase,setSelectedCase]=useState(""),[caseNotes,setCaseNotes]=useState(""),[decision,setDecision]=useState("approved");
  const [selectedAppeal,setSelectedAppeal]=useState(""),[appealDecision,setAppealDecision]=useState("accepted"),[response,setResponse]=useState("");
+ const [reportId,setReportId]=useState(""),[fraudEvidence,setFraudEvidence]=useState(""),[rightsId,setRightsId]=useState(""),[rightsStatus,setRightsStatus]=useState("fulfilled"),[rightsReply,setRightsReply]=useState("");
  const [error,setError]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
  const admin=Boolean(user?.app_metadata?.roforge_role==="admin");
  const load=useCallback(async()=>{
@@ -76,8 +77,18 @@ export function SecurityCenterPage({focusAppeal=false}:{focusAppeal?:boolean}){
  {selectedAppeal&&<form className="community-form" onSubmit={e=>{e.preventDefault();void act("/api/v1/community/security/appeals/"+selectedAppeal,"PATCH",{decision:appealDecision,response}).then(success=>{if(success)setSelectedAppeal("");});}}>
  <label>Decisão<select value={appealDecision} onChange={e=>setAppealDecision(e.target.value)}><option value="accepted">Aceitar recurso</option><option value="rejected">Rejeitar recurso</option></select></label>
  <label>Motivação<textarea required minLength={10} maxLength={3000} value={response} onChange={e=>setResponse(e.target.value)}/></label><button disabled={busy}>Registrar revisão</button></form>}
+ <h2>Investigação de denúncia abusiva</h2>
+ <p>O recurso deve ter sido aprovado após análise e a fraude precisa ser comprovada. Denúncias de boa-fé nunca são sancionadas automaticamente.</p>
+ <form className="community-form" onSubmit={e=>{e.preventDefault();void act("/api/v1/community/security/report-fraud/"+reportId,"PATCH",{evidence:fraudEvidence}).then(ok=>{if(ok){setReportId("");setFraudEvidence("");}});}}>
+ <label>ID da denúncia<input required value={reportId} onChange={e=>setReportId(e.target.value)} placeholder="UUID da denúncia"/></label>
+ <label>Evidências de fraude deliberada<textarea required minLength={30} maxLength={1600} value={fraudEvidence} onChange={e=>setFraudEvidence(e.target.value)}/></label>
+ <button disabled={busy}>Aplicar sanção após confirmação</button></form>
  <h2>Solicitações LGPD</h2>
- {rights.length?<ul className="phase4-linked">{rights.map(r=><li key={r.id}><strong>{r.kind}</strong> · {r.status}<p>{r.message}</p></li>)}</ul>:<p>Nenhuma solicitação cadastrada.</p>}
+ {rights.length?<ul className="phase4-linked">{rights.map(r=><li key={r.id}><strong>{r.kind}</strong> · {r.status}<p>{r.message}</p><button type="button" onClick={()=>setRightsId(r.id)}>Responder solicitação</button></li>)}</ul>:<p>Nenhuma solicitação cadastrada.</p>}
+ {rightsId&&<form className="community-form" onSubmit={e=>{e.preventDefault();void act("/api/v1/community/privacy/rights/"+rightsId,"PATCH",{status:rightsStatus,reply:rightsReply}).then(ok=>{if(ok){setRightsId("");setRightsReply("");}});}}>
+ <label>Resultado<select value={rightsStatus} onChange={e=>setRightsStatus(e.target.value)}><option value="processing">Em análise</option><option value="fulfilled">Atendida</option><option value="rejected">Indeferida com justificativa</option></select></label>
+ <label>Resposta ao titular<textarea required minLength={10} maxLength={3000} value={rightsReply} onChange={e=>setRightsReply(e.target.value)}/></label>
+ <button disabled={busy}>Registrar resposta</button></form>}
  </section>}
  </>}
  </section>;
