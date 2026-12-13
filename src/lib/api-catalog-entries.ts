@@ -345,6 +345,8 @@ const endpointDefinitions: Array<[string,string,string,"GET"|"POST",string,strin
     "/api/v3/catalog/{kind}/{slug}",
     "Metadados, fontes e arquivos de catálogo"
   ],
+  ["jailbreaks-list-v3", "Listar jailbreaks de LLMs", "v3", "GET", "/api/v3/jailbreaks", "Pesquisa e filtros de técnicas documentadas"],
+  ["jailbreaks-detail-v3", "Consultar jailbreak de LLM", "v3", "GET", "/api/v3/jailbreaks/{slug}", "Descrição, autoria, fonte, modelo e defesa"],
   [
     "vault-list-v3",
     "Listar Vaults",

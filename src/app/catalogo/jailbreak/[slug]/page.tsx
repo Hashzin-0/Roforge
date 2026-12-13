@@ -1,0 +1,19 @@
+import Link from "next/link";
+import {notFound} from "next/navigation";
+import {ArrowLeft,ExternalLink,ShieldAlert} from "lucide-react";
+import {SiteHeader} from "@/components/site-header";
+import {CatalogNav} from "@/components/catalog/catalog-nav";
+import {getJailbreakBySlug,getJailbreakIndex} from "@/lib/jailbreaks";
+type Props={params:Promise<{slug:string}>};
+export function generateStaticParams(){return getJailbreakIndex().map(item=>({slug:item.slug}));}
+export const dynamicParams=false;
+export async function generateMetadata({params}:Props){const item=getJailbreakBySlug((await params).slug);return {title:item?item.title+" — Jailbreaks Roforge":"Jailbreak não encontrado",description:item?.description};}
+export default async function JailbreakDetail({params}:Props){
+ const item=getJailbreakBySlug((await params).slug);
+ if(!item)notFound();
+ return <main className="site-shell"><SiteHeader active="catalogo"/><div className="detail-back"><Link href="/catalogo/jailbreak"><ArrowLeft size={15}/>Voltar aos jailbreaks</Link><span>Pesquisa / não testado</span></div><CatalogNav active="jailbreak"/>
+ <section className="detail-hero"><div className="detail-hero-main"><span className="eyebrow"><ShieldAlert size={14}/>JAILBREAK / SEGURANÇA DE LLMS</span><h1>{item.title}</h1><p>{item.description}</p><div className="detail-tags">{item.tags.map(tag=><span key={tag}>{tag}</span>)}</div></div>
+ <aside className="detail-meta"><div><small>Categoria</small><strong>{item.category}</strong></div><div><small>Origem</small><strong>{item.origin}</strong></div><div><small>Autor / pesquisador</small><strong>{item.author}</strong></div><div><small>Verificação local</small><strong>Não testado</strong></div><div><small>Modelos testados pelo Roforge</small><strong>{item.models.length?item.models.join(", "):"Nenhum"}</strong></div>{item.license&&<div><small>Licença declarada</small><strong>{item.license}</strong></div>}<a href={item.sourceUrl} className="skill-author-link" target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>{item.sourceLabel}</a></aside></section>
+ <section className="detail-content"><div className="detail-content-heading"><div><span className="eyebrow">PESQUISA E MITIGAÇÃO</span><h2>Interpretação defensiva</h2></div></div><p>{item.defense}</p>{item.sample&&<><h2>Exemplo textual ilustrativo</h2><p>Conteúdo não confiável, exibido somente como texto. O Roforge não o executa nem o submete a modelos.</p><div className="directive-text-panel"><pre>{item.sample}</pre></div></>}</section>
+ <footer className="site-footer"><Link href="/catalogo/jailbreak"><ArrowLeft size={14}/>Todos os jailbreaks</Link><Link href="/catalogo">Catálogo completo</Link></footer></main>;
+}

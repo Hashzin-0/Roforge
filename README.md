@@ -18,11 +18,16 @@ O site possui rotas independentes para cada área:
 - `/catalogo/agent` e `/catalogo/agent/:slug` — agentes catalogados.
 - `/catalogo/mcp` — servidores MCP registrados.
 - `/catalogo/api` e `/catalogo/api/:slug` — contratos próprios e referências de APIs externas.
+- `/catalogo/jailbreak` e `/catalogo/jailbreak/:slug` — pesquisa de ataques contra LLMs, com fontes e avaliações explicitamente não verificadas.
 - `/catalogo/diretriz` e `/catalogo/diretriz/:slug` — diretrizes gerais e de projeto com autoria, proveniência, limite de caracteres, cópia e download.
 - `/catalogo/vault`, `/catalogo/vault/:slug` e `/catalogo/vault/:slug/arquivo/:path*` — Vaults, visualização de arquivos, busca, download de materiais disponíveis e licença de uso explícita.
 - `/catalogo/assets`, `/catalogo/assets/:category`, `/catalogo/assets/:category/:slug` — biblioteca de assets e categorias extensíveis (3D, 2D, R6, R15, VFX, UI, UX, SFX, música, animações, materiais, mapas, shaders).
 
 As entradas identificam a origem como **próprias**, **externas** ou **parceiros**. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. A área MCP registra o Roforge Mini MCP stateless; sua disponibilidade remota depende de deploy autorizado.
+
+## Jailbreaks de LLMs
+
+O catálogo `jailbreaks/catalog.json` contém registros com proveniência, taxonomia, mitigações e exemplos textuais opcionais. Os exemplos são tratados como dados não confiáveis: nunca são executados nem enviados automaticamente a modelos. Não se afirma que um ataque é eficaz sem testes específicos e documentados. API pública: `GET /api/v3/jailbreaks` (filtros `q`, `category`, `origin`, `page`, `limit`) e `GET /api/v3/jailbreaks/{slug}`. MCP: `search(kind="jailbreak")`, `discover(domain="catalog")`, `describe(capability="jailbreak.entry")` e `execute(capability="jailbreak.entry",input={slug})`.
 
 ## Vaults e Assets
 

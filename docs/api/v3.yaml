@@ -30,6 +30,42 @@ paths:
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
+  /jailbreaks:
+    get:
+      summary: Pesquisa registros documentados de jailbreak de LLMs
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 80 }
+        - in: query
+          name: category
+          schema: { type: string, enum: [instruction-override, adversarial-optimization, in-context-examples, indirect-injection, encoding-obfuscation, multi-turn] }
+        - in: query
+          name: origin
+          schema: { type: string, enum: [own, external, partner] }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, maximum: 1000 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100 }
+      responses:
+        "200": { description: Dados com proveniência, estado não testado e paginação }
+        "400": { description: Filtros inválidos }
+        "429": { description: Limite de consultas }
+  /jailbreaks/{slug}:
+    get:
+      summary: Consulta registro textual de jailbreak e suas mitigações, sem execução
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
+      responses:
+        "200": { description: Registro com fonte, exemplo opcional e mitigações }
+        "400": { description: Slug inválido }
+        "404": { description: Registro inexistente }
+        "429": { description: Limite de consultas }
   /directives:
     get:
       summary: Lista diretrizes

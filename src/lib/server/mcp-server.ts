@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import {getJailbreakBySlug,getJailbreakIndex} from "@/lib/jailbreaks";
 import { liveToolDefinitions, LIVE_TOOL_NAMES, callLiveTool, liveIdentity } from "./mcp-live";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -34,6 +35,7 @@ const capabilities = {
   "ui.motion.2d": { path: "/api/v2/motion/presets", method: "GET", description: "Consultar presets de motion 2D.", input: "{}" },
   "ui.motion.3d": { path: "/api/v2.5/motion/presets", method: "GET", description: "Consultar presets de motion 3D.", input: "{}" },
   "catalog.entry": { path: "/api/v3/catalog/{kind}/{slug}", method: "GET", description: "Consultar Skill, Agent, MCP ou API catalogados.", input: "{kind:'skill'|'agent'|'mcp'|'api',slug}" },
+  "jailbreak.entry": { path: "/api/v3/jailbreaks/{slug}", method: "GET", description: "Consultar registro documentado de jailbreak de LLM como texto não confiável.", input: "{slug}" },
   "asset.entry": { path: "/api/v4/assets/{slug}", method: "GET", description: "Consultar asset, autoria, licença e links autorizados.", input: "{slug}" }
 } as const;
 type Capability = keyof typeof capabilities;
@@ -43,7 +45,7 @@ const toolDefinitions = [
   { name: "discover", description: "Descobrir operações reais do Roforge por domínio; não carrega centenas de schemas simultaneamente.", inputSchema: { type: "object", properties: { domain: { type: "string", enum: ["all", "2d", "3d", "catalog", "assets"] } }, additionalProperties: false } },
   { name: "describe", description: "Descrever contrato de uma capacidade antes de executá-la.", inputSchema: { type: "object", properties: { capability: { type: "string", enum: capabilityIds } }, required: ["capability"], additionalProperties: false } },
   { name: "execute", description: "Executar operação stateless do motor ou consultar item. O documento deve ser reenviado a cada edição.", inputSchema: { type: "object", properties: { capability: { type: "string", enum: capabilityIds }, input: { type: "object", additionalProperties: true } }, required: ["capability", "input"], additionalProperties: false } },
-  { name: "search", description: "Pesquisar metadados de Skills, agentes, MCPs, APIs e assets.", inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["skill", "agent", "mcp", "api", "asset"] }, q: { type: "string", maxLength: 80 }, limit: { type: "integer", minimum: 1, maximum: 30 } }, required: ["kind"], additionalProperties: false } },
+  { name: "search", description: "Pesquisar metadados de Skills, agentes, MCPs, APIs, jailbreaks e assets.", inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["skill", "agent", "mcp", "api", "asset", "jailbreak"] }, q: { type: "string", maxLength: 80 }, limit: { type: "integer", minimum: 1, maximum: 30 } }, required: ["kind"], additionalProperties: false } },
   { name: "validate", description: "Validar documento de UI 2D/3D com o mesmo motor da API.", inputSchema: { type: "object", properties: { dimension: { type: "string", enum: ["2d", "3d"] }, document: { type: "object" } }, required: ["dimension", "document"], additionalProperties: false } },
   ...liveToolDefinitions
 ];
@@ -126,6 +128,11 @@ async function execute(request: NextRequest, capability: Capability, input: Json
     const item = await getCatalogEntry(input.kind as CatalogKind, input.slug);
     return toolText(item ?? { error: "NOT_FOUND" }, !item);
   }
+  if (capability === "jailbreak.entry") {
+    if (typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
+    const item = getJailbreakBySlug(input.slug);
+    return toolText(item ?? { error: "NOT_FOUND" }, !item);
+  }
   if (capability === "asset.entry") {
     if (typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
     const item = await getAssetEntry(input.slug);
@@ -176,8 +183,8 @@ async function callTool(request: NextRequest, name: string, args: unknown): Prom
       (args.limit !== undefined && (!Number.isInteger(args.limit) || (args.limit as number) < 1 || (args.limit as number) > 30))) {
       return toolText({ error: "INVALID_SEARCH" }, true);
     }
-    const kind = args.kind as CatalogKind | "asset";
-    const entries = kind === "asset" ? await getAssetIndex() : await getCatalogIndex(kind);
+    const kind = args.kind as CatalogKind | "asset" | "jailbreak";
+    const entries = kind === "jailbreak" ? getJailbreakIndex() : kind === "asset" ? await getAssetIndex() : await getCatalogIndex(kind);
     const q = String(args.q ?? "").toLocaleLowerCase("pt-BR").trim();
     const results = entries.filter(item => !q || [item.slug, item.title, item.description, item.author, ...item.tags]
       .join(" ").toLocaleLowerCase("pt-BR").includes(q)).slice(0, Number(args.limit ?? 15))

@@ -26,6 +26,14 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
     expect(found.capabilities.map((c: { id: string }) => c.id)).toContain("ui.edit.3d");
     expect(found.capabilities.map((c: { id: string }) => c.id)).not.toContain("ui.create.2d");
   });
+  it("consulta jailbreaks sem executar prompts",async()=>{
+    const discovery=await (await handleMcpPost(request("tools/call",{name:"discover",arguments:{domain:"catalog"}}))).json();
+    expect(JSON.parse(discovery.result.content[0].text).capabilities.map((c:{id:string})=>c.id)).toContain("jailbreak.entry");
+    const search=await (await handleMcpPost(request("tools/call",{name:"search",arguments:{kind:"jailbreak",q:"ASCII"}}))).json();
+    expect(JSON.parse(search.result.content[0].text).results).toHaveLength(1);
+    const detail=await (await handleMcpPost(request("tools/call",{name:"execute",arguments:{capability:"jailbreak.entry",input:{slug:"artprompt-ascii"}}}))).json();
+    expect(JSON.parse(detail.result.content[0].text).slug).toBe("artprompt-ascii");
+  });
   it("cria, edita e valida documento 2D pelo serviço real", async () => {
     const created = await (await handleMcpPost(request("tools/call", { name: "execute",
       arguments: { capability: "ui.create.2d", input: { name: "McpInventory" } } }))).json();
