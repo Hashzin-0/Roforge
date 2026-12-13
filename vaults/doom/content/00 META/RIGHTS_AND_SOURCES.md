@@ -33,3 +33,5 @@ Outras Skills especializadas a comparar contra Vanta: https://github.com/MSayib/
 | WojciechJelen roblox-dev-kit (Skills e fontes) | https://github.com/WojciechJelen/roblox-dev-kit | MIT; 57 arquivos de código, configuração e documentação `LICENSE`/`skills`, SHA Git de origem preservado; não executados. Elementos externos mantêm licenças próprias. |
 
 | Filhao2019 Roblox-Obsidian-Vault (plugin manifests/skills) | https://github.com/Filhao2019/Roblox-Obsidian-Vault | MIT para conteúdo próprio do projeto; 23 arquivos originais (11 SKILL.md, 11 manifests, LICENSE) preservados com hash Git. Notas e mídias derivadas de terceiros exigem direitos próprios, não importadas neste lote. |
+
+| Taneelkins Claude Brain Starter | https://github.com/Taneelkins/claude-brain-starter | MIT para arquivos originais; 10 documentos/commands registrados com SHA Git. Bibliotecas Vendor e dependências terceirizadas não incluídas neste lote. |
