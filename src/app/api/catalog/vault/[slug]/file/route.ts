@@ -12,7 +12,7 @@ export async function GET(request:NextRequest,{params}:Props){
  if(!path||path.length>600||!((await getVantaFiles(slug)).some(f=>f.path===path)))return new Response("Arquivo não encontrado.",{status:404});
  const data=await readVantaFile(slug,path);if(!data)return new Response("Arquivo não encontrado.",{status:404});
  const kind=vaultMediaType(path);
- const inline=kind.startsWith("image/")&&new URL(request.url).searchParams.get("download")!=="1";
+ const inline=(kind.startsWith("image/")||kind==="audio/mpeg"||kind==="video/mp4")&&new URL(request.url).searchParams.get("download")!=="1";
  const disposition=(inline?"inline":"attachment")+'; filename="'+basename(path).replace(/[^\p{L}\p{N}._ -]/gu,"_")+'"';
- return new Response(new Uint8Array(data),{headers:{"Content-Type":kind,"Content-Disposition":disposition,"X-Content-Type-Options":"nosniff","Cache-Control":"public,max-age=3600","Content-Length":String(data.length)}});
+ return new Response(new Uint8Array(data),{headers:{"Content-Type":kind,"Content-Disposition":disposition,"X-Content-Type-Options":"nosniff","Content-Security-Policy":"sandbox","Cache-Control":"public,max-age=3600","Content-Length":String(data.length)}});
 }

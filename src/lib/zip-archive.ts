@@ -19,7 +19,7 @@ function safeZipPath(path:string):string{
 }
 
 /** Gera um ZIP Store (sem compressão) compatível com ferramentas ZIP comuns. */
-export function createZipArchive(entries:ZipEntry[]):Buffer{
+export function createZipArchive(entries:ZipEntry[],maxTotalBytes=20_000_000):Buffer{
  if(entries.length===0||entries.length>250)throw new Error("Quantidade de arquivos inválida para o pacote ZIP.");
  const localParts:Buffer[]=[],centralParts:Buffer[]=[];
  let localOffset=0,totalSize=0;
@@ -30,7 +30,7 @@ export function createZipArchive(entries:ZipEntry[]):Buffer{
   seen.add(path);
   const name=Buffer.from(path,"utf8"),content=entry.content,crc=crc32(content);
   totalSize+=content.length;
-  if(totalSize>20_000_000)throw new Error("Pacote ZIP excede o limite de tamanho.");
+  if(totalSize>maxTotalBytes)throw new Error("Pacote ZIP excede o limite de tamanho.");
   const local=Buffer.alloc(30+name.length);
   local.writeUInt32LE(0x04034b50,0);local.writeUInt16LE(20,4);local.writeUInt16LE(0x0800,6);
   local.writeUInt16LE(0,8);local.writeUInt16LE(0,10);local.writeUInt16LE(0x21,12);

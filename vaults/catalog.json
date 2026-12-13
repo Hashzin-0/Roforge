@@ -9,7 +9,7 @@
     "version": "2.5 (identificação do usuário)",
     "license": "Licença original: uso pessoal (sem redistribuição geral). Exceção de compartilhamento informada pelo comprador para o Roforge.",
     "redistribution": "permitted",
-    "notice": "O usuário informa ter recebido autorização especial para disponibilização gratuita do Vault no Roforge. A licença original continua identificada; a autorização específica não equivale a relicenciar todo o material como open source. Publicamos progressivamente apenas os arquivos efetivamente incorporados ao repositório.",
+    "notice": "O usuário informou autorização especial para disponibilização gratuita do Vanta V2.5 no Roforge. A licença original de uso pessoal permanece identificada, sem presumir relicenciamento como open source. Os 3.285 arquivos originais estão organizados em um único Vault; scripts e binários não são executados no servidor.",
     "tags": [
       "roblox",
       "obsidian",
@@ -39,7 +39,7 @@
       "Referências",
       "Dimensions"
     ],
-    "itemCount": 3490,
+    "itemCount": 3285,
     "documentCount": 1428,
     "sourceUrl": "https://github.com/Hashzin-0/Roforge/tree/main/vaults/vanta-v2-5/content"
   }
