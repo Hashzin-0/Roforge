@@ -988,20 +988,311 @@ const phase4ToolDefinitions=[
   }
  }
 ];
+const securityToolDefinitions=[
+ {
+  "name": "community_security_status",
+  "description": "Consultar penalidades, avisos, congelamento e recursos próprios.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_security_cases",
+  "description": "Listar incidentes para moderação autorizada.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_security_case_decide",
+  "description": "Concluir incidente com evidências; somente administração.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "decision": {
+     "type": "string"
+    },
+    "notes": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "decision",
+    "notes"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_security_appeal",
+  "description": "Apresentar recurso contra banimento ou congelamento.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "explanation": {
+     "type": "string"
+    },
+    "case_id": {
+     "type": "string"
+    },
+    "penalty_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "explanation"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_security_appeals",
+  "description": "Listar recursos sob análise, somente administração.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_security_appeal_decide",
+  "description": "Aceitar ou rejeitar recurso documentado, somente administração.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "decision": {
+     "type": "string"
+    },
+    "response": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "decision",
+    "response"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_security_report_fraud",
+  "description": "Sancionar denúncia comprovadamente abusiva; requer decisão de liberação anterior.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "evidence": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "evidence"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_reputation",
+  "description": "Consultar reputação e fatores de segurança do autor.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "user_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "user_id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_usage",
+  "description": "Consultar uso autenticado ativo e histórico de um recurso.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "resource_key": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resource_key"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_usage_heartbeat",
+  "description": "Declarar sessão autenticada de utilização no Roforge.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "resource_key": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resource_key"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_privacy_choices",
+  "description": "Consultar consentimentos opcionais pessoais.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_privacy_update",
+  "description": "Alterar/revogar consentimentos de analytics e personalização.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "analytics": {
+     "type": "boolean"
+    },
+    "personalization": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "analytics",
+    "personalization"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_privacy_export",
+  "description": "Exportar dados pessoais disponíveis para portabilidade.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_privacy_rights",
+  "description": "Consultar solicitação de direitos pessoais.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_privacy_rights_request",
+  "description": "Registrar pedido de LGPD ao controlador.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string"
+    },
+    "message": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "message"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_privacy_delete_challenge",
+  "description": "Gerar desafio de confirmação com expiração para exclusão de conta.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_privacy_delete",
+  "description": "Excluir a conta e escolher remoção de materiais públicos; irreversível.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "confirmation": {
+     "type": "string"
+    },
+    "challenge": {
+     "type": "string"
+    },
+    "remove_public_content": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "confirmation",
+    "challenge",
+    "remove_public_content"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "community_terms_accept",
+  "description": "Registrar aceite dos Termos de Uso versão vigente.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "accepted": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "accepted"
+   ],
+   "additionalProperties": false
+  }
+ }
+];
 export const COMMUNITY_WRITE_TOOLS=[
  "community_upload","community_update","community_delete","community_star","community_hype","community_comment",
  "community_review","community_evidence_precheck","community_profile_update","community_report","community_moderate",
  "community_follow","community_unfollow","community_notification_read","community_notification_read_all",
  "community_watch","community_unwatch","community_thread_create","community_thread_status","community_thread_reply","community_request_seen",
  "community_request_vote","community_version_upload","community_support",
+ "community_security_case_decide","community_security_appeal","community_security_appeal_decide","community_security_report_fraud","community_usage_heartbeat","community_privacy_update","community_privacy_rights_request","community_privacy_delete_challenge","community_privacy_delete","community_terms_accept",
  "community_relation_add","community_relation_moderate","community_relation_remove","community_collection_create","community_collection_update","community_collection_delete","community_collection_item_add","community_collection_item_update","community_collection_item_remove","community_collection_follow","community_roadmap_create","community_roadmap_update","community_roadmap_delete","community_roadmap_from_request","community_faq_create","community_faq_update","community_faq_delete","community_faq_from_discussion","community_showcase_create","community_showcase_update","community_showcase_moderate","community_showcase_delete"
 ] as const;
-export const COMMUNITY_TOOL_NAMES=[...defs.map(d=>d[0]),...phase4ToolDefinitions.map(d=>d.name)];
+export const COMMUNITY_TOOL_NAMES=[...defs.map(d=>d[0]),...phase4ToolDefinitions.map(d=>d.name),...securityToolDefinitions.map(d=>d.name)];
 const optional=new Set(["namespace","sort","q","limit","active","roforge_verified","categories","group","status","on_release","on_security","on_support","on_discussion","on_request","sentiment"]);
 export const communityToolDefinitions=[...defs.map(([name,description,props])=>({
  name,description,
  inputSchema:{type:"object",properties:props,required:Object.keys(props).filter(key=>!optional.has(key)||(key==="status"&&["community_thread_status","community_support"].includes(name))),additionalProperties:true}
-})),...phase4ToolDefinitions];
+})),...phase4ToolDefinitions,...securityToolDefinitions];
 const isObj=(value:unknown):value is Obj=>typeof value==="object"&&value!==null&&!Array.isArray(value);
 function output(data:unknown,error=false):ResponseText {
  const string=JSON.stringify(data);
@@ -1086,6 +1377,24 @@ export async function callCommunityTool(request:NextRequest,name:string,args:unk
   case "community_showcase_update":path=v("showcases/"+u("id"));method="PATCH";if(!isObj(args.changes))return output({error:"INVALID_CHANGES"},true);body=args.changes;break;
   case "community_showcase_moderate":path=v("showcases/"+u("id"));method="PATCH";body=pick("status");break;
   case "community_showcase_delete":path=v("showcases/"+u("id"));method="DELETE";break;
+  case "community_security_status":path="/api/v1/community/security/me";break;
+  case "community_security_cases":path="/api/v1/community/security/cases";break;
+  case "community_security_case_decide":path="/api/v1/community/security/cases/"+u("id");method="PATCH";body=pick("decision","notes");break;
+  case "community_security_appeal":path="/api/v1/community/security/appeals";method="POST";body=pick("explanation","case_id","penalty_id");break;
+  case "community_security_appeals":path="/api/v1/community/security/appeals";break;
+  case "community_security_appeal_decide":path="/api/v1/community/security/appeals/"+u("id");method="PATCH";body=pick("decision","response");break;
+  case "community_security_report_fraud":path="/api/v1/community/security/report-fraud/"+u("id");method="PATCH";body=pick("evidence");break;
+  case "community_reputation":path="/api/v1/community/security/reputation/"+u("user_id");break;
+  case "community_usage":path=v("usage/"+u("resource_key"));break;
+  case "community_usage_heartbeat":path=v("usage/heartbeat");method="POST";body=pick("resource_key");break;
+  case "community_privacy_choices":path="/api/v1/community/privacy/choices";break;
+  case "community_privacy_update":path="/api/v1/community/privacy/choices";method="PUT";body=pick("analytics","personalization");break;
+  case "community_privacy_export":path="/api/v1/community/privacy/export";break;
+  case "community_privacy_rights":path="/api/v1/community/privacy/rights";break;
+  case "community_privacy_rights_request":path="/api/v1/community/privacy/rights";method="POST";body=pick("kind","message");break;
+  case "community_privacy_delete_challenge":path="/api/v1/community/privacy/delete-challenge";method="POST";body={};break;
+  case "community_privacy_delete":path="/api/v1/community/privacy/account";method="DELETE";body=pick("confirmation","challenge","remove_public_content");break;
+  case "community_terms_accept":path="/api/v1/community/privacy/terms";method="POST";body={accepted:true};break;
   default:return output({error:"UNKNOWN_TOOL"},true);
  }
  if(!path||path.includes("//")||path.includes("%2F"))return output({error:"INVALID_PATH"},true);
