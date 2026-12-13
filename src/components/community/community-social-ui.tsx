@@ -11,7 +11,7 @@ type Thread={id:string;submission_id:string;author_id:string;kind:"discussion"|"
 type Reply={id:string;author_id:string;body:string;created_at:string;author?:Author|null};
 type Entry={id:string;owner_id:string;kind:string;title:string;version:string;support_status:string;status:string};
 type Notify={id:string;kind:string;title:string;body:string;submission_id:string|null;namespace?:Namespace;created_at:string;read_at:string|null};
-type Version={id:string;version:string;changelog:string;file_manifest:Array<{path:string;bytes:number}>;published_at:string};
+type Version={id:string;version:string;changelog:string;status:string;file_manifest:Array<{path:string;bytes:number}>;published_at:string};
 const categories=Kind.options;
 const label:Record<string,string>={
  unseen:"Não visto",seen:"Visto",analyzing:"Analisando",in_progress:"Em andamento",
@@ -191,7 +191,7 @@ export function CommunityVersions({id,namespace}:{id:string;namespace:Namespace}
   catch(e){setError(errText(e));}
  }
  return <section className="community-section"><CommunityNavigation id={id} namespace={namespace} active="versoes"/><h1>Histórico de versões</h1><p>Arquivos e changelogs de versões aprovadas. Cada lançamento exige nova auditoria; a aprovação anterior não é herdada.</p>{error&&<p className="community-error" role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
- {versions.map(v=><article className="community-card community-version" key={v.id}><div className="community-row"><strong>{v.version} {entry?.version===v.version?"· Atual":""}</strong><span>{v.published_at?new Date(v.published_at).toLocaleDateString("pt-BR"):""}</span></div><p>{v.changelog}</p><div className="community-version-files">{v.file_manifest.map(f=><button key={f.path} type="button" onClick={()=>void download(v.version,f.path)}>{f.path} · {f.bytes} bytes</button>)}</div></article>)}
+ {versions.map(v=><article className="community-card community-version" key={v.id}><div className="community-row"><strong>{v.version} {entry?.version===v.version?"· Atual":""} {v.status!=="approved"?"· "+(v.status==="review"?"Aguardando aprovação":"Bloqueada"):""}</strong><span>{v.published_at?new Date(v.published_at).toLocaleDateString("pt-BR"):""}</span></div><p>{v.changelog}</p>{v.status==="approved"&&<div className="community-version-files">{v.file_manifest.map(f=><button key={f.path} type="button" onClick={()=>void download(v.version,f.path)}>{f.path} · {f.bytes} bytes</button>)}</div>}</article>)}
  {user?.id===entry?.owner_id&&<form className="community-form" onSubmit={e=>void publish(e)}><h2>Publicar nova versão</h2><label>Versão<input required maxLength={40} value={version} onChange={e=>setVersion(e.target.value)} placeholder="2.0.0"/></label><label>O que mudou?<textarea required minLength={10} maxLength={4000} value={changelog} onChange={e=>setChangelog(e.target.value)}/></label><label>Arquivos atualizados<input type="file" required multiple onChange={e=>setFiles(Array.from(e.target.files??[]))}/></label><small>Até 1 MB por arquivo, limite total do scanner 1,5 MB. Sem antivírus clean, o lançamento permanece privado.</small><button type="submit" disabled={busy||!files.length}>Enviar e auditar versão</button></form>}
  </section>;
 }

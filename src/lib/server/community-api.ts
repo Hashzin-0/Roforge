@@ -163,7 +163,7 @@ async function moderation(req:NextRequest){
  const {user,db,error}=await requireWrite(req);if(error||!user||!db)return error!;
  if(!isAdmin(user))return fail("FORBIDDEN",403);
  const result=await body(req);if("response" in result)return result.response!;
- const parsed=z.object({entity:z.enum(["submission","review"]),id:z.string().uuid(),decision:z.enum(["approve","reject"]),roforge_verified:z.boolean().optional()}).strict().safeParse(result.value);
+ const parsed=z.object({entity:z.enum(["submission","review","version"]),id:z.string().uuid(),decision:z.enum(["approve","reject"]),roforge_verified:z.boolean().optional()}).strict().safeParse(result.value);
  if(!parsed.success)return fail("INVALID_MODERATION");
  const {entity,id,decision,roforge_verified}=parsed.data;
  if(entity==="submission"){
@@ -171,9 +171,19 @@ async function moderation(req:NextRequest){
   if(decision==="approve"&&(row.audit_status==="blocked"||row.audit_summary?.antivirus?.status!=="clean"))return fail("AUDIT_NOT_CLEAN",422);
   const {error:err}=await db.from("community_submissions").update({status:decision==="approve"?"approved":"blocked",roforge_verified:decision==="approve"&&roforge_verified===true,published_at:decision==="approve"?new Date().toISOString():null}).eq("id",id);
   if(err)return fail("MODERATION_FAILED",503);
- }else{
+ }else if(entity==="review"){
   const {error:err}=await db.from("community_reviews").update({status:decision==="approve"?"verified":"rejected"}).eq("id",id);
   if(err)return fail("MODERATION_FAILED",503);
+ }else{
+  const {data:version}=await db.from("community_versions").select("id,status").eq("id",id).maybeSingle();
+  if(!version||version.status!=="review")return fail("VERSION_NOT_PENDING",409);
+  if(decision==="approve"){
+   const {error:err}=await db.rpc("community_activate_version",{p_version_id:id});
+   if(err)return fail("VERSION_AUDIT_NOT_CLEAN",422);
+  }else{
+   const {error:err}=await db.from("community_versions").update({status:"blocked"}).eq("id",id);
+   if(err)return fail("MODERATION_FAILED",503);
+  }
  }
  return ok({id,decision});
 }

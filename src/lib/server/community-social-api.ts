@@ -178,7 +178,9 @@ export async function handleCommunitySocial(req:NextRequest,namespace:Namespace,
      const {data,error}=await db.storage.from(BUCKET).createSignedUrl(storagePath,60,{download:filename.split("/").pop()||"release"});
      return error||!data?fail("FILE_UNAVAILABLE",503):send({url:data.signedUrl,expires_in:60});
     }
-    const {data}=await db.from("community_versions").select("id,version,changelog,status,audit_status,file_manifest,created_at,published_at").eq("submission_id",id).eq("status","approved").order("published_at",{ascending:false}).limit(100);
+    let query=db.from("community_versions").select("id,version,changelog,status,audit_status,file_manifest,created_at,published_at").eq("submission_id",id);
+    if(actor?.id!==entry.owner_id&&!admin(actor))query=query.eq("status","approved");
+    const {data}=await query.order("created_at",{ascending:false}).limit(100);
     return send({current_version:entry.version,results:data??[]});
    }
    return fail("NOT_FOUND",404);
