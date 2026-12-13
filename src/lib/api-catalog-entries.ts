@@ -347,6 +347,13 @@ const endpointDefinitions: Array<[string,string,string,"GET"|"POST"|"PUT"|"PATCH
     "/api/v2/properties",
     "Propriedades Roblox por classe"
   ],
+  ["engine-game-editor","EditorJogo: painel de parâmetros dentro do jogo","v2","POST","/api/v2/game-editor","EM DESENVOLVIMENTO (HTTP 501). Contrato reservado para alteração de loot, atributos e regras procedurais dentro do Roblox; não aplica mudanças ainda."],
+  ["engine-generate-3d","Geração3D de modelos tridimensionais","v2.5","POST","/api/v2.5/generate-3d","EM BREVE (HTTP 501). Geração de objetos, personagens e cenários 3D indisponível por enquanto."],
+  ["engine-status","Consultar o estado das engines","v1","GET","/api/v1/engines","Metadados públicos com estados de disponibilidade e execução false."],
+  ["wishlist-status","Consultar meus desejos","v1","GET","/api/v1/wishlist","JWT obrigatório; apenas recursos ainda não lançados."],
+  ["wishlist-add","Adicionar recurso aos desejos","v1","PUT","/api/v1/wishlist","JWT obrigatório; rejeita recursos já disponíveis com HTTP 409."],
+  ["wishlist-remove","Remover recurso dos desejos","v1","DELETE","/api/v1/wishlist","JWT obrigatório; remove subscrição de lançamento."],
+  ["resource-release","Publicar ou alterar estado de lançamento","v1","POST","/api/v1/releases","Admin autorizado; registra lançamento e notifica quem acompanhava, exceto engines ainda não implementadas."],
   [
     "engine3d-create",
     "Criar UI 3D",
@@ -544,6 +551,7 @@ const endpointDefinitions: Array<[string,string,string,"GET"|"POST"|"PUT"|"PATCH
 ];
 export const apiNamespaceEntries: CatalogItem[] = endpointDefinitions.map(([slug,title,namespace,method,endpoint,description]) => ({
   slug,title,description,category:"Roforge API "+namespace,author:"Roforge",origin:"own",kind:"api",
+  availability:slug==="engine-game-editor"?"development":slug==="engine-generate-3d"?"soon":"available",
   method,endpoint,tags:[namespace,"api",namespace==="v2"||namespace==="v2.5"?"engine":namespace==="v0"?"system":namespace==="v0.5"?"documentation":namespace==="v1"?"users":namespace==="v3.5"?"assets":"catalog"],
   sourceUrl:"https://github.com/Hashzin-0/Roforge/blob/main/docs/api/"+namespace+".yaml",
   sourceLabel:"Ver contrato OpenAPI",
