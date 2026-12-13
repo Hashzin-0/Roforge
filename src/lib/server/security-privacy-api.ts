@@ -69,6 +69,8 @@ async function eraseAccount(db:DB,id:string,erasePublic:boolean):Promise<void>{
  }
  // Remove personal private media before irreversibly deleting Auth identity.
  const objects=[...await cleanPaths(db,id),...await cleanPaths(db,"showcases/"+id)];
+ // Protect retained public files without retaining the user's interactive Auth identity.
+ // All non-public folders, evidence attachments and rejected releases are erased.
  const removal=[...new Set(objects)].filter(path=>!keepPaths.has(path));
  for(let offset=0;offset<removal.length;offset+=100){
   const {error}=await db.storage.from(BUCKET).remove(removal.slice(offset,offset+100));
