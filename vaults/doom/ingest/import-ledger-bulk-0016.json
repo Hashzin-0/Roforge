@@ -1,0 +1,1015 @@
+{
+  "batch": "bulk-0016",
+  "integrity": "byte count and original Git blob SHA verified",
+  "sourcePinnedGitTreeShas": {
+    "Frxctured/roblox-vfxmith": "4c21a57273bd04ea91d8f333d0c3f2e6aec3b1f7",
+    "Filhao2019/Roblox-Obsidian-Vault": "d8d1a62c33034ceacf6b03ed7e1b25dce7e7e320",
+    "Taneelkins/claude-brain-starter": "d2fc9ecb99845199b0643d5233c5182b95e14941",
+    "isaiahagi/roblox-ai": "034eecb405d529e4a26654c0b6a5964857c875a4"
+  },
+  "fileCount": 100,
+  "bytes": 325392,
+  "files": [
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Plans/Example Game Plans.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Plans/Example Game Plans.md",
+      "sourceGitBlobSha": "cad1bb3dff0134302769687228d11acb14baaa01",
+      "destinationGitBlobSha": "cad1bb3dff0134302769687228d11acb14baaa01",
+      "bytes": 509,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Plans/Plans.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Plans/Plans.md",
+      "sourceGitBlobSha": "9209a2a76caf0917123565c52df5b32e244eaee9",
+      "destinationGitBlobSha": "9209a2a76caf0917123565c52df5b32e244eaee9",
+      "bytes": 834,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Playbook/Claude Rules.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Playbook/Claude Rules.md",
+      "sourceGitBlobSha": "8e8ae2f4a3aaf526281da8a5b9190ff26549fe4f",
+      "destinationGitBlobSha": "8e8ae2f4a3aaf526281da8a5b9190ff26549fe4f",
+      "bytes": 5136,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Playbook/Playbook.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Playbook/Playbook.md",
+      "sourceGitBlobSha": "994136d4a400fb9af3478d606cef8e2fb5440014",
+      "destinationGitBlobSha": "994136d4a400fb9af3478d606cef8e2fb5440014",
+      "bytes": 5300,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Roblox/3D Pipeline.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Roblox/3D Pipeline.md",
+      "sourceGitBlobSha": "3f7b083cc0bbd1060b68b2f0edd57803449ad37e",
+      "destinationGitBlobSha": "3f7b083cc0bbd1060b68b2f0edd57803449ad37e",
+      "bytes": 3360,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Roblox/Roblox Framework.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Roblox/Roblox Framework.md",
+      "sourceGitBlobSha": "6284e7e5746b8545a2ecfb2cfb71b26c5f6994c7",
+      "destinationGitBlobSha": "6284e7e5746b8545a2ecfb2cfb71b26c5f6994c7",
+      "bytes": 2751,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Roblox/Roblox Gotchas.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Roblox/Roblox Gotchas.md",
+      "sourceGitBlobSha": "f0342fec94bcd436c3189a7aad34582bf84c9b8f",
+      "destinationGitBlobSha": "f0342fec94bcd436c3189a7aad34582bf84c9b8f",
+      "bytes": 3052,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Roblox/Roblox Kit.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Roblox/Roblox Kit.md",
+      "sourceGitBlobSha": "ad54fa14aef533dc29e524db18c214352979d615",
+      "destinationGitBlobSha": "ad54fa14aef533dc29e524db18c214352979d615",
+      "bytes": 2560,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Roblox/Roblox.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Roblox/Roblox.md",
+      "sourceGitBlobSha": "b1e07e08c174113ac29b8134f8b8fcc69f0cc752",
+      "destinationGitBlobSha": "b1e07e08c174113ac29b8134f8b8fcc69f0cc752",
+      "bytes": 1425,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Roblox/Running Many Chats.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Roblox/Running Many Chats.md",
+      "sourceGitBlobSha": "d103840fd3dcc7a76edc8e5db63477e2bba8fe58",
+      "destinationGitBlobSha": "d103840fd3dcc7a76edc8e5db63477e2bba8fe58",
+      "bytes": 4887,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Roblox/Studio Bridge.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Roblox/Studio Bridge.md",
+      "sourceGitBlobSha": "7d0612aad6b888b72f7f681f5da7d057ec995d03",
+      "destinationGitBlobSha": "7d0612aad6b888b72f7f681f5da7d057ec995d03",
+      "bytes": 3693,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Roblox/UI Craft.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Roblox/UI Craft.md",
+      "sourceGitBlobSha": "a86c3c23851d9573d2e46983f76eeb65fa171e1c",
+      "destinationGitBlobSha": "a86c3c23851d9573d2e46983f76eeb65fa171e1c",
+      "bytes": 3471,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Workflows/3D Asset.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Workflows/3D Asset.md",
+      "sourceGitBlobSha": "8d16322ed4fada9d24c58f424895cf9de45381f9",
+      "destinationGitBlobSha": "8d16322ed4fada9d24c58f424895cf9de45381f9",
+      "bytes": 4412,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Workflows/Animation.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Workflows/Animation.md",
+      "sourceGitBlobSha": "43deca4fa6a763773eaa728d3d715ca5281bb4ff",
+      "destinationGitBlobSha": "43deca4fa6a763773eaa728d3d715ca5281bb4ff",
+      "bytes": 4644,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Workflows/Big Project.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Workflows/Big Project.md",
+      "sourceGitBlobSha": "85376383d0d6c804b22af150898b2e8a2fdc3943",
+      "destinationGitBlobSha": "85376383d0d6c804b22af150898b2e8a2fdc3943",
+      "bytes": 3464,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Workflows/Bug Fix.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Workflows/Bug Fix.md",
+      "sourceGitBlobSha": "d6fcd3abac3747037d4a4634e730f6c9d2821939",
+      "destinationGitBlobSha": "d6fcd3abac3747037d4a4634e730f6c9d2821939",
+      "bytes": 1468,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Workflows/Feature.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Workflows/Feature.md",
+      "sourceGitBlobSha": "dceffef616354dffd37712ea44b5f27c819768ef",
+      "destinationGitBlobSha": "dceffef616354dffd37712ea44b5f27c819768ef",
+      "bytes": 1328,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Workflows/Game Design.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Workflows/Game Design.md",
+      "sourceGitBlobSha": "c1b856a72b4592b30561b71cf034d1dbd56bf738",
+      "destinationGitBlobSha": "c1b856a72b4592b30561b71cf034d1dbd56bf738",
+      "bytes": 3108,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Workflows/Roblox Scripting.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Workflows/Roblox Scripting.md",
+      "sourceGitBlobSha": "32a4bcfd1cc5c1a8419db7411b28ec87c05965f4",
+      "destinationGitBlobSha": "32a4bcfd1cc5c1a8419db7411b28ec87c05965f4",
+      "bytes": 3734,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Workflows/Studio Safety.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Workflows/Studio Safety.md",
+      "sourceGitBlobSha": "c3b215e327cada7d4f5c7541eafc2543277f48be",
+      "destinationGitBlobSha": "c3b215e327cada7d4f5c7541eafc2543277f48be",
+      "bytes": 3046,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Workflows/UI Screen.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Workflows/UI Screen.md",
+      "sourceGitBlobSha": "1ceddbc1313a5c528768225e842499109acb7232",
+      "destinationGitBlobSha": "1ceddbc1313a5c528768225e842499109acb7232",
+      "bytes": 3437,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Workflows/VFX & Sound.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Workflows/VFX & Sound.md",
+      "sourceGitBlobSha": "000c5cdc2caf46b3e8a286afc7961e08f18bd609",
+      "destinationGitBlobSha": "000c5cdc2caf46b3e8a286afc7961e08f18bd609",
+      "bytes": 2526,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/Workflows/Workflows.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/Workflows/Workflows.md",
+      "sourceGitBlobSha": "2ecf0268419767703bd3d45cad8b6dc0358ed468",
+      "destinationGitBlobSha": "2ecf0268419767703bd3d45cad8b6dc0358ed468",
+      "bytes": 1868,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/_templates/Gotchas.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/_templates/Gotchas.md",
+      "sourceGitBlobSha": "4422d505e82a3bdeb55e7b5f90217fcf96c1035b",
+      "destinationGitBlobSha": "4422d505e82a3bdeb55e7b5f90217fcf96c1035b",
+      "bytes": 166,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/_templates/Plans.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/_templates/Plans.md",
+      "sourceGitBlobSha": "cee69fe81ab7acb6c1a78cb73daa26517992e868",
+      "destinationGitBlobSha": "cee69fe81ab7acb6c1a78cb73daa26517992e868",
+      "bytes": 256,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/_templates/Project.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/_templates/Project.md",
+      "sourceGitBlobSha": "9b7c9a582740aeb130ce2a330a5913a0917e9dd8",
+      "destinationGitBlobSha": "9b7c9a582740aeb130ce2a330a5913a0917e9dd8",
+      "bytes": 374,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "vault/_templates/Workflow.md",
+      "destination": "18 Skills and Agents/Taneelkins/vault/_templates/Workflow.md",
+      "sourceGitBlobSha": "c055e6cb66f0aceb73d5785ebd37fd8183d3e9d6",
+      "destinationGitBlobSha": "c055e6cb66f0aceb73d5785ebd37fd8183d3e9d6",
+      "bytes": 314,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "CHANGELOG.md",
+      "destination": "18 Skills and Agents/Isaiah/CHANGELOG.md",
+      "sourceGitBlobSha": "54cb5a1253a4ad8f179cc8c87ac8430edda5a0f0",
+      "destinationGitBlobSha": "54cb5a1253a4ad8f179cc8c87ac8430edda5a0f0",
+      "bytes": 3316,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "CONTRIBUTING.md",
+      "destination": "18 Skills and Agents/Isaiah/CONTRIBUTING.md",
+      "sourceGitBlobSha": "1b2aeec850936291b6bee3d7213b3c0c85657894",
+      "destinationGitBlobSha": "1b2aeec850936291b6bee3d7213b3c0c85657894",
+      "bytes": 2702,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "LICENSE",
+      "destination": "18 Skills and Agents/Isaiah/LICENSE",
+      "sourceGitBlobSha": "2a62e9668216393991483db28885c4b9fec29444",
+      "destinationGitBlobSha": "2a62e9668216393991483db28885c4b9fec29444",
+      "bytes": 1068,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "README.md",
+      "destination": "18 Skills and Agents/Isaiah/README.md",
+      "sourceGitBlobSha": "4a72e25b9093ef582b9be14d3c33b9a478660c15",
+      "destinationGitBlobSha": "4a72e25b9093ef582b9be14d3c33b9a478660c15",
+      "bytes": 8824,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "agents/README.md",
+      "destination": "18 Skills and Agents/Isaiah/agents/README.md",
+      "sourceGitBlobSha": "e0ae8652929e528e870999c74c177c37c19dc0b1",
+      "destinationGitBlobSha": "e0ae8652929e528e870999c74c177c37c19dc0b1",
+      "bytes": 2703,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "agents/antigravity/rules.md",
+      "destination": "18 Skills and Agents/Isaiah/agents/antigravity/rules.md",
+      "sourceGitBlobSha": "e3ce030479e96b9cc0ac62f0b6e39ed8a8dfc6a8",
+      "destinationGitBlobSha": "e3ce030479e96b9cc0ac62f0b6e39ed8a8dfc6a8",
+      "bytes": 3151,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "agents/claude-code/SKILL.md",
+      "destination": "18 Skills and Agents/Isaiah/agents/claude-code/SKILL.md",
+      "sourceGitBlobSha": "f2e3611fb62689edcfe493ea30b5f5badb58a068",
+      "destinationGitBlobSha": "f2e3611fb62689edcfe493ea30b5f5badb58a068",
+      "bytes": 3020,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "agents/codex/AGENTS.md",
+      "destination": "18 Skills and Agents/Isaiah/agents/codex/AGENTS.md",
+      "sourceGitBlobSha": "7b7954caacc07d86a65081d221449e0c8e0e2494",
+      "destinationGitBlobSha": "7b7954caacc07d86a65081d221449e0c8e0e2494",
+      "bytes": 3407,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "agents/core-prompt.md",
+      "destination": "18 Skills and Agents/Isaiah/agents/core-prompt.md",
+      "sourceGitBlobSha": "44d8b4f4b54b66a892e3778eee899288216ce77f",
+      "destinationGitBlobSha": "44d8b4f4b54b66a892e3778eee899288216ce77f",
+      "bytes": 3723,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "agents/grok-cli/GROK.md",
+      "destination": "18 Skills and Agents/Isaiah/agents/grok-cli/GROK.md",
+      "sourceGitBlobSha": "5e1da044dcd894497d5ebae287cfd967d6a00bee",
+      "destinationGitBlobSha": "5e1da044dcd894497d5ebae287cfd967d6a00bee",
+      "bytes": 2975,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "agents/local-llm/README.md",
+      "destination": "18 Skills and Agents/Isaiah/agents/local-llm/README.md",
+      "sourceGitBlobSha": "5aaa7c71ed34ca179b49d1b541e15f18d8fac439",
+      "destinationGitBlobSha": "5aaa7c71ed34ca179b49d1b541e15f18d8fac439",
+      "bytes": 1705,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "agents/local-llm/context-packs.md",
+      "destination": "18 Skills and Agents/Isaiah/agents/local-llm/context-packs.md",
+      "sourceGitBlobSha": "141dfcff2d908a6d95b35389fd183fc0f27f671e",
+      "destinationGitBlobSha": "141dfcff2d908a6d95b35389fd183fc0f27f671e",
+      "bytes": 2560,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "agents/local-llm/system-prompt.md",
+      "destination": "18 Skills and Agents/Isaiah/agents/local-llm/system-prompt.md",
+      "sourceGitBlobSha": "92f6a0d9bbcafce48d32327502e35335612401d5",
+      "destinationGitBlobSha": "92f6a0d9bbcafce48d32327502e35335612401d5",
+      "bytes": 1938,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "agents/opencode/README.md",
+      "destination": "18 Skills and Agents/Isaiah/agents/opencode/README.md",
+      "sourceGitBlobSha": "927f1d638d17659e76e6ff83369e72a109d4ba27",
+      "destinationGitBlobSha": "927f1d638d17659e76e6ff83369e72a109d4ba27",
+      "bytes": 2073,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "agents/opencode/plugin/index.ts",
+      "destination": "18 Skills and Agents/Isaiah/agents/opencode/plugin/index.ts",
+      "sourceGitBlobSha": "5d417b01cd828babfe16ca9d841a9571fd1a658b",
+      "destinationGitBlobSha": "5d417b01cd828babfe16ca9d841a9571fd1a658b",
+      "bytes": 8294,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "agents/opencode/skills/roblox-visual-refs/SKILL.md",
+      "destination": "18 Skills and Agents/Isaiah/agents/opencode/skills/roblox-visual-refs/SKILL.md",
+      "sourceGitBlobSha": "04e5925c541740e9f05bd388fc3b2c3dbabbe8e6",
+      "destinationGitBlobSha": "04e5925c541740e9f05bd388fc3b2c3dbabbe8e6",
+      "bytes": 2963,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "docs/README.md",
+      "destination": "18 Skills and Agents/Isaiah/docs/README.md",
+      "sourceGitBlobSha": "212ff7a2b0549fb31afff42f3fb1a3158e9170b1",
+      "destinationGitBlobSha": "212ff7a2b0549fb31afff42f3fb1a3158e9170b1",
+      "bytes": 808,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "docs/adding-references.md",
+      "destination": "18 Skills and Agents/Isaiah/docs/adding-references.md",
+      "sourceGitBlobSha": "789ff81ba2d972e8e97eed39a4bbdae4415a456c",
+      "destinationGitBlobSha": "789ff81ba2d972e8e97eed39a4bbdae4415a456c",
+      "bytes": 4912,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "docs/glossary.md",
+      "destination": "18 Skills and Agents/Isaiah/docs/glossary.md",
+      "sourceGitBlobSha": "b371382f5be8172348a460f7cf7ec77d2485ab76",
+      "destinationGitBlobSha": "b371382f5be8172348a460f7cf7ec77d2485ab76",
+      "bytes": 3159,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "docs/lighting.md",
+      "destination": "18 Skills and Agents/Isaiah/docs/lighting.md",
+      "sourceGitBlobSha": "c542d70a16e5a695b7780beae37fef74d99396c4",
+      "destinationGitBlobSha": "c542d70a16e5a695b7780beae37fef74d99396c4",
+      "bytes": 3484,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "docs/scale.md",
+      "destination": "18 Skills and Agents/Isaiah/docs/scale.md",
+      "sourceGitBlobSha": "11df0a79cdcd03bec1111b9f63b2b6262d1a4680",
+      "destinationGitBlobSha": "11df0a79cdcd03bec1111b9f63b2b6262d1a4680",
+      "bytes": 2894,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "docs/search.md",
+      "destination": "18 Skills and Agents/Isaiah/docs/search.md",
+      "sourceGitBlobSha": "e671bdf2b54b5191b74ccf694c0e1ee28c0c4e7a",
+      "destinationGitBlobSha": "e671bdf2b54b5191b74ccf694c0e1ee28c0c4e7a",
+      "bytes": 2687,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "references/README.md",
+      "destination": "18 Skills and Agents/Isaiah/references/README.md",
+      "sourceGitBlobSha": "d8f7ca96ce095cfee0b1b84cd929c72562058305",
+      "destinationGitBlobSha": "d8f7ca96ce095cfee0b1b84cd929c72562058305",
+      "bytes": 2522,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "references/curation-standard.md",
+      "destination": "18 Skills and Agents/Isaiah/references/curation-standard.md",
+      "sourceGitBlobSha": "75fc787b17c7940649013d93f69432fa832ba28e",
+      "destinationGitBlobSha": "75fc787b17c7940649013d93f69432fa832ba28e",
+      "bytes": 3369,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "references/map-sources.md",
+      "destination": "18 Skills and Agents/Isaiah/references/map-sources.md",
+      "sourceGitBlobSha": "0e36517d7b505b00377e8d8a0f5759a5765b90ae",
+      "destinationGitBlobSha": "0e36517d7b505b00377e8d8a0f5759a5765b90ae",
+      "bytes": 2862,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "references/model-sources.md",
+      "destination": "18 Skills and Agents/Isaiah/references/model-sources.md",
+      "sourceGitBlobSha": "ee25680dedd96bbe8b031bd6fd8c0f1bab803bab",
+      "destinationGitBlobSha": "ee25680dedd96bbe8b031bd6fd8c0f1bab803bab",
+      "bytes": 2778,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "references/ui-sources.md",
+      "destination": "18 Skills and Agents/Isaiah/references/ui-sources.md",
+      "sourceGitBlobSha": "5ff7556bbf94e66865e962cdf4cb49685509c362",
+      "destinationGitBlobSha": "5ff7556bbf94e66865e962cdf4cb49685509c362",
+      "bytes": 3167,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "references/vfx-sources.md",
+      "destination": "18 Skills and Agents/Isaiah/references/vfx-sources.md",
+      "sourceGitBlobSha": "e8904e21a7fcc8ebb265fd133e05f5f1f235177d",
+      "destinationGitBlobSha": "e8904e21a7fcc8ebb265fd133e05f5f1f235177d",
+      "bytes": 3082,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "skill/SKILL.md",
+      "destination": "18 Skills and Agents/Isaiah/skill/SKILL.md",
+      "sourceGitBlobSha": "0aa159df95f8d961906ce634e0381f728ac6596b",
+      "destinationGitBlobSha": "0aa159df95f8d961906ce634e0381f728ac6596b",
+      "bytes": 3424,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/README.md",
+      "destination": "18 Skills and Agents/Isaiah/tools/README.md",
+      "sourceGitBlobSha": "ca1a588582cc2f1622f506ca0e62ec8790a808ba",
+      "destinationGitBlobSha": "ca1a588582cc2f1622f506ca0e62ec8790a808ba",
+      "bytes": 6290,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/pyproject.toml",
+      "destination": "18 Skills and Agents/Isaiah/tools/pyproject.toml",
+      "sourceGitBlobSha": "b11d5e2db42e63079596d08456f81b7ef4b9f39a",
+      "destinationGitBlobSha": "b11d5e2db42e63079596d08456f81b7ef4b9f39a",
+      "bytes": 554,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/__init__.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/__init__.py",
+      "sourceGitBlobSha": "b621080cb2fb48315ea100c8d46d5ba4af09c501",
+      "destinationGitBlobSha": "b621080cb2fb48315ea100c8d46d5ba4af09c501",
+      "bytes": 78,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/catalog.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/catalog.py",
+      "sourceGitBlobSha": "4133353565417d1e07d6a2865de1b697fa1e9b5a",
+      "destinationGitBlobSha": "4133353565417d1e07d6a2865de1b697fa1e9b5a",
+      "bytes": 5195,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/cli.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/cli.py",
+      "sourceGitBlobSha": "3d55a6ab9e9af33736c58487ed27ae54ba61d576",
+      "destinationGitBlobSha": "3d55a6ab9e9af33736c58487ed27ae54ba61d576",
+      "bytes": 20093,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/coverage.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/coverage.py",
+      "sourceGitBlobSha": "72e068c8eaa7f740396c98f3fa2a275c0a544a9f",
+      "destinationGitBlobSha": "72e068c8eaa7f740396c98f3fa2a275c0a544a9f",
+      "bytes": 1253,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/details.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/details.py",
+      "sourceGitBlobSha": "7ce21392ac0e292982423321f3b5d8e36be93bb6",
+      "destinationGitBlobSha": "7ce21392ac0e292982423321f3b5d8e36be93bb6",
+      "bytes": 2454,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/duplicates.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/duplicates.py",
+      "sourceGitBlobSha": "e31a739914169d97f98f4de4d9de469412e4ad41",
+      "destinationGitBlobSha": "e31a739914169d97f98f4de4d9de469412e4ad41",
+      "bytes": 2067,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/importer.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/importer.py",
+      "sourceGitBlobSha": "7c3a17f28a5d0cb695f5e3b78396633ae332ba0d",
+      "destinationGitBlobSha": "7c3a17f28a5d0cb695f5e3b78396633ae332ba0d",
+      "bytes": 2360,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/media.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/media.py",
+      "sourceGitBlobSha": "6df6bd3e30963073f028dcd0416e6bb521bbac55",
+      "destinationGitBlobSha": "6df6bd3e30963073f028dcd0416e6bb521bbac55",
+      "bytes": 7143,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/names.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/names.py",
+      "sourceGitBlobSha": "b059dd0a5e8690b50146cc68beb80e64f5b5e5d8",
+      "destinationGitBlobSha": "b059dd0a5e8690b50146cc68beb80e64f5b5e5d8",
+      "bytes": 1698,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/pack.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/pack.py",
+      "sourceGitBlobSha": "c18a97f53455fe81b7c3acbbeaf7a505a7b3daf9",
+      "destinationGitBlobSha": "c18a97f53455fe81b7c3acbbeaf7a505a7b3daf9",
+      "bytes": 1689,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/palette.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/palette.py",
+      "sourceGitBlobSha": "daf621883f3ed2a46493be281a16cd5bd06adb0e",
+      "destinationGitBlobSha": "daf621883f3ed2a46493be281a16cd5bd06adb0e",
+      "bytes": 2341,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/records.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/records.py",
+      "sourceGitBlobSha": "ff0df9781f37cf80730d489470a8e9d251d75af9",
+      "destinationGitBlobSha": "ff0df9781f37cf80730d489470a8e9d251d75af9",
+      "bytes": 5755,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/render.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/render.py",
+      "sourceGitBlobSha": "331e9817bb74ea172487a15886989ff7f5067981",
+      "destinationGitBlobSha": "331e9817bb74ea172487a15886989ff7f5067981",
+      "bytes": 1914,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/sample.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/sample.py",
+      "sourceGitBlobSha": "8c714dede8021d5075bde9ca5d76b504f25a3dc6",
+      "destinationGitBlobSha": "8c714dede8021d5075bde9ca5d76b504f25a3dc6",
+      "bytes": 1236,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/search.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/search.py",
+      "sourceGitBlobSha": "eb245994741280fd4378b9f3f26c2aca20ab55fe",
+      "destinationGitBlobSha": "eb245994741280fd4378b9f3f26c2aca20ab55fe",
+      "bytes": 6252,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/security.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/security.py",
+      "sourceGitBlobSha": "24f323277ab0178a4cfa620f79a42f9c27d432f6",
+      "destinationGitBlobSha": "24f323277ab0178a4cfa620f79a42f9c27d432f6",
+      "bytes": 6971,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/server.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/server.py",
+      "sourceGitBlobSha": "802b04a153b6f2022d6897e1aec7237a12b03c06",
+      "destinationGitBlobSha": "802b04a153b6f2022d6897e1aec7237a12b03c06",
+      "bytes": 11198,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/sheet.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/sheet.py",
+      "sourceGitBlobSha": "95b3df388ad793d8b41988f4cdc75a408c6f357b",
+      "destinationGitBlobSha": "95b3df388ad793d8b41988f4cdc75a408c6f357b",
+      "bytes": 1639,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/stats.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/stats.py",
+      "sourceGitBlobSha": "2aa886ee9131e258ec4b27015eafb0e99b72d2b7",
+      "destinationGitBlobSha": "2aa886ee9131e258ec4b27015eafb0e99b72d2b7",
+      "bytes": 2574,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/src/roblox_refs/verify.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/src/roblox_refs/verify.py",
+      "sourceGitBlobSha": "14f61f185bb1605022971688e70f7f19a54c3136",
+      "destinationGitBlobSha": "14f61f185bb1605022971688e70f7f19a54c3136",
+      "bytes": 3240,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/conftest.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/conftest.py",
+      "sourceGitBlobSha": "0c54d0a3886b3688479f72ac76722f020bfdc123",
+      "destinationGitBlobSha": "0c54d0a3886b3688479f72ac76722f020bfdc123",
+      "bytes": 1092,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_agents.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_agents.py",
+      "sourceGitBlobSha": "650f40e4a4723e9900f9eed470ee0c7f6bf75c1e",
+      "destinationGitBlobSha": "650f40e4a4723e9900f9eed470ee0c7f6bf75c1e",
+      "bytes": 2599,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_catalog.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_catalog.py",
+      "sourceGitBlobSha": "e7c58a60b88566fa830fbe8805330dddd48ff07f",
+      "destinationGitBlobSha": "e7c58a60b88566fa830fbe8805330dddd48ff07f",
+      "bytes": 4151,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_cli.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_cli.py",
+      "sourceGitBlobSha": "09e250e46f8d78bd97c09ed5eba0ff4d74d0114c",
+      "destinationGitBlobSha": "09e250e46f8d78bd97c09ed5eba0ff4d74d0114c",
+      "bytes": 11698,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_coverage.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_coverage.py",
+      "sourceGitBlobSha": "d74f1c0eaa6ba9ea3a8eaf492885065f6b1c0699",
+      "destinationGitBlobSha": "d74f1c0eaa6ba9ea3a8eaf492885065f6b1c0699",
+      "bytes": 1118,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_details.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_details.py",
+      "sourceGitBlobSha": "cfe9a2a29b65c06dcd4a62686cc761f3973c17df",
+      "destinationGitBlobSha": "cfe9a2a29b65c06dcd4a62686cc761f3973c17df",
+      "bytes": 2143,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_duplicates.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_duplicates.py",
+      "sourceGitBlobSha": "282b3a82df8a1b6084cc1801446c2cb972df4364",
+      "destinationGitBlobSha": "282b3a82df8a1b6084cc1801446c2cb972df4364",
+      "bytes": 2263,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_importer.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_importer.py",
+      "sourceGitBlobSha": "1d15f86f5274de93dd728ad2bf45c51d52550312",
+      "destinationGitBlobSha": "1d15f86f5274de93dd728ad2bf45c51d52550312",
+      "bytes": 1886,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_links.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_links.py",
+      "sourceGitBlobSha": "0f9a8d109d3245e3952beea0f27447c5a6965f6f",
+      "destinationGitBlobSha": "0f9a8d109d3245e3952beea0f27447c5a6965f6f",
+      "bytes": 3303,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_media.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_media.py",
+      "sourceGitBlobSha": "844bc0cfca4a5ca2924ccedee36245a294c799ce",
+      "destinationGitBlobSha": "844bc0cfca4a5ca2924ccedee36245a294c799ce",
+      "bytes": 4545,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_names.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_names.py",
+      "sourceGitBlobSha": "c82c8ea5099e9fc736951870e804e0a6fff85589",
+      "destinationGitBlobSha": "c82c8ea5099e9fc736951870e804e0a6fff85589",
+      "bytes": 1128,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_pack.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_pack.py",
+      "sourceGitBlobSha": "27de066acea0aa94ef46cdacd96957ed53142621",
+      "destinationGitBlobSha": "27de066acea0aa94ef46cdacd96957ed53142621",
+      "bytes": 966,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_palette.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_palette.py",
+      "sourceGitBlobSha": "170a9ab16857d4a15923763f7d9ecba9ea908e61",
+      "destinationGitBlobSha": "170a9ab16857d4a15923763f7d9ecba9ea908e61",
+      "bytes": 1846,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_plugin.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_plugin.py",
+      "sourceGitBlobSha": "0fb3e119519164851fb8df89a63ed015529161ab",
+      "destinationGitBlobSha": "0fb3e119519164851fb8df89a63ed015529161ab",
+      "bytes": 1241,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_records.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_records.py",
+      "sourceGitBlobSha": "37a09f2749b6020dd15fc1952eb36919394598e0",
+      "destinationGitBlobSha": "37a09f2749b6020dd15fc1952eb36919394598e0",
+      "bytes": 3823,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_repository.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_repository.py",
+      "sourceGitBlobSha": "2298c71053528f682db3aaf621be1adda85f831c",
+      "destinationGitBlobSha": "2298c71053528f682db3aaf621be1adda85f831c",
+      "bytes": 2001,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_sample.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_sample.py",
+      "sourceGitBlobSha": "3600fa46300c7e402c467ed70faed5553d41c81f",
+      "destinationGitBlobSha": "3600fa46300c7e402c467ed70faed5553d41c81f",
+      "bytes": 1457,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_search.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_search.py",
+      "sourceGitBlobSha": "2853d441b0895109dab58d7ad9467e747b9dbadc",
+      "destinationGitBlobSha": "2853d441b0895109dab58d7ad9467e747b9dbadc",
+      "bytes": 4065,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_security.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_security.py",
+      "sourceGitBlobSha": "15d7c4bd325cf1c54ce6930d5d7249d75ff1d091",
+      "destinationGitBlobSha": "15d7c4bd325cf1c54ce6930d5d7249d75ff1d091",
+      "bytes": 4402,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_server.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_server.py",
+      "sourceGitBlobSha": "d6db42c7a22257415892166e595c0b62d3c4be6b",
+      "destinationGitBlobSha": "d6db42c7a22257415892166e595c0b62d3c4be6b",
+      "bytes": 8281,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_sheet.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_sheet.py",
+      "sourceGitBlobSha": "7819c4baab3059171469fa560da8159621d43165",
+      "destinationGitBlobSha": "7819c4baab3059171469fa560da8159621d43165",
+      "bytes": 1088,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "isaiahagi/roblox-ai",
+      "sourcePath": "tools/tests/test_stats.py",
+      "destination": "18 Skills and Agents/Isaiah/tools/tests/test_stats.py",
+      "sourceGitBlobSha": "1e3971dcd2375852a18b4cb9afe6fd07fc4daa6b",
+      "destinationGitBlobSha": "1e3971dcd2375852a18b4cb9afe6fd07fc4daa6b",
+      "bytes": 1609,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    }
+  ],
+  "executedImportedContent": false
+}
