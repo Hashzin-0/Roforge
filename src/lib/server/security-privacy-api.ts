@@ -26,19 +26,29 @@ const cleanPaths=async(db:DB,prefix:string):Promise<string[]>=>{
  }
  return files;
 };
+async function readAllForExport(db:DB,table:string,fields:string,column:string,id:string){
+ const out:Record<string,unknown>[]=[];
+ for(let offset=0;offset<=100000;offset+=1000){
+  const {data,error}=await db.from(table).select(fields).eq(column,id).range(offset,offset+999);
+  if(error)throw new Error("DATA_EXPORT_QUERY_FAILED");
+  out.push(...(data??[]));
+  if((data??[]).length<1000)return out;
+ }
+ throw new Error("DATA_EXPORT_TOO_LARGE");
+}
 async function ownedData(db:DB,id:string){
  const [profile,preferences,submissions,reviews,comments,collections,showcases,projects]=await Promise.all([
   db.from("profiles").select("username,display_name,bio,links,avatar_url,banner_url,created_at").eq("id",id).maybeSingle(),
   db.from("user_privacy_choices").select("analytics,personalization,policy_version,terms_version,consented_at,updated_at").eq("user_id",id).maybeSingle(),
-  db.from("community_submissions").select("id,kind,slug,title,description,license,version,status,source_url,created_at").eq("owner_id",id).limit(500),
-  db.from("community_reviews").select("submission_id,rating,commentary,created_at,status").eq("user_id",id).limit(500),
-  db.from("community_comments").select("submission_id,body,created_at").eq("user_id",id).limit(500),
-  db.from("community_collections").select("id,title,description,visibility,created_at").eq("owner_id",id).limit(200),
-  db.from("community_showcases").select("id,title,description,status,created_at").eq("owner_id",id).limit(200),
-  db.from("ui_projects").select("id,name,document_json,created_at").eq("owner_id",id).limit(200)
+  readAllForExport(db,"community_submissions","id,kind,slug,title,description,license,version,status,source_url,created_at","owner_id",id),
+  readAllForExport(db,"community_reviews","submission_id,rating,commentary,created_at,status","user_id",id),
+  readAllForExport(db,"community_comments","submission_id,body,created_at","user_id",id),
+  readAllForExport(db,"community_collections","id,title,description,visibility,created_at","owner_id",id),
+  readAllForExport(db,"community_showcases","id,title,description,status,created_at","owner_id",id),
+  readAllForExport(db,"ui_projects","id,name,document_json,created_at","owner_id",id)
  ]);
- return {profile:profile.data??null,preferences:preferences.data??null,submissions:submissions.data??[],reviews:reviews.data??[],
- comments:comments.data??[],collections:collections.data??[],showcases:showcases.data??[],projects:projects.data??[],
+ return {profile:profile.data??null,preferences:preferences.data??null,submissions,reviews,
+ comments,collections,showcases,projects,
  notice:"Exportação de dados de conta; conteúdos disponibilizados publicamente e cópias legitimamente obtidas por terceiros podem persistir após revogação, sujeitos aos direitos do titular."};
 }
 async function eraseAccount(db:DB,id:string,erasePublic:boolean):Promise<void>{
