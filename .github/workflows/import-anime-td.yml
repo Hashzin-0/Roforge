@@ -1,0 +1,53 @@
+name: Import original Anime TD Maps attachment
+on:
+  pull_request:
+    types: [opened, synchronize]
+permissions:
+  contents: write
+jobs:
+  restore-original:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'feat/catalog-vault-assets-vanta-25'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/catalog-vault-assets-vanta-25
+          persist-credentials: true
+      - name: Download and verify user's original ZIP
+        env:
+          SOURCE_URL: "https://d2ol7oe51mr4n9.cloudfront.net/user_3HrLgsEcccJU9BuZN6LPt0BF8mD/3415308b-3f79-43c7-882c-afe6c75383cb.zip"
+          EXPECTED_SHA256: "6dd6e5fc7d2d8b69e93fa7398f763bc806217ebc3cb260e667bdf568c229e4c0"
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --max-time 120 "${SOURCE_URL}" -o /tmp/anime-td-maps-original.zip
+          echo "${EXPECTED_SHA256}  /tmp/anime-td-maps-original.zip" | sha256sum --check
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          archive=Path('/tmp/anime-td-maps-original.zip')
+          root=Path('skills/external/anime-td-maps')
+          allowed={'SKILL.md','agents/openai.yaml','references/art.md','scripts/village.py'}
+          with ZipFile(archive) as z:
+              actual={name.partition('/')[2] for name in z.namelist()}
+              assert actual==allowed, f'Unexpected archive content: {sorted(actual ^ allowed)}'
+              for name in sorted(allowed):
+                  source='anime-td-maps/'+name
+                  data=z.read(source)
+                  path=root/name
+                  path.parent.mkdir(parents=True,exist_ok=True)
+                  path.write_bytes(data)
+          PY
+      - name: Commit originals to PR branch only
+        env:
+          PR_BRANCH: feat/catalog-vault-assets-vanta-25
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add skills/external/anime-td-maps/SKILL.md skills/external/anime-td-maps/agents/openai.yaml skills/external/anime-td-maps/references/art.md skills/external/anime-td-maps/scripts/village.py
+          if ! git diff --cached --quiet; then
+            git commit -m "fix(skills): restore exact original Anime TD Maps ZIP contents"
+            git push origin "HEAD:${PR_BRANCH}"
+          fi
