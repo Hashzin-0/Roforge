@@ -98,3 +98,201 @@ paths:
         "403": { description: Operação sem autorização }
         "404": { description: Não encontrado }
         "503": { description: Dependência indisponível }
+
+  /community/collections:
+    get:
+      summary: Listar ou criar coleções públicas
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    post:
+      summary: Listar ou criar coleções públicas
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collections/mine:
+    get:
+      summary: Listar coleções próprias com todas visibilidades
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collections/following:
+    get:
+      summary: Listar coleções seguidas
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collections/for/{resource_key}:
+    get:
+      summary: Identificar coleções que incluem uma Skill, agent, MCP, Vault ou asset
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collections/{id}:
+    get:
+      summary: Detalhar, modificar ou excluir coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    patch:
+      summary: Detalhar, modificar ou excluir coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Detalhar, modificar ou excluir coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collection-items:
+    post:
+      summary: Adicionar recurso à coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collection-items/{id}:
+    patch:
+      summary: Reordenar ou remover item da coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Reordenar ou remover item da coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+
+  /community/collection-follows/{id}:
+    put:
+      summary: Seguir ou deixar de seguir coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
+    delete:
+      summary: Seguir ou deixar de seguir coleção
+      description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      responses:
+        "200": { description: Consulta ou operação concluída }
+        "201": { description: Recurso criado }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação exigida em operações privadas }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Recurso não encontrado ou privado }
+        "409": { description: Conflito ou cota excedida }
+        "422": { description: Vinculação incompatível ou mídia não aprovada }
+        "429": { description: Limite de tráfego }
+        "503": { description: Dependência indisponível }
