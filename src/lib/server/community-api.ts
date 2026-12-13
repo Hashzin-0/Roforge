@@ -199,7 +199,7 @@ async function moderation(req:NextRequest){
  }
  return ok({id,decision});
 }
-async function fileLink(db:Db,entry:Record<string,unknown>,owner:string|null,path:string){
+async function fileLink(db:Db,entry:Record<string,unknown>,path:string){
  if(entry.status!=="approved")return fail("NOT_FOUND",404);
  const found=(entry.file_manifest as Array<{path:string}>).some(f=>f.path===path);
  if(!found)return fail("NOT_FOUND",404);
@@ -253,7 +253,7 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
     }
     if(detail==="files"){
      const filename=req.nextUrl.searchParams.get("path")??"";
-     return fileLink(db,entry,actor?.id??null,filename);
+     return fileLink(db,entry,filename);
     }
     const {data:author}=await db.from("profiles").select("username,display_name,avatar_url").eq("id",entry.owner_id).maybeSingle();
     const score=await metrics(db,[entry.id]);
