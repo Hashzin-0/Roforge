@@ -8,7 +8,7 @@ export async function GET(request:NextRequest,{params}:Props){
  if(!limit.allowed)return new Response("Muitos downloads.",{status:429,headers:{"Retry-After":String(Math.ceil((limit.resetAt-Date.now())/1000))}});
  const {slug}=await params;
  const partRaw=new URL(request.url).searchParams.get("part")??"1";
- if(!/^[1-9]\\d{0,3}$/.test(partRaw))return new Response("Parte inválida.",{status:404});
+ if(!/^[1-9]\d{0,3}$/.test(partRaw))return new Response("Parte inválida.",{status:404});
  const part=Number(partRaw);
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))return new Response("Vault não encontrado.",{status:404});
  try{
