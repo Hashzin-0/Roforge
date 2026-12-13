@@ -10,7 +10,7 @@ import {getRateLimitKey,readBoundedJson} from "@/lib/server/request-guard";
 import {SubmissionInput,UpdateSubmissionInput,ReactionInput,CommentInput,ReviewInput,ProfileInput,RatingPoints,efficacyLabel,communityApproved} from "@/lib/community/schema";
 
 const BUCKET="roforge-community-private";
-type ApiVersion="v3"|"v4"|"v1";
+type ApiVersion="v3"|"v3.5"|"v1";
 type Db=SupabaseClient;
 const ok=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 const fail=(code:string,status=400)=>ok({error:code},status);
@@ -28,7 +28,7 @@ async function auth(req:NextRequest){
 function isAdmin(user:{app_metadata?:Record<string,unknown>}|null){return user?.app_metadata?.roforge_role==="admin";}
 function isAsset(kind:string){return kind==="asset";}
 function allowedKind(version:ApiVersion,kind:string){
- return version==="v4"?isAsset(kind):version==="v3"?!isAsset(kind):false;
+ return version==="v3.5"?isAsset(kind):version==="v3"?!isAsset(kind):false;
 }
 function fingerprint(files:Array<{path:string;content:string;encoding?:string}>){
  const h=createHash("sha256");
@@ -53,7 +53,7 @@ async function metrics(db:Db,ids:string[]):Promise<Record<string,Metric>>{
 }
 async function publicEntries(db:Db,version:ApiVersion,sort:string,limit:number,query:string){
  let q=db.from("community_submissions").select("id,owner_id,kind,slug,title,description,version,category,license,source_url,tags,status,audit_status,roforge_verified,published_at,created_at,support_status").eq("status","approved");
- q=version==="v4"?q.eq("kind","asset"):q.neq("kind","asset");
+ q=version==="v3.5"?q.eq("kind","asset"):q.neq("kind","asset");
  if(query)q=q.ilike("title","%"+query.replace(/[%_]/g,"")+"%");
  const {data,error}=await q.order("published_at",{ascending:false}).limit(500);
  if(error)throw error;

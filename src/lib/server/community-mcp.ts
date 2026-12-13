@@ -65,7 +65,7 @@ function output(data:unknown,error=false):ResponseText {
 }
 export async function callCommunityTool(request:NextRequest,name:string,args:unknown):Promise<ResponseText>{
  if(!isObj(args))return output({error:"INVALID_INPUT"},true);
- const namespace=args.namespace==="v4"?"v4":"v3";
+ const namespace=(args.namespace==="v3.5"||args.namespace==="v4")?"v3.5":"v3";
  const v=(p:string)=>"/api/"+namespace+"/community/"+p;
  const u=(key:string)=>typeof args[key]==="string"?encodeURIComponent(args[key]):"";
  let path="",method="GET",body:Obj|undefined;
@@ -114,7 +114,7 @@ export async function callCommunityTool(request:NextRequest,name:string,args:unk
   method,headers:{"content-type":"application/json",...(request.headers.get("authorization")?{authorization:request.headers.get("authorization")!}:{})},
   ...(body?{body:JSON.stringify(body)}:{})
  });
- const response=await handleCommunity(next,path.startsWith("/api/v4")?"v4":path.startsWith("/api/v1")?"v1":"v3",new URL(path,request.url).pathname.split("/").slice(4));
+ const response=await handleCommunity(next,path.startsWith("/api/v3.5")?"v3.5":path.startsWith("/api/v1")?"v1":"v3",new URL(path,request.url).pathname.split("/").slice(4));
  const result=await response.json() as unknown;
  return output(result,!response.ok);
 }

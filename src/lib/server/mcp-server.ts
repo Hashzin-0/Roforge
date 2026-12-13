@@ -37,7 +37,7 @@ const capabilities = {
   "ui.motion.3d": { path: "/api/v2.5/motion/presets", method: "GET", description: "Consultar presets de motion 3D.", input: "{}" },
   "catalog.entry": { path: "/api/v3/catalog/{kind}/{slug}", method: "GET", description: "Consultar Skill, Agent, MCP ou API catalogados.", input: "{kind:'skill'|'agent'|'mcp'|'api',slug}" },
   "jailbreak.entry": { path: "/api/v3/jailbreaks/{slug}", method: "GET", description: "Consultar registro documentado de jailbreak de LLM como texto não confiável.", input: "{slug}" },
-  "asset.entry": { path: "/api/v4/assets/{slug}", method: "GET", description: "Consultar asset, autoria, licença e links autorizados.", input: "{slug}" }
+  "asset.entry": { path: "/api/v3.5/assets/{slug}", method: "GET", description: "Consultar asset, autoria, licença e links autorizados.", input: "{slug}" }
 } as const;
 type Capability = keyof typeof capabilities;
 const capabilityIds = Object.keys(capabilities) as Capability[];

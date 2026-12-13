@@ -7,27 +7,28 @@ import { getRateLimitKey } from "./request-guard";
 import { checkRateLimit } from "./rate-limit";
 
 const headers = { "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" };
-const namespaceVersions = ["v1", "v1.5", "v2", "v2.5", "v3", "v4"] as const;
+const namespaceVersions = ["v0", "v0.5", "v1", "v2", "v2.5", "v3", "v3.5"] as const;
 const metadata = [
-  { version: "v1", domain: "core", description: "Estado, configurações públicas e health check." },
-  { version: "v1.5", domain: "documentation", description: "Contratos, exemplos, documentação técnica e guias LLM." },
+  { version: "v0", domain: "system", description: "Estado, instalação, auditoria, conversão, configurações e saúde." },
+  { version: "v1", domain: "users", description: "Perfis, seguidores, preferências e notificações." },
+  { version: "v0.5", domain: "documentation", description: "Contratos, exemplos, documentação técnica e guias LLM." },
   { version: "v2", domain: "engine2d", description: "Criação, operações em lote, validação e exportação de UI 2D." },
   { version: "v2.5", domain: "engine3d", description: "Engine espacial, Parts, câmera e exportação 3D." },
   { version: "v3", domain: "catalog", description: "Skills, agentes, MCPs, diretrizes, capacidades, APIs e Vaults." },
-  { version: "v4", domain: "assets", description: "Assets Roblox, autores, licença, prévia, download e categorias." }
+  { version: "v3.5", domain: "assets", description: "Assets Roblox, autores, licença, prévia, download e categorias." }
 ];
 const docsIndex = [
-  { slug: "architecture", title: "Visão geral e migração", path: "/api/v1.5/docs" },
-  { slug: "engine/2d", title: "Engine 2D e criação por LLMs", path: "/api/v1.5/docs/engine/2d" },
-  { slug: "engine/3d", title: "Engine 3D, Parts e câmera", path: "/api/v1.5/docs/engine/3d" },
-  { slug: "examples", title: "Exemplos de payloads", path: "/api/v1.5/docs/examples" },
-  { slug: "schemas", title: "Descoberta de contratos", path: "/api/v1.5/docs/schemas" },
-  { slug: "roblox", title: "Fontes Roblox Studio", path: "/api/v1.5/docs/roblox" },
-  { slug: "llms.txt", title: "Orientação breve para LLMs", path: "/api/v1.5/docs/llms.txt" },
-  { slug: "llms-full.txt", title: "Orientação completa para LLMs", path: "/api/v1.5/docs/llms-full.txt" },
-  { slug: "changelog", title: "Histórico da API", path: "/api/v1.5/docs/changelog" },
+  { slug: "architecture", title: "Visão geral e migração", path: "/api/v0.5/docs" },
+  { slug: "engine/2d", title: "Engine 2D e criação por LLMs", path: "/api/v0.5/docs/engine/2d" },
+  { slug: "engine/3d", title: "Engine 3D, Parts e câmera", path: "/api/v0.5/docs/engine/3d" },
+  { slug: "examples", title: "Exemplos de payloads", path: "/api/v0.5/docs/examples" },
+  { slug: "schemas", title: "Descoberta de contratos", path: "/api/v0.5/docs/schemas" },
+  { slug: "roblox", title: "Fontes Roblox Studio", path: "/api/v0.5/docs/roblox" },
+  { slug: "llms.txt", title: "Orientação breve para LLMs", path: "/api/v0.5/docs/llms.txt" },
+  { slug: "llms-full.txt", title: "Orientação completa para LLMs", path: "/api/v0.5/docs/llms-full.txt" },
+  { slug: "changelog", title: "Histórico da API", path: "/api/v0.5/docs/changelog" },
   ...namespaceVersions.map(version => ({
-    slug: "openapi/" + version, title: "OpenAPI " + version, path: "/api/v1.5/docs/openapi/" + version
+    slug: "openapi/" + version, title: "OpenAPI " + version, path: "/api/v0.5/docs/openapi/" + version
   }))
 ];
 function limited(request: NextRequest) {
@@ -43,7 +44,7 @@ function raw(value: string, contentType = "text/plain; charset=utf-8") {
 export function docsHome(request: NextRequest) {
   const denied = limited(request);
   return denied ?? json({ namespaces: metadata, documentation: docsIndex,
-    legacy: { openapi: "/api/v1.5/docs/openapi/legacy", note: "Endpoints antigos mantidos temporariamente como aliases." } });
+    legacy: { openapi: "/api/v0.5/docs/openapi/legacy", note: "Endpoints antigos mantidos temporariamente como aliases." } });
 }
 export function docsSearch(request: NextRequest) {
   const denied = limited(request);
@@ -56,10 +57,10 @@ export function docsSearch(request: NextRequest) {
 export function docsSchema(request: NextRequest) {
   const denied = limited(request);
   return denied ?? json({
-    document: { version: "1.0", root: "ScreenGui", source: "/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument" },
-    engineOperations: { source: "/api/v1.5/docs/openapi/v2", endpoint: "/api/v2/ui/operations" },
-    engine3dOperations: { source: "/api/v1.5/docs/openapi/v2.5", endpoint: "/api/v2.5/ui/operations" },
-    capabilities: { source: "/api/v1.5/docs/openapi/legacy-capabilities" }
+    document: { version: "1.0", root: "ScreenGui", source: "/api/v0.5/docs/openapi/legacy#/components/schemas/UiDocument" },
+    engineOperations: { source: "/api/v0.5/docs/openapi/v2", endpoint: "/api/v2/ui/operations" },
+    engine3dOperations: { source: "/api/v0.5/docs/openapi/v2.5", endpoint: "/api/v2.5/ui/operations" },
+    capabilities: { source: "/api/v0.5/docs/openapi/legacy-capabilities" }
   });
 }
 export function docsExamples(request: NextRequest) {
@@ -90,8 +91,8 @@ export function docsRoblox(request: NextRequest) {
 }
 export function docsOpenapiIndex(request: NextRequest) {
   const denied = limited(request);
-  return denied ?? json({ versions: [...namespaceVersions, "legacy", "legacy-capabilities"],
-    base: "/api/v1.5/docs/openapi/{version}" });
+  return denied ?? json({ versions: [...namespaceVersions, "v1.5", "v4", "legacy", "legacy-capabilities"],
+    base: "/api/v0.5/docs/openapi/{version}" });
 }
 export async function docsOpenapi(request: NextRequest, version: string) {
   const denied = limited(request);
@@ -99,6 +100,7 @@ export async function docsOpenapi(request: NextRequest, version: string) {
   let file: string;
   if (version === "legacy") file = "docs/openapi.yaml";
   else if (version === "legacy-capabilities") file = "docs/capabilities-openapi.yaml";
+  else if (version === "v1.5" || version === "v4") file = "docs/api/" + version + ".yaml";
   else if (namespaceVersions.some(item => item === version)) file = "docs/api/" + version + ".yaml";
   else return NextResponse.json({ error: { code: "NOT_FOUND" } }, { status: 404 });
   return raw(await readFile(join(process.cwd(), file), "utf8"), "application/yaml; charset=utf-8");

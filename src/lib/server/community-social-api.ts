@@ -8,14 +8,14 @@ import {checkRateLimit} from "@/lib/server/rate-limit";
 import {getRateLimitKey,readBoundedJson} from "@/lib/server/request-guard";
 import {ThreadInput,ThreadStatusInput,ThreadReplyInput,FollowInput,WatchInput,VersionUploadInput,SupportStatusInput} from "@/lib/community/schema";
 
-type Namespace="v1"|"v3"|"v4";
+type Namespace="v1"|"v3"|"v3.5";
 type DB=SupabaseClient;
 type Actor={id:string;app_metadata:Record<string,unknown>};
 const BUCKET="roforge-community-private";
 const send=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 const fail=(error:string,status=400)=>send({error},status);
 const admin=(actor:Actor|null)=>actor?.app_metadata?.roforge_role==="admin";
-const allowed=(namespace:Namespace,kind:string)=>namespace==="v3"?kind!=="asset":namespace==="v4"?kind==="asset":false;
+const allowed=(namespace:Namespace,kind:string)=>namespace==="v3"?kind!=="asset":namespace==="v3.5"?kind==="asset":false;
 function dbAdmin():DB|null{
  const key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
  return key?createClient(SUPABASE_URL,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}):null;
@@ -123,7 +123,7 @@ export async function handleCommunitySocial(req:NextRequest,namespace:Namespace,
     const ids=[...new Set((data??[]).map(n=>n.submission_id).filter((n):n is string=>typeof n==="string"))];
     const {data:resources}=ids.length?await db.from("community_submissions").select("id,kind").in("id",ids):{data:[] as Array<{id:string;kind:string}>};
     const kinds=new Map((resources??[]).map(r=>[r.id,r.kind]));
-    return send({results:(data??[]).map(n=>({...n,namespace:kinds.get(n.submission_id)==="asset"?"v4":"v3"})),unread:count??0});
+    return send({results:(data??[]).map(n=>({...n,namespace:kinds.get(n.submission_id)==="asset"?"v3.5":"v3"})),unread:count??0});
    }
    if(area==="watches"){
     if(!actor)return fail("AUTH_REQUIRED",401);

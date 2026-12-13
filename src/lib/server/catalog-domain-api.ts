@@ -98,7 +98,7 @@ export async function assetList(request: NextRequest) {
     (!origin || item.origin === origin) && (!f.q ||
       [item.title, item.description, item.author, ...item.tags].join(" ").toLocaleLowerCase("pt-BR").includes(f.q)));
   return NextResponse.json(paged(entries.map(item => ({
-    ...item, apiDownloadUrl: item.downloadUrl ? "/api/v4/assets/" + encodeURIComponent(item.slug) + "/download" : undefined
+    ...item, apiDownloadUrl: item.downloadUrl ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined
   })), f.page, f.limit), { headers });
 }
 export async function assetDetail(request: NextRequest, entrySlug: string) {
@@ -107,7 +107,7 @@ export async function assetDetail(request: NextRequest, entrySlug: string) {
   if (!slug.test(entrySlug)) return fail(404, "NOT_FOUND", "Asset inexistente.");
   const item = await getAssetEntry(entrySlug);
   return item ? NextResponse.json({ data: { ...item,
-    apiDownloadUrl: item.downloadUrl ? "/api/v4/assets/" + encodeURIComponent(item.slug) + "/download" : undefined
+    apiDownloadUrl: item.downloadUrl ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined
   } }, { headers }) : fail(404, "NOT_FOUND", "Asset inexistente.");
 }
 export function assetCategoryList(request: NextRequest) {
