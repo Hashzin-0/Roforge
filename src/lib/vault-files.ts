@@ -39,14 +39,31 @@ export async function readVantaFile(slug:string,path:string):Promise<Buffer|null
  if(!info.isFile()||info.isSymbolicLink()||info.size!==f.size)return null;
  return readFile(absolute);
 }
-export async function archiveVantaFiles(slug:string):Promise<Buffer|null>{
+export type VaultArchivePart={number:number;fileCount:number;size:number};
+/** Partes determinísticas independentes de build, evitando ZIP monolítico >20 MiB. */
+export const getVantaArchiveParts=cache(async(slug:string):Promise<VaultArchivePart[]>=>{
  const files=await getVantaFiles(slug);
- if(!files.length)return null;
- if(files.length>250)throw new Error("Quantidade de arquivos excede o limite do pacote.");
- let total=0;
- const entries=[];
+ const parts:VaultArchivePart[]=[];
+ let size=0,count=0;
  for(const file of files){
-  total+=file.size;if(total>20_000_000)throw new Error("Pacote excede o limite de tamanho.");
+  if(count>=200||size+file.size>16_000_000){
+   if(count)parts.push({number:parts.length+1,fileCount:count,size});
+   size=0;count=0;
+  }
+  size+=file.size;count++;
+ }
+ if(count)parts.push({number:parts.length+1,fileCount:count,size});
+ return parts;
+});
+export async function archiveVantaFiles(slug:string,partNumber=1):Promise<Buffer|null>{
+ const parts=await getVantaArchiveParts(slug);
+ if(!Number.isInteger(partNumber)||partNumber<1||partNumber>parts.length)return null;
+ const files=await getVantaFiles(slug);
+ let start=0;
+ for(let i=0;i<partNumber-1;i++)start+=parts[i].fileCount;
+ const current=files.slice(start,start+parts[partNumber-1].fileCount);
+ const entries=[];
+ for(const file of current){
   const content=await readVantaFile(slug,file.path);if(!content)return null;
   entries.push({path:slug+"/"+file.path,content});
  }

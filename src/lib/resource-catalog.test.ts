@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {assetCategories,getAssetIndex,getVaultEntry,getVaultIndex} from "./resource-catalog";
-import {getVantaFiles,readVantaFile,archiveVantaFiles,resolveVaultWikilinks} from "./vault-files";
+import {getVantaFiles,getVantaArchiveParts,readVantaFile,archiveVantaFiles,resolveVaultWikilinks} from "./vault-files";
 describe("Vaults e Assets do catálogo",()=>{
  it("tem slugs únicos e as subcategorias obrigatórias",()=>{expect(new Set(assetCategories.map(item=>item.slug)).size).toBe(assetCategories.length);for(const slug of ["3d","2d","r6","r15","vfx","ui","ux","sfx"])expect(assetCategories.some(item=>item.slug===slug)).toBe(true);});
  it("publica somente assets com fonte, formato e licença identificados",async()=>{const assets=await getAssetIndex();expect(assets).toHaveLength(8);expect(assets.every(item=>item.sourceUrl.startsWith("https://")&&item.license&&item.format==="WEBP")).toBe(true);expect((await getAssetIndex("ui")).length).toBe(2);expect((await getAssetIndex("maps")).length).toBe(3);});
@@ -14,7 +14,7 @@ describe("Vaults e Assets do catálogo",()=>{
   expect(await readVantaFile("vanta-v2-5","../README.md")).toBeNull();
   expect(await readVantaFile("vanta-v2-5","/etc/passwd")).toBeNull();
   expect(await readVantaFile("unknown","00 Start Here/Home.md")).toBeNull();
-  const archive=await archiveVantaFiles("vanta-v2-5");expect(archive?.readUInt32LE(0)).toBe(0x04034b50);
+  const parts=await getVantaArchiveParts("vanta-v2-5");expect(parts.reduce((total,part)=>total+part.fileCount,0)).toBe(files.length);const archive=await archiveVantaFiles("vanta-v2-5",1);expect(archive?.readUInt32LE(0)).toBe(0x04034b50);expect(await archiveVantaFiles("vanta-v2-5",99)).toBeNull();
  });
  it("traduz links internos de notas Obsidian sem executar conteúdo",async()=>{
   const links=resolveVaultWikilinks("Consulte [[Home]] e [[missing]].","vanta-v2-5",await getVantaFiles("vanta-v2-5"));

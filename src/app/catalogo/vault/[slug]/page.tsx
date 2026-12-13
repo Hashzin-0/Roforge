@@ -5,7 +5,7 @@ import {SiteHeader} from "@/components/site-header";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {VaultFileBrowser} from "@/components/catalog/vault-file-browser";
 import {getVaultEntry,getVaultIndex} from "@/lib/resource-catalog";
-import {getVantaFiles,vaultFileUrl} from "@/lib/vault-files";
+import {getVantaFiles,getVantaArchiveParts,vaultFileUrl} from "@/lib/vault-files";
 type Props={params:Promise<{slug:string}>};
 export const dynamicParams=false;
 export async function generateStaticParams(){return (await getVaultIndex()).map(item=>({slug:item.slug}));}
@@ -13,13 +13,14 @@ export async function generateMetadata({params}:Props){const {slug}=await params
 export default async function VaultDetail({params}:Props){
  const {slug}=await params;const item=await getVaultEntry(slug);if(!item)notFound();
  const files=await getVantaFiles(slug);
- const available=files.length;
+ const available=files.length;const archiveParts=await getVantaArchiveParts(slug);
  return <main className="site-shell"><SiteHeader active="catalogo"/><div className="detail-back"><Link href="/catalogo/vault"><ArrowLeft size={15}/>Voltar aos Vaults</Link><span>Vault / {item.version}</span></div><CatalogNav active="vault"/>
  <section className="detail-hero"><div className="detail-hero-main"><span className="eyebrow"><Archive size={14}/>BIBLIOTECA DE CONHECIMENTO</span><h1>{item.title}</h1><p>{item.description}</p><div className="detail-tags">{item.tags.map(tag=><span key={tag}>{tag}</span>)}</div><div className="resource-actions">
- {available>0&&<><a className="button-secondary" href={"/api/catalog/vault/"+slug+"/archive"}><Download size={15}/>Baixar arquivos disponíveis</a><Link className="button-secondary" href={vaultFileUrl(slug,"00 Start Here/Home.md")}><FolderOpen size={15}/>Começar pela Home</Link></>}
+ {available>0&&<><Link className="button-secondary" href={vaultFileUrl(slug,"00 Start Here/Home.md")}><FolderOpen size={15}/>Começar pela Home</Link></>}
  </div></div><aside className="detail-meta"><div><small>Autor</small><strong>{item.authorUrl?<a href={item.authorUrl} target="_blank" rel="noreferrer">{item.author}</a>:item.author}</strong></div><div><small>Versão</small><strong>{item.version}</strong></div><div><small>Licença original e exceção</small><strong>{item.license}</strong></div><div><small>Arquivos já publicados</small><strong>{available} de {item.itemCount??"—"}</strong></div></aside></section>
  <section className="resource-section"><div className="resource-section-header"><h2>Disponibilização autorizada informada</h2></div><p>{item.notice}</p>{available<(item.itemCount??0)&&<p>O pacote original enviado contém {item.itemCount} entradas; por enquanto, o repositório disponibiliza {available} arquivos coincidentes com esse pacote. O ZIP deste catálogo contém somente a parte já incorporada, não a coleção completa.</p>}</section>
  <section className="resource-section"><div className="resource-section-header"><h2>Áreas de conhecimento</h2><span>{item.sections.length} seções</span></div><div className="resource-tags">{item.sections.map(section=><span key={section}>{section}</span>)}</div></section>
+ <section className="resource-section"><div className="resource-section-header"><h2>Downloads em partes</h2><span>{archiveParts.length} pacote(s)</span></div><div className="resource-actions">{archiveParts.map(part=><a key={part.number} className="button-secondary" href={"/api/catalog/vault/"+slug+"/archive?part="+part.number}><Download size={15}/>Parte {part.number} · {part.fileCount} arquivos</a>)}</div></section>
  <section className="resource-section"><div className="resource-section-header"><h2>Explorar arquivos</h2><span>{available} disponíveis</span></div><VaultFileBrowser slug={slug} files={files}/></section>
  {item.sourceUrl&&<a className="resource-source" href={item.sourceUrl} target="_blank" rel="noreferrer">Arquivos no GitHub <ExternalLink size={15}/></a>}
  <footer className="site-footer"><Link href="/catalogo/vault">Todos os Vaults</Link><Link href="/catalogo">Catálogo completo</Link></footer></main>;

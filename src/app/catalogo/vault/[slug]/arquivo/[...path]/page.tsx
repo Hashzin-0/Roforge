@@ -6,14 +6,9 @@ import {SiteHeader} from "@/components/site-header";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {MarkdownContent} from "@/components/catalog/markdown-content";
 import {getVantaFiles,readVantaFile,resolveVaultWikilinks} from "@/lib/vault-files";
-import {getVaultIndex,getVaultEntry} from "@/lib/resource-catalog";
+import {getVaultEntry} from "@/lib/resource-catalog";
 type Props={params:Promise<{slug:string;path:string[]}>};
-export const dynamicParams=false;
-export async function generateStaticParams(){
- const vaults=await getVaultIndex();
- const paths=await Promise.all(vaults.map(async vault=>(await getVantaFiles(vault.slug)).map(file=>({slug:vault.slug,path:file.path.split("/")}))));
- return paths.flat();
-}
+export const dynamic="force-dynamic";
 export async function generateMetadata({params}:Props){
  const {slug,path}=await params;const file=path.join("/");
  return {title:file+" — "+slug+" | Roforge"};
