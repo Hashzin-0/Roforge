@@ -1,5 +1,6 @@
 import {createHash} from "node:crypto";
 import {handleCommunitySocial} from "./community-social-api";
+import {handleCommunityPhase4} from "./community-phase4-api";
 import {assessEvidencePair} from "@/lib/community/evidence-engine";
 import {NextRequest,NextResponse} from "next/server";
 import {createClient,type SupabaseClient} from "@supabase/supabase-js";
@@ -199,11 +200,13 @@ async function fileLink(db:Db,entry:Record<string,unknown>,owner:string|null,pat
  return error||!data?fail("FILE_UNAVAILABLE",503):ok({url:data.signedUrl,expires_in:60});
 }
 export function communityAreaAllowed(version:ApiVersion,area:string):boolean{
- return version!=="v1"||["profiles","follows","notifications"].includes(area);
+ return version!=="v1"||["profiles","follows","notifications","collections","collection-items","collection-follows"].includes(area);
 }
 export async function handleCommunity(req:NextRequest,version:ApiVersion,path:string[]):Promise<NextResponse>{
  const [area,id,detail]=path;
  if(!communityAreaAllowed(version,area))return fail("NOT_FOUND",404);
+ const phase4=await handleCommunityPhase4(req,version,path);
+ if(phase4)return phase4;
  const db=dbAdmin();
  if(!db)return fail("COMMUNITY_SERVER_KEY_NOT_CONFIGURED",503);
  const method=req.method;
