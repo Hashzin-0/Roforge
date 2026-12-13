@@ -974,3 +974,31 @@ paths:
         "422": { description: Vinculação incompatível ou mídia não aprovada }
         "429": { description: Limite de tráfego }
         "503": { description: Dependência indisponível }
+
+  /community/usage/{resource_key}:
+    get:
+      summary: Métricas de utilização autenticada
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/usage/heartbeat:
+    post:
+      summary: Métricas de utilização autenticada
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }

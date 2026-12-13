@@ -38,3 +38,38 @@ O catálogo permanece público. O editor pode ser usado sem login, mas salvar/ca
 ## Verificações
 
 Execute os testes habituais: `npm run typecheck`, `npm run lint`, `npm run test` e `npm run build`. Para autenticação Google real, é necessário terminar a configuração OAuth e efetuar login interativo no domínio autorizado.
+
+
+
+## Security Center e Reputation — atualização 2026-12-13
+
+O Roforge dispõe de uma segunda camada de segurança específica da comunidade, conservando a primeira auditoria de uploads e a revisão humana do sistema anterior.
+
+### Contas, infrações e recursos
+
+A conta é consultada em `security_account_state`. Toda operação autenticada de escrita nos endpoints comunitários é rejeitada com HTTP 423 durante congelamento, suspensão ou banimento, inclusive via MCP. A conta pode continuar consultando informações, apelando em `/seguranca/recurso` ou excluindo a própria conta por privacidade. Conta congelada não pode publicar, alterar, dar Hype, comentar, avaliar ou denunciar. **A decisão de penalizar arquivos por malícia nunca depende exclusivamente de uma assinatura inconclusiva.** Envios bloqueados criam caso pendente: a primeira e segunda infrações confirmadas geram aviso e suspensão de 6 horas, a terceira banimento de 30 dias, a quarta banimento permanente. Há recurso humano independente.
+
+Ao receber **11 denúncias elegíveis de contas distintas** (mínimo de 10 min de existência), o trigger privado registra caso, muda o recurso aprovado para revisão e congela seu autor. Assim a publicação desaparece da consulta pública e URLs de download não são mais emitidas. Denúncias aceitas de boa-fé não são punidas por falso positivo; somente abuso deliberado fundamentado em evidências, com recurso disponível, pode gerar sanção. O contador é uma proteção preventiva, não prova automática de culpa.
+
+### Antifraude
+
+Autoavaliações e autohypes são rejeitados; ações de contas muito recentes são retidas quando vários outros IDs da mesma impressão pseudonimizada de rede/agente interagem no mesmo recurso em 10 min. O resultado é um sinal de risco, não prova de uma mesma pessoa. As impressões são HMAC diário servidor e não expõem IP publicamente. A antifraude de produção pode ser aperfeiçoada por correlação entre regiões e sessões sem inferir identidade por IP compartilhado isoladamente.
+
+### Reputação e utilização
+
+`GET /api/v1/community/security/reputation/{user_id}` calcula fatores de segurança, qualidade, manutenção, integridade e contribuições. Contas sem histórico são `nao_classificado`; não se trata de auditoria nem garantia de segurança. O card das publicações e dos recursos curados alterna visualmente a cada 7 s entre número de sessões autenticadas recentes (janela de 120 s) e total acumulado de usuários registrados. Sem heartbeat, execução offline não é mensurável. A utilização deve ser declarada pelo usuário/cliente que envia os heartbeats; visitantes que apenas navegam não são considerados utilizadores.
+
+### Direitos de dados, contas e consentimento
+
+A página `/configuracoes/privacidade` disponibiliza aceitar ou rejeitar cookies opcionais, mudar e revogar consentimentos, aceitar separadamente os Termos de Uso, exportar JSON, registrar solicitações LGPD e excluir conta. Exclusão requer sessão autenticada, desafio aleatório temporário com validação criptográfica, confirmação textual explícita e escolha entre remover ou manter materiais públicos anteriores (quando adequadamente desvinculados da identidade). Apaga arquivos não públicos, revisões, projetos, credenciais via Supabase Auth Admin, preferências e registros pessoais abrangidos por `ON DELETE CASCADE`; conteúdo público publicado anteriormente pode permanecer sem perfil pessoal quando usuário opta por mantê-lo. Cópias legitimamente obtidas por terceiros não são tecnicamente revogáveis por um operador isolado. A operação de Storage + DB + Auth não é transacional; falhas parciais retornam erro e precisam ser acompanhadas. Logs de infraestrutura e backups possuem políticas de retenção próprias.
+
+Dados de autenticação e segurança não são tratados como inexistentes: e-mail, ID de usuário, metadados, HMACs e conteúdo de usuários são dados pessoais ou potencialmente pessoais. Não declarar inexistência de dados sensíveis em uploads. A plataforma não pode prometer invulnerabilidade, tampouco imunidade à aplicação da LGPD, CDC ou à fiscalização ou ações legais.
+
+### APIs e MCP
+
+- V1: `/api/v1/community/security/me`, `/security/cases`, `/security/cases/{uuid}`, `/security/appeals`, `/security/report-fraud/{uuid}`, `/security/reputation/{uuid}`, `/privacy/choices`, `/privacy/terms`, `/privacy/rights`, `/privacy/export`, `/privacy/delete-challenge`, `/privacy/account`.
+- V3 e V3.5: `/api/{namespace}/community/usage/{resourceKey}` GET e `/usage/heartbeat` POST. Requer JWT, rate limit e assinatura de sessão, jamais computa download como prova de execução.
+- MCP: ferramentas comunitárias `community_security_*`, `community_reputation`, `community_usage*`, `community_privacy_*` e `community_terms_accept`, todas as mutações autenticadas com o mesmo handler REST.
+- Páginas legais: `/legal`, `/legal/{termos|privacidade|cookies|comunidade|moderacao|seguranca|penalidades|direitos-autorais|dados|transparencia}`. Estes modelos devem ser revisados por assessoria jurídica qualificada antes de publicação em produção e identificar o controlador de dados e canal formal de contato.
+
+Migrações `20261213220000_roforge_security_reputation_privacy.sql`, `20261213221500_roforge_account_erasure_published_anonymization.sql`, `20261213223000_roforge_usage_counts.sql`, `20261213224500_roforge_false_reports_security_alerts.sql`, `20261213230000_roforge_privacy_rights_requests.sql`. As tabelas de segurança têm RLS e nenhuma permissão de escrita client-side, com funções privilegiadas exclusivas de service_role.

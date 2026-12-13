@@ -72,3 +72,13 @@ As ferramentas `community_resource_search`, `community_relations`, `community_de
 `community_faq`, `community_faq_create`, `community_faq_update`, `community_faq_delete`, `community_faq_from_discussion` cuidam de respostas oficiais.
 
 `community_showcases`, `community_showcase_detail`, `community_showcase_create`, `community_showcase_update`, `community_showcase_moderate`, `community_showcase_delete` gerenciam demonstrações moderadas e mídias auditadas. Envios binários são sujeitos aos limites do transporte MCP; o REST da comunidade suporta uploads maiores dentro do limite documentado. Ferramentas de escrita exigem JWT do Supabase. `namespace: "v3"` ou `"v3.5"` designa o domínio da publicação, onde aplicável. Recurso curado é referenciado pelo identificador `catalog:<tipo>:<slug>`.
+
+## Security Center, Reputation, privacidade e exclusão de conta (2026-12-13)
+
+
+- V1: `/api/v1/community/security/me`, `/security/cases`, `/security/cases/{uuid}`, `/security/appeals`, `/security/report-fraud/{uuid}`, `/security/reputation/{uuid}`, `/privacy/choices`, `/privacy/terms`, `/privacy/rights`, `/privacy/export`, `/privacy/delete-challenge`, `/privacy/account`.
+- V3 e V3.5: `/api/{namespace}/community/usage/{resourceKey}` GET e `/usage/heartbeat` POST. Requer JWT, rate limit e assinatura de sessão, jamais computa download como prova de execução.
+- MCP: ferramentas comunitárias `community_security_*`, `community_reputation`, `community_usage*`, `community_privacy_*` e `community_terms_accept`, todas as mutações autenticadas com o mesmo handler REST.
+- Páginas legais: `/legal`, `/legal/{termos|privacidade|cookies|comunidade|moderacao|seguranca|penalidades|direitos-autorais|dados|transparencia}`. Estes modelos devem ser revisados por assessoria jurídica qualificada antes de publicação em produção e identificar o controlador de dados e canal formal de contato.
+
+Migrações `20261213220000_roforge_security_reputation_privacy.sql`, `20261213221500_roforge_account_erasure_published_anonymization.sql`, `20261213223000_roforge_usage_counts.sql`, `20261213224500_roforge_false_reports_security_alerts.sql`, `20261213230000_roforge_privacy_rights_requests.sql`. As tabelas de segurança têm RLS e nenhuma permissão de escrita client-side, com funções privilegiadas exclusivas de service_role.

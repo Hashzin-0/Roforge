@@ -296,3 +296,249 @@ paths:
         "422": { description: Vinculação incompatível ou mídia não aprovada }
         "429": { description: Limite de tráfego }
         "503": { description: Dependência indisponível }
+
+  /community/security/me:
+    get:
+      summary: Security Center, reputação e moderação
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/security/cases:
+    get:
+      summary: Security Center, reputação e moderação
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/security/cases/{id}:
+    patch:
+      summary: Security Center, reputação e moderação
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/security/appeals:
+    get:
+      summary: Security Center, reputação e moderação
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+    post:
+      summary: Security Center, reputação e moderação
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/security/appeals/{id}:
+    patch:
+      summary: Security Center, reputação e moderação
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/security/report-fraud/{id}:
+    patch:
+      summary: Security Center, reputação e moderação
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/security/reputation/{id}:
+    get:
+      summary: Security Center, reputação e moderação
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/privacy/choices:
+    get:
+      summary: LGPD e consentimentos do usuário
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+    put:
+      summary: LGPD e consentimentos do usuário
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/privacy/terms:
+    post:
+      summary: LGPD e consentimentos do usuário
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/privacy/rights:
+    get:
+      summary: LGPD e consentimentos do usuário
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+    post:
+      summary: LGPD e consentimentos do usuário
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/privacy/rights/{id}:
+    patch:
+      summary: LGPD e consentimentos do usuário
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/privacy/rights/all:
+    get:
+      summary: LGPD e consentimentos do usuário
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/privacy/export:
+    get:
+      summary: LGPD e consentimentos do usuário
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/privacy/delete-challenge:
+    post:
+      summary: LGPD e consentimentos do usuário
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
+
+  /community/privacy/account:
+    delete:
+      summary: LGPD e consentimentos do usuário
+      description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      responses:
+        "200": { description: Operação bem-sucedida }
+        "201": { description: Criação registrada }
+        "400": { description: Entrada inválida }
+        "401": { description: Autenticação necessária }
+        "403": { description: Acesso negado }
+        "423": { description: Conta congelada ou suspensa }
+        "428": { description: Termos atuais ainda não aceitos }
+        "503": { description: Serviço indisponível }
