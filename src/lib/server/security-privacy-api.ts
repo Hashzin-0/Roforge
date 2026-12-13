@@ -31,7 +31,7 @@ async function readAllForExport(db:DB,table:string,fields:string,column:string,i
  for(let offset=0;offset<=100000;offset+=1000){
   const {data,error}=await db.from(table).select(fields).eq(column,id).range(offset,offset+999);
   if(error)throw new Error("DATA_EXPORT_QUERY_FAILED");
-  out.push(...(data??[]));
+  out.push(...((data??[]) as unknown as Record<string,unknown>[]));
   if((data??[]).length<1000)return out;
  }
  throw new Error("DATA_EXPORT_TOO_LARGE");
