@@ -3,7 +3,7 @@ import {
   UiDocumentSchema, UiSpatial3DSchema,
   type UiDocument, type UiNode, type UiMotionAction
 } from "./schema";
-import { DEFAULT_SPATIAL3D, surfaceDimensions } from "./editor3d";
+import { DEFAULT_SPATIAL3D, surfaceDimensions, spatialWorldPosition } from "./editor3d";
 import { getComponentProperties } from "@/lib/registry/components";
 
 const viewportSchema=z.object({
@@ -127,10 +127,10 @@ const whole={type:"UDim2" as const,x:{scale:1,offset:0},y:{scale:1,offset:0}};
 const origin={type:"UDim2" as const,x:{scale:0,offset:0},y:{scale:0,offset:0}};
 function restoreParts(doc:UiDocument,ids:Set<string>|null,flatten:boolean,warnings:string[]):void{
   const remaining:NonNullable<UiDocument["spatialParts"]>=[];
-  for(const part of doc.spatialParts??[]){
+  for(const part of [...(doc.spatialParts??[])].reverse()){
     const source=part.sourceLayout;
     const shouldRestore=ids===null || part.nodes.some(node=>ids.has(node.id));
-    if(!shouldRestore){remaining.push(part);continue;}
+    if(!shouldRestore){remaining.unshift(part);continue;}
     if(!source && !flatten)throw new UiConversionError(
       "A Part "+part.id+" não tem histórico reversível. Autorize flattenParts para achatá-la.",
       "SPATIAL_PARTS_REQUIRE_FLATTEN");
@@ -167,7 +167,7 @@ function extractParts(doc:UiDocument,selected:string[],canvas:Rect,primary:NonNu
     const {node,parent,index,rect}=located;
     if(!getComponentProperties(node.className).some(p=>p.name==="Position"))
       throw new UiConversionError("Somente GuiObjects podem ser convertidos isoladamente.","INVALID_NODE");
-    const surface=primary?surfaceDimensions(primary):{width:canvas.width,height:canvas.height};
+
     const base=primary??DEFAULT_SPATIAL3D;
     const x=((rect.x+rect.width/2)/canvas.width-0.5)*base.size.x;
     const y=(0.5-(rect.y+rect.height/2)/canvas.height)*base.size.y;
@@ -211,7 +211,8 @@ export function convertDimensional(raw:unknown):Result{
   const selected=nodeIds??[];
   const canvas={x:0,y:0,width:viewport.width,height:viewport.height};
   if(target==="3d"){
-    const desired=mode??(selected.length?(output.spatial3d?"advanced":"hybrid"):"normal");
+    const desired=mode??(selected.length?(output.spatial3d?"advanced":"hybrid"):
+      (output.spatialMode??(output.spatial3d?(output.spatialParts?.length?"advanced":"normal"):"normal")));
     if(desired==="normal"){
       if(output.spatialParts?.length)restoreParts(output,null,flattenParts,warnings);
       if(!output.spatial3d){
@@ -241,8 +242,17 @@ export function convertDimensional(raw:unknown):Result{
       output.spatialMode=output.spatialParts?.length?"advanced":"normal";
     }else{
       if(output.spatial3d){
-        restoreParts(output,null,flattenParts,warnings);
-        const pixels=surfaceDimensions(output.spatial3d);
+        const previousPrimary=output.spatial3d;
+        const pixels=surfaceDimensions(previousPrimary);
+        for(const part of output.spatialParts??[]){
+          part.position=spatialWorldPosition(previousPrimary,part);
+          part.rotation={x:previousPrimary.rotation.x+part.rotation.x,
+            y:previousPrimary.rotation.y+part.rotation.y,
+            z:previousPrimary.rotation.z+part.rotation.z};
+        }
+        if((output.spatialParts?.length??0)>0 &&
+          Object.values(previousPrimary.rotation).some(angle=>angle!==0))
+          warnings.push("Orientações compostas usam ângulos Euler; confira painéis com rotações não triviais no Studio.");
         output.root=scaleNode(output.root,viewport.width/pixels.width,viewport.height/pixels.height);
         scaleResponsive(output,viewport.width/pixels.width,viewport.height/pixels.height);
         delete output.spatial3d;
@@ -266,6 +276,13 @@ export function convertDimensional(raw:unknown):Result{
       // are restored: preserve remaining content in a dedicated World Part.
       if(output.spatial3d){
         const primary=output.spatial3d;
+        const pixels=surfaceDimensions(primary);
+        const sx=viewport.width/pixels.width,sy=viewport.height/pixels.height;
+        for(const part of output.spatialParts??[]){
+          part.position=spatialWorldPosition(primary,part);
+          part.rotation={x:primary.rotation.x+part.rotation.x,
+            y:primary.rotation.y+part.rotation.y,z:primary.rotation.z+part.rotation.z};
+        }
         if(output.root.children.length){
           if((output.spatialParts?.length??0)>=32)throw new UiConversionError("Limite de Parts.","PART_LIMIT");
           output.spatialParts!.push({id:"RoforgeBase",name:"Roforge Base",
@@ -277,9 +294,11 @@ export function convertDimensional(raw:unknown):Result{
           output.root.children=[];
         }
         delete output.spatial3d;
+        restoreParts(output,requested,flattenParts,warnings);
+        output.root=scaleNode(output.root,sx,sy);
+        scaleResponsive(output,sx,sy);
         warnings.push("Componentes 3D restantes mantidos em Parts no mundo; a seleção retornou à ScreenGui.");
-      }
-      restoreParts(output,requested,flattenParts,warnings);
+      }else restoreParts(output,requested,flattenParts,warnings);
       if(output.spatialParts?.length)output.spatialMode="hybrid";
       else delete output.spatialMode;
     }else{
