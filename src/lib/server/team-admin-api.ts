@@ -156,10 +156,9 @@ export async function handleTeamAdmin(req:NextRequest){
    return answer({updated:true});
   }
   if(a==="moderate"){
-   const p=z.object({action:z.literal("moderate"),entity:z.enum(["submission","review","version"]),id:uuid,decision:z.enum(["approve","reject"]),verified:z.boolean().optional()}).strict().safeParse(input.value);
+   const p=z.object({action:z.literal("moderate"),entity:z.enum(["submission","review","version"]),id:uuid,decision:z.enum(["approve","reject"])}).strict().safeParse(input.value);
    if(!p.success)return denied("INVALID_MODERATION");
    const {entity,id,decision}=p.data;
-   if(p.data.verified&&roleRank(role)<3)return forbidden();
    if(entity==="submission"){
     const {data:entry}=await db.from("community_submissions").select("id,audit_status,audit_summary").eq("id",id).maybeSingle();
     if(!entry)return forbidden();
@@ -184,7 +183,7 @@ export async function handleTeamAdmin(req:NextRequest){
      if(error)return denied("MODERATION_FAILED",503);
     }
    }
-   await audit(db,actor.id,"moderation_"+decision,id,{entity,verified:entity==="submission"&&decision==="approve"});
+   await audit(db,actor.id,"moderation_"+decision,id,{entity,roforge_verified:entity==="submission"&&decision==="approve"});
    return answer({updated:true});
   }
   if(a==="ban"||a==="unban"){

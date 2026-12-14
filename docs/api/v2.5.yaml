@@ -13,27 +13,59 @@ paths:
     get:
       summary: Estado e descoberta da API EditorJogo
       responses:
-        "200": { description: Metadados do domínio, status development e executable false }
+        "200":
+          description: Metadados do domínio, status development e executable false
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [namespace, domain, availability, executable, documentation, message]
+                    properties:
+                      namespace: { const: v2.5 }
+                      domain: { type: string }
+                      availability: { type: string, enum: [development, soon] }
+                      executable: { const: false }
+                      documentation: { type: string }
+                      message: { type: string }
   /game-editor:
     get:
       summary: Estado do EditorJogo (EM DESENVOLVIMENTO)
       responses:
-        "501": { description: EditorJogo ainda não executável; availability development }
+        "501":
+          description: EditorJogo ainda não executável; availability development
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [engine, title, availability, executable, message, documentation]
+                properties:
+                  engine: { type: string, enum: [editor-jogo, geracao-3d] }
+                  title: { type: string }
+                  availability: { type: string, enum: [development, soon] }
+                  executable: { const: false }
+                  message: { type: string }
+                  documentation: { type: string }
     post:
       summary: Configurar parâmetros dentro do jogo (EM DESENVOLVIMENTO)
       description: >-
         Contrato reservado para vincular entidades, atributos e módulos procedurais,
         como um baú e sua tabela de loot. Não processa dados nem altera o jogo.
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                game_id: { type: string }
-                entity_id: { type: string }
-                parameter: { type: string }
-                value: {}
       responses:
-        "501": { description: Funcionalidade não implementada, executable false }
+        "501":
+          description: Funcionalidade não implementada, executable false
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [engine, title, availability, executable, message, documentation]
+                properties:
+                  engine: { type: string, enum: [editor-jogo, geracao-3d] }
+                  title: { type: string }
+                  availability: { type: string, enum: [development, soon] }
+                  executable: { const: false }
+                  message: { type: string }
+                  documentation: { type: string }

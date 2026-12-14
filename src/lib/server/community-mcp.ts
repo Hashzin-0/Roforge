@@ -24,7 +24,7 @@ const defs=[
  ["community_profile","Consultar perfil público e trabalhos do autor.",{username:text}],
  ["community_profile_update","Editar perfil próprio autenticado.",{changes:basic}],
  ["community_report","Denunciar contribuição.",{namespace:text,submission_id:id,reason:text}],
- ["community_moderate","Moderação institucional, requer permissão administrativa.",{namespace:text,entity:text,id,decision:text,roforge_verified:{type:"boolean"}}],
+ ["community_moderate","Moderação institucional, requer permissão administrativa.",{namespace:text,entity:text,id,decision:text}],
  ["community_follow","Seguir autor e escolher categorias de novas publicações.",{author_id:id,categories:{type:"array",items:text}}],
  ["community_unfollow","Deixar de seguir autor.",{author_id:id}],
  ["community_follows","Listar autores acompanhados.",{}],

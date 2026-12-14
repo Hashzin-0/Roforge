@@ -12,24 +12,57 @@ paths:
     get:
       summary: Estado e descoberta da API Geração3D
       responses:
-        "200": { description: Metadados do domínio, status soon e executable false }
+        "200":
+          description: Metadados do domínio, status soon e executable false
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [namespace, domain, availability, executable, documentation, message]
+                    properties:
+                      namespace: { const: v2.7 }
+                      domain: { type: string }
+                      availability: { type: string, enum: [development, soon] }
+                      executable: { const: false }
+                      documentation: { type: string }
+                      message: { type: string }
   /generate-3d:
     get:
       summary: Estado do gerador 3D (EM BREVE)
       responses:
-        "501": { description: Geração indisponível, availability soon }
+        "501":
+          description: Geração indisponível, availability soon
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [engine, title, availability, executable, message, documentation]
+                properties:
+                  engine: { type: string, enum: [editor-jogo, geracao-3d] }
+                  title: { type: string }
+                  availability: { type: string, enum: [development, soon] }
+                  executable: { const: false }
+                  message: { type: string }
+                  documentation: { type: string }
     post:
       summary: Gerar modelos 3D (EM BREVE)
       description: Contrato reservado; nenhum modelo é produzido ou persistido.
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                prompt: { type: string }
-                format: { type: string }
-                references: { type: array, items: { type: string } }
       responses:
-        "501": { description: Funcionalidade não implementada, executable false }
+        "501":
+          description: Funcionalidade não implementada, executable false
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [engine, title, availability, executable, message, documentation]
+                properties:
+                  engine: { type: string, enum: [editor-jogo, geracao-3d] }
+                  title: { type: string }
+                  availability: { type: string, enum: [development, soon] }
+                  executable: { const: false }
+                  message: { type: string }
+                  documentation: { type: string }

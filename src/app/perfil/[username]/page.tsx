@@ -1,3 +1,3 @@
-import {CommunityProfile} from "@/components/community/community-ui";
+import {AuthorProfile} from "@/components/community/author-profile";
 type Props={params:Promise<{username:string}>};
-export default async function Page({params}:Props){const {username}=await params;return <main className="site-shell"><CommunityProfile username={username}/></main>;}
+export default async function Page({params}:Props){const {username}=await params;return <main className="site-shell"><AuthorProfile username={username}/></main>;}
