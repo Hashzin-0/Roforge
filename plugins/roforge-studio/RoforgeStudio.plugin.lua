@@ -5,6 +5,7 @@ local HTTP = game:GetService("HttpService")
 local StarterGui = game:GetService("StarterGui")
 local Workspace = game:GetService("Workspace")
 local History = game:GetService("ChangeHistoryService")
+local InsertService = game:GetService("InsertService")
 local SETTINGS = "RoforgeStudio."
 local sessionToken = plugin:GetSetting(SETTINGS.."token")
 local applied = plugin:GetSetting(SETTINGS.."receipts") or {}
@@ -262,6 +263,42 @@ local function patch(payload)
     backup:Destroy()
     return result
 end
+local function insertAsset(payload,commandId)
+    local id=tonumber(payload.assetId)
+    assert(id and id>0 and id==math.floor(id),"Asset ID inválido.")
+    local targets={Workspace=game:GetService("Workspace"),
+        ReplicatedStorage=game:GetService("ReplicatedStorage"),
+        ServerStorage=game:GetService("ServerStorage"),
+        SoundService=game:GetService("SoundService")}
+    local target=targets[payload.target]
+    local valid={Model={Workspace=true,ReplicatedStorage=true,ServerStorage=true},
+        Sound={Workspace=true,ReplicatedStorage=true,SoundService=true},
+        Animation={ReplicatedStorage=true,ServerStorage=true}}
+    assert(target and valid[payload.assetType] and valid[payload.assetType][payload.target],
+        "Destino não autorizado.")
+    local instance
+    if payload.assetType=="Model" then
+        instance=InsertService:LoadAsset(id)
+        assert(instance and instance:IsA("Model"),"Modelo inválido.")
+        for _,descendant in ipairs(instance:GetDescendants()) do
+            if descendant:IsA("LuaSourceContainer") then
+                instance:Destroy()
+                error("Modelo contém código executável. Importação recusada.")
+            end
+        end
+    elseif payload.assetType=="Sound" then
+        instance=Instance.new("Sound")
+        instance.SoundId="rbxassetid://"..payload.assetId
+    elseif payload.assetType=="Animation" then
+        instance=Instance.new("Animation")
+        instance.AnimationId="rbxassetid://"..payload.assetId
+    else error("Tipo de asset não suportado.") end
+    instance.Name=payload.name or ("Roforge "..payload.assetType)
+    instance:SetAttribute("RoforgeImportId",commandId)
+    instance:SetAttribute("RoforgeAssetId",payload.assetId)
+    instance.Parent=target
+    return 1
+end
 local function execute(command)
     for _,id in ipairs(applied) do
         if id==command.id then return {applied=0,message="Comando já aplicado em execução anterior."} end
@@ -271,6 +308,7 @@ local function execute(command)
     local ok,value=pcall(function()
         if command.kind=="build" then return build(command.payload) end
         if command.kind=="patch" then return patch(command.payload) end
+        if command.kind=="insert_asset" then return insertAsset(command.payload,command.id) end
         error("Comando não autorizado.")
     end)
     if recording then pcall(function() History:FinishRecording(recording,

@@ -25,7 +25,7 @@ async function owner(request:NextRequest):Promise<Identity|null> {
   const auth=await liveIdentity(request);
   return auth?{userId:auth.userId,db:adminDb()}:null;
 }
-export const STUDIO_MCP_TOOLS=["studio_pair","studio_sessions","studio_build","studio_live_build","studio_multi_edit","studio_bind_asset","studio_command_status","studio_disconnect","studio_asset_connect","studio_asset_account","studio_asset_publish","studio_asset_status","studio_asset_disconnect","studio_multi_task","studio_pause_command","studio_resume_command","studio_cancel_command"] as const;
+export const STUDIO_MCP_TOOLS=["studio_pair","studio_sessions","studio_build","studio_live_build","studio_multi_edit","studio_bind_asset","studio_command_status","studio_disconnect","studio_asset_connect","studio_asset_account","studio_asset_publish","studio_asset_status","studio_asset_disconnect","studio_multi_task","studio_pause_command","studio_resume_command","studio_cancel_command","studio_insert_asset"] as const;
 const uuid=z.string().uuid();
 const studioTask=z.discriminatedUnion("kind",[
   z.object({kind:z.literal("build"),documentId:uuid,document:UiDocumentSchema,requestId:uuid.optional()}).strict(),
@@ -45,6 +45,7 @@ const inputs:Record<string,z.ZodTypeAny>={
   studio_asset_status:z.object({upload_id:uuid}).strict(),
   studio_asset_disconnect:z.object({}).strict(),
   studio_multi_task:z.object({session_id:uuid,tasks:z.array(studioTask).min(2).max(8)}).strict(),
+  studio_insert_asset:z.object({session_id:uuid,assetId:z.string().regex(/^[1-9]\d{0,19}$/),assetType:z.enum(["Model","Sound","Animation"]),target:z.enum(["Workspace","ReplicatedStorage","ServerStorage","SoundService"]),name:z.string().trim().min(1).max(100).optional(),requestId:uuid.optional()}).strict(),
   studio_pause_command:z.object({command_id:uuid}).strict(),
   studio_resume_command:z.object({command_id:uuid}).strict(),
   studio_cancel_command:z.object({command_id:uuid}).strict(),
@@ -67,7 +68,8 @@ const descriptions:Record<string,string>={
   studio_multi_task:"Enfileirar 2 a 8 builds/patches independentes na mesma sessão Studio; execução serializada, status separado.",
   studio_pause_command:"Pausar comando ainda em fila sem afetar comandos irmãos.",
   studio_resume_command:"Retomar comando pausado na mesma sessão.",
-  studio_cancel_command:"Cancelar comando ainda em fila; execução já iniciada não é interrompível."
+  studio_cancel_command:"Cancelar comando ainda em fila; execução já iniciada não é interrompível.",
+  studio_insert_asset:"Inserir Modelo (sem Scripts), Sound ou Animation no serviço Roblox autorizado usando Asset ID já publicado."
 };
 export const studioToolDefinitions=STUDIO_MCP_TOOLS.map(name=>({name,description:descriptions[name],
   inputSchema:{type:"object",properties:
@@ -75,6 +77,7 @@ export const studioToolDefinitions=STUDIO_MCP_TOOLS.map(name=>({name,description
     name==="studio_asset_status"?{upload_id:{type:"string",format:"uuid"}}:
     ["studio_pause_command","studio_resume_command","studio_cancel_command"].includes(name)?{command_id:{type:"string",format:"uuid"}}:
     name==="studio_multi_task"?{session_id:{type:"string",format:"uuid"},tasks:{type:"array",minItems:2,maxItems:8,items:{type:"object"}}}:
+    name==="studio_insert_asset"?{session_id:{type:"string",format:"uuid"},assetId:{type:"string"},assetType:{type:"string",enum:["Model","Sound","Animation"]},target:{type:"string",enum:["Workspace","ReplicatedStorage","ServerStorage","SoundService"]},name:{type:"string"},requestId:{type:"string",format:"uuid"}}:
     name==="studio_asset_publish"?{asset_type:{type:"string",enum:["Image","Audio","Video","Animation","Model"]},mime_type:{type:"string"},filename:{type:"string"},name:{type:"string"},description:{type:"string"},base64:{type:"string"},bindings:{type:"array",items:{type:"object"}}}:
     name==="studio_command_status"?{command_id:{type:"string",format:"uuid"}}:
     name==="studio_disconnect"?{session_id:{type:"string",format:"uuid"}}:
@@ -83,7 +86,7 @@ export const studioToolDefinitions=STUDIO_MCP_TOOLS.map(name=>({name,description
     {session_id:{type:"string",format:"uuid"},documentId:{type:"string",format:"uuid"},document:{type:"object"},requestId:{type:"string",format:"uuid"}},
     required:["studio_pair","studio_sessions","studio_asset_connect","studio_asset_account","studio_asset_disconnect"].includes(name)?[]:name==="studio_asset_status"?["upload_id"]:
     ["studio_pause_command","studio_resume_command","studio_cancel_command"].includes(name)?["command_id"]:
-    name==="studio_multi_task"?["session_id","tasks"]:name==="studio_asset_publish"?["asset_type","mime_type","filename","name","base64"]:name==="studio_command_status"?["command_id"]:name==="studio_disconnect"?["session_id"]:name==="studio_bind_asset"?["session_id","documentId","nodeId","property","assetId"]:name==="studio_multi_edit"?["session_id","documentId","operations"]:["session_id","documentId","document"],
+    name==="studio_multi_task"?["session_id","tasks"]:name==="studio_insert_asset"?["session_id","assetId","assetType","target"]:name==="studio_asset_publish"?["asset_type","mime_type","filename","name","base64"]:name==="studio_command_status"?["command_id"]:name==="studio_disconnect"?["session_id"]:name==="studio_bind_asset"?["session_id","documentId","nodeId","property","assetId"]:name==="studio_multi_edit"?["session_id","documentId","operations"]:["session_id","documentId","document"],
     additionalProperties:false}}));
 function toolResult(body:unknown,failed=false){
   const value=JSON.stringify(body);
@@ -151,6 +154,23 @@ export async function callStudioTool(request:NextRequest,name:string,raw:unknown
     }
     const session=await ownedSession(db,userId,String(a.session_id));
     if(!session)return toolResult({error:"SESSION_NOT_FOUND"},true);
+    if(name==="studio_insert_asset"){
+      const assetType=String(a.assetType),target=String(a.target);
+      const allowed:Record<string,string[]>={Model:["Workspace","ReplicatedStorage","ServerStorage"],
+        Sound:["Workspace","ReplicatedStorage","SoundService"],Animation:["ReplicatedStorage","ServerStorage"]};
+      if(!allowed[assetType]?.includes(target))return toolResult({error:"INVALID_DESTINATION"},true);
+      const requestId=typeof a.requestId==="string"?a.requestId:randomUUID();
+      const {data,error}=await db.from("studio_commands").insert({
+        owner_id:userId,session_id:session.id,kind:"insert_asset",request_id:requestId,
+        payload:{assetType,target,assetId:a.assetId,...(a.name?{name:a.name}:{})}
+      }).select("id,kind,status,request_id").maybeSingle();
+      if(error&&error.code==="23505"){
+        const existing=await db.from("studio_commands").select("id,kind,status,request_id").eq("owner_id",userId).eq("request_id",requestId).maybeSingle();
+        if(existing.data)return toolResult({command:existing.data,deduplicated:true});
+      }
+      if(error)throw error;
+      return toolResult({command:data,queued:true});
+    }
     if(name==="studio_multi_task"){
       const tasks=a.tasks as Array<z.infer<typeof studioTask>>;
       const rows=tasks.map(task=>({

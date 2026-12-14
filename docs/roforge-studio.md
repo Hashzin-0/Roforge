@@ -58,3 +58,7 @@ Uploads de Image solicitam assetPrivacy=restricted quando o Roblox suporta essa 
 ## Multi Task e controles individuais
 
 studio_multi_task enfileira de 2 a 8 tarefas com kind=build/patch na mesma sessão Studio. Cada tarefa retorna ID e status próprios, e o plugin executa sequencialmente no DataModel para evitar conflito de escrita. studio_pause_command, studio_resume_command e studio_cancel_command alteram somente um comando queued ou paused; tarefas running não são interrompidas no meio de um lote, e a ferramenta retorna RUNNING_NOT_INTERRUPTIBLE. studio_command_status consulta cada entrega. Migração adicional: 20261214013000_roforge_studio_command_controls.sql.
+
+## Inserção direta de assets
+
+studio_insert_asset recebe session_id, assetId, assetType (Model, Sound ou Animation), target (serviço do Roblox previamente permitido), name opcional e requestId opcional. O plugin cria instâncias Sound/Animation com os IDs e usa InsertService:LoadAsset para modelos próprios/autorizados. Modelos com LuaSourceContainer são rejeitados antes de serem colocados na experiência. A operação só finaliza após ACK e está sujeita às permissões do Roblox. Não instala scripts vindos de assets externos. Migração adicional: 20261214014000_roforge_studio_insert_assets.sql.
