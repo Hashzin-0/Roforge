@@ -60,8 +60,12 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
     const entry = await (await handleMcpPost(request("tools/call", { name: "execute",
       arguments: { capability: "catalog.entry", input: { kind: "skill", slug: "anime-panels" } } }))).json();
     expect(entry.result.isError).not.toBe(true);
-    const metadata = JSON.parse(entry.result.content[0].text);
+    const entryText = entry.result.content[0].text;
+    expect(entryText).not.toBe("{}");
+    const metadata = JSON.parse(entryText);
     expect(metadata.slug).toBe("anime-panels");
+    expect(metadata.content).toBeTypeOf("string");
+    expect(metadata.content.length).toBeGreaterThan(0);
     expect(metadata.files.some((file: { path: string }) => file.path === "SKILL.md")).toBe(true);
 
     const main = await (await handleMcpPost(request("tools/call", { name: "execute",
@@ -134,4 +138,23 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping", padding: "x".repeat(2_000_001) }) });
     expect((await handleMcpPost(large)).status).toBe(413);
   });
+  it("emite logs JSON correlacionáveis sem incluir payloads ou credenciais", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const response = await handleMcpPost(request("tools/call", { name: "execute",
+      arguments: { capability: "catalog.entry", input: { kind: "skill", slug: "anime-panels" } } }));
+    expect(response.headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/i);
+    const records = [...info.mock.calls, ...warn.mock.calls].map(([line]) => JSON.parse(String(line)));
+    expect(records.some(record => record.event === "mcp.request" && record.requestId)).toBe(true);
+    expect(records.some(record => record.event === "mcp.catalog" && record.capability === "catalog.entry" &&
+      record.outcome === "success" && typeof record.durationMs === "number" && record.resultBytes > 0)).toBe(true);
+    expect(records.some(record => record.event === "mcp.response" && record.responseBytes > 0)).toBe(true);
+    const serialized = JSON.stringify(records);
+    expect(serialized).not.toContain("Anime Panels");
+    expect(serialized).not.toContain("SKILL.md");
+    expect(serialized).not.toContain("secret-token");
+    info.mockRestore();
+    warn.mockRestore();
+  });
+
 });
