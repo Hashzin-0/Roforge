@@ -88,9 +88,7 @@ begin
   if current_profile.assigned_admin_id is distinct from p_actor or current_profile.assigned_admin_can_transfer is not true
   then raise exception 'PROFILE_TRANSFER_FORBIDDEN'; end if;
  else
-  if actor_role is not null
-    or (current_profile.owner_user_id is distinct from p_actor and current_profile.manager_user_id is distinct from p_actor)
-  then raise exception 'PROFILE_TRANSFER_FORBIDDEN'; end if;
+  raise exception 'PROFILE_TRANSFER_FORBIDDEN';
  end if;
  select id into target_id from auth.users
   where lower(email) = lower(trim(p_email)) and email_confirmed_at is not null and last_sign_in_at is not null
