@@ -560,7 +560,7 @@ const apiDomainLabels:Record<string,string>={
  engines:"Engines",wishlist:"Lista de desejos",releases:"Lançamentos",categories:"Categorias",components:"Componentes",
  capabilities:"Capacidades",ui:"Editor UI",docs:"Documentação",health:"Saúde",status:"Status"
 };
-function apiEndpointCategory(namespace:string,endpoint:string){
+export function apiEndpointCategory(namespace:string,endpoint:string){
  const prefix="/api/"+namespace;
  const route=endpoint.startsWith(prefix)?endpoint.slice(prefix.length):endpoint;
  const parts=route.split("/").filter(Boolean);
