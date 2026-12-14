@@ -1357,6 +1357,11 @@ paths:
     post:
       summary: Propor ou registrar vínculo de dependência e combinação
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"source_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"target_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey ou external:{slug}"},"relation":{"type":"string","enum":["requires","optional","development","incompatible","works_with","similar"]},"version_constraint":{"type":"string","maxLength":80,"default":""},"notes":{"type":"string","maxLength":800,"default":""},"target_label":{"type":"string","maxLength":140,"default":""},"target_url":{"type":"string","format":"uri","nullable":true}},"required":["source_key","target_key","relation"]}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -1401,6 +1406,11 @@ paths:
     get:
       summary: Consultar requisitos, incompatibilidades e combinações
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: resource_key
+          required: true
+          schema: {"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -1445,6 +1455,16 @@ paths:
     patch:
       summary: Aprovar, recusar ou remover relação
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"status":{"type":"string","enum":["approved","rejected"]}},"required":["status"]}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -1487,6 +1507,11 @@ paths:
     delete:
       summary: Aprovar, recusar ou remover relação
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -1531,6 +1556,11 @@ paths:
     get:
       summary: Analisar árvore transitiva e ciclos de dependências
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: resource_key
+          required: true
+          schema: {"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -1575,6 +1605,11 @@ paths:
     get:
       summary: Sugerir recursos semelhantes por tags e metadados
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: resource_key
+          required: true
+          schema: {"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -1661,6 +1696,11 @@ paths:
     post:
       summary: Listar ou criar coleções públicas
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"slug":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":100},"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","maxLength":2000,"default":""},"visibility":{"type":"string","enum":["public","unlisted","private"],"default":"private"},"cover_url":{"type":"string","format":"uri","nullable":true}},"required":["slug","title"]}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -1793,6 +1833,11 @@ paths:
     get:
       summary: Identificar coleções que incluem uma Skill, agent, MCP, Vault ou asset
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: resource_key
+          required: true
+          schema: {"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -1837,6 +1882,11 @@ paths:
     get:
       summary: Detalhar, modificar ou excluir coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -1879,6 +1929,16 @@ paths:
     patch:
       summary: Detalhar, modificar ou excluir coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"slug":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":100},"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","maxLength":2000,"default":""},"visibility":{"type":"string","enum":["public","unlisted","private"],"default":"private"},"cover_url":{"type":"string","format":"uri","nullable":true}}}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -1921,6 +1981,11 @@ paths:
     delete:
       summary: Detalhar, modificar ou excluir coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -1965,6 +2030,11 @@ paths:
     post:
       summary: Adicionar recurso à coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"resource_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0},"notes":{"type":"string","maxLength":500,"default":""},"collection_id":{"type":"string","format":"uuid"}},"required":["resource_key","collection_id"]}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2009,6 +2079,16 @@ paths:
     patch:
       summary: Reordenar ou remover item da coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"position":{"type":"integer","minimum":0,"maximum":10000},"notes":{"type":"string","maxLength":500}}}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2051,6 +2131,11 @@ paths:
     delete:
       summary: Reordenar ou remover item da coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2095,6 +2180,11 @@ paths:
     put:
       summary: Seguir ou deixar de seguir coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2137,6 +2227,11 @@ paths:
     delete:
       summary: Seguir ou deixar de seguir coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2181,6 +2276,11 @@ paths:
     get:
       summary: Consultar roadmap com estados e versões previstas
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: resource_key
+          required: true
+          schema: {"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2225,6 +2325,11 @@ paths:
     post:
       summary: Criar etapa do roadmap da publicação
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"title":{"type":"string","minLength":3,"maxLength":160},"description":{"type":"string","maxLength":3000,"default":""},"status":{"type":"string","enum":["planned","in_progress","completed","canceled"],"default":"planned"},"target_version":{"type":"string","maxLength":60,"default":""},"progress":{"type":"integer","minimum":0,"maximum":100,"default":0},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0},"request_thread_id":{"type":"string","format":"uuid","nullable":true}},"required":["resource_key","title"]}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2269,6 +2374,16 @@ paths:
     patch:
       summary: Editar ou excluir etapa do roadmap
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"title":{"type":"string","minLength":3,"maxLength":160},"description":{"type":"string","maxLength":3000,"default":""},"status":{"type":"string","enum":["planned","in_progress","completed","canceled"],"default":"planned"},"target_version":{"type":"string","maxLength":60,"default":""},"progress":{"type":"integer","minimum":0,"maximum":100,"default":0},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0},"request_thread_id":{"type":"string","format":"uuid","nullable":true}}}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2311,6 +2426,11 @@ paths:
     delete:
       summary: Editar ou excluir etapa do roadmap
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2355,6 +2475,11 @@ paths:
     post:
       summary: Transformar pedido existente em etapa de roadmap
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"},"resource_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"target_version":{"type":"string","maxLength":60,"default":""}},"required":["thread_id","resource_key"]}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2399,6 +2524,11 @@ paths:
     get:
       summary: Ler perguntas e respostas oficiais por publicação
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: resource_key
+          required: true
+          schema: {"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2443,6 +2573,11 @@ paths:
     post:
       summary: Criar pergunta frequente
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"question":{"type":"string","minLength":5,"maxLength":250},"answer":{"type":"string","minLength":5,"maxLength":5000},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0}},"required":["resource_key","question","answer"]}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2487,6 +2622,16 @@ paths:
     patch:
       summary: Editar ou remover pergunta frequente
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"question":{"type":"string","minLength":5,"maxLength":250},"answer":{"type":"string","minLength":5,"maxLength":5000},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0}}}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2529,6 +2674,11 @@ paths:
     delete:
       summary: Editar ou remover pergunta frequente
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2573,6 +2723,11 @@ paths:
     post:
       summary: Converter resposta de discussão em FAQ
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"resource_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"thread_id":{"type":"string","format":"uuid"},"reply_id":{"type":"string","format":"uuid"}},"required":["resource_key","thread_id","reply_id"]}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2659,6 +2814,11 @@ paths:
     post:
       summary: Explorar Showcases e enviar demonstração com mídia auditada
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"primary_resource_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"title":{"type":"string","minLength":4,"maxLength":140},"description":{"type":"string","minLength":15,"maxLength":4000},"demo_url":{"type":"string","format":"uri","nullable":true},"resource_keys":{"type":"array","items":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"}},"media":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":100},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000,"contentEncoding":"base64"}},"required":["name","mediaType","content"]}}},"required":["primary_resource_key","title","description","resource_keys","media"]}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2747,6 +2907,11 @@ paths:
     get:
       summary: Detalhar, editar, moderar ou remover Showcase
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2789,6 +2954,16 @@ paths:
     patch:
       summary: Detalhar, editar, moderar ou remover Showcase
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"title":{"type":"string","minLength":4,"maxLength":140},"description":{"type":"string","minLength":15,"maxLength":4000},"demo_url":{"type":"string","format":"uri","nullable":true},"resource_keys":{"type":"array","items":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"}},"media":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":100},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000,"contentEncoding":"base64"}},"required":["name","mediaType","content"]}}}}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2831,6 +3006,11 @@ paths:
     delete:
       summary: Detalhar, editar, moderar ou remover Showcase
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
