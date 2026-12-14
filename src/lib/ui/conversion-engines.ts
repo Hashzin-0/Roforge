@@ -267,11 +267,33 @@ export function convertDimensional(raw:unknown):Result{
   }else{
     if(spatial3d||mode)throw new UiConversionError("spatial3d/mode não se aplicam ao destino 2D.","INVALID_DESTINATION_OPTIONS");
     if(selected.length){
-      if(!output.spatialParts?.length)throw new UiConversionError(
-        "A conversão parcial para 2D exige Parts individuais.","MISSING_PARTS");
       const requested=new Set(selected);
-      for(const id of requested)if(!output.spatialParts.some(p=>p.nodes.some(n=>n.id===id)))
-        throw new UiConversionError("Elemento 3D não encontrado: "+id,"NODE_NOT_FOUND");
+      const extracted:UiNode[]=[];
+      const originalSurface=output.spatial3d?surfaceDimensions(output.spatial3d):null;
+      // A child of the main SurfaceGui can become 2D while the remaining
+      // children stay on a physical BasePart. This enables normal→hybrid.
+      for(const id of selected){
+        const isPart=output.spatialParts?.some(p=>p.nodes.some(n=>n.id===id));
+        if(isPart)continue;
+        if(!originalSurface)throw new UiConversionError("Elemento 3D não encontrado: "+id,"NODE_NOT_FOUND");
+        const found=locateNode(output.root,id,{x:0,y:0,width:originalSurface.width,height:originalSurface.height});
+        if(!found)throw new UiConversionError("Elemento 3D não encontrado: "+id,"NODE_NOT_FOUND");
+        const copy=found.node;
+        found.parent.children.splice(found.index,1);
+        if(found.parent!==output.root){
+          const anchor=copy.properties.AnchorPoint;
+          const ax=anchor&&typeof anchor==="object"&&anchor.type==="Vector2"?anchor.x:0;
+          const ay=anchor&&typeof anchor==="object"&&anchor.type==="Vector2"?anchor.y:0;
+          copy.properties={...copy.properties,
+            Position:{type:"UDim2",x:{scale:0,offset:found.rect.x+ax*found.rect.width},
+              y:{scale:0,offset:found.rect.y+ay*found.rect.height}},
+            Size:{type:"UDim2",x:{scale:0,offset:found.rect.width},y:{scale:0,offset:found.rect.height}}};
+          warnings.push("O elemento "+id+" saiu de um contêiner aninhado; revise efeitos dependentes do pai.");
+        }
+        extracted.push(copy);
+      }
+      if(!originalSurface && !output.spatialParts?.length)throw new UiConversionError(
+        "A conversão parcial para 2D exige elementos 3D.","MISSING_PARTS");
       // Full 3D panels need a separate 2D overlay when only some children
       // are restored: preserve remaining content in a dedicated World Part.
       if(output.spatial3d){
@@ -295,6 +317,7 @@ export function convertDimensional(raw:unknown):Result{
         }
         delete output.spatial3d;
         restoreParts(output,requested,flattenParts,warnings);
+        output.root.children.push(...extracted);
         output.root=scaleNode(output.root,sx,sy);
         scaleResponsive(output,sx,sy);
         warnings.push("Componentes 3D restantes mantidos em Parts no mundo; a seleção retornou à ScreenGui.");
