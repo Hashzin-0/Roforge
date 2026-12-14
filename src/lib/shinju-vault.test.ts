@@ -12,11 +12,13 @@ describe("Shinju no Doom",()=>{
   expect(new Set(ledger.files.map(x=>x.path)).size).toBe(ledger.files.length);
   expect(entries.has("Shinju/AGENTS.md")).toBe(true);
   expect(entries.has("Shinju/15 Bibliotecas Locais/fwjelaa Vault/LICENSE.md")).toBe(true);
+  expect(entries.has("Shinju/15 Bibliotecas Locais/LihFolk Asset Pack/LICENSE.txt")).toBe(true);
+  expect(ledger.files).toHaveLength(21163);
   for(const file of ledger.files){
    expect(file.path.startsWith("Shinju/")).toBe(true);
-   expect(file.path).not.toContain("/LihFolk Asset Pack/");
+   expect(file.path.startsWith("Shinju/")).toBe(true);
    expect(entries.get(file.path)).toBe(file.size);
    expect(createHash("sha256").update(readFileSync(join(root,"content",file.path))).digest("hex")).toBe(file.sha256);
   }
- },60000);
+ },180000);
 });

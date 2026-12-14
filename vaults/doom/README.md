@@ -15,3 +15,7 @@ Fontes e direitos: [RIGHTS_AND_SOURCES.md](content/00%20META/RIGHTS_AND_SOURCES.
 O Doom inclui 3501 documentos, imagens e configurações do Shinju. O [registro de importação](ingest/shinju.json) identifica arquivos, tamanhos, hashes SHA-256 e cobertura por pasta. As bibliotecas de terceiros mantêm a autoria e as licenças de origem. O pacote LihFolk é uma referência, sem redistribuição dos assets.
 
 As notas de arte e animação do **fwjelaa vault** estão sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). As imagens identificadas com `vantaSource` no registro coincidem byte a byte com o acervo Vanta já autorizado.
+
+### Importação integral Shinju e Lih
+
+Foram incorporados 21.163 arquivos do diretório Shinju, incluindo a biblioteca Lih. O índice lista 23.196 itens do Doom Vault no total. O manifesto ingest/shinju.json registra SHA-256 por arquivo. Autoria e avisos de licença dos pacotes estão incluídos junto ao conteúdo; o acervo não é apresentado como autoral do Roforge. Dois modelos Blender acima do limite de 100 MB do GitHub usam Git LFS.

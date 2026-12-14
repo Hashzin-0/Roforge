@@ -186,3 +186,7 @@ Em `/autores`, cada autor tem um perfil e sua lista de recursos. O avatar da con
 Comentários, pedidos, discussões e avaliações textuais do catálogo usam `/api/v3/catalog/interactions?key=catalog:vault:doom`. O GET público lista contribuições aprovadas. POST exige JWT e recebe `{"kind":"comment","body":"Texto da contribuição"}`, retornando HTTP 201 com `{"status":"pending"}`. PATCH exige permissão sobre o recurso e recebe o ID da contribuição e uma decisão. Avaliações com evidências de publicações da comunidade continuam no fluxo próprio. A aprovação de uma publicação após a auditoria concede o selo Roforge automaticamente.
 
 Para habilitar a persistência dos perfis institucionais e das conversas no ambiente de destino, aplique a migration `20261214000100_catalog_author_profiles.sql`. As tabelas usam RLS e são acessadas pelo servidor após validação de identidade e permissão.
+
+### Importação integral Shinju e Lih
+
+Foram incorporados 21.163 arquivos do diretório Shinju, incluindo a biblioteca Lih. O índice lista 23.196 itens do Doom Vault no total. O manifesto ingest/shinju.json registra SHA-256 por arquivo. Autoria e avisos de licença dos pacotes estão incluídos junto ao conteúdo; o acervo não é apresentado como autoral do Roforge. Dois modelos Blender acima do limite de 100 MB do GitHub usam Git LFS.
