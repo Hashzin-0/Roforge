@@ -10,15 +10,28 @@ paths:
     get:
       summary: Índice documental
       responses:
-        "200": { description: Resposta bem-sucedida }
+        "200":
+          description: Resposta bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"data":{"type":"object","properties":{"namespaces":{"type":"array","items":{"type":"object","properties":{"version":{"type":"string"},"domain":{"type":"string"},"description":{"type":"string"}}}},"documentation":{"type":"array","items":{"type":"object","properties":{"slug":{"type":"string"},"title":{"type":"string"},"path":{"type":"string"}}}}}}}}
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
   /docs/search:
     get:
       summary: Pesquisa de documentação
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema: {"type":"string","maxLength":100}
       responses:
-        "200": { description: Resposta bem-sucedida }
+        "200":
+          description: Resposta bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"data":{"type":"object","properties":{"results":{"type":"array","items":{"type":"object","properties":{"slug":{"type":"string"},"title":{"type":"string"},"path":{"type":"string"}}}},"count":{"type":"integer"}}}}}
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
@@ -26,15 +39,28 @@ paths:
     get:
       summary: Índice de OpenAPI
       responses:
-        "200": { description: Resposta bem-sucedida }
+        "200":
+          description: Resposta bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"data":{"type":"object","properties":{"versions":{"type":"array","items":{"type":"string"}},"base":{"type":"string"}}}}}
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
   /docs/openapi/{version}:
     get:
       summary: Contrato YAML da versão
+      parameters:
+        - in: path
+          name: version
+          required: true
+          schema: {"type":"string","enum":["v0","v0.5","v1","v1.5","v2","v2.2","v2.5","v2.7","v3","v3.5","v4","legacy","legacy-capabilities"]}
       responses:
-        "200": { description: Resposta bem-sucedida }
+        "200":
+          description: Resposta bem-sucedida
+          content:
+            application/yaml:
+              schema: {"type":"string","description":"Raw OpenAPI YAML content; Content-Type application/yaml."}
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
@@ -42,7 +68,11 @@ paths:
     get:
       summary: Descoberta de schemas
       responses:
-        "200": { description: Resposta bem-sucedida }
+        "200":
+          description: Resposta bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"data":{"type":"object","properties":{"document":{"type":"object"},"engineOperations":{"type":"object"},"engine3dOperations":{"type":"object"},"gameEditor":{"type":"object"},"generation3d":{"type":"object"},"capabilities":{"type":"object"}}}}}
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
@@ -50,7 +80,11 @@ paths:
     get:
       summary: Exemplos JSON
       responses:
-        "200": { description: Resposta bem-sucedida }
+        "200":
+          description: Resposta bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"data":{"type":"object","properties":{"create2d":{"type":"object"},"create3d":{"type":"object"},"operations2d":{"type":"object"},"gameEditor":{"type":"object"},"generation3d":{"type":"object"},"spatial":{"type":"object"},"export":{"type":"object"}}}}}
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
@@ -58,7 +92,11 @@ paths:
     get:
       summary: Referências oficiais Roblox
       responses:
-        "200": { description: Resposta bem-sucedida }
+        "200":
+          description: Resposta bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"data":{"type":"object","properties":{"references":{"type":"array","items":{"type":"object","properties":{"title":{"type":"string"},"url":{"type":"string","format":"uri"}}}},"note":{"type":"string"}}}}}
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
@@ -66,7 +104,11 @@ paths:
     get:
       summary: Guia da Engine 2D
       responses:
-        "200": { description: Resposta bem-sucedida }
+        "200":
+          description: Resposta bem-sucedida
+          content:
+            text/markdown:
+              schema: {"type":"string","description":"Raw Markdown guide; Content-Type text/markdown."}
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
@@ -74,7 +116,11 @@ paths:
     get:
       summary: Guia da Engine 3D
       responses:
-        "200": { description: Resposta bem-sucedida }
+        "200":
+          description: Resposta bem-sucedida
+          content:
+            text/markdown:
+              schema: {"type":"string","description":"Raw Markdown guide; Content-Type text/markdown."}
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
@@ -82,7 +128,11 @@ paths:
     get:
       summary: Guia conciso para LLMs
       responses:
-        "200": { description: Resposta bem-sucedida }
+        "200":
+          description: Resposta bem-sucedida
+          content:
+            text/plain:
+              schema: {"type":"string","description":"Plain text guide for LLMs; Content-Type text/plain."}
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
@@ -90,7 +140,11 @@ paths:
     get:
       summary: Guia completo para LLMs
       responses:
-        "200": { description: Resposta bem-sucedida }
+        "200":
+          description: Resposta bem-sucedida
+          content:
+            text/plain:
+              schema: {"type":"string","description":"Full plain text guide for LLMs; Content-Type text/plain."}
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
@@ -98,7 +152,11 @@ paths:
     get:
       summary: Alterações da API
       responses:
-        "200": { description: Resposta bem-sucedida }
+        "200":
+          description: Resposta bem-sucedida
+          content:
+            text/markdown:
+              schema: {"type":"string","description":"Raw Markdown changelog; Content-Type text/markdown."}
         "400": { description: Parâmetros inválidos }
         "404": { description: Recurso inexistente }
         "429": { description: Limite de uso }
