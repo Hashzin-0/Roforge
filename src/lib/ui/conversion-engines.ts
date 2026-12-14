@@ -89,7 +89,7 @@ export function convertDimensional(raw:unknown):Result{
     if(document.spatialParts?.length){
       const additions:UiNode[]=[];
       for(const part of document.spatialParts){
-        const bounds=surfaceDimensions(part);
+        const bounds=surfaceDimensions({...part,partName:part.name});
         for(const node of part.nodes)additions.push(scaleNode(node,viewport.width/bounds.width,viewport.height/bounds.height));
       }
       output.root.children=[...output.root.children,...additions];
