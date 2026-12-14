@@ -54,7 +54,7 @@ paths:
         - in: path
           name: version
           required: true
-          schema: {"type":"string","enum":["v0","v0.5","v1","v1.5","v2","v2.2","v2.5","v2.7","v3","v3.5""legacy","legacy-capabilities"]}
+          schema: {"type":"string","enum":["v0","v0.5","v1","v1.5","v2","v2.2","v2.5","v2.7","v3","v3.5","legacy","legacy-capabilities"]}
       responses:
         "200":
           description: Resposta bem-sucedida
