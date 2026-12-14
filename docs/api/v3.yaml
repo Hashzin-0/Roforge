@@ -443,6 +443,7 @@ paths:
                 targetPlatform: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
                 scope: { type: string, enum: [project, user] }
                 files:
+                  type: array
                   minItems: 1
                   maxItems: 80
                   items:
@@ -491,6 +492,7 @@ paths:
                 ide: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
                 scope: { type: string, enum: [project, user], default: project }
                 files:
+                  type: array
                   minItems: 1
                   maxItems: 80
                   items:
@@ -1871,12 +1873,14 @@ paths:
               required: [before, after]
               properties:
                 before:
+                  type: object
                     additionalProperties: false
                     required: [mediaType, content]
                     properties:
                       mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
                       content: { type: string, minLength: 1, maxLength: 2000000 }
                 after:
+                  type: object
                     additionalProperties: false
                     required: [mediaType, content]
                     properties:
