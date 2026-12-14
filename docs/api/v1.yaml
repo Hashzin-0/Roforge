@@ -1097,6 +1097,11 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"analytics":{"type":"boolean"},"personalization":{"type":"boolean"}},"required":["analytics","personalization"],"additionalProperties":false}
       responses:
         "200": { description: Operação bem-sucedida }
         "201": { description: Criação registrada }
@@ -1113,6 +1118,11 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"accepted":{"type":"boolean","const":true}},"required":["accepted"],"additionalProperties":false}
       responses:
         "200": { description: Operação bem-sucedida }
         "201": { description: Criação registrada }
@@ -1143,6 +1153,11 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"kind":{"type":"string","enum":["access","correction","portability","opposition","erasure","review","other"]},"message":{"type":"string","minLength":10,"maxLength":4000}},"required":["kind","message"],"additionalProperties":false}
       responses:
         "200": { description: Operação bem-sucedida }
         "201": { description: Criação registrada }
@@ -1159,6 +1174,11 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"status":{"type":"string","enum":["processing","fulfilled","rejected"]},"reply":{"type":"string","minLength":10,"maxLength":3000}},"required":["status","reply"],"additionalProperties":false}
       responses:
         "200": { description: Operação bem-sucedida }
         "201": { description: Criação registrada }
@@ -1223,6 +1243,11 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"confirmation":{"type":"string","const":"EXCLUIR MINHA CONTA"},"challenge":{"type":"string","pattern":"^[a-f0-9]{32}$"},"remove_public_content":{"type":"boolean"}},"required":["confirmation","challenge","remove_public_content"],"additionalProperties":false}
       responses:
         "200": { description: Operação bem-sucedida }
         "201": { description: Criação registrada }
