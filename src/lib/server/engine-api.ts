@@ -185,7 +185,7 @@ export async function engineConvert(request: NextRequest, dimension: EngineDimen
       return error("LOSSY_CONVERSION_REQUIRES_APPROVAL",
         "A conversão remove Parts/câmera. Informe dropSpatialData=true para confirmar.", 409);
     }
-    const document = { ...parsed.data.document };
+    const document: Record<string, unknown> = { ...parsed.data.document };
     delete document.spatial3d;
     delete document.spatialParts;
     delete document.gameplayCamera;
