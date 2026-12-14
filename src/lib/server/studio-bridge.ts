@@ -7,6 +7,7 @@ import { checkRateLimit } from "./rate-limit";
 import { getRateLimitKey, readBoundedJson } from "./request-guard";
 import { prepareStudioBind, prepareStudioBuild, prepareStudioPatch } from "@/lib/studio/protocol";
 import { liveIdentity } from "./mcp-live";
+import { adminAssetsDb, assetUploadStatus, advanceStudioAssets, createRobloxAuthorizeUrl, disconnectRoblox, publishAsset, robloxAccountStatus, PublishSchema, AssetError } from "./studio-assets";
 
 type Json = Record<string,unknown>;
 type AdminDb = SupabaseClient;
@@ -23,7 +24,7 @@ async function owner(request:NextRequest):Promise<Identity|null> {
   const auth=await liveIdentity(request);
   return auth?{userId:auth.userId,db:adminDb()}:null;
 }
-export const STUDIO_MCP_TOOLS=["studio_pair","studio_sessions","studio_build","studio_live_build","studio_multi_edit","studio_bind_asset","studio_command_status","studio_disconnect"] as const;
+export const STUDIO_MCP_TOOLS=["studio_pair","studio_sessions","studio_build","studio_live_build","studio_multi_edit","studio_bind_asset","studio_command_status","studio_disconnect","studio_asset_connect","studio_asset_account","studio_asset_publish","studio_asset_status","studio_asset_disconnect"] as const;
 const uuid=z.string().uuid();
 const inputs:Record<string,z.ZodTypeAny>={
   studio_pair:z.object({}).strict(),
@@ -33,7 +34,12 @@ const inputs:Record<string,z.ZodTypeAny>={
   studio_multi_edit:z.object({session_id:uuid,documentId:uuid,operations:z.unknown(),requestId:uuid.optional()}).strict(),
   studio_bind_asset:z.object({session_id:uuid,documentId:uuid,nodeId:z.string(),property:z.string(),assetId:z.string(),partId:z.string().optional(),requestId:uuid.optional()}).strict(),
   studio_command_status:z.object({command_id:uuid}).strict(),
-  studio_disconnect:z.object({session_id:uuid}).strict()
+  studio_disconnect:z.object({session_id:uuid}).strict(),
+  studio_asset_connect:z.object({}).strict(),
+  studio_asset_account:z.object({}).strict(),
+  studio_asset_status:z.object({upload_id:uuid}).strict(),
+  studio_asset_disconnect:z.object({}).strict(),
+  studio_asset_publish:PublishSchema.extend({base64:z.string().min(1).max(900_000).regex(/^[A-Za-z0-9+/]*={0,2}$/)})
 };
 const descriptions:Record<string,string>={
   studio_pair:"Gerar código de uso único, válido por cinco minutos, para conectar o plugin Roforge Studio à conta autenticada.",
@@ -43,17 +49,24 @@ const descriptions:Record<string,string>={
   studio_multi_edit:"Enfileirar lote de até 100 alterações em instâncias Roforge existentes no Studio.",
   studio_bind_asset:"Vincular Asset ID Roblox já publicado e autorizado a ImageLabel, Animation, Sound, VideoFrame etc.",
   studio_command_status:"Consultar confirmação de um comando executado no Studio.",
-  studio_disconnect:"Revogar a sessão do plugin Studio."
+  studio_disconnect:"Revogar a sessão do plugin Studio.",
+  studio_asset_connect:"Gerar link OAuth Roblox para autorizar uploads privados na conta do próprio usuário.",
+  studio_asset_account:"Verificar vínculo OAuth Roblox sem expor tokens.",
+  studio_asset_publish:"Publicar imagem, áudio, vídeo, modelo ou animação no Open Cloud e registrar vínculos automáticos para o Studio. Base64 até 900 mil caracteres; use REST multipart para arquivos maiores.",
+  studio_asset_status:"Consultar processamento/moderação de upload e enfileirar a vinculação de Asset ID quando pronto.",
+  studio_asset_disconnect:"Revogar a autorização Roblox e apagar credenciais armazenadas."
 };
 export const studioToolDefinitions=STUDIO_MCP_TOOLS.map(name=>({name,description:descriptions[name],
   inputSchema:{type:"object",properties:
-    name==="studio_pair"||name==="studio_sessions"?{}:
+    ["studio_pair","studio_sessions","studio_asset_connect","studio_asset_account","studio_asset_disconnect"].includes(name)?{}:
+    name==="studio_asset_status"?{upload_id:{type:"string",format:"uuid"}}:
+    name==="studio_asset_publish"?{asset_type:{type:"string",enum:["Image","Audio","Video","Animation","Model"]},mime_type:{type:"string"},filename:{type:"string"},name:{type:"string"},description:{type:"string"},base64:{type:"string"},bindings:{type:"array",items:{type:"object"}}}:
     name==="studio_command_status"?{command_id:{type:"string",format:"uuid"}}:
     name==="studio_disconnect"?{session_id:{type:"string",format:"uuid"}}:
     name==="studio_bind_asset"?{session_id:{type:"string",format:"uuid"},documentId:{type:"string",format:"uuid"},nodeId:{type:"string"},property:{type:"string"},assetId:{type:"string"},partId:{type:"string"},requestId:{type:"string",format:"uuid"}}:
     name==="studio_multi_edit"?{session_id:{type:"string",format:"uuid"},documentId:{type:"string",format:"uuid"},operations:{type:"array",minItems:1,maxItems:100,items:{type:"object"}},requestId:{type:"string",format:"uuid"}}:
     {session_id:{type:"string",format:"uuid"},documentId:{type:"string",format:"uuid"},document:{type:"object"},requestId:{type:"string",format:"uuid"}},
-    required:name==="studio_pair"||name==="studio_sessions"?[]:name==="studio_command_status"?["command_id"]:name==="studio_disconnect"?["session_id"]:name==="studio_bind_asset"?["session_id","documentId","nodeId","property","assetId"]:name==="studio_multi_edit"?["session_id","documentId","operations"]:["session_id","documentId","document"],
+    required:["studio_pair","studio_sessions","studio_asset_connect","studio_asset_account","studio_asset_disconnect"].includes(name)?[]:name==="studio_asset_status"?["upload_id"]:name==="studio_asset_publish"?["asset_type","mime_type","filename","name","base64"]:name==="studio_command_status"?["command_id"]:name==="studio_disconnect"?["session_id"]:name==="studio_bind_asset"?["session_id","documentId","nodeId","property","assetId"]:name==="studio_multi_edit"?["session_id","documentId","operations"]:["session_id","documentId","document"],
     additionalProperties:false}}));
 function toolResult(body:unknown,failed=false){
   const value=JSON.stringify(body);
@@ -71,6 +84,16 @@ export async function callStudioTool(request:NextRequest,name:string,raw:unknown
     const identity=await owner(request);
     if(!identity)return toolResult({error:"AUTH_REQUIRED"},true);
     const {db,userId}=identity,a=parsed.data as Json;
+    if(name==="studio_asset_connect")return toolResult({authorization_url:await createRobloxAuthorizeUrl(db,userId),expires_in_seconds:600});
+    if(name==="studio_asset_account")return toolResult(await robloxAccountStatus(db,userId));
+    if(name==="studio_asset_disconnect")return toolResult(await disconnectRoblox(db,userId));
+    if(name==="studio_asset_status")return toolResult(await assetUploadStatus(db,userId,String(a.upload_id)));
+    if(name==="studio_asset_publish"){
+      const {base64,...metadata}=a;
+      const bytes=Buffer.from(String(base64),"base64");
+      if(bytes.toString("base64")!==base64)return toolResult({error:"INVALID_BASE64"},true);
+      return toolResult(await publishAsset(db,userId,PublishSchema.parse(metadata),bytes));
+    }
     if(name==="studio_pair"){
       const code=randomBytes(6).toString("hex").toUpperCase();
       const {error}=await db.from("studio_pair_codes").insert({code_hash:hash(code),owner_id:userId,expires_at:new Date(Date.now()+300_000).toISOString()});
@@ -112,10 +135,10 @@ export async function callStudioTool(request:NextRequest,name:string,raw:unknown
     return toolResult({command:data,queued:true,studio_online:Date.now()-Date.parse(session.last_seen_at)<60_000,
       note:"Comando persistido; confira studio_command_status. O Roblox Studio aberto executará o comando."});
   }catch(error){
-    const message=error instanceof z.ZodError?error.issues.slice(0,6).map(i=>i.path.join(".")+": "+i.message).join("; "):
+    const message=error instanceof AssetError?error.message:error instanceof z.ZodError?error.issues.slice(0,6).map(i=>i.path.join(".")+": "+i.message).join("; "):
       error instanceof Error&&error.message==="STUDIO_BRIDGE_UNCONFIGURED"?"Bridge precisa de SUPABASE_SECRET_KEY.":
       error instanceof Error&&error.message.startsWith("Imagem")?error.message:"Não foi possível concluir operação do Studio.";
-    return toolResult({error:"STUDIO_OPERATION_FAILED",message},true);
+    return toolResult({error:error instanceof AssetError?error.code:"STUDIO_OPERATION_FAILED",message},true);
   }
 }
 const redeem=z.object({action:z.literal("redeem"),code:z.string().regex(/^[0-9A-Fa-f]{12}$/),studio_name:z.string().trim().min(1).max(80)}).strict();
@@ -161,6 +184,7 @@ export async function handleStudioBridge(request:NextRequest){
     if(body.action==="pull"){
       if(!pull.safeParse(body).success)return response({error:"INVALID_INPUT"},400);
       const now=new Date().toISOString();
+      try {await advanceStudioAssets(db,session.owner_id,session.id);} catch { /* Isolar falhas externas de upload; edição do Studio continua. */ }
       await db.from("studio_sessions").update({last_seen_at:now}).eq("id",session.id).eq("enabled",true);
       // Comandos interrompidos podem ser retomados; o plugin mantém recibos locais por ID.
       await db.from("studio_commands").update({status:"queued",started_at:null}).eq("session_id",session.id)

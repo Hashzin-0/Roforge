@@ -16,7 +16,7 @@ export const BindingSchema=z.object({
 export const PublishSchema=z.object({
   asset_type:z.enum(["Image","Audio","Video","Animation","Model"]),
   mime_type:z.enum(["image/png","image/jpeg","image/bmp","audio/mpeg","audio/ogg","audio/wav","audio/flac",
-    "video/mp4","video/quicktime","model/fbx","model/gltf+json","model/gltf-binary","model/x-rbxm"]),
+    "video/mp4","video/mov","model/fbx","model/gltf+json","model/gltf-binary","model/x-rbxm"]),
   filename:z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_. -]{0,119}$/),
   name:z.string().trim().min(1).max(100), description:z.string().max(1000).default("Created with Roforge Studio"),
   bindings:z.array(BindingSchema).max(100).default([])
@@ -147,7 +147,7 @@ const formats:Record<string,{type:string;extensions:string[]}>={
   "audio/wav":{type:"Audio",extensions:["wav"]},
   "audio/flac":{type:"Audio",extensions:["flac"]},
   "video/mp4":{type:"Video",extensions:["mp4"]},
-  "video/quicktime":{type:"Video",extensions:["mov"]},
+  "video/mov":{type:"Video",extensions:["mov"]},
   "model/fbx":{type:"Model",extensions:["fbx"]},
   "model/gltf+json":{type:"Model",extensions:["gltf"]},
   "model/gltf-binary":{type:"Model",extensions:["glb"]},
