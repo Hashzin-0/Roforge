@@ -7,7 +7,7 @@ const operation=z.object({requestBody:z.unknown().optional(),parameters:z.array(
 const document=z.object({paths:z.record(z.record(z.unknown()))});
 const load=cache(async(version:string)=>document.parse(parse(await readFile(join(process.cwd(),"docs/api",version+".yaml"),"utf8"))));
 export async function ApiOperation({method,endpoint}:{method:string;endpoint:string}){
- const [,version,path]=endpoint.match(/^\\/api\\/(v(?:0(?:\\.5)?|1(?:\\.5)?|2(?:\\.[257])?|3(?:\\.5)?))(\\/[^?]*)?/)??[];
+ const [,version,path]=endpoint.match(/^\/api\/(v(?:0(?:\.5)?|1(?:\.5)?|2(?:\.[257])?|3(?:\.5)?))(\/[^?]*)?/)??[];
  if(!version)return null;
  const spec=(await load(version)).paths[path||"/"];
  if(!spec)return null;
