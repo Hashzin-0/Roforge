@@ -615,3 +615,67 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .wish-control{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.wish-control button{display:inline-flex;align-items:center;gap:8px}.wish-control small{font-size:11px;color:#bfceac}
 .wish-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px}.wish-list>.resource-card{display:block;text-decoration:none}
 .vault-file-unreleased{display:flex;justify-content:space-between;gap:8px;padding:8px;color:var(--text-muted,#a7b4a3);font-size:12px}
+
+/* Estrutura única para os heroes das páginas comuns. */
+.site-layout-header{padding-top:0;padding-bottom:0}
+.site-hero{max-width:1440px;margin:0 auto;padding:50px 0 28px;border-bottom:1px solid #2e3729;min-width:0}
+.site-hero-main{min-width:0}
+.site-hero h1{margin:12px 0 10px;font-size:clamp(32px,4vw,48px);font-weight:750;line-height:1.12;letter-spacing:-.04em;color:#edf0e7;overflow-wrap:anywhere}
+.site-hero h1 span{color:#a8ce80}
+.site-hero-main>p{max-width:800px;margin:0;color:#9aa491;font-size:13px;line-height:1.75}
+.site-hero--detail{display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:start;gap:35px;padding:32px 0 35px}
+.site-hero--detail .site-hero-main>p{margin-bottom:12px}
+.site-hero--catalog{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,340px);align-items:end;gap:35px;padding:60px 0 40px}
+.site-hero--catalog h1{font-size:clamp(40px,4.8vw,62px)}
+.site-hero--catalog .catalog-hero-stats{width:100%}
+.site-hero .eyebrow{display:inline-flex;align-items:center;gap:8px}
+.site-hero a:focus-visible{outline:2px solid #a8cf7e;outline-offset:3px}
+@media(max-width:700px){
+ .site-hero{padding:35px 0 24px}
+ .site-hero--detail,.site-hero--catalog{grid-template-columns:minmax(0,1fr);gap:18px}
+ .site-hero--catalog{padding:42px 0 25px}
+ .site-hero--catalog .catalog-hero-stats{grid-template-columns:repeat(4,minmax(0,1fr));min-width:0;gap:8px;padding:12px}
+ .site-hero h1{font-size:clamp(30px,8vw,38px)}
+ .site-hero--catalog h1{font-size:clamp(38px,10vw,52px)}
+}
+
+/* Compact resource metadata and responsive materials navigation. */
+.site-hero--resource{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(250px,.8fr);align-items:start;gap:24px;padding:32px 0 35px}
+.site-hero--resource .site-hero-main>p{max-width:720px}
+.skill-package-aside{min-width:0;padding:20px;border:1px solid #3b4934;border-radius:14px;background:linear-gradient(145deg,#1d281a,#151a14)}
+.skill-package-aside h2{margin:0 0 8px;font-size:17px;color:#e7f1dc}
+.skill-package-aside p{font-size:12px;line-height:1.65;color:#a9b79f}
+.skill-package-aside ul{padding:0;list-style:none;font-size:11px;color:#c4d6b6;overflow-wrap:anywhere}
+.skill-package-aside li{margin:8px 0;display:flex;align-items:center;gap:7px}
+.skill-package-aside .skill-download-actions{margin-top:15px}
+.skill-package-aside .skill-detail-actions{margin-top:15px}
+.catalog-info-panel,.catalog-info-details{position:relative;align-self:start;min-width:0}
+.catalog-info-panel{margin-top:16px;width:max-content;max-width:100%}
+.catalog-info-panel summary,.catalog-info-details summary{display:inline-flex;align-items:center;gap:7px;list-style:none;cursor:pointer;color:#b8d9a1;font-size:12px;border:1px solid #485b3c;padding:8px 11px;border-radius:999px;background:#202b1d}
+.catalog-info-panel summary::-webkit-details-marker,.catalog-info-details summary::-webkit-details-marker{display:none}
+.catalog-info-panel summary:focus-visible,.catalog-info-details summary:focus-visible,.skill-tabs-nav button:focus-visible{outline:2px solid #a8cf7e;outline-offset:3px}
+.catalog-info-bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(410px,90vw);margin-top:10px;padding:12px;border:1px solid #425139;border-radius:12px;background:#182017;box-shadow:0 12px 30px #0005}
+.catalog-info-cell,.catalog-info-details .catalog-info-bento>div{min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid #303f2b;border-radius:9px;background:#202a1c;overflow-wrap:anywhere}
+.catalog-info-cell small,.catalog-info-details small{font-size:10px;color:#a4b49b}
+.catalog-info-cell strong,.catalog-info-details strong{font-size:12px;font-weight:600;color:#e3edda}
+.catalog-info-bento>p,.catalog-info-bento>a{grid-column:1/-1;color:#b5c3ad;font-size:11px;line-height:1.6}
+.site-hero--detail:has(> .catalog-info-details){grid-template-columns:minmax(0,1fr) auto}
+.catalog-info-details{border:none;background:transparent;padding:0}
+.catalog-info-details .catalog-info-bento{position:absolute;right:0;top:100%;z-index:15}
+.skill-tabs{max-width:1440px;margin:28px auto 15px}
+.skill-tabs-nav{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;border-bottom:1px solid #374331;scrollbar-width:thin}
+.skill-tabs-nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;border:1px solid #38472f;border-radius:9px;padding:12px 16px;color:#b7c7ab;background:#1b2318;font-size:12px;cursor:pointer}
+.skill-tabs-nav button[aria-selected="true"]{background:#314428;color:#e6f3dc;border-color:#86ac67}
+.skill-tabs-panel{min-width:0;padding:10px 0}
+.skill-tabs-panel .skill-files-section,.skill-tabs-panel .skill-curation-section,.skill-tabs-panel .detail-content,.skill-tabs-panel .catalog-install-section{max-width:none;margin:0}
+@media(max-width:760px){.site-hero--resource{grid-template-columns:minmax(0,1fr);gap:17px}.site-hero--detail:has(> .catalog-info-details){grid-template-columns:minmax(0,1fr);gap:14px}.skill-package-aside{padding:16px}.catalog-info-bento{width:min(410px,calc(100vw - 54px))}.catalog-info-details .catalog-info-bento{left:0;right:auto}}
+
+/* Override legacy detail-meta direct-child rules for the collapsible Bento. */
+.catalog-info-details > div.catalog-info-bento{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+ padding:12px;border:1px solid #425139;border-radius:12px;
+ background:#182017;
+}
+.site-hero--resource .catalog-info-panel{margin-left:auto}
+
+.skill-package-aside ul{max-height:270px;overflow-y:auto;scrollbar-width:thin;padding-right:5px}

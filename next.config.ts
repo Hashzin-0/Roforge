@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Habilita a View Transitions API nativa para a navegação do App Router.
+  experimental: {
+    viewTransition: true,
+  },
   async headers() {
     return [{
       source: "/api/v1/:path*",

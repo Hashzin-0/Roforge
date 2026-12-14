@@ -83,6 +83,14 @@ Fontes: [API GuiObject](https://create.roblox.com/docs/reference/engine/classes/
 - Histórico e clipboard existem apenas durante a sessão.
 - Exportação precisa ser testada no Roblox Studio.
 
+## Publicação comunitária e páginas de recursos
+
+- O formulário de envio não recebe um `slug`: o servidor deriva o identificador do título com normalização Unicode, transliteração para ASCII e remoção de símbolos incompatíveis. Exemplo: `Criação` vira `criacao`.
+- A unicidade é por `(kind, slug)`, garantida pela constraint do PostgreSQL. Em colisões, o backend tenta sufixos sequenciais (`-2`, `-3` etc.) e revalida conflitos de gravação concorrente. O identificador nunca é fornecido pelo cliente.
+- A verificação existente de hash SHA-256 por proprietário continua impedindo o reenvio comum de conteúdo idêntico, sem prometer deduplicação perfeita de uploads simultâneos.
+- A visualização dos recursos usa o Header e o Hero compartilhados; nas páginas de Skills, a descrição e os arquivos aparecem lado a lado, e documentação, referências, estrutura do pacote e instalação são abas condicionais.
+- Metadados de origem/autoria/categoria são expostos em painéis de informação recolhíveis. Os módulos de ecossistema (relações, roadmap, FAQ e Showcase) só aparecem se a consulta retornar conteúdo, preservando avisos em caso de consulta malsucedida.
+
 ## Segurança
 
 - As rotas /api/v1, /api/v0.5, /api/v2, /api/v2.2, /api/v3 e /api/v3.5 são públicas e anônimas. Mantêm limites de payload, schemas estritos e throttling. É necessário configurar WAF/rate limit distribuído na borda em produção.

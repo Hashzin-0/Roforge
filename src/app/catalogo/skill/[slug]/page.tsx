@@ -1,9 +1,11 @@
+import {SiteHero} from "@/components/site-hero";
+import {CatalogInfoPanel} from "@/components/catalog/catalog-info-panel";
+import {SkillDetailTabs} from "@/components/catalog/skill-detail-tabs";
 import {CatalogResourceExtras} from "@/components/community/catalog-resource-extras";
 import {AvailabilityNotice} from "@/components/catalog/wishlist-ui";
 import Link from "next/link";
 import {notFound} from "next/navigation";
-import {ArrowLeft,ArrowUpRight,BookOpen,Download,ExternalLink,File,FileText,Folder,FolderOpen} from "lucide-react";
-import {SiteHeader} from "@/components/site-header";
+import {ArrowLeft,ArrowUpRight,BookOpen,Download,ExternalLink,File,FileText,Folder,FolderOpen,Github} from "lucide-react";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {SkillDownloadActions} from "@/components/catalog/skill-download-actions";
 import {CatalogInstallCommands} from "@/components/catalog/catalog-install-commands";
@@ -24,13 +26,30 @@ export const dynamicParams=false;
 export async function generateMetadata({params}:Props){const {slug}=await params;const item=await getCatalogEntry("skill",slug);return item?{title:item.title+" — Skills Roforge",description:item.description}:{title:"Skill não encontrada — Roforge"};}
 export default async function SkillDetail({params}:Props){
  const {slug}=await params;const item=await getCatalogEntry("skill",slug);if(!item)notFound();const fileTree=makeFileTree(item.files??[]);
- return <main className="site-shell"><SiteHeader active="catalogo"/><div className="detail-back"><Link href="/catalogo/skill"><ArrowLeft size={15}/>Voltar às Skills</Link><span>{item.category}</span></div><CatalogNav active="skill"/>
- <section className="detail-hero"><div className="detail-hero-main"><span className="eyebrow"><BookOpen size={14}/>SKILL / {item.origin==="own"?"PRÓPRIA":item.origin==="partner"?"PARCEIRO":"EXTERNA"}</span><h1>{item.title}</h1><p>{item.description}</p><div className="detail-tags">{item.tags.slice(0,9).map(tag=><span key={tag}>{tag}</span>)}</div>
- <AvailabilityNotice availability={item.availability??"available"} resourceKey={"catalog:skill:"+slug}/><div className="skill-detail-actions"><SkillDownloadActions availability={item.availability} kind="skill" slug={slug} markdownUrl={item.downloadUrl} hasCompletePackage={(item.files?.length??0)>1}/>{item.sourceUrl&&<a className="button-secondary detail-source-button" href={item.sourceUrl} target="_blank" rel="noreferrer"><ExternalLink size={15}/>{item.sourceLabel}<ArrowUpRight size={14}/></a>}{item.packageUrl&&<a className="button-secondary detail-source-button" href={item.packageUrl} target="_blank" rel="noreferrer"><FolderOpen size={15}/>Ver estrutura do pacote<ArrowUpRight size={14}/></a>}</div>
- </div><aside className="detail-meta"><div><small>Origem</small><strong>{item.origin==="own"?"Própria":item.origin==="partner"?"Parceiro":"Externa"}</strong></div><div><small>Autor / mantenedor</small><strong>{item.authorUrl?<a className="skill-author-link" href={item.authorUrl} target="_blank" rel="noreferrer">{item.author}</a>:item.author}</strong></div><div><small>Categoria</small><strong>{item.category}</strong></div>{item.note&&<p>{item.note}</p>}</aside></section>
- {item.availability==="available"&&<CatalogInstallCommands commands={item.installCommands}/>}
- {item.files&&item.files.length>0&&<section className="skill-files-section"><div className="skill-files-heading"><div><span className="eyebrow">PACOTE DA SKILL</span><h2>Arquivos e estrutura</h2><p>Explore e baixe os arquivos textuais que compõem esta Skill.</p></div><span>{item.files.length} arquivos</span></div><div className="skill-file-tree-panel"><div className="skill-file-tree-root"><FolderOpen size={15}/>{slug}/</div><FileTree nodes={item.availability==="available"?fileTree:makeFileTree((item.files??[]).map(f=>({...f,downloadable:false,url:undefined})))}/></div></section>}
- {item.origin==="own"&&<SkillReferenceGallery references={item.references??[]} results={item.showcaseResults??[]}/>}
- <section className="detail-content"><div className="detail-content-heading"><div><span className="eyebrow">DOCUMENTAÇÃO</span><h2>Conteúdo da Skill</h2></div><span><FileText size={15}/>{item.content?"Conteúdo disponível":"Conteúdo mantido na origem"}</span></div>{item.content?<MarkdownContent content={item.content}/>:<div className="external-reference-panel"><BookOpen size={25}/><h3>Esta referência não é reproduzida localmente.</h3><p>O catálogo mantém metadados e proveniência. Para respeitar a política de redistribuição desta fonte, o conteúdo integral permanece no repositório original.</p>{item.sourceUrl&&<a href={item.sourceUrl} target="_blank" rel="noreferrer">Abrir fonte original<ArrowUpRight size={15}/></a>}</div>}</section>
- <CatalogResourceExtras resourceKey={"catalog:skill:"+slug}/><footer className="site-footer"><Link href="/catalogo/skill"><ArrowLeft size={14}/>Todas as Skills</Link><Link href="/catalogo">Catálogo completo</Link></footer></main>;
+ const files=item.files??[];
+ const available=item.availability==="available";
+ const hasReferences=(item.references?.length??0)+(item.showcaseResults?.length??0)>0;
+ const tabs=[
+  ...(files.length?[{id:"package",title:"Estrutura do pacote",content:<section className="skill-files-section"><div className="skill-files-heading"><div><h2>Arquivos e estrutura</h2><p>Explore os arquivos deste pacote.</p></div><span>{files.length} arquivos</span></div><div className="skill-file-tree-panel"><div className="skill-file-tree-root"><FolderOpen size={15}/>{slug}/</div><FileTree nodes={available?fileTree:makeFileTree(files.map(f=>({...f,downloadable:false,url:undefined})))}/></div></section>}] : []),
+  {id:"documentation",title:"Documentação",content:<section className="detail-content"><div className="detail-content-heading"><div><h2>Conteúdo da Skill</h2></div><span><FileText size={15}/>{item.content?"Conteúdo disponível":"Conteúdo mantido na origem"}</span></div>{item.content?<MarkdownContent content={item.content}/>:<div className="external-reference-panel"><BookOpen size={25}/><h3>Esta referência não é reproduzida localmente.</h3><p>O conteúdo integral permanece no repositório original, conforme sua política de redistribuição.</p>{item.sourceUrl&&<a href={item.sourceUrl} target="_blank" rel="noreferrer">Abrir fonte original<ArrowUpRight size={15}/></a>}</div>}</section>},
+  ...(hasReferences?[{id:"references",title:"Referências e resultados",content:<SkillReferenceGallery references={item.references??[]} results={item.showcaseResults??[]}/>}]:[]),
+  ...(available&&(item.installCommands?.length??0)>0?[{id:"installation",title:"Instalação",content:<CatalogInstallCommands commands={item.installCommands}/>}]:[])
+ ];
+ return <main className="site-shell"><div className="detail-back"><Link href="/catalogo/skill"><ArrowLeft size={15}/>Voltar às Skills</Link></div><CatalogNav active="skill"/>
+ <SiteHero variant="resource" eyebrow={<><BookOpen size={14}/>SKILL</>} title={item.title} description={item.description}
+  aside={<aside className="skill-package-aside"><h2>Arquivos do pacote</h2><p>{files.length?files.length+" arquivo(s) no pacote":"Arquivos locais não cadastrados"}</p>
+   {files.length>0&&<ul>{files.map(file=><li key={file.path}><FileText size={13}/>{file.path}</li>)}</ul>}
+   <SkillDownloadActions availability={item.availability} kind="skill" slug={slug} markdownUrl={item.downloadUrl} hasCompletePackage={files.length>1}/>
+   <div className="skill-detail-actions">{item.packageUrl&&<a className="button-secondary detail-source-button" href={item.packageUrl} target="_blank" rel="noopener noreferrer"><Github size={16}/>Ver pacote<ArrowUpRight size={14}/></a>}
+   {item.sourceUrl&&item.sourceUrl!==item.packageUrl&&<a className="button-secondary detail-source-button" href={item.sourceUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={15}/>Fonte original<ArrowUpRight size={14}/></a>}</div>
+  </aside>}>
+  <div className="detail-tags">{item.tags.slice(0,9).map(tag=><span key={tag}>{tag}</span>)}</div>
+  <AvailabilityNotice availability={item.availability??"available"} resourceKey={"catalog:skill:"+slug}/>
+  <CatalogInfoPanel entries={[{label:"Origem",value:item.origin==="own"?"Própria":item.origin==="partner"?"Parceiro":"Externa"},
+   {label:"Autor / mantenedor",value:item.authorUrl?<a href={item.authorUrl} target="_blank" rel="noopener noreferrer">{item.author}</a>:item.author},
+   {label:"Categoria",value:item.category}]} note={item.note}/>
+ </SiteHero>
+ <SkillDetailTabs tabs={tabs}/>
+ <CatalogResourceExtras resourceKey={"catalog:skill:"+slug}/>
+ <footer className="site-footer"><Link href="/catalogo/skill"><ArrowLeft size={14}/>Todas as Skills</Link><Link href="/catalogo">Catálogo completo</Link></footer></main>;
 }

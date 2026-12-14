@@ -11,6 +11,7 @@ import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "@/lib/supabase/config";
 import {auditCapabilityWithAntivirus} from "@/lib/capabilities/antivirus";
 import {checkRateLimit} from "@/lib/server/rate-limit";
 import {getRateLimitKey,readBoundedJson} from "@/lib/server/request-guard";
+import {slugFromTitle,slugCandidate} from "@/lib/community/slug";
 import {SubmissionInput,UpdateSubmissionInput,ReactionInput,CommentInput,ReviewInput,ProfileInput,RatingPoints,efficacyLabel,communityApproved} from "@/lib/community/schema";
 
 const BUCKET="roforge-community-private";
@@ -106,6 +107,13 @@ async function uploadSubmission(req:NextRequest,version:ApiVersion){
  const hash=fingerprint(input.files);
  const {data:duplicate}=await db.from("community_submissions").select("id").eq("owner_id",user.id).eq("content_sha256",hash).neq("status","removed").maybeSingle();
  if(duplicate)return ok({error:"DUPLICATE_CONTENT",existing_id:duplicate.id},409);
+ const baseSlug=slugFromTitle(input.title);
+ const {data:occupiedSlugs,error:slugLookupError}=await db.from("community_submissions").select("slug").eq("kind",input.kind).like("slug",baseSlug+"%").limit(1000);
+ if(slugLookupError)return fail("SLUG_LOOKUP_FAILED",503);
+ const used=new Set((occupiedSlugs??[]).map(row=>row.slug));
+ let candidateIndex=1;
+ while(used.has(slugCandidate(baseSlug,candidateIndex))&&candidateIndex<=1000)candidateIndex++;
+ if(candidateIndex>1000)return fail("SLUG_CAPACITY_EXCEEDED",409);
  const status=audit.status==="blocked"?"blocked":audit.antivirus.status==="clean"&&audit.status==="no-static-indicators"?"approved":"review";
  const id=crypto.randomUUID();
  const manifest=input.files.map(f=>({path:f.path,bytes:Buffer.byteLength(f.content,f.encoding==="base64"?"base64":"utf8"),sha256:createHash("sha256").update(Buffer.from(f.content,f.encoding==="base64"?"base64":"utf8")).digest("hex")}));
@@ -119,18 +127,30 @@ async function uploadSubmission(req:NextRequest,version:ApiVersion){
    saved.push(path);
   }
  }
- const {error:dbError}=await db.from("community_submissions").insert({
-  id,owner_id:user.id,...Object.fromEntries(["kind","slug","title","description","version","category","license","source_url","tags","support_status","availability"].map(k=>[k,input[k as keyof typeof input]??null])),
-  content_sha256:hash,file_manifest:manifest,status,audit_status:audit.status,
-  audit_summary:{findings:audit.findings,antivirus:audit.antivirus,disclaimer:audit.disclaimer},
-  published_at:status==="approved"?new Date().toISOString():null
- });
- if(dbError){if(saved.length)await db.storage.from(BUCKET).remove(saved);return fail(dbError.code==="23505"?"SLUG_ALREADY_EXISTS":"SUBMISSION_SAVE_FAILED",dbError.code==="23505"?409:503);}
+ let slug="";
+ let dbError:{code?:string}|null=null;
+ for(let attempt=0;attempt<12;attempt++){
+  slug=slugCandidate(baseSlug,candidateIndex++);
+  const write=await db.from("community_submissions").insert({
+   id,owner_id:user.id,...Object.fromEntries(["kind","title","description","version","category","license","source_url","tags","support_status","availability"].map(k=>[k,input[k as keyof typeof input]??null])),
+   slug,content_sha256:hash,file_manifest:manifest,status,audit_status:audit.status,
+   audit_summary:{findings:audit.findings,antivirus:audit.antivirus,disclaimer:audit.disclaimer},
+   published_at:status==="approved"?new Date().toISOString():null
+  });
+  dbError=write.error;
+  if(!dbError)break;
+  if(dbError.code!=="23505")break;
+  // Concurrent requests are arbitrated by the database's UNIQUE(kind,slug).
+  // Retry only if this specific slug was claimed, not on unrelated constraints.
+  const check=await db.from("community_submissions").select("id").eq("kind",input.kind).eq("slug",slug).maybeSingle();
+  if(check.error||!check.data)break;
+ }
+ if(dbError){if(saved.length)await db.storage.from(BUCKET).remove(saved);return fail(dbError.code==="23505"?"DUPLICATE_SUBMISSION":"SUBMISSION_SAVE_FAILED",dbError.code==="23505"?409:503);}
  if(status==="blocked"){
   await db.from("security_cases").insert({submission_id:id,accused_id:user.id,reason:"Arquivo bloqueado pela auditoria: revisão necessária antes de aplicar penalidade.",previous_status:"blocked"});
   try{await db.from("security_behavior_events").insert({actor_id:user.id,resource_id:id,event_type:"upload_blocked",token_digest:pseudonymousDigest(req),suspicious:false});}catch{/* Antifraude não bloqueia quarentena. */}
  }
- return ok({id,status,audit_status:audit.status,antivirus:audit.antivirus,findings:audit.findings,public:status==="approved"},201);
+ return ok({id,slug,status,audit_status:audit.status,antivirus:audit.antivirus,findings:audit.findings,public:status==="approved"},201);
 }
 async function reviewSubmit(req:NextRequest,version:ApiVersion){
  const guard=rate(req,5);if(guard)return guard;

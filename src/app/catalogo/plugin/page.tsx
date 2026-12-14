@@ -1,5 +1,5 @@
+import {SiteHero} from "@/components/site-hero";
 import {Plug} from "lucide-react";
-import {SiteHeader} from "@/components/site-header";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
 
 export const metadata = {
@@ -10,12 +10,9 @@ export const metadata = {
 export default function PluginPage() {
   return (
     <main className="site-shell">
-      <SiteHeader active="catalogo" />
-      <section className="catalog-page-heading">
-        <span className="eyebrow">BIBLIOTECA / PLUGINS</span>
-        <h1>Plugins</h1>
-        <p>Um espaço dedicado a plugins e integrações do Roforge.</p>
-      </section>
+      
+      <SiteHero eyebrow={<>BIBLIOTECA / PLUGINS</>} title={<>Plugins</>} description={<>Um espaço dedicado a plugins e integrações do Roforge.</>}>
+      </SiteHero>
       <CatalogNav active="plugin" />
       <div className="catalog-empty catalog-empty-page">
         <Plug size={28} />
