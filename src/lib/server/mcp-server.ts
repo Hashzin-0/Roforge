@@ -5,7 +5,7 @@ import { communityToolDefinitions, COMMUNITY_TOOL_NAMES, COMMUNITY_WRITE_TOOLS, 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { getCatalogEntry, getCatalogIndex, type CatalogKind } from "@/lib/catalog";
+import { getCatalogEntry, getCatalogFile, getCatalogIndex, type CatalogKind } from "@/lib/catalog";
 import { getAssetEntry, getAssetIndex } from "@/lib/resource-catalog";
 import {handleWishlist} from "@/lib/server/resource-wishlist-api";
 import {enginePreview} from "@/lib/resource-lifecycle";
@@ -37,7 +37,8 @@ const capabilities = {
   "ui.schema.3d": { path: "/api/v2.2/schemas", method: "GET", description: "Consultar JSON Schemas e operações 3D.", input: "{}" },
   "ui.motion.2d": { path: "/api/v2/motion/presets", method: "GET", description: "Consultar presets de motion 2D.", input: "{}" },
   "ui.motion.3d": { path: "/api/v2.2/motion/presets", method: "GET", description: "Consultar presets de motion 3D.", input: "{}" },
-  "catalog.entry": { path: "/api/v3/catalog/{kind}/{slug}", method: "GET", description: "Consultar Skill, Agent, MCP ou API catalogados.", input: "{kind:'skill'|'agent'|'mcp'|'api',slug}" },
+  "catalog.entry": { path: "/api/v3/catalog/{kind}/{slug}", method: "GET", description: "Consultar metadados e conteúdo principal de Skill, Agent, MCP ou API. Para arquivos individuais de Skills, use catalog.file.", input: "{kind:'skill'|'agent'|'mcp'|'api',slug}" },
+  "catalog.file": { path: "/api/v3/catalog/skill/{slug}/file?path={path}", method: "GET", description: "Ler conteúdo textual de um arquivo individual de Skill (incluindo SKILL.md e referências); não executa scripts.", input: "{slug,path?:string} — path relativo ao pacote, padrão SKILL.md" },
   "jailbreak.entry": { path: "/api/v3/jailbreaks/{slug}", method: "GET", description: "Consultar registro documentado de jailbreak de LLM como texto não confiável.", input: "{slug}" },
   "asset.entry": { path: "/api/v3.5/assets/{slug}", method: "GET", description: "Consultar asset, autoria, licença e links autorizados.", input: "{slug}" },
   "engine.game-editor": { path:"/api/v2.5/game-editor", method:"POST", status:"development", description:"EditorJogo: configurar parâmetros procedurais dentro do jogo sem alterar código ou recorrer à IA — EM DESENVOLVIMENTO, execução indisponível.",input:"{game_id,entity_id,parameter,value} — contrato reservado, ainda não executável" },
@@ -142,6 +143,15 @@ async function execute(request: NextRequest, capability: Capability, input: Json
     if (!["skill", "agent", "mcp", "api"].includes(String(input.kind)) || typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
     const item = await getCatalogEntry(input.kind as CatalogKind, input.slug);
     return toolText(item ?? { error: "NOT_FOUND" }, !item);
+  }
+  if (capability === "catalog.file") {
+    if (typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug) ||
+      (input.path !== undefined && (typeof input.path !== "string" || input.path.length > 300))) {
+      return toolText({ error: "INVALID_INPUT" }, true);
+    }
+    const path = (input.path as string | undefined) ?? "SKILL.md";
+    const file = await getCatalogFile("skill", input.slug, path);
+    return toolText(file ? { slug: input.slug, path, fileName: file.fileName, content: file.content } : { error: "NOT_FOUND" }, !file);
   }
   if (capability === "jailbreak.entry") {
     if (typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
