@@ -84,11 +84,15 @@ export async function callStudioTool(request:NextRequest,name:string,raw:unknown
     const identity=await owner(request);
     if(!identity)return toolResult({error:"AUTH_REQUIRED"},true);
     const {db,userId}=identity,a=parsed.data as Json;
-    if(name==="studio_asset_connect")return toolResult({authorization_url:await createRobloxAuthorizeUrl(db,userId),expires_in_seconds:600});
+    if(name==="studio_asset_connect"){
+      if(!checkRateLimit("studio-oauth:"+userId,5,60000).allowed)return toolResult({error:"RATE_LIMITED"},true);
+      return toolResult({authorization_url:await createRobloxAuthorizeUrl(db,userId),expires_in_seconds:600});
+    }
     if(name==="studio_asset_account")return toolResult(await robloxAccountStatus(db,userId));
     if(name==="studio_asset_disconnect")return toolResult(await disconnectRoblox(db,userId));
     if(name==="studio_asset_status")return toolResult(await assetUploadStatus(db,userId,String(a.upload_id)));
     if(name==="studio_asset_publish"){
+      if(!checkRateLimit("studio-publish:"+userId,5,60000).allowed)return toolResult({error:"RATE_LIMITED"},true);
       const {base64,...metadata}=a;
       const bytes=Buffer.from(String(base64),"base64");
       if(bytes.toString("base64")!==base64)return toolResult({error:"INVALID_BASE64"},true);

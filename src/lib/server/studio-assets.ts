@@ -169,7 +169,7 @@ export function validateAssetFile(input:PublishInput,buffer:Buffer){
     input.mime_type==="audio/wav"?prefix("RIFF")&&buffer.subarray(8,12).toString("ascii")==="WAVE":
     input.mime_type==="audio/flac"?prefix("fLaC"):
     input.mime_type==="audio/mpeg"?prefix("ID3")||hex("fffb")||hex("fff3")||hex("fff2"):
-    input.mime_type==="video/mp4"||input.mime_type==="video/quicktime"?buffer.subarray(4,8).toString("ascii")==="ftyp":
+    input.mime_type==="video/mp4"||input.mime_type==="video/mov"?buffer.subarray(4,8).toString("ascii")==="ftyp":
     input.mime_type==="model/gltf-binary"?prefix("glTF"):
     input.mime_type==="model/fbx"?prefix("Kaydara FBX Binary"):
     input.mime_type==="model/gltf+json"?start.trimStart().startsWith("{"):
@@ -214,7 +214,7 @@ export async function publishAsset(db:DB,ownerId:string,input:PublishInput,buffe
   try{
     const form=new FormData();
     form.set("request",JSON.stringify({assetType:input.asset_type,displayName:input.name,description:input.description,
-      creationContext:{creator:{userId}}}));
+      creationContext:{creator:{userId},expectedPrice:0}}));
     form.set("fileContent",new Blob([new Uint8Array(buffer)],{type:input.mime_type}),input.filename);
     const res=await fetch(assetEndpoint+"assets",{method:"POST",headers:{Authorization:"Bearer "+token},body:form,
       cache:"no-store",signal:AbortSignal.timeout(25000)});
@@ -260,13 +260,32 @@ export async function assetUploadStatus(db:DB,ownerId:string,uploadId:string,all
     if(operation.done){
       if(operation.error){patch.status="failed";patch.error_message="ROBLOX_ASSET_PROCESSING_FAILED";}
       else if(/^[1-9]\d{0,19}$/.test(operation.response?.assetId??"")){
-        patch.status="completed";patch.asset_id=operation.response?.assetId;
-        patch.moderation_state=operation.response?.moderationResult?.moderationState??"Unknown";
+        const moderation=operation.response?.moderationResult?.moderationState??"Pending";
+        patch.status=moderation==="Approved"?"completed":moderation==="Rejected"?"failed":"moderating";
+        patch.asset_id=operation.response?.assetId;
+        patch.moderation_state=moderation;
+        if(moderation==="Rejected")patch.error_message="ROBLOX_MODERATION_REJECTED";
       }else{patch.status="failed";patch.error_message="ASSET_ID_NOT_RETURNED";}
     }
     const {error:save}=await db.from("studio_asset_uploads").update(patch).eq("id",upload.id);
     if(save)throw new AssetError("ASSET_STORAGE_FAILED","Falha ao registrar resultado.");
     Object.assign(upload,patch);
+  }
+  if(upload.status==="moderating"&&upload.asset_id&&allowPoll&&
+    (!upload.checked_at||Date.now()-Date.parse(upload.checked_at)>10000)){
+    const {token}=await accessToken(db,ownerId);
+    const res=await fetch(assetEndpoint+"assets/"+upload.asset_id,{headers:{Authorization:"Bearer "+token},
+      cache:"no-store",signal:AbortSignal.timeout(12000)});
+    if(res.ok){
+      const metadata=await res.json() as {moderationResult?:{moderationState?:string}};
+      const moderation=metadata.moderationResult?.moderationState??"Pending";
+      const status=moderation==="Approved"?"completed":moderation==="Rejected"?"failed":"moderating";
+      const patch={status,moderation_state:moderation,checked_at:new Date().toISOString(),
+        error_message:status==="failed"?"ROBLOX_MODERATION_REJECTED":null};
+      const {error:save}=await db.from("studio_asset_uploads").update(patch).eq("id",upload.id);
+      if(save)throw new AssetError("ASSET_STORAGE_FAILED","Falha ao registrar moderação.");
+      Object.assign(upload,patch);
+    }
   }
   if(upload.status==="completed"&&upload.asset_id)await queueReadyBindings(db,ownerId,upload as {id:string;asset_id:string});
   return {upload_id:upload.id,status:upload.status,asset_id:upload.asset_id??null,
@@ -278,6 +297,6 @@ export async function advanceStudioAssets(db:DB,ownerId:string,sessionId:string)
   const ids=Array.from(new Set((bindings??[]).map(x=>x.upload_id)));
   if(!ids.length)return;
   const {data:uploads}=await db.from("studio_asset_uploads").select("id,status,checked_at").eq("owner_id",ownerId).in("id",ids)
-    .in("status",["processing","completed"]).order("checked_at",{ascending:true,nullsFirst:true}).limit(1);
+    .in("status",["processing","moderating","completed"]).order("checked_at",{ascending:true,nullsFirst:true}).limit(1);
   if(uploads?.[0])await assetUploadStatus(db,ownerId,uploads[0].id);
 }

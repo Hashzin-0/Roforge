@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { liveIdentity } from "@/lib/server/mcp-live";
+import { checkRateLimit } from "@/lib/server/rate-limit";
 import { adminAssetsDb, assetUploadStatus, publishAsset, PublishSchema, AssetError } from "@/lib/server/studio-assets";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -9,6 +10,7 @@ function json(data:unknown,status=200){return NextResponse.json(data,{status,hea
 export async function POST(request:NextRequest){
   const identity=await liveIdentity(request);
   if(!identity)return json({error:"AUTH_REQUIRED"},401);
+  if(!checkRateLimit("studio-publish:"+identity.userId,5,60000).allowed)return json({error:"RATE_LIMITED"},429);
   const length=Number(request.headers.get("content-length")??0);
   if(length>21_000_000)return json({error:"FILE_SIZE_LIMIT"},413);
   try{

@@ -76,7 +76,7 @@ status.Parent=frame
 local function say(message) status.Text=message end
 local function endpoint()
     local base=urlInput.Text:gsub("/+$","")
-    assert(base:match("^https://[%w%.%-]+(:%d+)?$"),"Origem HTTPS inválida.")
+    assert(base:match("^https://[%w%.%-]+$"),"Origem HTTPS inválida.")
     return base.."/api/studio",base
 end
 local function rpc(data,authenticated)
@@ -128,7 +128,7 @@ local function property(instance,key,value)
     end
     local v=convert(value)
     if key=="Asset" and type(v)=="string" and v:find("^rbxassetid://") then
-        v=Content.fromUri(v)
+        v=Content.fromAssetId(tonumber(v:match("%d+$")))
     end
     local ok,err=pcall(function() instance[key]=v end)
     assert(ok,"Propriedade "..key..": "..tostring(err))
