@@ -24,11 +24,13 @@ export type LoadedApiContract={
 
 export async function loadApiContract(item:CatalogItem):Promise<LoadedApiContract|null>{
  if(item.origin!=="own"||!item.method||!item.endpoint)return null;
- const version=item.category.match(/^Roforge API (v\\d+(?:\\.\\d+)?)$/)?.[1];
- if(!version)return null;
+ const prefix="Roforge API ";
+ const version=item.category.startsWith(prefix)?item.category.slice(prefix.length):"";
+ if(!/^v[0-9]+(?:[.][0-9]+)?$/.test(version))return null;
  const source=await readFile(join(process.cwd(),"docs","api",version+".yaml"),"utf8");
  const document=parse(source) as OpenApiDocument;
- const server=(document.servers??[]).map(entry=>entry.url?.replace(/\\/$/,"")).find(Boolean)??("/api/"+version);
+ const rawServer=(document.servers??[]).map(entry=>entry.url).find((url):url is string=>!!url)??("/api/"+version);
+ const server=rawServer.endsWith("/")?rawServer.slice(0,-1):rawServer;
  const relativePath=item.endpoint.startsWith(server+"/")?item.endpoint.slice(server.length):item.endpoint===server?"/":item.endpoint;
  const operation=document.paths?.[relativePath]?.[item.method.toLowerCase()];
  return operation?{version,operation,specificationHref:"/api/v0.5/docs/openapi/"+version}:null;
