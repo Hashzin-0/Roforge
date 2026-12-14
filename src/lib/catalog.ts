@@ -1,4 +1,5 @@
 import { apiNamespaceEntries } from "./api-catalog-entries";
+import {loadOpenApiCatalogEntries} from "./openapi-catalog";
 import type {Availability} from "./resource-lifecycle";
 import {releaseOverrides} from "./server/resource-lifecycle";
 import { cache } from "react";
@@ -85,7 +86,7 @@ async function loadCatalogRecords():Promise<CatalogRecord[]>{
   note:"Implementado no código da PR; disponível remotamente somente após hospedagem autorizada. Transporte stateless sem armazenamento de sessão.",
   content:"## Roforge Mini MCP\n\n**Endpoint:** POST /api/mcp\n\n**Transporte:** Streamable HTTP stateless (JSON-RPC).\n\n**Ferramentas:** discover, describe, execute, search e validate.\n\n**Recursos:** documentação dos motores 2D/3D e do MCP.\n\n**Prompts:** criação de UI 2D e 3D.\n\nAutenticação Bearer opcional via variável de ambiente, Origin exato e limites de tráfego. Consulte docs/mcp-serverless.md."
  });
- records.push(...apiEntries);
+ records.push(...apiEntries,...await loadOpenApiCatalogEntries(apiEntries));
  const unique=new Set<string>();for(const item of records){const key=item.kind+":"+item.slug;if(unique.has(key))throw new Error("Entrada duplicada no catálogo: "+key);unique.add(key);}
  return records.sort((a,b)=>a.title.localeCompare(b.title,"pt-BR"));
 }
