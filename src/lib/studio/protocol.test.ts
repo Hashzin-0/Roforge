@@ -1,5 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {prepareStudioBuild,prepareStudioPatch,prepareStudioBind} from "./protocol";
+import {DEFAULT_SPATIAL3D} from "@/lib/ui/editor3d";
 const documentId="22222222-2222-4222-8222-222222222222";
 const doc={schemaVersion:"1.0",name:"Inventory",root:{id:"screen",className:"ScreenGui",name:"InventoryUI",
   properties:{Enabled:true},children:[{id:"frame",className:"Frame",name:"Panel",
@@ -29,5 +30,23 @@ describe("Roforge Studio protocol",()=>{
     const root=uploaded.root as {children:Array<Record<string,unknown>>};
     root.children[0].editorData={uploadedImage:{fileName:"image.png",mimeType:"image/png",dataUrl:"data:image/png;base64,iVBORw0KGgo="}};
     expect(()=>prepareStudioBuild({documentId,document:uploaded})).toThrow();
+  });
+});
+
+
+describe("Roforge Studio spatial destination contract",()=>{
+  it("preserves HUD destination and distance in the queued Direct Build",()=>{
+    const hud={...doc,spatial3d:{...DEFAULT_SPATIAL3D,position:{x:0,y:0,z:0}},
+      spatialMode:"normal",spatialTarget:"hud",hudDistance:12};
+    const prepared=prepareStudioBuild({documentId,document:hud});
+    expect(prepared.document.spatialTarget).toBe("hud");
+    expect(prepared.document.hudDistance).toBe(12);
+    expect(prepared.document.spatial3d?.position).toEqual({x:0,y:0,z:0});
+  });
+  it("retains legacy world behavior and rejects HUD destination without spatial layers",()=>{
+    const world={...doc,spatial3d:DEFAULT_SPATIAL3D};
+    expect(prepareStudioBuild({documentId,document:world}).document.spatialTarget).toBeUndefined();
+    expect(()=>prepareStudioBuild({documentId,document:{...doc,spatialTarget:"hud"}})).toThrow();
+    expect(()=>prepareStudioBuild({documentId,document:{...world,spatialTarget:"hud",hudDistance:100}})).toThrow();
   });
 });

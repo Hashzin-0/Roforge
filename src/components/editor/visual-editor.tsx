@@ -2057,7 +2057,7 @@ export default function VisualEditor() {
                   const converted=convertDimensional({document,target:opts.target,
                     ...(opts.target==="3d"?{
                       mode:opts.mode??(opts.nodeIds?.length?(document.spatial3d?"advanced":"hybrid"):"normal"),
-                      placement:document.spatialTarget??"hud",
+                      placement:document.spatialTarget??(document.spatial3d||document.spatialParts?.length?"world":"hud"),
                       hudDistance:document.hudDistance??10
                     }:{}),
                     ...(opts.nodeIds?.length?{nodeIds:opts.nodeIds}:{})});

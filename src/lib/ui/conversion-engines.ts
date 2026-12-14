@@ -210,6 +210,10 @@ export function convertDimensional(raw:unknown):Result{
     DimensionalConversionSchema.parse(raw);
   const output:UiDocument=structuredClone(document);
   const warnings:string[]=[];
+  const previousPlacement=document.spatialTarget??(document.spatial3d?"world":"hud");
+  if(target==="3d"&&placement==="hud"&&previousPlacement==="world"&&output.spatial3d){
+    output.spatial3d={...output.spatial3d,position:{x:0,y:0,z:0}};
+  }
   const initial=output.spatialMode??(output.spatial3d?
     (output.spatialParts?.length?"advanced":"normal"):(output.spatialParts?.length?"hybrid":"2d"));
   const selected=nodeIds??[];
