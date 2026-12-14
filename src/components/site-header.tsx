@@ -25,7 +25,7 @@ export function SiteHeader() {
  return <header className="site-header">
   <Link href="/" className="site-brand" aria-label="Roforge — início"><span className="site-brand-mark"><Shapes size={19}/></span><span><strong>ROFORGE</strong><small>Roblox UI Forge</small></span></Link>
   <nav className="site-nav" aria-label="Navegação principal">
-   {navigation.map(({href,title,Icon})=><Link key={href} href={href} className={active===href?"active":""} aria-current={active===href?"page":undefined}>{Icon&&<Icon size={15}/ >}{title}</Link>)}
+   {navigation.map(({href,title,Icon})=><Link key={href} href={href} className={active===href?"active":""} aria-current={active===href?"page":undefined}>{Icon&&<Icon size={15}/>}{title}</Link>)}
    <AdminHeaderLink/>
   </nav>
   <div className="site-header-actions"><CommunityNotificationBell/><Link href="/catalogo/skill" className="site-header-cta">Explorar Skills <span aria-hidden="true">↗</span></Link><GoogleAuthControl/></div>
