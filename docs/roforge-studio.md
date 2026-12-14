@@ -40,3 +40,15 @@ Arquivos de imagem anexados não são enviados diretamente pelo fluxo atual. A f
 O código não equivale a teste de execução dentro do Roblox Studio: o teste definitivo requer uma sessão de Studio, conexão HTTPS e migração do banco já aplicada. Não há validação visual pixel a pixel, sincronização dos scripts em Luau, nem importação nativa de GLB/FBX nesta versão.
 
 Configuração da API: SUPABASE_SECRET_KEY (ou SUPABASE_SERVICE_ROLE_KEY) no backend; acesso do plugin ao endpoint HTTPS /api/studio. Migração necessária: supabase/migrations/20261214010000_roforge_studio_bridge.sql.
+
+## Roblox OAuth, publicação e vinculação automática
+
+As ferramentas MCP studio_asset_connect, studio_asset_account, studio_asset_publish, studio_asset_status e studio_asset_disconnect gerenciam a conta Roblox vinculada. studio_asset_connect devolve um link de consentimento OAuth (scopes openid, asset:read, asset:write), que autoriza o backend a publicar em nome do usuário. Tokens são cifrados por AES-256-GCM no banco, com renovação automática; nunca entregues à LLM ou ao plugin.
+
+studio_asset_publish recebe asset_type, mime_type, filename, name, base64, description opcional e bindings opcionais. Cada binding informa session_id, documentId, nodeId, property e partId opcional. Para arquivos maiores, POST /api/studio/assets recebe multipart/form-data (campos metadata JSON e file binário) com Bearer Supabase, até 20 MB. GET /api/studio/assets?id=UUID acompanha o resultado.
+
+O resolver deduplica por SHA-256 do arquivo, usuário Roblox e tipo. A API de upload retorna uma operação assíncrona; o plugin provoca as consultas de progresso por meio do polling. Quando o asset é aprovado, o backend enfileira automaticamente os comandos de vínculo dos Asset IDs nas instâncias indicadas. Assets rejeitados pela moderação não são vinculados. Para custos, as solicitações enviam expectedPrice=0, impedindo cobranças positivas não autorizadas. Uploads são limitados por usuário e formato.
+
+Configuração necessária: ROBLOX_OAUTH_CLIENT_ID, ROBLOX_OAUTH_CLIENT_SECRET, ROBLOX_OAUTH_ENCRYPTION_KEY (32 bytes hexadecimais, isto é, 64 dígitos) e ROFORGE_PUBLIC_ORIGIN (origem HTTPS com callback /api/studio/roblox/callback registrado no Roblox). Migrações adicionais: 20261214011000_roforge_studio_roblox_assets.sql e 20261214012000_roforge_studio_asset_moderation.sql.
+
+A publicação depende da ativação destas configurações e das restrições do Roblox; não equivale a conexão OAuth já realizada. A segurança do arquivo não é comprovada somente por assinatura/MIME. Os assets mantêm a titularidade e as permissões definidas pelo Roblox.

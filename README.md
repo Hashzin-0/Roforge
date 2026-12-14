@@ -155,3 +155,7 @@ A integração de agentes MCP usa `POST /api/mcp` (Streamable HTTP stateless): m
 ## Banco de dados e autenticação
 
 O Supabase hospeda perfis e projetos de UI por usuário. O editor oferece login Google, salvamento manual e automático (após o primeiro salvamento), lista de projetos e exclusão. Cada documento mantém elementos 2D/3D, motion, câmera e propriedades no schema compartilhado. Os catálogos seguem públicos. Para configurar o OAuth Google e revisar políticas RLS, consulte [Supabase Auth e dados](docs/supabase-auth-and-data.md).
+
+## Roforge Studio (integração Roblox Studio)
+
+Código-fonte em `plugins/roforge-studio/RoforgeStudio.plugin.lua`, documentação em `docs/roforge-studio.md`. O plugin local conecta a sessão Studio ao MCP Roforge para Direct Build 2D/3D, Live Build, Multi Edit e gerenciamento de assets via Open Cloud/OAuth Roblox. A funcionalidade depende de migrações Supabase, credenciais protegidas e um backend HTTPS acessível; o plugin ainda não está publicado na Creator Store. A exportação RBXMX existente permanece disponível como alternativa. Não há alegação de teste end-to-end no Roblox Studio sem uma sessão conectada.
