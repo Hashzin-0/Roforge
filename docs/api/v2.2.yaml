@@ -6,6 +6,49 @@ info:
 servers:
   - url: /api/v2.2
 paths:
+  /ui/convert:
+    post:
+      summary: Converte documentos estruturados entre ScreenGui 2D e SurfaceGui 3D.
+      operationId: v2_2_ui_convert_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DimensionalConversion" }
+      responses:
+        "200": { description: Documento transformado com metadados e avisos }
+        "400": { description: Entrada invalida }
+        "415": { description: Imagem ainda nao inspecionada }
+        "422": { description: Conversao nao representavel sem perda }
+        "429": { description: Limite de uso }
+  /ui/transfer-style:
+    post:
+      summary: Transfere aparencia da UI origem para a UI destino sem alterar layout ou motion.
+      operationId: v2_2_ui_transfer_style_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StyleTransfer" }
+      responses:
+        "200": { description: Documento destino com estilo transferido }
+        "400": { description: Entrada invalida }
+        "422": { description: Mapeamento ou estilo incompatível }
+        "429": { description: Limite de uso }
+  /ui/transfer-motion:
+    post:
+      summary: Porta apenas motion mantendo estilo, hierarquia e funcionalidades do destino.
+      operationId: v2_2_ui_transfer_motion_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MotionTransfer" }
+      responses:
+        "200": { description: Documento destino com animacoes portadas }
+        "400": { description: Entrada invalida }
+        "422": { description: Propriedade animada incompatível }
+        "429": { description: Limite de uso }
   /ui/create:
     post:
       summary: Cria documento completo por JSON ou inicializa um modelo vazio; não salva dados.
@@ -251,6 +294,41 @@ paths:
         "429": { description: Limite de uso }
 components:
   schemas:
+    DimensionalConversion:
+      type: object
+      additionalProperties: false
+      required: [document, target]
+      properties:
+        document: { $ref: "#/components/schemas/UiDocument" }
+        target: { type: string, enum: ["2d", "3d"] }
+        viewport:
+          type: object
+          required: [width, height]
+          properties:
+            width: { type: integer, minimum: 320, maximum: 4096 }
+            height: { type: integer, minimum: 240, maximum: 4096 }
+        spatial3d: { type: object, description: Configuracao opcional de Part/SurfaceGui quando target=3d }
+        flattenParts: { type: boolean, default: false }
+    StyleTransfer:
+      type: object
+      additionalProperties: false
+      required: [source, destination]
+      properties:
+        source: { $ref: "#/components/schemas/UiDocument" }
+        destination: { $ref: "#/components/schemas/UiDocument" }
+        mapping: { type: object, additionalProperties: { type: string } }
+        strict: { type: boolean, default: false }
+        includeDecorators: { type: boolean, default: true }
+    MotionTransfer:
+      type: object
+      additionalProperties: false
+      required: [source, destination]
+      properties:
+        source: { $ref: "#/components/schemas/UiDocument" }
+        destination: { $ref: "#/components/schemas/UiDocument" }
+        mapping: { type: object, additionalProperties: { type: string } }
+        strict: { type: boolean, default: false }
+        mode: { type: string, enum: [replace-mapped, append], default: replace-mapped }
     UiDocument:
       $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument'
     EngineOperation:
