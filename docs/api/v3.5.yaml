@@ -1108,20 +1108,20 @@ paths:
         - SupabaseBearerAuth: []
       summary: Listar e gerenciar acompanhamento individual
       requestBody:
-  required: true
-  content:
-    application/json:
-      schema:
-        type: object
-        additionalProperties: false
-        required: [submission_id]
-        properties:
-          submission_id: { type: string, format: uuid }
-          on_release: { type: boolean, default: true }
-          on_security: { type: boolean, default: true }
-          on_support: { type: boolean, default: true }
-          on_discussion: { type: boolean, default: false }
-          on_request: { type: boolean, default: false }
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [submission_id]
+              properties:
+                submission_id: { type: string, format: uuid }
+                on_release: { type: boolean, default: true }
+                on_security: { type: boolean, default: true }
+                on_support: { type: boolean, default: true }
+                on_discussion: { type: boolean, default: false }
+                on_request: { type: boolean, default: false }
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
@@ -1219,30 +1219,30 @@ paths:
         - SupabaseBearerAuth: []
       summary: Enviar versão nova auditada com changelog
       requestBody:
-  required: true
-  content:
-    application/json:
-      schema:
-        type: object
-        additionalProperties: false
-        required: [submission_id, version, changelog, files]
-        properties:
-          submission_id: { type: string, format: uuid }
-          version: { type: string, minLength: 1, maxLength: 40 }
-          changelog: { type: string, minLength: 10, maxLength: 4000 }
-          files:
-            type: array
-            minItems: 1
-            maxItems: 40
-            items:
+        required: true
+        content:
+          application/json:
+            schema:
               type: object
               additionalProperties: false
-              required: [path, content]
+              required: [submission_id, version, changelog, files]
               properties:
-                path: { type: string, minLength: 1, maxLength: 300, pattern: "^[a-zA-Z0-9_./ ()-]+$" }
-                content: { type: string, maxLength: 2000000 }
-                encoding: { const: base64 }
-                mediaType: { type: string, maxLength: 100 }
+                submission_id: { type: string, format: uuid }
+                version: { type: string, minLength: 1, maxLength: 40 }
+                changelog: { type: string, minLength: 10, maxLength: 4000 }
+                files:
+                  type: array
+                  minItems: 1
+                  maxItems: 40
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [path, content]
+                    properties:
+                      path: { type: string, minLength: 1, maxLength: 300, pattern: "^[a-zA-Z0-9_./ ()-]+$" }
+                      content: { type: string, maxLength: 2000000 }
+                      encoding: { const: base64 }
+                      mediaType: { type: string, maxLength: 100 }
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
@@ -1348,15 +1348,15 @@ paths:
         - SupabaseBearerAuth: []
       summary: Atualizar status de suporte do pacote
       requestBody:
-  required: true
-  content:
-    application/json:
-      schema:
-        type: object
-        additionalProperties: false
-        required: [status]
-        properties:
-          status: { type: string, enum: [active, limited, paused, discontinued, one_off, unspecified] }
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status: { type: string, enum: [active, limited, paused, discontinued, one_off, unspecified] }
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
@@ -1423,26 +1423,26 @@ paths:
         - SupabaseBearerAuth: []
       summary: Triagem determinística de evidências antes/depois (não comprova execução)
       requestBody:
-  required: true
-  content:
-    application/json:
-      schema:
-        type: object
-        additionalProperties: false
-        required: [before, after]
-        properties:
-          before: type: object
-            additionalProperties: false
-            required: [mediaType, content]
-            properties:
-              mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
-              content: { type: string, minLength: 1, maxLength: 2000000 }
-          after: type: object
-            additionalProperties: false
-            required: [mediaType, content]
-            properties:
-              mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
-              content: { type: string, minLength: 1, maxLength: 2000000 }
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [before, after]
+              properties:
+                before: type: object
+                  additionalProperties: false
+                  required: [mediaType, content]
+                  properties:
+                    mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
+                    content: { type: string, minLength: 1, maxLength: 2000000 }
+                after: type: object
+                  additionalProperties: false
+                  required: [mediaType, content]
+                  properties:
+                    mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
+                    content: { type: string, minLength: 1, maxLength: 2000000 }
       responses:
         "200": { description: Evidências distintas; pendente de revisão humana }
         "401":
@@ -2439,17 +2439,17 @@ paths:
           required: true
           schema: {"type":"string","format":"uuid"}
       requestBody:
-  required: true
-  content:
-    application/json:
-      schema:
-        type: object
-        additionalProperties: false
-        properties:
-          categories:
-            type: array
-            maxItems: 9
-            items: { type: string, enum: [skill, agent, mcp, api, diretriz, vault, asset, template, script] }
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                categories:
+                  type: array
+                  maxItems: 9
+                  items: { type: string, enum: [skill, agent, mcp, api, diretriz, vault, asset, template, script] }
       responses:
         "200":
           description: Consulta ou operação concluída
