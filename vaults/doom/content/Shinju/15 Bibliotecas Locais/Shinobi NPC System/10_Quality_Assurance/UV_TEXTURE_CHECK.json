@@ -1,0 +1,28 @@
+[
+  {
+    "name": "VillageInformant",
+    "uv_pixels": 383062,
+    "overlap_pixels": 0,
+    "texture_size": 1024,
+    "paths": {
+      "ALB": "C:\\Users\\Joaqu\\Documents\\SHINOBI_NPC_SYSTEM\\04_Textures\\Albedo\\VillageInformant_ALB.png",
+      "NOR": "C:\\Users\\Joaqu\\Documents\\SHINOBI_NPC_SYSTEM\\04_Textures\\Normal\\VillageInformant_NOR.png",
+      "RGH": "C:\\Users\\Joaqu\\Documents\\SHINOBI_NPC_SYSTEM\\04_Textures\\Roughness\\VillageInformant_RGH.png",
+      "MTL": "C:\\Users\\Joaqu\\Documents\\SHINOBI_NPC_SYSTEM\\04_Textures\\Metallic\\VillageInformant_MTL.png"
+    },
+    "fbx": "C:\\Users\\Joaqu\\Documents\\SHINOBI_NPC_SYSTEM\\06_Models\\FBX\\VillageInformant_Textured.fbx"
+  },
+  {
+    "name": "VillageResident",
+    "uv_pixels": 412702,
+    "overlap_pixels": 0,
+    "texture_size": 1024,
+    "paths": {
+      "ALB": "C:\\Users\\Joaqu\\Documents\\SHINOBI_NPC_SYSTEM\\04_Textures\\Albedo\\VillageResident_ALB.png",
+      "NOR": "C:\\Users\\Joaqu\\Documents\\SHINOBI_NPC_SYSTEM\\04_Textures\\Normal\\VillageResident_NOR.png",
+      "RGH": "C:\\Users\\Joaqu\\Documents\\SHINOBI_NPC_SYSTEM\\04_Textures\\Roughness\\VillageResident_RGH.png",
+      "MTL": "C:\\Users\\Joaqu\\Documents\\SHINOBI_NPC_SYSTEM\\04_Textures\\Metallic\\VillageResident_MTL.png"
+    },
+    "fbx": "C:\\Users\\Joaqu\\Documents\\SHINOBI_NPC_SYSTEM\\06_Models\\FBX\\VillageResident_Textured.fbx"
+  }
+]
