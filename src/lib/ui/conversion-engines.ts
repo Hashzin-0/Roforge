@@ -226,7 +226,10 @@ export function convertDimensional(raw:unknown):Result{
     if(desired==="normal"){
       if(output.spatialParts?.length)restoreParts(output,null,flattenParts,warnings);
       if(!output.spatial3d){
-        const primary=UiSpatial3DSchema.parse({...structuredClone(spatial3d??DEFAULT_SPATIAL3D),orientation});
+        const initial=structuredClone(spatial3d??DEFAULT_SPATIAL3D);
+        const primary=UiSpatial3DSchema.parse({...initial,orientation,
+          ...(output.spatialTarget==="hud"&&!spatial3d?{position:{x:0,y:0,z:0}}:{}) ,
+          rotation:orientation==="perspective"?{...initial.rotation,y:initial.rotation.y+12}:initial.rotation});
         const pixels=surfaceDimensions(primary);
         output.root=scaleNode(output.root,pixels.width/viewport.width,pixels.height/viewport.height);
         scaleResponsive(output,pixels.width/viewport.width,pixels.height/viewport.height);
@@ -238,7 +241,10 @@ export function convertDimensional(raw:unknown):Result{
         restoreParts(output,null,flattenParts,warnings);
       }
       if(!output.spatial3d){
-        const primary=UiSpatial3DSchema.parse({...structuredClone(spatial3d??DEFAULT_SPATIAL3D),orientation});
+        const initial=structuredClone(spatial3d??DEFAULT_SPATIAL3D);
+        const primary=UiSpatial3DSchema.parse({...initial,orientation,
+          ...(output.spatialTarget==="hud"&&!spatial3d?{position:{x:0,y:0,z:0}}:{}) ,
+          rotation:orientation==="perspective"?{...initial.rotation,y:initial.rotation.y+12}:initial.rotation});
         const pixels=surfaceDimensions(primary);
         output.root=scaleNode(output.root,pixels.width/viewport.width,pixels.height/viewport.height);
         scaleResponsive(output,pixels.width/viewport.width,pixels.height/viewport.height);

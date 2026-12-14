@@ -9,7 +9,7 @@ import { clientPointOnSurface, type SurfacePoint, type SurfaceQuad } from "@/lib
 export type SpatialView = "spatial" | "surface" | "split" | "camera" | "simulate";
 
 export function Editor3DStudio({
-  config, onChange, placement, onPlacementChange, hudDistance, onHudDistanceChange, view, onViewChange, onAddComponent, onImportImage, parts, onPartsChange, selectedPartId, onSelectPart, camera, onCameraChange, selectedNodeId, onSelectNode, onUpdatePartNode, onRemovePartNode
+  config, onChange, placement, onPlacementChange, hudDistance, onHudDistanceChange, onConvert, view, onViewChange, onAddComponent, onImportImage, parts, onPartsChange, selectedPartId, onSelectPart, camera, onCameraChange, selectedNodeId, onSelectNode, onUpdatePartNode, onRemovePartNode
 }: {
   config: UiSpatial3D | undefined;
   onChange: (value: UiSpatial3D) => void;
@@ -17,6 +17,7 @@ export function Editor3DStudio({
   onPlacementChange: (value:"hud"|"world")=>void;
   hudDistance:number;
   onHudDistanceChange:(distance:number)=>void;
+  onConvert:(options:{target:"2d"|"3d";mode?:"normal"|"advanced"|"hybrid";nodeIds?:string[]})=>void;
   view: SpatialView;
   onViewChange: (view: SpatialView) => void;
   onAddComponent: (className: string) => void;
@@ -33,6 +34,11 @@ export function Editor3DStudio({
   onRemovePartNode: (partId: string, nodeId: string) => void;
 }) {
   const [componentQuery, setComponentQuery] = useState("");
+  const [conversionError,setConversionError]=useState("");
+  const convert=(options:{target:"2d"|"3d";mode?:"normal"|"advanced"|"hybrid";nodeIds?:string[]})=>{
+    try{onConvert(options);setConversionError("");}
+    catch(error){setConversionError(error instanceof Error?error.message:"Falha na conversão.");}
+  };
   const spatial = config ?? DEFAULT_SPATIAL3D;
   const selectedChild = parts.find(p => p.id === selectedPartId);
   const dims = surfaceDimensions(selectedChild ? { ...selectedChild, partName:selectedChild.name } : spatial);
@@ -82,6 +88,22 @@ export function Editor3DStudio({
     </fieldset>
     {!config ? <button type="button" className="roforge-image-import" onClick={() => onChange({ ...DEFAULT_SPATIAL3D,position:placement==="hud"?{x:0,y:0,z:0}:DEFAULT_SPATIAL3D.position })}>Criar PanelPart + SurfaceGui</button> : null}
 
+    <fieldset className="roforge-3d-fieldset">
+      <legend>Converter interface ou componente</legend>
+      <button type="button" onClick={()=>convert({target:"3d",mode:"normal"})}>Toda interface → 3D normal</button>
+      <button type="button" onClick={()=>convert({target:"3d",mode:"advanced"})}>Toda interface → 3D avançado</button>
+      <button type="button" onClick={()=>convert({target:"3d",mode:"hybrid"})}>Toda interface → 3D híbrido</button>
+      <button type="button" disabled={!selectedNodeId||selectedNodeId==="screen-root"}
+        onClick={()=>convert({target:"3d",mode:config?"advanced":"hybrid",nodeIds:[selectedNodeId]})}>
+        Componente selecionado → 3D
+      </button>
+      <button type="button" disabled={!selectedNodeId||selectedNodeId==="screen-root"}
+        onClick={()=>convert({target:"2d",nodeIds:[selectedNodeId]})}>
+        Componente selecionado → 2D
+      </button>
+      <button type="button" onClick={()=>convert({target:"2d"})}>Toda interface → 2D</button>
+      {conversionError?<p role="alert" className="roforge-image-error">{conversionError}</p>:null}
+    </fieldset>
     <div className="roforge-3d-component-panel">
       <div className="roforge-panel-heading">Elementos da SurfaceGui <span>nativos</span></div>
       <button type="button" className="roforge-image-import" onClick={onImportImage}>Importar imagem</button>

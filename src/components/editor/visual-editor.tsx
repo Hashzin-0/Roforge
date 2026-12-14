@@ -25,6 +25,7 @@ import { ResponsiveStudio } from "./responsive-studio";
 import { GameUiStudio } from "./game-ui-studio";
 import { Editor3DStudio, Editor3DViewport, type SpatialView } from "./editor3d-studio";
 import { DEFAULT_SPATIAL3D, DEFAULT_GAMEPLAY_CAMERA } from "@/lib/ui/editor3d";
+import { convertDimensional } from "@/lib/ui/conversion-engines";
 import type { UiSpatialPart, UiSpatial3D } from "@/lib/ui/schema";
 import { insertGameUiPreset, type GameUiPresetId } from "@/lib/ui/game-ui-presets";
 import { applyUiInteractions, overlayUiInteractions, remapUiInteractions, type UiPreviewPatch } from "@/lib/ui/game-ui-interactions";
@@ -2043,16 +2044,35 @@ export default function VisualEditor() {
               {!filteredComponents.length ? <p className="roforge-empty">Nenhum elemento encontrado.</p> : null}
             </div>
             </> : activeEngine === "editor3d" ? <Editor3DStudio config={document.spatial3d}
-                onChange={next=>commit({...document,spatial3d:next,spatialTarget:document.spatialTarget??"hud"})}
-                placement={document.spatialTarget??"hud"}
+                onChange={next=>commit({...document,spatial3d:next,
+                  spatialMode:(document.spatialParts?.length??0)>0?"advanced":"normal",
+                  spatialTarget:document.spatialTarget??"hud"})}
+                placement={document.spatialTarget??(document.spatial3d||document.spatialParts?.length?"world":"hud")}
                 onPlacementChange={target=>commit({...document,spatialTarget:target,
                   ...(target==="hud"?{hudDistance:document.hudDistance??10}:{}),
-                  ...(!document.spatial3d?{spatial3d:{...DEFAULT_SPATIAL3D,position:target==="hud"?{x:0,y:0,z:0}:DEFAULT_SPATIAL3D.position}}:{})})}
+                  ...(!document.spatial3d?{spatial3d:{...DEFAULT_SPATIAL3D,position:target==="hud"?{x:0,y:0,z:0}:DEFAULT_SPATIAL3D.position}}:
+                    {spatial3d:target==="hud"&&document.spatialTarget!=="hud"?
+                      {...document.spatial3d,position:{x:0,y:0,z:0}}:document.spatial3d})})}
+                onConvert={opts=>{
+                  const converted=convertDimensional({document,target:opts.target,
+                    ...(opts.target==="3d"?{
+                      mode:opts.mode??(opts.nodeIds?.length?(document.spatial3d?"advanced":"hybrid"):"normal"),
+                      placement:document.spatialTarget??"hud",
+                      hudDistance:document.hudDistance??10
+                    }:{}),
+                    ...(opts.nodeIds?.length?{nodeIds:opts.nodeIds}:{})});
+                  commit(converted.data);
+                  setSelectedId(converted.data.root.id);
+                  setSelectedIds([converted.data.root.id]);
+                  setSelectedPartId("main");
+                }}
                 hudDistance={document.hudDistance??10}
                 onHudDistanceChange={distance=>commit({...document,hudDistance:distance,spatialTarget:"hud",
                   ...(!document.spatial3d?{spatial3d:{...DEFAULT_SPATIAL3D,position:{x:0,y:0,z:0}}}:{})})}
                 parts={document.spatialParts ?? []}
-                onPartsChange={parts => commit({ ...document, spatialParts: parts })}
+                onPartsChange={parts=>commit({...document,spatialParts:parts.length?parts:undefined,
+                  spatialMode:document.spatial3d?(parts.length?"advanced":"normal"):(parts.length?"hybrid":undefined),
+                  ...(parts.length?{spatialTarget:document.spatialTarget??"hud"}:{})})}
                 selectedPartId={selectedPartId} onSelectPart={selectSpatialPart}
                 camera={document.gameplayCamera ?? DEFAULT_GAMEPLAY_CAMERA}
                 onCameraChange={camera => commit({ ...document, gameplayCamera: camera })}

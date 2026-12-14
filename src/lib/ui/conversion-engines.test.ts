@@ -140,3 +140,28 @@ describe("normal, advanced and hybrid conversions",()=>{
     expect(src).toEqual(before);
   });
 });
+
+
+describe("HUD placement preservation",()=>{
+  it("defaults new 3D conversions to HUD but allows world placement explicitly",()=>{
+    const src=create();
+    const hud=convertDimensional({document:src,target:"3d",mode:"normal"}).data;
+    expect(hud.spatialTarget).toBe("hud");
+    expect(hud.hudDistance).toBe(10);
+    expect(hud.spatial3d?.position.y).toBe(0);
+    const world=convertDimensional({document:src,target:"3d",mode:"normal",placement:"world"}).data;
+    expect(world.spatialTarget).toBe("world");
+    expect(world.spatial3d?.position.y).toBe(DEFAULT_SPATIAL3D.position.y);
+    const reverted=convertDimensional({document:hud,target:"2d"}).data;
+    expect(reverted.spatialTarget).toBeUndefined();
+    expect(reverted.hudDistance).toBeUndefined();
+  });
+  it("preserves independently rotatable surfaces and rejects invalid HUD distance",()=>{
+    const converted=convertDimensional({document:create(),target:"3d",mode:"advanced",
+      placement:"hud",hudDistance:16,orientation:"perspective"}).data;
+    expect(converted.hudDistance).toBe(16);
+    expect(converted.spatial3d?.rotation.y).toBe(12);
+    expect(converted.spatialParts?.[0].orientation).toBe("perspective");
+    expect(()=>convertDimensional({document:create(),target:"3d",hudDistance:120})).toThrow();
+  });
+});
