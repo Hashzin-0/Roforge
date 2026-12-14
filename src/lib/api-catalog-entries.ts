@@ -1,5 +1,12 @@
 import type { CatalogItem } from "./catalog";
 const endpointDefinitions: Array<[string,string,string,"GET"|"POST"|"PUT"|"PATCH"|"DELETE",string,string]> = [
+  ["ui-convert-dimensional-v2","Converter interface ScreenGui 2D para painel 3D ou inverso","v2","POST","/api/v2/ui/convert","document, target (2d|3d), viewport?, spatial3d?, flattenParts?; devolve data e meta com avisos"],
+  ["ui-transfer-style-v2","Transferir aparência entre interfaces sem mover componentes","v2","POST","/api/v2/ui/transfer-style","source, destination, mapping?, strict?, includeDecorators?; preserva layout e funcionalidades"],
+  ["ui-transfer-motion-v2","Portar exclusivamente motion entre interfaces","v2","POST","/api/v2/ui/transfer-motion","source, destination, mapping?, strict?, mode?; preserva estilo, layout e interações"],
+  ["ui-convert-dimensional-v2-2","Converter interface entre ScreenGui e painel SurfaceGui","v2.2","POST","/api/v2.2/ui/convert","document, target (2d|3d), viewport?, spatial3d?, flattenParts?; perdas 3D reportadas"],
+  ["ui-transfer-style-v2-2","Transferir estilo em interfaces 3D sem alterar Parts","v2.2","POST","/api/v2.2/ui/transfer-style","source, destination, mapping?, strict?, includeDecorators?; campos de aparência apenas"],
+  ["ui-transfer-motion-v2-2","Portar animações 2D/3D preservando aparência","v2.2","POST","/api/v2.2/ui/transfer-motion","source, destination, mapping?, strict?, mode?; não altera geometria"],
+
   ["security-v1-case-resolve","Aprovar, bloquear ou retirar recurso sob análise","v1","PATCH","/api/v1/community/security/cases/{id}","Somente moderador, com justificativa"],
   ["security-v1-appeal-review","Revisar recurso de suspensão","v1","PATCH","/api/v1/community/security/appeals/{id}","Somente moderador"],
   ["security-v1-abusive-report","Sancionar denúncia comprovadamente fraudulenta","v1","PATCH","/api/v1/community/security/report-fraud/{id}","Somente moderador e com evidências"],
