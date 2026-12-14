@@ -10,7 +10,7 @@ type Profile={id:string|null;username:string;display_name:string;avatar_url:stri
 type Payload={profile:Profile;publications:Publication[];admin_options:Array<{id:string;label:string}>};
 function messageOf(value:unknown){return value instanceof Error?value.message:"Não foi possível carregar o perfil.";}
 async function request(path:string,method="GET",body?:Record<string,unknown>){
- const {data:{session}}=await supabaseBrowser.auth.getSession();
+ const {data:{session}}=await supabaseBrowser().auth.getSession();
  const headers:Record<string,string>={"Content-Type":"application/json"};
  if(session?.access_token)headers.Authorization="Bearer "+session.access_token;
  const response=await fetch(path,{method,headers,body:body?JSON.stringify(body):undefined,cache:"no-store"});

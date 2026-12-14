@@ -39,7 +39,7 @@ async function staticEntries():Promise<CatalogRecord[]>{
  ];
 }
 async function getStaff(db:DB,id:string|null){return id?staffRole(db,id).catch(()=>null):null;}
-export export function canManageInstitutionalProfile(slug:string,role:string|null,actorId:string|null,row:{owner_user_id?:string|null;assigned_admin_id?:string|null}|null){
+export function canManageInstitutionalProfile(slug:string,role:string|null,actorId:string|null,row:{owner_user_id?:string|null;assigned_admin_id?:string|null}|null){
  if(slug==="roforge")return role==="owner";
  return role==="owner"||!!actorId&&(row?.owner_user_id===actorId||role==="admin"&&row?.assigned_admin_id===actorId);
 }
@@ -158,7 +158,7 @@ export async function updateAuthorProfile(req:NextRequest,requested:string){
  }
  const displayName=input.display_name??row?.display_name??author??account?.display_name??slug;
  const {error:saveError}=await db.from("institutional_author_profiles").upsert({
-  slug,display_name,bio:input.bio??row?.bio??"",avatar_url:input.avatar_url===undefined?row?.avatar_url??null:input.avatar_url,
+  slug,display_name:displayName,bio:input.bio??row?.bio??"",avatar_url:input.avatar_url===undefined?row?.avatar_url??null:input.avatar_url,
   banner_url:input.banner_url===undefined?row?.banner_url??null:input.banner_url,links:input.links??row?.links??[],
   owner_user_id:row?.owner_user_id??null,manager_user_id:row?.manager_user_id??actor.id,assigned_admin_id:input.assigned_admin_id===undefined?row?.assigned_admin_id??null:input.assigned_admin_id,
   assigned_admin_can_transfer:input.assigned_admin_id===null?false:input.assigned_admin_can_transfer===undefined?row?.assigned_admin_can_transfer??false:input.assigned_admin_can_transfer,
