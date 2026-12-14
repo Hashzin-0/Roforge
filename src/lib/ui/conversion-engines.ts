@@ -32,6 +32,7 @@ export const StyleTransferSchema=z.object({
   source:UiDocumentSchema,
   destination:UiDocumentSchema,
   mapping:mappingSchema.default({}),
+  nodeIds:z.array(z.string().min(1).max(100)).min(1).max(32).optional(),
   strict:z.boolean().default(false),
   includeDecorators:z.boolean().default(true)
 }).strict();
@@ -40,6 +41,7 @@ export const MotionTransferSchema=z.object({
   source:UiDocumentSchema,
   destination:UiDocumentSchema,
   mapping:mappingSchema.default({}),
+  nodeIds:z.array(z.string().min(1).max(100)).min(1).max(32).optional(),
   strict:z.boolean().default(false),
   mode:z.enum(["replace-mapped","append"]).default("replace-mapped")
 }).strict();
@@ -368,11 +370,14 @@ function indexNodes(document:UiDocument):Map<string,Entry>{
     for(const [n,node] of part.nodes.entries())add(node,"spatialpart#"+idx+"/"+node.name+"#"+n);
   return items;
 }
-function matchNodes(source:UiDocument,destination:UiDocument,map:Record<string,string>,strict:boolean){
+function matchNodes(source:UiDocument,destination:UiDocument,map:Record<string,string>,strict:boolean,selected?:string[]){
   const sources=indexNodes(source),destinations=indexNodes(destination);
   const paths=new Map<string,string>();
   for(const [id,entry] of destinations)paths.set(entry.path,id);
   const matches=new Map<string,string>();
+  const filter=selected?new Set(selected):undefined;
+  if(filter)for(const id of filter)if(!sources.has(id))
+    throw new UiConversionError("Nó de origem não encontrado: "+id,"NODE_NOT_FOUND");
   const used=new Set<string>();
   const unmatched:string[]=[];
   for(const from of Object.keys(map)){
@@ -386,6 +391,7 @@ function matchNodes(source:UiDocument,destination:UiDocument,map:Record<string,s
   };
   // Fail on ambiguous aliases rather than overwriting two source nodes into one destination.
   for(const [id,entry] of sources){
+    if(filter&&!filter.has(id))continue;
     if(entry.node.className==="ScreenGui"||DECORATORS.has(entry.node.className))continue;
     const to=resolve(id);
     if(!to||!destinations.has(to)){unmatched.push(id);continue;}
@@ -435,9 +441,9 @@ function transferDecorator(src:UiNode,dst:UiNode,usedIds:Set<string>,serial:{val
   return copied;
 }
 export function transferStyle(raw:unknown):Result{
-  const {source,destination,mapping,strict,includeDecorators}=StyleTransferSchema.parse(raw);
+  const {source,destination,mapping,strict,includeDecorators,nodeIds}=StyleTransferSchema.parse(raw);
   const result:UiDocument=structuredClone(destination);
-  const {sources,matches,unmatched}=matchNodes(source,result,mapping,strict);
+  const {sources,matches,unmatched}=matchNodes(source,result,mapping,strict,nodeIds);
   const targets=indexNodes(result);
   const ids=allNodeIds(result),serial={value:1};
   let changed=0;
@@ -480,12 +486,13 @@ export function transferStyle(raw:unknown):Result{
 }
 
 export function transferMotion(raw:unknown):Result{
-  const {source,destination,mapping,strict,mode}=MotionTransferSchema.parse(raw);
+  const {source,destination,mapping,strict,mode,nodeIds}=MotionTransferSchema.parse(raw);
   const result:UiDocument=structuredClone(destination);
-  const {matches,unmatched}=matchNodes(source,result,mapping,strict);
+  const {matches,unmatched}=matchNodes(source,result,mapping,strict,nodeIds);
   const actions:UiMotionAction[]=[];
   const missingActions:string[]=[];
   for(const action of source.motion??[]){
+    if(nodeIds&&!nodeIds.includes(action.nodeId))continue;
     const targetId=matches.get(action.nodeId);
     if(!targetId){missingActions.push(action.nodeId);continue;}
     actions.push({...structuredClone(action),nodeId:targetId});
