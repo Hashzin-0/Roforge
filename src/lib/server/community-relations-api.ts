@@ -1,5 +1,4 @@
 import {NextRequest,NextResponse} from "next/server";
-import {z} from "zod";
 import {ResourceKey,isExternalKey,rankRelated,resolveResource,searchResources,type Resource} from "@/lib/community/resource-keys";
 import {RelationCreate,RelationModerate} from "@/lib/community/phase4-schema";
 import {actorFrom,adminClient,answer,denied,guard,isAdmin,isOwner,jsonInput,relevantNamespace,uuid,type DB,type Namespace,type User} from "@/lib/server/community-phase4-core";

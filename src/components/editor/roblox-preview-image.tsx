@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useId, useState, type CSSProperties } from "react";
 import type { RobloxPropertyValue } from "@/lib/ui/roblox-values";
 import { imageTintMatrix, previewSliceEdges, previewSpritePlacement } from "@/lib/ui/roblox-image-preview";
@@ -75,7 +76,7 @@ export function RobloxPreviewImage({ source, width, height, scaleType, rectOffse
       borderImageWidth: "1", borderImageRepeat: "stretch",
       imageRendering: resampleMode === "Pixelated" ? "pixelated" : "auto"
     }} /> : null}
-    <img src={source} alt="" draggable={false} onLoad={(event) => {
+    <Image unoptimized width={1} height={1} src={source} alt="" draggable={false} onLoad={(event) => {
       const image = event.currentTarget;
       setNatural((current) => current.width === image.naturalWidth && current.height === image.naturalHeight ? current :
         { width: image.naturalWidth, height: image.naturalHeight });

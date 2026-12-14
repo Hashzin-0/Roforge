@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
   AlignLeft, ArrowDownToLine, ChevronDown, ClipboardPaste, Code2, Copy, Scissors,
-  FileJson, Frame, GripVertical, Hand, Image as ImageIcon, Layers3, MousePointer2,
+  Frame, GripVertical, Hand, Image as ImageIcon, Layers3, MousePointer2,
   Plus, Redo2, Search, Settings2, Shapes, Trash2, Type, Undo2, X, ZoomIn, ZoomOut
 } from "lucide-react";
 import { components, getComponentProperties } from "@/lib/registry/components";
@@ -144,7 +144,6 @@ async function prepareUploadedImage(file: File): Promise<UploadedImageAsset> {
 }
 
 const resizeHandles: ResizeHandle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w", "center"];
-const colorDefault = { type: "Color3" as const, r: 0.2, g: 0.25, b: 0.2 };
 
 type TypedRobloxValue = Exclude<RobloxPropertyValue, string | number | boolean>;
 

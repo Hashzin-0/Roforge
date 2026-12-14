@@ -2,13 +2,13 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "@/lib/supabase/config";
+import { SUPABASE_URL } from "@/lib/supabase/config";
 import { checkRateLimit } from "./rate-limit";
 import { getRateLimitKey, readBoundedJson } from "./request-guard";
 import { prepareStudioBind, prepareStudioBuild, prepareStudioPatch, StudioPatchOperationSchema, StudioSelectSchema, StudioEditSelectionSchema, StudioSelectionReportSchema } from "@/lib/studio/protocol";
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import { liveIdentity } from "./mcp-live";
-import { adminAssetsDb, assetUploadStatus, advanceStudioAssets, createRobloxAuthorizeUrl, disconnectRoblox, publishAsset, robloxAccountStatus, PublishSchema, AssetError } from "./studio-assets";
+import { assetUploadStatus, advanceStudioAssets, createRobloxAuthorizeUrl, disconnectRoblox, publishAsset, robloxAccountStatus, PublishSchema, AssetError } from "./studio-assets";
 
 type Json = Record<string,unknown>;
 type AdminDb = SupabaseClient;

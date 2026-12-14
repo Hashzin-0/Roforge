@@ -1,4 +1,4 @@
-import { createHash, randomBytes, createCipheriv, createDecipheriv, randomUUID } from "node:crypto";
+import { createHash, randomBytes, createCipheriv, createDecipheriv } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { SUPABASE_URL } from "@/lib/supabase/config";

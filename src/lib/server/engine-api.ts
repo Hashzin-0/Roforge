@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit } from "./rate-limit";
 import { containsUnscannedImage, getRateLimitKey, readBoundedJson } from "./request-guard";
-import { UiDocumentSchema, type UiDocument, type UiNode } from "@/lib/ui/schema";
+import { UiDocumentSchema, type UiNode } from "@/lib/ui/schema";
 import {
   UiApiBatchSchema, UiApiCreateSchema, UiApiOperationError,
   applyApiOperations, assertEngineDimension, createApiDocument, type EngineDimension
@@ -185,7 +185,10 @@ export async function engineConvert(request: NextRequest, dimension: EngineDimen
       return error("LOSSY_CONVERSION_REQUIRES_APPROVAL",
         "A conversão remove Parts/câmera. Informe dropSpatialData=true para confirmar.", 409);
     }
-    const { spatial3d: _spatial3d, spatialParts: _spatialParts, gameplayCamera: _gameplayCamera, ...document } = parsed.data.document;
+    const document = { ...parsed.data.document };
+    delete document.spatial3d;
+    delete document.spatialParts;
+    delete document.gameplayCamera;
     return NextResponse.json({ data: document, meta: { target: "2d", removedSpatialData: true } }, { headers });
   } catch (issue) { return error("INVALID_ENGINE_DIMENSION", (issue as Error).message); }
 }
