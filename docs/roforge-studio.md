@@ -35,7 +35,7 @@ O plugin reconhece operações addNode, removeNode, renameNode, setProperty, rem
 
 Pareamento gera hash de código temporário; o servidor mantém somente hash de token opaco; regras RLS isolam contas. A API de ponte exige chave secreta Supabase no servidor, nunca no plugin. Nenhum script Lua recebido da LLM é executado; propriedades Source, Parent e Archivable são bloqueadas. O plugin instala somente classes de UI previamente permitidas e usa atributos RoforgeId para identificar objetos.
 
-Arquivos de imagem anexados não são enviados diretamente pelo fluxo atual. A ferramenta studio_bind_asset aplica IDs existentes, mas não publica arquivos. Publicação automatizada Roblox Open Cloud exige uma integração OAuth Roblox separada e processamento/moderação da plataforma. O plugin não substitui esse serviço de publicação.
+Imagens embutidas no documento UI devem ser publicadas primeiro. O backend integra OAuth Roblox e publicação por Open Cloud; o plugin recebe somente as referências após aprovação. A conta e os privilégios de publicação permanecem controlados pelo Roblox.
 
 O código não equivale a teste de execução dentro do Roblox Studio: o teste definitivo requer uma sessão de Studio, conexão HTTPS e migração do banco já aplicada. Não há validação visual pixel a pixel, sincronização dos scripts em Luau, nem importação nativa de GLB/FBX nesta versão.
 
@@ -52,3 +52,5 @@ O resolver deduplica por SHA-256 do arquivo, usuário Roblox e tipo. A API de up
 Configuração necessária: ROBLOX_OAUTH_CLIENT_ID, ROBLOX_OAUTH_CLIENT_SECRET, ROBLOX_OAUTH_ENCRYPTION_KEY (32 bytes hexadecimais, isto é, 64 dígitos) e ROFORGE_PUBLIC_ORIGIN (origem HTTPS com callback /api/studio/roblox/callback registrado no Roblox). Migrações adicionais: 20261214011000_roforge_studio_roblox_assets.sql e 20261214012000_roforge_studio_asset_moderation.sql.
 
 A publicação depende da ativação destas configurações e das restrições do Roblox; não equivale a conexão OAuth já realizada. A segurança do arquivo não é comprovada somente por assinatura/MIME. Os assets mantêm a titularidade e as permissões definidas pelo Roblox.
+
+Uploads de Image solicitam assetPrivacy=restricted quando o Roblox suporta essa opção. Para outros tipos, a política de privacidade segue a configuração e as restrições da plataforma; não se promete visibilidade exclusivamente privada para tipos que não aceitam override.

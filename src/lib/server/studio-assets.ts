@@ -211,22 +211,25 @@ export async function publishAsset(db:DB,ownerId:string,input:PublishInput,buffe
   if(reserved.error)throw new AssetError("ASSET_ALREADY_RESERVED","Um upload equivalente já está em andamento.");
   if(!reserved.data)throw new AssetError("ASSET_ALREADY_RESERVED","Um upload equivalente já está em andamento.");
   const id=reserved.data.id as string;
+  let operationCreated=false;
   try{
     const form=new FormData();
     form.set("request",JSON.stringify({assetType:input.asset_type,displayName:input.name,description:input.description,
-      creationContext:{creator:{userId},expectedPrice:0}}));
+      creationContext:{creator:{userId},expectedPrice:0,
+        ...(input.asset_type==="Image"?{assetPrivacy:"restricted"}:{})}}));
     form.set("fileContent",new Blob([new Uint8Array(buffer)],{type:input.mime_type}),input.filename);
     const res=await fetch(assetEndpoint+"assets",{method:"POST",headers:{Authorization:"Bearer "+token},body:form,
       cache:"no-store",signal:AbortSignal.timeout(25000)});
     if(!res.ok)throw new AssetError("ROBLOX_UPLOAD_REJECTED","Roblox rejeitou o upload (HTTP "+res.status+").");
     const path=readOperation(await res.json());
+    operationCreated=true;
     const {error}=await db.from("studio_asset_uploads").update({status:"processing",operation_path:path,
       checked_at:null,updated_at:new Date().toISOString()}).eq("id",id);
     if(error)throw new AssetError("ASSET_STORAGE_FAILED","Upload recebido pelo Roblox mas não registrado.");
     await createBindings(db,ownerId,id,input.bindings);
     return {upload_id:id,status:"processing",operation_path:path,deduplicated:false};
   }catch(error){
-    await db.from("studio_asset_uploads").update({status:"failed",error_message:error instanceof AssetError?error.code:"UPLOAD_FAILED"}).eq("id",id);
+    if(!operationCreated)await db.from("studio_asset_uploads").update({status:"failed",error_message:error instanceof AssetError?error.code:"UPLOAD_FAILED"}).eq("id",id);
     throw error;
   }
 }
