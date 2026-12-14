@@ -30,6 +30,6 @@ export default async function AgentDetail({params}:Props){const {slug}=await par
   <div className="detail-tags">{item.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
   <AvailabilityNotice availability={item.availability??"available"} resourceKey={"catalog:agent:"+slug}/>
   <CatalogInfoPanel entries={[{label:"Origem",value:item.origin==="own"?"Própria":item.origin==="partner"?"Parceiro":"Externa"},{label:"Autor",value:item.author},{label:"Categoria",value:item.category}]} note={item.note}/>
- </SiteHero><SkillDetailTabs tabs={tabs}/><p><Link href={"/autores/"+encodeURIComponent(item.author)}>Perfil de {item.author}</Link></p><CatalogResourceExtras resourceKey={"catalog:agent:"+slug}/>
+ </SiteHero><SkillDetailTabs tabs={tabs}/><p><Link href={"/perfil/"+encodeURIComponent(item.author)}>Perfil de {item.author}</Link></p><CatalogResourceExtras resourceKey={"catalog:agent:"+slug}/>
  <footer className="site-footer"><Link href="/catalogo/agent"><ArrowLeft size={14}/>Todos os agentes</Link><Link href="/catalogo">Catálogo completo</Link></footer></main>;
 }
