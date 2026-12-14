@@ -442,7 +442,18 @@ paths:
           artifactType: { type: string, enum: [skill, agent, plugin] }
           targetPlatform: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
           scope: { type: string, enum: [project, user] }
-          files: { $ref: "#/components/schemas/PackageFiles" }
+          files: type: array
+          minItems: 1
+          maxItems: 80
+          items:
+            type: object
+            additionalProperties: false
+            required: [path, content]
+            properties:
+              path: { type: string, minLength: 1, maxLength: 300 }
+              content: { type: string, maxLength: 2000000 }
+              encoding: { const: base64 }
+              mediaType: { type: string, maxLength: 100 }
           approveReviewFindings: { type: boolean, default: false }
           approveMetadataLoss: { type: boolean, default: false }
       responses:
@@ -479,7 +490,18 @@ paths:
           artifactType: { type: string, enum: [skill, agent, plugin], default: skill }
           ide: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
           scope: { type: string, enum: [project, user], default: project }
-          files: { $ref: "#/components/schemas/PackageFiles" }
+          files: type: array
+          minItems: 1
+          maxItems: 80
+          items:
+            type: object
+            additionalProperties: false
+            required: [path, content]
+            properties:
+              path: { type: string, minLength: 1, maxLength: 300 }
+              content: { type: string, maxLength: 2000000 }
+              encoding: { const: base64 }
+              mediaType: { type: string, maxLength: 100 }
           approveReviewFindings: { type: boolean, default: false }
           approveMetadataLoss: { type: boolean, default: false }
       responses:
@@ -1848,8 +1870,18 @@ paths:
         additionalProperties: false
         required: [before, after]
         properties:
-          before: { $ref: "#/components/schemas/EvidencePrecheckFile" }
-          after: { $ref: "#/components/schemas/EvidencePrecheckFile" }
+          before: type: object
+            additionalProperties: false
+            required: [mediaType, content]
+            properties:
+              mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
+              content: { type: string, minLength: 1, maxLength: 2000000 }
+          after: type: object
+            additionalProperties: false
+            required: [mediaType, content]
+            properties:
+              mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
+              content: { type: string, minLength: 1, maxLength: 2000000 }
       responses:
         "200": { description: Evidências distintas; pendente de revisão humana }
         "401":
