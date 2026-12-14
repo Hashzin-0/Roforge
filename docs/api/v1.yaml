@@ -904,6 +904,18 @@ paths:
           name: id
           required: true
           schema: {"type":"string","format":"uuid"}
+      requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          categories:
+            type: array
+            maxItems: 9
+            items: { type: string, enum: [skill, agent, mcp, api, diretriz, vault, asset, template, script] }
       responses:
         "200":
           description: Consulta ou operação concluída
