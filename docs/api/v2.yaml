@@ -16,10 +16,11 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/DimensionalConversion" }
       responses:
-        "200": { description: Documento transformado com metadados e avisos
+        "200":
+          description: Documento transformado com metadados e avisos
           content:
             application/json:
-              schema: { type: object, required: [data, meta], properties: { data: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, meta: { type: object, required: [engine, preserved, warnings], properties: { engine: { type: string }, preserved: { type: array, items: { type: string } }, warnings: { type: array, items: { type: string } } } } } } }
+              schema: { type: object, required: [data, meta], properties: { data: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, meta: { type: object, required: [engine, preserved, warnings], properties: { engine: { type: string }, preserved: { type: array, items: { type: string } }, warnings: { type: array, items: { type: string } } } } } }
         "400": { description: Entrada invalida }
         "415": { description: Imagem ainda nao inspecionada }
         "422": { description: Conversao nao representavel sem perda }
@@ -34,10 +35,11 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/StyleTransfer" }
       responses:
-        "200": { description: Documento destino com estilo transferido
+        "200":
+          description: Documento destino com estilo transferido
           content:
             application/json:
-              schema: { type: object, required: [data, meta], properties: { data: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, meta: { type: object, properties: { engine: { type: string }, warnings: { type: array, items: { type: string } } } } } } }
+              schema: { type: object, required: [data, meta], properties: { data: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, meta: { type: object, properties: { engine: { type: string }, warnings: { type: array, items: { type: string } } } } } }
         "400": { description: Entrada invalida }
         "422": { description: Mapeamento ou estilo incompatível }
         "429": { description: Limite de uso }
@@ -51,10 +53,11 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/MotionTransfer" }
       responses:
-        "200": { description: Documento destino com animações portadas
+        "200":
+          description: Documento destino com animações portadas
           content:
             application/json:
-              schema: { type: object, required: [data, meta], properties: { data: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, meta: { type: object, properties: { engine: { type: string }, warnings: { type: array, items: { type: string } } } } } } }
+              schema: { type: object, required: [data, meta], properties: { data: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, meta: { type: object, properties: { engine: { type: string }, warnings: { type: array, items: { type: string } } } } } }
         "400": { description: Entrada invalida }
         "422": { description: Propriedade animada incompatível }
         "429": { description: Limite de uso }
@@ -70,10 +73,11 @@ paths:
               type: object
               description: Corpo estrito UiApiCreate; campos aceitos são name, document, root, motion, responsive, interactions, tokens e componentDefinitions. As opções espaciais são aceitas apenas pela engine 3D.
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -90,10 +94,11 @@ paths:
               type: object
               oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -110,10 +115,11 @@ paths:
               type: object
               description: Corpo estrito UiApiBatch: document, de 1 a 100 operations discriminadas por op e dryRun opcional (padrão false). Cada operação admite somente seus campos documentados no schema da engine em /schemas.
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -130,10 +136,11 @@ paths:
               type: object
               oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -150,10 +157,11 @@ paths:
               type: object
               oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -170,10 +178,11 @@ paths:
               type: object
               oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -190,10 +199,11 @@ paths:
               type: object
               oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -210,10 +220,11 @@ paths:
               type: object
               oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -223,10 +234,11 @@ paths:
       summary: Descobre classes Roblox do registry parcial.
       operationId: v2_components_get
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -236,10 +248,11 @@ paths:
       summary: Lista propriedades conhecidas por classe.
       operationId: v2_properties_get
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -249,10 +262,11 @@ paths:
       summary: Lista os presets existentes no Motion Engine.
       operationId: v2_motion_presets_get
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -262,10 +276,11 @@ paths:
       summary: Lista templates disponíveis atualmente.
       operationId: v2_templates_get
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -275,10 +290,11 @@ paths:
       summary: Descobre operações e capacidade da engine.
       operationId: v2_schemas_get
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -295,10 +311,11 @@ paths:
               type: object
               oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
@@ -308,10 +325,11 @@ paths:
       summary: Consulta os metadados de uma classe Roblox.
       operationId: v2_components__className__get
       responses:
-        "200": { description: Operação concluída
+        "200":
+          description: Operação concluída
           content:
             application/json:
-              schema: { type: object, properties: { data: {}, meta: { type: object } } } }
+              schema: { type: object, properties: { data: {}, meta: { type: object } } }
         "400": { description: Validação rejeitada }
         "413": { description: Corpo acima de 8 MB }
         "415": { description: Imagem não inspecionada }
