@@ -16,7 +16,7 @@ import { components } from "@/lib/registry/components";
 import { UiDocumentSchema } from "./schema";
 
 export type RbxmxExportMode = "static" | "scripted";
-export type RbxmxFile = { path: string; className: "ModuleScript" | "LocalScript" | "Script" | "ScreenGui" | "SurfaceGui" | "Part" | "StringValue"; destination: string; source?: string; content?: string };
+export type RbxmxFile = { path: string; className: "ModuleScript" | "LocalScript" | "Script" | "ScreenGui" | "SurfaceGui" | "Part" | "Folder" | "StringValue"; destination: string; source?: string; content?: string };
 export type RbxmxExportResult = { xml: string; files: RbxmxFile[]; warnings: string[] };
 
 type Item = { className: string; name: string; properties?: Record<string, RobloxPropertyValue>; source?: string; children?: Item[]; rawProperties?: string };
@@ -227,6 +227,44 @@ return Support
 `;
 function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpatial3D,
   parts: UiSpatialPart[] = [], camera?: UiGameplayCamera): string {
+  if (!spatial && parts.length) {
+    const lines = [
+      'local ReplicatedStorage = game:GetService("ReplicatedStorage")',
+      'local Players = game:GetService("Players")',
+      'local Workspace = game:GetService("Workspace")',
+      'local package = ReplicatedStorage:WaitForChild("RoforgeUI")',
+      'local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")',
+      mode === "static" ?
+        'local gui = package.Panels:WaitForChild(' + luaString(panelName) + '):Clone()' :
+        'local gui = require(package.Modules.PanelFactory)()',
+      'gui.Parent = playerGui',
+      'require(package.Modules.RuntimeSupport).attachIds(gui)',
+      'require(package.Modules.EnumProperties).apply(gui, require(package.Modules.EnumConfig))',
+      'require(package.Modules.ResponsiveController).bind(gui, require(package.Modules.ResponsiveConfig))',
+      'require(package.Modules.MotionController).bind(gui, require(package.Modules.MotionConfig))',
+      'require(package.Modules.GameUIController).bind(gui, require(package.Modules.GameUIConfig))'
+    ];
+    for (const part of parts) {
+      lines.push(
+        'do',
+        '    local part = Workspace:WaitForChild("RoforgeHybrid"):WaitForChild(' + luaString(part.name) + ')',
+        mode === "static" ?
+          '    local native = part:WaitForChild("SurfaceGui"); native.Enabled = false; local surface = native:Clone()' :
+          '    local surface = require(package.Modules:WaitForChild(' + luaString("SpatialFactory_"+safePathSegment(part.id)) + '))()',
+        '    surface.Adornee = part',
+        '    surface.Enabled = true',
+        '    surface.ResetOnSpawn = false',
+        '    surface.Parent = playerGui',
+        '    require(package.Modules.RuntimeSupport).attachIds(surface)',
+        '    require(package.Modules.EnumProperties).apply(surface, require(package.Modules.EnumConfig))',
+        '    require(package.Modules.ResponsiveController).bind(surface, require(package.Modules.ResponsiveConfig))',
+        '    require(package.Modules.MotionController).bind(surface, require(package.Modules.MotionConfig))',
+        '    require(package.Modules.GameUIController).bind(surface, require(package.Modules.GameUIConfig))',
+        'end'
+      );
+    }
+    return lines.join("\n") + "\n";
+  }
   if (spatial) {
     const cameraLines = camera?.enabled ? [
       'local cameraRig = require(package.Modules.CameraController)',
@@ -512,9 +550,39 @@ function cameraPromptServerSource(partName: string): string {
   ].join("\n") + "\n";
 }
 
+function hybridPartServerSource(parts:UiSpatialPart[]):string{
+  const statements=[
+    '-- Trusted Roforge generator: physical Parts only, never user-authored Luau.',
+    'local Workspace = game:GetService("Workspace")',
+    'local folder = Workspace:FindFirstChild("RoforgeHybrid")',
+    'if not folder then folder=Instance.new("Folder"); folder.Name="RoforgeHybrid"; folder.Parent=Workspace end'
+  ];
+  for(const part of parts){
+    const values=[part.position.x,part.position.y,part.position.z,
+      part.rotation.x,part.rotation.y,part.rotation.z,
+      part.size.x,part.size.y,part.size.z];
+    statements.push('do',
+      '  if not folder:FindFirstChild('+luaString(part.name)+') then',
+      '    local part=Instance.new("Part")',
+      '    part.Name='+luaString(part.name),
+      '    part.Anchored='+String(part.anchored),
+      '    part.CanCollide='+String(part.canCollide),
+      '    part.CanQuery=true',
+      '    part.Transparency='+String(part.transparency),
+      '    part.Size=Vector3.new('+values.slice(6,9).join(",")+')',
+      '    part.CFrame=CFrame.new('+values.slice(0,3).join(",")+')*CFrame.Angles('+
+        values.slice(3,6).map(x=>"math.rad("+x+")").join(",")+')',
+      '    part.Color=Color3.fromHex('+luaString(part.color)+')',
+      '    part.Parent=folder',
+      '  end',
+      'end');
+  }
+  return statements.join("\n")+"\n";
+}
 export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "static"): RbxmxExportResult {
   if (document.root.className !== "ScreenGui") throw new Error("A raiz do documento precisa ser ScreenGui.");
   const parts = (document.spatialParts ?? []).map(part => ({ ...part, nodes: part.nodes ?? [] }));
+  const hybrid=!document.spatial3d&&document.spatialMode==="hybrid"&&parts.length>0;
   const all = [...flatten(document.root), ...parts.flatMap(p => p.nodes.flatMap(flatten))];
   const ids = new Set(all.map((node) => node.id));
   const parsed = UiDocumentSchema.safeParse(document);
@@ -533,6 +601,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     }
   }
   const warnings = [...assetWarnings(document.root), ...parts.flatMap(p => p.nodes.flatMap(assetWarnings))];
+  if(hybrid)warnings.push("Os controles 3D híbridos precisam ser testados no Play; SurfaceGui é clonada para PlayerGui e não exige ViewportFrame.");
   for (const node of all) for (const [name, value] of Object.entries(node.properties)) {
     if (typeof value === "object" && value.type === "EnumItem" &&
         robloxEnumToken(value.enumType, value.value) === undefined) {
@@ -588,11 +657,19 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
   }
   const client = clientSource(mode, document.root.name, spatial, parts, camera);
   const workspacePart = spatial && mode === "static" ? partItem(document.root, spatial) : undefined;
+  const worldOrigin:UiSpatial3D={...document.spatial3d??{
+    partName:"RoforgeHybrid",face:"Front",position:{x:0,y:0,z:0},
+    rotation:{x:0,y:0,z:0},size:{x:12,y:6.75,z:0.5},
+    pixelsPerStud:80,anchored:true,canCollide:false,transparency:0,
+    alwaysOnTop:false,lightInfluence:0
+  }};
+  const hybridWorld:Item|undefined=hybrid&&mode==="static"?
+    folder("RoforgeHybrid",parts.map(part=>secondaryPartItem(worldOrigin,part))):undefined;
   if (workspacePart && spatial) {
     for (const part of parts) workspacePart.children?.push(secondaryPartItem(spatial,part));
     if (camera?.enabled) workspacePart.children?.push(cameraPromptItem(document.root.name));
   }
-  const extraStarterGuis: Item[] = mode === "static" ? parts.map(part => {
+  const extraStarterGuis: Item[] = mode === "static" && Boolean(spatial) ? parts.map(part => {
     const root = secondaryRoot(part);
     const ui = uiItem(root); addIdAttributes(ui,root); return ui;
   }) : [];
@@ -602,17 +679,22 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     parts.map(part => ({ sourceName: part.name+"UI", partName: part.name }))) : undefined;
   const server = spatial && mode === "scripted" ?
     (parts.length ? spatialCompositeServerSource(spatial, parts) : spatialPartServerSource(spatial)) +
-      (camera?.enabled ? cameraPromptServerSource(spatial.partName) : "") : undefined;
+      (camera?.enabled ? cameraPromptServerSource(spatial.partName) : "") :
+      hybrid && mode==="scripted"?hybridPartServerSource(parts):undefined;
   const staticRig = spatial && mode === "static" && parts.length ?
     spatialStaticRigSource(spatial.partName, parts) : undefined;
   const script: Item = { className: "LocalScript", name: "RoforgeUI.client", source: client };
   const manifest = JSON.stringify({
+    ...(hybrid?{spatialMode:"hybrid",spatialParts:parts}:{}),
     format: "Roforge-RBXMX-v1", exportMode: mode, panelName: document.root.name,
     ...(spatial ? { spatial3d: spatial, spatialCanvas: surfaceDimensions(spatial), spatialParts: parts, gameplayCamera: camera } : {}),
     destinations: { ReplicatedStorage: "ReplicatedStorage/RoforgeUI", StarterPlayerScripts: "StarterPlayer/StarterPlayerScripts/RoforgeUI.client",
       ...(spatial && mode === "static" ? { Workspace: "Workspace/" + spatial.partName, StarterGui: "StarterGui/" + document.root.name } : {}),
+      ...(hybrid && mode === "static" ? { Workspace:"Workspace/RoforgeHybrid" } : {}),
       ...(spatial && mode === "scripted" ? { ServerScriptService: "ServerScriptService/RoforgeSurface.server" } : {}) },
-    instructions: spatial ?
+    instructions: hybrid ?
+      "Híbrido: instale ReplicatedStorage e StarterPlayerScripts; no modo estático instale Workspace/RoforgeHybrid, contendo Parts com SurfaceGui. A ScreenGui base e as SurfaceGuis interativas são clonadas para PlayerGui no Play. No modo scriptado instale ServerScriptService/RoforgeSurface.server. ViewportFrame não é necessário para SurfaceGui no mundo." :
+      spatial ?
       (mode === "static" ? "Mova as pastas Workspace, StarterGui, ReplicatedStorage e StarterPlayerScripts aos serviços respectivos. A ScreenGui original permanece editável. Para sincronizar alterações no modo Edit, salve o Script da pasta StudioPlugin como Local Plugin e habilite Sync Surface. No Play, o controlador cria uma SurfaceGui interativa no PlayerGui, clonada da SurfaceGui da Part." : "Mova ReplicatedStorage, StarterPlayerScripts e ServerScriptService para os serviços respectivos. O servidor cria a Part, e o cliente cria a SurfaceGui via Luau, sem ScreenGui intermediária.") :
       "Importe a pasta RoforgePackage como modelo. Mova o conteúdo das pastas ReplicatedStorage e StarterPlayerScripts para os serviços de mesmo nome. Os scripts só funcionarão após a instalação.",
     responsiveRules: document.responsive?.length ?? 0,
@@ -624,7 +706,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
       ...(node.editorData?.uploadedImage ? { imageFileName: node.editorData.uploadedImage.fileName } : {}) }))
   });
   const packageRoot = folder("RoforgePackage", [
-    ...(workspacePart ? [folder("Workspace", [workspacePart])] : []),
+    ...(workspacePart || hybridWorld ? [folder("Workspace", [...(workspacePart?[workspacePart]:[]),...(hybridWorld?[hybridWorld]:[])])] : []),
     ...(starterGui ? [folder("StarterGui", [starterGui, ...extraStarterGuis])] : []),
     ...(mode === "static" ? [folder("StudioPlugin", [
       { className: "Script", name: "RoforgeParityAudit.plugin", source: studioParityPluginSource },
@@ -649,6 +731,8 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
       className: "ScreenGui" as const, destination: "StarterGui",
       content: xmlHeader+itemXml(gui,{next:1})+"</roblox>" })),
     ...(workspacePart ? [{ path: "Workspace/" + safePathSegment(spatial!.partName) + ".rbxmx", className: "Part" as const, destination: "Workspace", content: xmlHeader + itemXml(workspacePart, { next: 1 }) + "</roblox>" }] : []),
+    ...(hybridWorld ? [{ path:"Workspace/RoforgeHybrid.rbxmx",className:"Folder" as const,
+      destination:"Workspace",content:xmlHeader+itemXml(hybridWorld,{next:1})+"</roblox>" }] : []),
     ...(spatial && mode === "static" ? parts.map(part => ({ path: "Workspace/"+safePathSegment(spatial.partName)+"/"+safePathSegment(part.name)+".rbxmx",
       className: "Part" as const, destination: "Workspace",
       content: xmlHeader+itemXml(secondaryPartItem(spatial,part),{next:1})+"</roblox>" })) : []),
