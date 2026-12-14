@@ -10,13 +10,12 @@ describe("Shinju no Doom",()=>{
   const index=JSON.parse(readFileSync(join(root,"index.json"),"utf8")) as {path:string;size:number}[];
   const entries=new Map(index.map(x=>[x.path,x.size]));
   expect(new Set(ledger.files.map(x=>x.path)).size).toBe(ledger.files.length);
-  expect(entries.has("Shinju/AGENTS.md")).toBe(true);
-  expect(entries.has("Shinju/15 Bibliotecas Locais/fwjelaa Vault/LICENSE.md")).toBe(true);
-  expect(entries.has("Shinju/15 Bibliotecas Locais/LihFolk Asset Pack/LICENSE.txt")).toBe(true);
+  expect(entries.has("AGENTS.md")).toBe(true);
+  expect(entries.has("15 Bibliotecas Locais/fwjelaa Vault/LICENSE.md")).toBe(true);
+  expect(entries.has("15 Bibliotecas Locais/LihFolk Asset Pack/LICENSE.txt")).toBe(true);
   expect(ledger.files).toHaveLength(21163);
   for(const file of ledger.files){
-   expect(file.path.startsWith("Shinju/")).toBe(true);
-   expect(file.path.startsWith("Shinju/")).toBe(true);
+   expect(file.path.startsWith("Shinju/")).toBe(false);
    expect(entries.get(file.path)).toBe(file.size);
    expect(createHash("sha256").update(readFileSync(join(root,"content",file.path))).digest("hex")).toBe(file.sha256);
   }

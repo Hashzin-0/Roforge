@@ -570,6 +570,18 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .vault-folder li a span{flex:1;overflow-wrap:anywhere}
 .vault-folder li a small{white-space:nowrap;color:#8c9c86}
 .vault-browser-empty{padding:20px;color:#97a58f}
+.vault-download-actions{display:grid;gap:14px;margin-top:14px}
+.vault-download-picker{display:grid;grid-template-columns:minmax(160px,1fr) auto;align-items:center;gap:10px;max-width:760px}
+.vault-download-picker label{grid-column:1/-1;color:#b8c7ad;font-size:12px;font-weight:700}
+.vault-download-picker select{min-width:0;padding:11px 12px;border:1px solid #47523f;border-radius:5px;background:#171b15;color:#d5dfca;font:inherit;font-size:12px}
+.vault-download-picker>p{grid-column:1/-1;margin:0;color:#9da995;font-size:11px;line-height:1.6}
+.vault-import-guide,.vault-direct-downloads{max-width:900px;border:1px solid #36432e;border-radius:7px;background:#171b15;color:#b9c7b0;padding:12px 14px}
+.vault-import-guide summary,.vault-direct-downloads summary{display:flex;align-items:center;gap:8px;cursor:pointer;color:#d5dfca;font-size:12px;font-weight:700}
+.vault-import-guide p{margin:12px 0 0;color:#9da995;font-size:11px;line-height:1.7}
+.vault-direct-downloads ul{display:grid;gap:8px;padding:10px 0 0;margin:0;list-style:none}
+.vault-direct-downloads li a{display:flex;align-items:center;gap:8px;color:#b8d39e;font-size:11px;overflow-wrap:anywhere}
+.vault-direct-downloads li small{margin-left:auto;white-space:nowrap;color:#8c9c86}
+@media(max-width:600px){.vault-download-picker{grid-template-columns:1fr}.vault-download-picker label,.vault-download-picker>p{grid-column:auto}.vault-download-picker .button-secondary{width:fit-content}}
 .vault-raw-text{white-space:pre-wrap;overflow-x:auto;overflow-wrap:anywhere;font-size:12px;line-height:1.65}
 
 .resource-card-thumbnail{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#10160f;border:1px solid #303e2b}

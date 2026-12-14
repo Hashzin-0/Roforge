@@ -2,7 +2,7 @@ import {NextRequest} from "next/server";
 import {basename} from "node:path";
 import {getRateLimitKey} from "@/lib/server/request-guard";
 import {checkRateLimit} from "@/lib/server/rate-limit";
-import {getVantaFiles,readVantaFile,vaultMediaType} from "@/lib/vault-files";
+import {getVantaFiles,MAX_VAULT_ZIP_BYTES,readVantaFile,vaultMediaType,vaultRawFileUrl} from "@/lib/vault-files";
 import {getVaultEntry} from "@/lib/resource-catalog";
 type Props={params:Promise<{slug:string}>};
 export async function GET(request:NextRequest,{params}:Props){
@@ -12,7 +12,12 @@ export async function GET(request:NextRequest,{params}:Props){
  const entry=await getVaultEntry(slug);
  if(entry&&entry.availability!=="available")return new Response("Recurso ainda não lançado.",{status:423,headers:{"Cache-Control":"no-store"}});
  const path=new URL(request.url).searchParams.get("path")??"";
- if(!path||path.length>600||!((await getVantaFiles(slug)).some(f=>f.path===path)))return new Response("Arquivo não encontrado.",{status:404});
+ const file=(await getVantaFiles(slug)).find(f=>f.path===path);
+ if(!path||path.length>600||!file)return new Response("Arquivo não encontrado.",{status:404});
+ if(file.size>MAX_VAULT_ZIP_BYTES&&entry?.sourceUrl){
+  const raw=vaultRawFileUrl(entry.sourceUrl,path);
+  if(raw)return Response.redirect(raw,302);
+ }
  const data=await readVantaFile(slug,path);if(!data)return new Response("Arquivo não encontrado.",{status:404});
  const kind=vaultMediaType(path);
  const inline=(kind.startsWith("image/")||kind==="audio/mpeg"||kind==="video/mp4")&&new URL(request.url).searchParams.get("download")!=="1";

@@ -3,7 +3,7 @@ import {existsSync,readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {join} from "node:path";
 import {assetCategories,getAssetIndex,getVaultEntry,getVaultIndex} from "./resource-catalog";
-import {getVantaFiles,getVantaArchiveParts,readVantaFile,archiveVantaFiles,resolveVaultWikilinks} from "./vault-files";
+import {getVantaFiles,getVantaArchiveParts,getVantaArchiveOmissions,MAX_VAULT_ZIP_BYTES,readVantaFile,archiveVantaFiles,resolveVaultWikilinks,vaultFileUrl,vaultRawFileUrl} from "./vault-files";
 describe("Vaults e Assets do catálogo",()=>{
  it("tem slugs únicos e as subcategorias obrigatórias",()=>{expect(new Set(assetCategories.map(item=>item.slug)).size).toBe(assetCategories.length);for(const slug of ["3d","2d","r6","r15","vfx","ui","ux","sfx"])expect(assetCategories.some(item=>item.slug===slug)).toBe(true);});
  it("publica somente assets com fonte, formato e licença identificados",async()=>{const assets=await getAssetIndex();expect(assets).toHaveLength(9);expect(assets.every(item=>item.sourceUrl.startsWith("https://")&&item.license&&["WEBP","RBXMX"].includes(item.format))).toBe(true);expect((await getAssetIndex("ui")).length).toBe(2);expect((await getAssetIndex("maps")).length).toBe(3);});
@@ -35,13 +35,15 @@ describe("Vaults e Assets do catálogo",()=>{
   expect(files.some(f=>f.path==="00 Start Here/Home.md")).toBe(true);expect(files.some(f=>f.path==="03 Animation/Animation Index.md")).toBe(true);
   const data=await readVantaFile("vanta-v2-5","00 Start Here/Home.md");
   expect(data?.toString("utf8")).toContain("Vanta");
+  expect((await readVantaFile("vanta-v2-5","00 Start Here/Vanta Studio Methods.md"))?.toString("utf8")).toContain("Vanta");
   expect(await readVantaFile("vanta-v2-5","../README.md")).toBeNull();
   expect(await readVantaFile("vanta-v2-5","/etc/passwd")).toBeNull();
   expect(await readVantaFile("unknown","00 Start Here/Home.md")).toBeNull();
-  const parts=await getVantaArchiveParts("vanta-v2-5");expect(parts.reduce((total,part)=>total+part.fileCount,0)).toBe(files.length);const archive=await archiveVantaFiles("vanta-v2-5",1);expect(archive?.readUInt32LE(0)).toBe(0x04034b50);expect(await archiveVantaFiles("vanta-v2-5",99)).toBeNull();
-  expect(parts.some(part=>part.size>20_000_000)).toBe(true);
+  const parts=await getVantaArchiveParts("vanta-v2-5"),omissions=await getVantaArchiveOmissions("vanta-v2-5");expect(parts.reduce((total,part)=>total+part.fileCount,0)+omissions.length).toBe(files.length);expect(parts.every(part=>part.size<=MAX_VAULT_ZIP_BYTES)).toBe(true);expect(omissions.some(file=>file.path==="Dimensions/Media/Stadium emblems 2026-11-30.zip")).toBe(true);const archive=await archiveVantaFiles("vanta-v2-5",1);expect(archive?.readUInt32LE(0)).toBe(0x04034b50);expect(archive?.length).toBeLessThan(4_400_000);expect(await archiveVantaFiles("vanta-v2-5",99)).toBeNull();
+  expect(vaultFileUrl("vanta-v2-5","00 Start Here/Vanta Studio Methods.md")).toBe("/catalogo/vault/vanta-v2-5/arquivo/00%20Start%20Here/Vanta%20Studio%20Methods.md");
+  expect(vaultRawFileUrl("https://github.com/Hashzin-0/Roforge/tree/main/vaults/vanta-v2-5/content","Dimensions/Media/a.zip")).toContain("/raw/refs/heads/main/vaults/vanta-v2-5/content/Dimensions/Media/a.zip");
  });
- it("mantém Doom separado e seus índices disponíveis sem expor outros arquivos",async()=>{const files=await getVantaFiles("doom");expect(files.length).toBeGreaterThanOrEqual(9);expect(files.length).toBe((await getVaultEntry("doom"))?.itemCount);expect(files.some(x=>x.path==="14 Reference Library/DOOM_CATALOGS.json")).toBe(true);expect(await readVantaFile("doom","00 Start Here/Home.md")).toBeNull();expect((await getVaultEntry("doom"))?.availability).toBe("development");expect(await readVantaFile("doom","../vanta-v2-5/index.json")).toBeNull();});
+ it("mantém Doom disponível, com arquivos clicáveis e bloqueio de traversal",async()=>{const files=await getVantaFiles("doom");expect(files.length).toBeGreaterThan(9);expect(files.length).toBe((await getVaultEntry("doom"))?.itemCount);expect(files.some(x=>x.path==="14 Reference Library/DOOM_CATALOGS.json")).toBe(true);expect(await readVantaFile("doom","00 Start Here/Home.md")).not.toBeNull();expect((await getVaultEntry("doom"))?.availability).toBe("available");expect(await readVantaFile("doom","../vanta-v2-5/index.json")).toBeNull();});
  it("traduz links internos de notas Obsidian sem executar conteúdo",async()=>{
   const links=resolveVaultWikilinks("Consulte [[Home]] e [[missing]].","vanta-v2-5",await getVantaFiles("vanta-v2-5"));
   expect(links).toContain("/catalogo/vault/vanta-v2-5/arquivo/00%20Start%20Here/Home.md");
@@ -49,8 +51,9 @@ describe("Vaults e Assets do catálogo",()=>{
  });
  it("permite leitura inerte de Skills com diretorios ocultos licenciados, sem permitir arquivos secretos",async()=>{
   const skill=await readVantaFile("doom","18 Skills and Agents/Filhao2019/.plugins/cartoony-ui/skills/cartoony-ui/SKILL.md");
-  expect(skill).toBeNull(); // Doom remains indexed but non-downloadable while under development.
+  expect(skill).not.toBeNull();
   expect(await readVantaFile("doom","18 Skills and Agents/Filhao2019/.git/config")).toBeNull();
+  expect(await readVantaFile("doom","12 Skills e Ferramentas de IA/AI Game Dev Skills/Installed-Skills/3d-character-modeling/.git-metadata/config")).not.toBeNull();
   expect(await readVantaFile("doom","18 Skills and Agents/Filhao2019/../LICENSE")).toBeNull();
  });
 

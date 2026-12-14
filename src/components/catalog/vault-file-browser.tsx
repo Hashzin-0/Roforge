@@ -12,7 +12,7 @@ export function VaultFileBrowser({files,slug,downloadable=true}:{files:VaultFile
   const first=file.path.split("/")[0];const name=file.path.includes("/")?first:"Arquivos da raiz";
   (obj[name]??=[]).push(file);return obj;
  },{})).sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")),[visible]);
- const pathToUrl=(path:string)=>"/catalogo/vault/"+slug+"/arquivo/"+path.split("/").map(encodeURIComponent).join("/");
+ const pathToUrl=(path:string)=>"/catalogo/vault/"+encodeURIComponent(slug)+"/arquivo/"+path.split("/").map(encodeURIComponent).join("/");
  return <section className="vault-browser">
  <label className="catalog-search"><Search size={16}/><input value={query} onChange={e=>{setQuery(e.target.value);setVisibleLimit(120);}} placeholder="Buscar notas, imagens e arquivos..." aria-label="Buscar arquivos no Vault"/></label>
  <div className="vault-browser-summary">{filtered.length} arquivos encontrados · exibindo {visible.length}</div>
