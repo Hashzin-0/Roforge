@@ -5,7 +5,8 @@ import { z } from "zod";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "@/lib/supabase/config";
 import { checkRateLimit } from "./rate-limit";
 import { getRateLimitKey, readBoundedJson } from "./request-guard";
-import { prepareStudioBind, prepareStudioBuild, prepareStudioPatch } from "@/lib/studio/protocol";
+import { prepareStudioBind, prepareStudioBuild, prepareStudioPatch, StudioPatchOperationSchema } from "@/lib/studio/protocol";
+import { UiDocumentSchema } from "@/lib/ui/schema";
 import { liveIdentity } from "./mcp-live";
 import { adminAssetsDb, assetUploadStatus, advanceStudioAssets, createRobloxAuthorizeUrl, disconnectRoblox, publishAsset, robloxAccountStatus, PublishSchema, AssetError } from "./studio-assets";
 
@@ -24,8 +25,12 @@ async function owner(request:NextRequest):Promise<Identity|null> {
   const auth=await liveIdentity(request);
   return auth?{userId:auth.userId,db:adminDb()}:null;
 }
-export const STUDIO_MCP_TOOLS=["studio_pair","studio_sessions","studio_build","studio_live_build","studio_multi_edit","studio_bind_asset","studio_command_status","studio_disconnect","studio_asset_connect","studio_asset_account","studio_asset_publish","studio_asset_status","studio_asset_disconnect"] as const;
+export const STUDIO_MCP_TOOLS=["studio_pair","studio_sessions","studio_build","studio_live_build","studio_multi_edit","studio_bind_asset","studio_command_status","studio_disconnect","studio_asset_connect","studio_asset_account","studio_asset_publish","studio_asset_status","studio_asset_disconnect","studio_multi_task","studio_pause_command","studio_resume_command","studio_cancel_command"] as const;
 const uuid=z.string().uuid();
+const studioTask=z.discriminatedUnion("kind",[
+  z.object({kind:z.literal("build"),documentId:uuid,document:UiDocumentSchema,requestId:uuid.optional()}).strict(),
+  z.object({kind:z.literal("patch"),documentId:uuid,operations:z.array(StudioPatchOperationSchema).min(1).max(100),requestId:uuid.optional()}).strict()
+]);
 const inputs:Record<string,z.ZodTypeAny>={
   studio_pair:z.object({}).strict(),
   studio_sessions:z.object({}).strict(),
@@ -39,6 +44,10 @@ const inputs:Record<string,z.ZodTypeAny>={
   studio_asset_account:z.object({}).strict(),
   studio_asset_status:z.object({upload_id:uuid}).strict(),
   studio_asset_disconnect:z.object({}).strict(),
+  studio_multi_task:z.object({session_id:uuid,tasks:z.array(studioTask).min(2).max(8)}).strict(),
+  studio_pause_command:z.object({command_id:uuid}).strict(),
+  studio_resume_command:z.object({command_id:uuid}).strict(),
+  studio_cancel_command:z.object({command_id:uuid}).strict(),
   studio_asset_publish:PublishSchema.extend({base64:z.string().min(1).max(900_000).regex(/^[A-Za-z0-9+/]*={0,2}$/)})
 };
 const descriptions:Record<string,string>={
@@ -54,19 +63,27 @@ const descriptions:Record<string,string>={
   studio_asset_account:"Verificar vínculo OAuth Roblox sem expor tokens.",
   studio_asset_publish:"Publicar imagem, áudio, vídeo, modelo ou animação no Open Cloud e registrar vínculos automáticos para o Studio. Base64 até 900 mil caracteres; use REST multipart para arquivos maiores.",
   studio_asset_status:"Consultar processamento/moderação de upload e enfileirar a vinculação de Asset ID quando pronto.",
-  studio_asset_disconnect:"Revogar a autorização Roblox e apagar credenciais armazenadas."
+  studio_asset_disconnect:"Revogar a autorização Roblox e apagar credenciais armazenadas.",
+  studio_multi_task:"Enfileirar 2 a 8 builds/patches independentes na mesma sessão Studio; execução serializada, status separado.",
+  studio_pause_command:"Pausar comando ainda em fila sem afetar comandos irmãos.",
+  studio_resume_command:"Retomar comando pausado na mesma sessão.",
+  studio_cancel_command:"Cancelar comando ainda em fila; execução já iniciada não é interrompível."
 };
 export const studioToolDefinitions=STUDIO_MCP_TOOLS.map(name=>({name,description:descriptions[name],
   inputSchema:{type:"object",properties:
     ["studio_pair","studio_sessions","studio_asset_connect","studio_asset_account","studio_asset_disconnect"].includes(name)?{}:
     name==="studio_asset_status"?{upload_id:{type:"string",format:"uuid"}}:
+    ["studio_pause_command","studio_resume_command","studio_cancel_command"].includes(name)?{command_id:{type:"string",format:"uuid"}}:
+    name==="studio_multi_task"?{session_id:{type:"string",format:"uuid"},tasks:{type:"array",minItems:2,maxItems:8,items:{type:"object"}}}:
     name==="studio_asset_publish"?{asset_type:{type:"string",enum:["Image","Audio","Video","Animation","Model"]},mime_type:{type:"string"},filename:{type:"string"},name:{type:"string"},description:{type:"string"},base64:{type:"string"},bindings:{type:"array",items:{type:"object"}}}:
     name==="studio_command_status"?{command_id:{type:"string",format:"uuid"}}:
     name==="studio_disconnect"?{session_id:{type:"string",format:"uuid"}}:
     name==="studio_bind_asset"?{session_id:{type:"string",format:"uuid"},documentId:{type:"string",format:"uuid"},nodeId:{type:"string"},property:{type:"string"},assetId:{type:"string"},partId:{type:"string"},requestId:{type:"string",format:"uuid"}}:
     name==="studio_multi_edit"?{session_id:{type:"string",format:"uuid"},documentId:{type:"string",format:"uuid"},operations:{type:"array",minItems:1,maxItems:100,items:{type:"object"}},requestId:{type:"string",format:"uuid"}}:
     {session_id:{type:"string",format:"uuid"},documentId:{type:"string",format:"uuid"},document:{type:"object"},requestId:{type:"string",format:"uuid"}},
-    required:["studio_pair","studio_sessions","studio_asset_connect","studio_asset_account","studio_asset_disconnect"].includes(name)?[]:name==="studio_asset_status"?["upload_id"]:name==="studio_asset_publish"?["asset_type","mime_type","filename","name","base64"]:name==="studio_command_status"?["command_id"]:name==="studio_disconnect"?["session_id"]:name==="studio_bind_asset"?["session_id","documentId","nodeId","property","assetId"]:name==="studio_multi_edit"?["session_id","documentId","operations"]:["session_id","documentId","document"],
+    required:["studio_pair","studio_sessions","studio_asset_connect","studio_asset_account","studio_asset_disconnect"].includes(name)?[]:name==="studio_asset_status"?["upload_id"]:
+    ["studio_pause_command","studio_resume_command","studio_cancel_command"].includes(name)?["command_id"]:
+    name==="studio_multi_task"?["session_id","tasks"]:name==="studio_asset_publish"?["asset_type","mime_type","filename","name","base64"]:name==="studio_command_status"?["command_id"]:name==="studio_disconnect"?["session_id"]:name==="studio_bind_asset"?["session_id","documentId","nodeId","property","assetId"]:name==="studio_multi_edit"?["session_id","documentId","operations"]:["session_id","documentId","document"],
     additionalProperties:false}}));
 function toolResult(body:unknown,failed=false){
   const value=JSON.stringify(body);
@@ -108,6 +125,22 @@ export async function callStudioTool(request:NextRequest,name:string,raw:unknown
       const {data,error}=await db.from("studio_sessions").select("id,studio_name,enabled,last_seen_at,created_at").eq("owner_id",userId).order("last_seen_at",{ascending:false}).limit(30);
       if(error)throw error;return toolResult({sessions:data});
     }
+    if(["studio_pause_command","studio_resume_command","studio_cancel_command"].includes(name)){
+      const id=String(a.command_id);
+      const {data:command,error:lookup}=await db.from("studio_commands").select("id,status").eq("id",id).eq("owner_id",userId).maybeSingle();
+      if(lookup)throw lookup;
+      if(!command)return toolResult({error:"COMMAND_NOT_FOUND"},true);
+      if(command.status==="running")return toolResult({error:"RUNNING_NOT_INTERRUPTIBLE",message:"Esta operação já começou. Aguarde o ACK; não afeta tarefas irmãs."},true);
+      const next=name==="studio_pause_command"?"paused":name==="studio_resume_command"?"queued":"cancelled";
+      const valid=name==="studio_pause_command"?command.status==="queued":
+        name==="studio_resume_command"?command.status==="paused":["queued","paused"].includes(command.status);
+      if(!valid)return toolResult({error:"INVALID_STATUS",status:command.status},true);
+      const {data:updated,error}=await db.from("studio_commands").update({
+        status:next,...(next==="cancelled"?{completed_at:new Date().toISOString()}:{})
+      }).eq("id",id).eq("owner_id",userId).eq("status",command.status).select("id,status").maybeSingle();
+      if(error)throw error;
+      return updated?toolResult({command:updated}):toolResult({error:"COMMAND_CHANGED"},true);
+    }
     if(name==="studio_command_status"){
       const {data,error}=await db.from("studio_commands").select("id,kind,status,result_json,error_message,created_at,completed_at").eq("id",a.command_id).eq("owner_id",userId).maybeSingle();
       if(error)throw error;return data?toolResult({command:data}):toolResult({error:"NOT_FOUND"},true);
@@ -118,6 +151,18 @@ export async function callStudioTool(request:NextRequest,name:string,raw:unknown
     }
     const session=await ownedSession(db,userId,String(a.session_id));
     if(!session)return toolResult({error:"SESSION_NOT_FOUND"},true);
+    if(name==="studio_multi_task"){
+      const tasks=a.tasks as Array<z.infer<typeof studioTask>>;
+      const rows=tasks.map(task=>({
+        owner_id:userId,session_id:session.id,request_id:task.requestId??randomUUID(),kind:task.kind,
+        payload:task.kind==="build"?prepareStudioBuild(task):prepareStudioPatch(task)
+      }));
+      if(new Set(rows.map(row=>row.request_id)).size!==rows.length)
+        return toolResult({error:"DUPLICATE_REQUEST_ID"},true);
+      const {data,error}=await db.from("studio_commands").insert(rows).select("id,kind,status,request_id");
+      if(error)throw error;
+      return toolResult({tasks:data,queued:true,session_id:session.id,execution:"serialized"});
+    }
     let payload:Json;let kind:"build"|"patch";
     if(name==="studio_build"||name==="studio_live_build"){
       kind="build";payload=prepareStudioBuild({documentId:a.documentId,document:a.document,requestId:a.requestId});

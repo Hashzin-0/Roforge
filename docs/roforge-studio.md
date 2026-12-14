@@ -54,3 +54,7 @@ Configuração necessária: ROBLOX_OAUTH_CLIENT_ID, ROBLOX_OAUTH_CLIENT_SECRET, 
 A publicação depende da ativação destas configurações e das restrições do Roblox; não equivale a conexão OAuth já realizada. A segurança do arquivo não é comprovada somente por assinatura/MIME. Os assets mantêm a titularidade e as permissões definidas pelo Roblox.
 
 Uploads de Image solicitam assetPrivacy=restricted quando o Roblox suporta essa opção. Para outros tipos, a política de privacidade segue a configuração e as restrições da plataforma; não se promete visibilidade exclusivamente privada para tipos que não aceitam override.
+
+## Multi Task e controles individuais
+
+studio_multi_task enfileira de 2 a 8 tarefas com kind=build/patch na mesma sessão Studio. Cada tarefa retorna ID e status próprios, e o plugin executa sequencialmente no DataModel para evitar conflito de escrita. studio_pause_command, studio_resume_command e studio_cancel_command alteram somente um comando queued ou paused; tarefas running não são interrompidas no meio de um lote, e a ferramenta retorna RUNNING_NOT_INTERRUPTIBLE. studio_command_status consulta cada entrega. Migração adicional: 20261214013000_roforge_studio_command_controls.sql.
