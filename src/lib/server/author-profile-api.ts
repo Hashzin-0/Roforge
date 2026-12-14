@@ -3,6 +3,7 @@ import {z} from "zod";
 import {getCatalogIndex} from "@/lib/catalog";
 import {getAssetIndex,getVaultIndex} from "@/lib/resource-catalog";
 import {getDirectiveIndex} from "@/lib/directives";
+import {getJailbreakIndex} from "@/lib/jailbreaks";
 import {ProfileInput} from "@/lib/community/schema";
 import {adminClient,actorFrom,answer,denied} from "@/lib/server/community-phase4-core";
 import {staffRole} from "@/lib/server/team-roles";
@@ -35,7 +36,8 @@ async function staticEntries():Promise<CatalogRecord[]>{
   ...catalog.map(item=>({...item,kind:item.kind})),
   ...assets.map(item=>({...item,kind:"asset"})),
   ...vaults.map(item=>({...item,kind:"vault"})),
-  ...directives.map(item=>({...item,kind:"diretriz"}))
+  ...directives.map(item=>({...item,kind:"diretriz"})),
+  ...getJailbreakIndex().map(item=>({...item,kind:"jailbreak"}))
  ];
 }
 async function getStaff(db:DB,id:string|null){return id?staffRole(db,id).catch(()=>null):null;}
