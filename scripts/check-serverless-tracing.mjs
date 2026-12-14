@@ -9,7 +9,7 @@ const required={
  "assets/catalog.json": ["/catalogo/assets/page","/api/v3.5/assets/route"],
 };
 const server=join(root,".next/server/app");
-const normalize=path=>path.replace(/^\\/+/,"").replace(/\\/$/,"");
+const normalize=path=>path.split("/").filter(Boolean).join("/");
 const failures=[];
 for(const [file,routes] of Object.entries(required)){
  assert(existsSync(join(root,file)), "Missing source: "+file);
