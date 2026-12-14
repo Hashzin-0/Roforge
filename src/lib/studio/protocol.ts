@@ -83,6 +83,7 @@ export function prepareStudioBuild(raw:unknown) {
   return {documentId:parsed.documentId, document:{
     name:parsed.document.name,root:sanitizeStudioNode(parsed.document.root),
     ...(parsed.document.spatial3d?{spatial3d:parsed.document.spatial3d}:{}),
+    ...(parsed.document.spatialMode?{spatialMode:parsed.document.spatialMode}:{}),
     ...(parsed.document.spatialParts?{spatialParts:parsed.document.spatialParts.map(part=>({...part,nodes:part.nodes.map(sanitizeStudioNode)}))}:{})
   }, requestId:parsed.requestId};
 }

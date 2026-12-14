@@ -232,7 +232,8 @@ export const UiSpatial3DSchema = z.object({
   canCollide: z.boolean(),
   transparency: z.number().finite().min(0).max(1),
   alwaysOnTop: z.boolean(),
-  lightInfluence: z.number().finite().min(0).max(1)
+  lightInfluence: z.number().finite().min(0).max(1),
+  orientation: z.enum(["front","perspective"]).optional()
 }).strict().superRefine((config, ctx) => {
   const width = (config.face === "Left" || config.face === "Right" ? config.size.z : config.size.x) * config.pixelsPerStud;
   const height = (config.face === "Top" || config.face === "Bottom" ? config.size.z : config.size.y) * config.pixelsPerStud;
@@ -258,6 +259,13 @@ export const UiSpatialPartSchema = z.object({
   lightInfluence: z.number().finite().min(0).max(1),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   label: z.string().max(120),
+  orientation: z.enum(["front","perspective"]).optional(),
+  sourceLayout: z.object({
+    parentId: z.string().min(1).max(100),
+    index: z.number().int().min(0).max(249),
+    position: RobloxPropertyValueSchema.optional(),
+    size: RobloxPropertyValueSchema.optional()
+  }).strict().optional(),
   nodes: z.array(UiNodeSchema).max(100).default([])
 }).strict().superRefine((config, ctx) => {
   const width = (config.face === "Left" || config.face === "Right" ? config.size.z : config.size.x) * config.pixelsPerStud;
@@ -293,6 +301,7 @@ export const UiDocumentSchema = z.object({
   name: z.string().min(1).max(100),
   root: UiNodeSchema,
   spatial3d: UiSpatial3DSchema.optional(),
+  spatialMode: z.enum(["normal","advanced","hybrid"]).optional(),
   spatialParts: z.array(UiSpatialPartSchema).max(32).optional(),
   gameplayCamera: UiGameplayCameraSchema.optional(),
   motion: z.array(UiMotionActionSchema).max(250).optional(),
@@ -341,8 +350,14 @@ export const UiDocumentSchema = z.object({
   };
 
   visit(document.root, ["root"]);
-  if (document.spatialParts?.length && !document.spatial3d) context.addIssue({
-    code: z.ZodIssueCode.custom, path: ["spatialParts"], message: "Parts secundárias exigem uma PanelPart principal." });
+  if (document.spatialParts?.length && !document.spatial3d && document.spatialMode!=="hybrid") context.addIssue({
+    code: z.ZodIssueCode.custom,path:["spatialParts"],message:"Parts sem painel principal exigem spatialMode hybrid." });
+  if (document.spatialMode==="hybrid" && (document.spatial3d || !document.spatialParts?.length)) context.addIssue({
+    code:z.ZodIssueCode.custom,path:["spatialMode"],message:"O modo híbrido precisa de Parts e de uma ScreenGui sem painel principal." });
+  if (document.spatialMode==="advanced" && !document.spatial3d) context.addIssue({
+    code:z.ZodIssueCode.custom,path:["spatialMode"],message:"O modo avançado exige SurfaceGui principal." });
+  if (document.spatialMode==="normal" && (!document.spatial3d || document.spatialParts?.length)) context.addIssue({
+    code:z.ZodIssueCode.custom,path:["spatialMode"],message:"O modo normal deve ter uma única Part e SurfaceGui." });
   const partIds = new Set<string>();
   const partNames = new Set<string>(document.spatial3d ? [document.spatial3d.partName] : []);
   document.spatialParts?.forEach((part, index) => {

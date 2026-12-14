@@ -188,6 +188,7 @@ local function panel(spec,name,partId)
     gui.LightInfluence=spec.lightInfluence
     gui.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud
     gui.PixelsPerStud=spec.pixelsPerStud
+    part.CanQuery=true
     gui.Parent=part
     return part,gui
 end
@@ -204,6 +205,11 @@ local function build(payload)
         for _,child in ipairs(doc.root.children or {}) do node(child).Parent=gui end
         for _,extra in ipairs(doc.spatialParts or {}) do
             local p,g=panel(extra,extra.name,extra.id)
+            -- Advanced part coordinates are local to the primary panel.
+            local rotation=CFrame.Angles(math.rad(doc.spatial3d.rotation.x),
+                math.rad(doc.spatial3d.rotation.y),math.rad(doc.spatial3d.rotation.z))
+            p.CFrame=part.CFrame*CFrame.new(extra.position.x,extra.position.y,extra.position.z)*
+                CFrame.Angles(math.rad(extra.rotation.x),math.rad(extra.rotation.y),math.rad(extra.rotation.z))
             p.Parent=created
             for _,child in ipairs(extra.nodes or {}) do node(child).Parent=g end
         end
@@ -212,8 +218,25 @@ local function build(payload)
     end
     created:SetAttribute("RoforgeDocumentId",payload.documentId)
     local previous=existing(payload.documentId)
-    created.Parent=doc.spatial3d and Workspace or StarterGui
+    local previousHybrid=Workspace:FindFirstChild("Roforge Hybrid - "..payload.documentId)
+    if doc.spatial3d then
+        created.Parent=Workspace
+    else
+        created.Parent=StarterGui
+        if doc.spatialMode=="hybrid" then
+            local world=Instance.new("Folder")
+            world.Name="Roforge Hybrid - "..payload.documentId
+            world:SetAttribute("RoforgeDocumentId",payload.documentId)
+            for _,extra in ipairs(doc.spatialParts or {}) do
+                local p,g=panel(extra,extra.name,extra.id)
+                p.Parent=world
+                for _,child in ipairs(extra.nodes or {}) do node(child).Parent=g end
+            end
+            world.Parent=Workspace
+        end
+    end
     if previous then previous:Destroy() end
+    if previousHybrid and previousHybrid~=previous then previousHybrid:Destroy() end
     pcall(function() Selection:Set({created}) end)
     return 1
 end
@@ -221,7 +244,11 @@ local function findNode(root,id,partId)
     local scope=root
     if partId then
         scope=nil
-        for _,instance in ipairs(root:GetDescendants()) do
+        local searchRoot=root
+        if root:IsA("ScreenGui") then
+            searchRoot=Workspace:FindFirstChild("Roforge Hybrid - "..tostring(root:GetAttribute("RoforgeDocumentId"))) or root
+        end
+        for _,instance in ipairs(searchRoot:GetDescendants()) do
             if instance:IsA("BasePart") and instance:GetAttribute("RoforgePartId")==partId then scope=instance break end
         end
     end
