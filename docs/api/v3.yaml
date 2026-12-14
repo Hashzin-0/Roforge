@@ -662,6 +662,11 @@ paths:
   /community/submissions/{id}/files:
     get:
       summary: Obter URL temporária para arquivo autorizado
+      parameters:
+        - in: query
+          name: path
+          required: true
+          schema: {"type":"string","minLength":1}
       responses:
         "200":
           description: Resposta processada
@@ -997,6 +1002,11 @@ paths:
   /community/review-evidence/{id}:
     get:
       summary: Obter URL assinada de evidência verificada
+      parameters:
+        - in: query
+          name: stage
+          required: true
+          schema: {"type":"string","enum":["before","after"]}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -1101,6 +1111,18 @@ paths:
           name: submission_id
           required: true
           schema: {"type":"string","maxLength":80}
+        - in: query
+          name: kind
+          required: true
+          schema: {"type":"string","enum":["request","discussion"]}
+        - in: query
+          name: group
+          required: false
+          schema: {"type":"string","enum":["pendentes","andamento","finalizados"]}
+        - in: query
+          name: status
+          required: false
+          schema: {"type":"string","enum":["open","closed"]}
       responses:
         "200":
           description: Operação concluída
@@ -1563,6 +1585,15 @@ paths:
   /community/versions/{submission_id}/download:
     get:
       summary: Obter download temporário da versão aprovada
+      parameters:
+        - in: query
+          name: version
+          required: true
+          schema: {"type":"string"}
+        - in: query
+          name: path
+          required: true
+          schema: {"type":"string"}
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
@@ -1673,6 +1704,15 @@ paths:
     get:
       summary: Buscar todos os tipos de recursos catalogados
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema: {"type":"string","maxLength":80}
+        - in: query
+          name: limit
+          required: false
+          schema: {"type":"integer","minimum":1,"maximum":50,"default":20}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -3132,6 +3172,15 @@ paths:
     get:
       summary: Explorar Showcases e enviar demonstração com mídia auditada
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
+        - in: query
+          name: resource_key
+          required: false
+          schema: {"type":"string","maxLength":180}
+        - in: query
+          name: moderation
+          required: false
+          schema: {"type":"string","enum":["pending"]}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
