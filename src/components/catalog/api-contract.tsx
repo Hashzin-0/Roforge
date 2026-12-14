@@ -24,8 +24,11 @@ export type LoadedApiContract={
 
 export async function loadApiContract(item:CatalogItem):Promise<LoadedApiContract|null>{
  if(item.origin!=="own"||!item.method||!item.endpoint)return null;
- const prefix="Roforge API ";
- const version=item.category.startsWith(prefix)?item.category.slice(prefix.length):"";
+ const categoryPrefix="Roforge API ";
+ const categoryVersion=item.category.startsWith(categoryPrefix)?item.category.slice(categoryPrefix.length).split("·")[0].trim():"";
+ const pathParts=item.endpoint.split("/").filter(Boolean);
+ const endpointVersion=pathParts[0]==="api"?pathParts[1]??"":"";
+ const version=/^v[0-9]+(?:[.][0-9]+)?$/.test(endpointVersion)?endpointVersion:categoryVersion;
  if(!/^v[0-9]+(?:[.][0-9]+)?$/.test(version))return null;
  const source=await readFile(join(process.cwd(),"docs","api",version+".yaml"),"utf8");
  const document=parse(source) as OpenApiDocument;
