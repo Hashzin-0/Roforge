@@ -191,7 +191,7 @@ O card **Roforge API** está em `/catalogo/api`. A navegação lateral agrupa en
 
 A rota `/api/v1/community/profiles/{nome}` serve os perfis públicos. As permissões de moderação, designação de admin e transferência são verificadas no servidor. A tabela de perfis institucionais e seu histórico são protegidos por RLS e acessados com credenciais exclusivas do backend.
 
-Para habilitar perfis institucionais no ambiente Supabase, aplique `supabase/migrations/20261214140000_roforge_institutional_author_profiles.sql`. A migration atribui os autores atualmente catalogados ao owner confirmado indicado e cria o controle individual do admin e da permissão de transferência. Consulte também `docs/supabase-auth-and-data.md`.
+Para habilitar perfis institucionais no ambiente Supabase, aplique `supabase/migrations/20261214143114_roforge_institutional_author_profiles.sql`. A migration atribui os autores atualmente catalogados ao owner confirmado indicado e cria o controle individual do admin e da permissão de transferência. Consulte também `docs/supabase-auth-and-data.md`.
 
 ### Importação integral Shinju e Lih
 
