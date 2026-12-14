@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import {getJailbreakBySlug,getJailbreakIndex} from "@/lib/jailbreaks";
 import { liveToolDefinitions, LIVE_TOOL_NAMES, callLiveTool, liveIdentity } from "./mcp-live";
 import { communityToolDefinitions, COMMUNITY_TOOL_NAMES, COMMUNITY_WRITE_TOOLS, callCommunityTool } from "./community-mcp";
@@ -77,6 +77,24 @@ const promptDefinitions = [
   { name: "build-roblox-ui-3d", description: "Orientar criação de painel 3D, Parts e câmera via API.", arguments: [{ name: "request", description: "Descrição da interface espacial.", required: true }] }
 ];
 
+type LogLevel = "info" | "warn" | "error";
+function logMcp(level: LogLevel, event: string, fields: Record<string, string | number | boolean | null>): void {
+  const line = JSON.stringify({ service: "roforge-mcp", event, ...fields });
+  if (level === "error") console.error(line);
+  else if (level === "warn") console.warn(line);
+  else console.info(line);
+}
+function toolErrorClass(output: ToolOutput): string {
+  if (!output.isError) return "none";
+  const raw = output.content[0]?.text;
+  if (raw) {
+    try {
+      const value = JSON.parse(raw) as { error?: unknown };
+      if (typeof value.error === "string" && /^[A-Z0-9_]{1,64}$/.test(value.error)) return value.error.toLowerCase();
+    } catch { /* classification only; never log response content */ }
+  }
+  return "tool_error";
+}
 function rpc(id: Id, result: unknown, status = 200): NextResponse {
   return NextResponse.json({ jsonrpc: "2.0", id, result }, { status, headers: responseHeaders });
 }
@@ -232,7 +250,7 @@ async function callTool(request: NextRequest, name: string, args: unknown): Prom
   }
   return toolText({ error: "UNKNOWN_TOOL" }, true);
 }
-async function dispatch(request: NextRequest, method: string, params: unknown, id: Id): Promise<NextResponse> {
+async function dispatch(request: NextRequest, method: string, params: unknown, id: Id, requestId: string): Promise<NextResponse> {
   if (method === "initialize") {
     if (!object(params) || typeof params.protocolVersion !== "string") return rpcError(id, -32602, "initialize requer protocolVersion.");
     const selected = supportedVersions.has(params.protocolVersion) ? params.protocolVersion : version;
@@ -250,8 +268,25 @@ async function dispatch(request: NextRequest, method: string, params: unknown, i
         status:401,headers:{...responseHeaders,"Content-Type":"application/json", "WWW-Authenticate":`Bearer resource_metadata="${request.nextUrl.origin}/.well-known/oauth-protected-resource/api/mcp"`}
       });
     }
-    try { return rpc(id, await callTool(request, params.name, params.arguments ?? {})); }
-    catch { return rpc(id, toolText({ error: "INTERNAL_ERROR", message: "Não foi possível concluir a operação." }, true)); }
+    const startedAt = performance.now();
+    const capability = params.name === "execute" && object(params.arguments) && typeof params.arguments.capability === "string" &&
+      params.arguments.capability.startsWith("catalog.") ? params.arguments.capability : null;
+    try {
+      const output = await callTool(request, params.name, params.arguments ?? {});
+      const resultBytes = Buffer.byteLength(JSON.stringify(output), "utf8");
+      const errorClass = toolErrorClass(output);
+      logMcp(output.isError ? "warn" : "info", capability ? "mcp.catalog" : "mcp.tool", {
+        requestId, tool: params.name, capability, outcome: output.isError ? "error" : "success",
+        errorClass, durationMs: Math.round(performance.now() - startedAt), resultBytes
+      });
+      return rpc(id, output);
+    } catch {
+      logMcp("error", capability ? "mcp.catalog" : "mcp.tool", {
+        requestId, tool: params.name, capability, outcome: "error", errorClass: "internal_error",
+        durationMs: Math.round(performance.now() - startedAt), resultBytes: 0
+      });
+      return rpc(id, toolText({ error: "INTERNAL_ERROR", message: "Não foi possível concluir a operação." }, true));
+    }
   }
   if (method === "resources/list") return rpc(id, { resources: resourceDefinitions });
   if (method === "resources/read") {
@@ -276,7 +311,7 @@ async function dispatch(request: NextRequest, method: string, params: unknown, i
   }
   return rpcError(id, -32601, "Método não implementado.", 404);
 }
-export async function handleMcpPost(request: NextRequest): Promise<Response> {
+async function handleMcpPostInternal(request: NextRequest, requestId: string): Promise<Response> {
   const denied = await authorize(request);
   if (denied) return denied;
   const accept = request.headers.get("accept");
@@ -297,7 +332,27 @@ export async function handleMcpPost(request: NextRequest): Promise<Response> {
     }
     return rpcError(null, -32600, "Notificação desconhecida.");
   }
-  return dispatch(request, value.method, value.params, value.id as Id);
+  return dispatch(request, value.method, value.params, value.id as Id, requestId);
+}
+export async function handleMcpPost(request: NextRequest): Promise<Response> {
+  const requestId = randomUUID();
+  const startedAt = performance.now();
+  logMcp("info", "mcp.request", { requestId, method: "POST", route: "/api/mcp" });
+  let response: Response;
+  try {
+    response = await handleMcpPostInternal(request, requestId);
+  } catch {
+    response = rpcError(null, -32603, "Não foi possível concluir a operação.", 500);
+  }
+  let responseBytes = 0;
+  try { responseBytes = Buffer.byteLength(await response.clone().text(), "utf8"); } catch { /* keep safe size default */ }
+  const errorClass = response.status >= 500 ? "server_error" : response.status >= 400 ? "request_error" : "none";
+  logMcp(response.status >= 500 ? "error" : response.status >= 400 ? "warn" : "info", "mcp.response", {
+    requestId, status: response.status, outcome: response.status < 400 ? "success" : "error",
+    errorClass, durationMs: Math.round(performance.now() - startedAt), responseBytes
+  });
+  response.headers.set("x-request-id", requestId);
+  return response;
 }
 export async function handleMcpUnsupported(request: NextRequest): Promise<Response> {
   const denied = await authorize(request);
