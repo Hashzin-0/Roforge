@@ -96,12 +96,16 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 
 | Namespace | Responsabilidade |
 | --- | --- |
-| `/api/v1` | Core: status, health e configuração pública |
-| `/api/v1.5` | Documentação, exemplos, guias LLM e contratos OpenAPI |
-| `/api/v2` | Engine 2D: criar/editar/testar/validar/exportar documentos UI |
-| `/api/v2.5` | Engine 3D: criar/editar Parts, SurfaceGui, câmera e exportação |
-| `/api/v3` | Catálogo: Skills, Agents, MCPs, diretrizes, capacidades, Vaults e APIs |
-| `/api/v4` | Assets: metadados, categorias, licenças e downloads catalogados |
+| `/api/v0` | Sistema, capacidades, registro de componentes, diretrizes e exportação de UI |
+| `/api/v0.5` | Documentação legada e especificações OpenAPI |
+| `/api/v1` | Identidade, perfis, comunidade e operações de conta |
+| `/api/v1.5` | Documentação, exemplos, guias para agentes e contratos OpenAPI |
+| `/api/v2` | Engine 2D stateless: criar, editar, testar, validar e exportar documentos UI |
+| `/api/v2.2` | Engine 3D stateless: conversões, Parts, SurfaceGui e câmera |
+| `/api/v2.5` | EditorJogo reservado; status de desenvolvimento, sem execução |
+| `/api/v2.7` | Geração 3D reservada; status em breve, sem geração |
+| `/api/v3` e `/api/v3.5` | Catálogo, comunidade, assets e recursos relacionados |
+| `/api/v4` | Namespace de assets e operações comunitárias ainda declaradas no contrato |
 
 ### Criação por API / LLMs
 
@@ -113,7 +117,7 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 
 Endpoints antigos de `/api/v1` e `/api/catalog` continuam operantes como aliases de compatibilidade; não devem ser utilizados em novas integrações. A API permanece stateless e não executa Luau. A rota render produz representação estruturada, não pixels, e a rota test faz validação estática, não testes em Roblox Studio.
 
-A especificação OpenAPI principal é mantida em docs/openapi.yaml; os novos endpoints estão em docs/capabilities-openapi.yaml. Consulte docs/capability-installer.md.
+Os contratos OpenAPI versionados ficam em `docs/api/v*.yaml` e são servidos pela documentação da API. O card **Roforge API** reúne os namespaces próprios; a navegação lateral organiza operações por domínio e cada detalhe mostra parâmetros, corpo, autenticação e respostas que o handler declara. A API permanece stateless onde indicado e não executa Luau.
 
 ## Segurança e limites
 
