@@ -66,6 +66,8 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
     expect(metadata.slug).toBe("anime-panels");
     expect(metadata.content).toBeTypeOf("string");
     expect(metadata.content.length).toBeGreaterThan(0);
+    expect(entry.result.structuredContent.slug).toBe("anime-panels");
+    expect(entry.result.structuredContent.content).toBe(metadata.content);
     expect(metadata.files.some((file: { path: string }) => file.path === "SKILL.md")).toBe(true);
 
     const main = await (await handleMcpPost(request("tools/call", { name: "execute",
@@ -74,6 +76,7 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
     const skill = JSON.parse(main.result.content[0].text);
     expect(skill.path).toBe("SKILL.md");
     expect(skill.content).toContain("Anime");
+    expect(main.result.structuredContent.content).toBe(skill.content);
 
     const auxiliary = await (await handleMcpPost(request("tools/call", { name: "execute",
       arguments: { capability: "catalog.file", input: { slug: "3d-interactive-ui", path: "references/spatial-composition.md" } } }))).json();
