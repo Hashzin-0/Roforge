@@ -247,7 +247,7 @@ function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpat
     for (const part of parts) {
       lines.push(
         'do',
-        '    local part = Workspace:WaitForChild("RoforgeHybrid"):WaitForChild(' + luaString(part.name) + ')',
+        '    local part = Workspace:WaitForChild(' + luaString("RoforgeHybrid_"+safePathSegment(panelName)) + '):WaitForChild(' + luaString(part.name) + ')',
         mode === "static" ?
           '    local native = part:WaitForChild("SurfaceGui"); native.Enabled = false; local surface = native:Clone()' :
           '    local surface = require(package.Modules:WaitForChild(' + luaString("SpatialFactory_"+safePathSegment(part.id)) + '))()',
@@ -550,12 +550,12 @@ function cameraPromptServerSource(partName: string): string {
   ].join("\n") + "\n";
 }
 
-function hybridPartServerSource(parts:UiSpatialPart[]):string{
+function hybridPartServerSource(parts:UiSpatialPart[],worldName:string):string{
   const statements=[
     '-- Trusted Roforge generator: physical Parts only, never user-authored Luau.',
     'local Workspace = game:GetService("Workspace")',
-    'local folder = Workspace:FindFirstChild("RoforgeHybrid")',
-    'if not folder then folder=Instance.new("Folder"); folder.Name="RoforgeHybrid"; folder.Parent=Workspace end'
+    'local folder = Workspace:FindFirstChild('+luaString(worldName)+')',
+    'if not folder then folder=Instance.new("Folder"); folder.Name='+luaString(worldName)+'; folder.Parent=Workspace end'
   ];
   for(const part of parts){
     const values=[part.position.x,part.position.y,part.position.z,
@@ -583,6 +583,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
   if (document.root.className !== "ScreenGui") throw new Error("A raiz do documento precisa ser ScreenGui.");
   const parts = (document.spatialParts ?? []).map(part => ({ ...part, nodes: part.nodes ?? [] }));
   const hybrid=!document.spatial3d&&document.spatialMode==="hybrid"&&parts.length>0;
+  const hybridWorldName="RoforgeHybrid_"+safePathSegment(document.root.name);
   const all = [...flatten(document.root), ...parts.flatMap(p => p.nodes.flatMap(flatten))];
   const ids = new Set(all.map((node) => node.id));
   const parsed = UiDocumentSchema.safeParse(document);
@@ -664,7 +665,11 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     alwaysOnTop:false,lightInfluence:0
   }};
   const hybridWorld:Item|undefined=hybrid&&mode==="static"?
-    folder("RoforgeHybrid",parts.map(part=>secondaryPartItem(worldOrigin,part))):undefined;
+    folder(hybridWorldName,parts.map(part=>{
+      const model=secondaryPartItem(worldOrigin,part);
+      model.properties={...(model.properties??{}),Anchored:part.anchored,CanCollide:part.canCollide,CanQuery:true};
+      return model;
+    })):undefined;
   if (workspacePart && spatial) {
     for (const part of parts) workspacePart.children?.push(secondaryPartItem(spatial,part));
     if (camera?.enabled) workspacePart.children?.push(cameraPromptItem(document.root.name));
@@ -680,7 +685,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
   const server = spatial && mode === "scripted" ?
     (parts.length ? spatialCompositeServerSource(spatial, parts) : spatialPartServerSource(spatial)) +
       (camera?.enabled ? cameraPromptServerSource(spatial.partName) : "") :
-      hybrid && mode==="scripted"?hybridPartServerSource(parts):undefined;
+      hybrid && mode==="scripted"?hybridPartServerSource(parts,hybridWorldName):undefined;
   const staticRig = spatial && mode === "static" && parts.length ?
     spatialStaticRigSource(spatial.partName, parts) : undefined;
   const script: Item = { className: "LocalScript", name: "RoforgeUI.client", source: client };
@@ -690,10 +695,10 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     ...(spatial ? { spatial3d: spatial, spatialCanvas: surfaceDimensions(spatial), spatialParts: parts, gameplayCamera: camera } : {}),
     destinations: { ReplicatedStorage: "ReplicatedStorage/RoforgeUI", StarterPlayerScripts: "StarterPlayer/StarterPlayerScripts/RoforgeUI.client",
       ...(spatial && mode === "static" ? { Workspace: "Workspace/" + spatial.partName, StarterGui: "StarterGui/" + document.root.name } : {}),
-      ...(hybrid && mode === "static" ? { Workspace:"Workspace/RoforgeHybrid" } : {}),
+      ...(hybrid && mode === "static" ? { Workspace:"Workspace/"+hybridWorldName } : {}),
       ...(spatial && mode === "scripted" ? { ServerScriptService: "ServerScriptService/RoforgeSurface.server" } : {}) },
     instructions: hybrid ?
-      "Híbrido: instale ReplicatedStorage e StarterPlayerScripts; no modo estático instale Workspace/RoforgeHybrid, contendo Parts com SurfaceGui. A ScreenGui base e as SurfaceGuis interativas são clonadas para PlayerGui no Play. No modo scriptado instale ServerScriptService/RoforgeSurface.server. ViewportFrame não é necessário para SurfaceGui no mundo." :
+      "Híbrido: instale ReplicatedStorage e StarterPlayerScripts; no modo estático instale a pasta Workspace exportada, contendo Parts com SurfaceGui. A ScreenGui base e as SurfaceGuis interativas são clonadas para PlayerGui no Play. No modo scriptado instale ServerScriptService/RoforgeSurface.server. ViewportFrame não é necessário para SurfaceGui no mundo." :
       spatial ?
       (mode === "static" ? "Mova as pastas Workspace, StarterGui, ReplicatedStorage e StarterPlayerScripts aos serviços respectivos. A ScreenGui original permanece editável. Para sincronizar alterações no modo Edit, salve o Script da pasta StudioPlugin como Local Plugin e habilite Sync Surface. No Play, o controlador cria uma SurfaceGui interativa no PlayerGui, clonada da SurfaceGui da Part." : "Mova ReplicatedStorage, StarterPlayerScripts e ServerScriptService para os serviços respectivos. O servidor cria a Part, e o cliente cria a SurfaceGui via Luau, sem ScreenGui intermediária.") :
       "Importe a pasta RoforgePackage como modelo. Mova o conteúdo das pastas ReplicatedStorage e StarterPlayerScripts para os serviços de mesmo nome. Os scripts só funcionarão após a instalação.",
@@ -731,7 +736,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
       className: "ScreenGui" as const, destination: "StarterGui",
       content: xmlHeader+itemXml(gui,{next:1})+"</roblox>" })),
     ...(workspacePart ? [{ path: "Workspace/" + safePathSegment(spatial!.partName) + ".rbxmx", className: "Part" as const, destination: "Workspace", content: xmlHeader + itemXml(workspacePart, { next: 1 }) + "</roblox>" }] : []),
-    ...(hybridWorld ? [{ path:"Workspace/RoforgeHybrid.rbxmx",className:"Folder" as const,
+    ...(hybridWorld ? [{ path:"Workspace/"+safePathSegment(hybridWorldName)+".rbxmx",className:"Folder" as const,
       destination:"Workspace",content:xmlHeader+itemXml(hybridWorld,{next:1})+"</roblox>" }] : []),
     ...(spatial && mode === "static" ? parts.map(part => ({ path: "Workspace/"+safePathSegment(spatial.partName)+"/"+safePathSegment(part.name)+".rbxmx",
       className: "Part" as const, destination: "Workspace",
