@@ -51,15 +51,29 @@ function isDimension(v:unknown):v is TypedDimension{
   const p=v as Record<string,unknown>;
   return p.type==="UDim2"&&p.x!==null&&p.y!==null&&typeof p.x==="object"&&typeof p.y==="object";
 }
+function scaleUd2(value:TypedDimension,sx:number,sy:number):TypedDimension{
+  return {type:"UDim2",
+    x:{scale:value.x.scale,offset:Math.round(value.x.offset*sx*1000)/1000},
+    y:{scale:value.y.scale,offset:Math.round(value.y.offset*sy*1000)/1000}};
+}
+function scaleResponsive(doc:UiDocument,sx:number,sy:number){
+  if(!doc.responsive)return;
+  doc.responsive=doc.responsive.map(rule=>({
+    ...rule,minWidth:Math.max(0,Math.min(8192,Math.round(rule.minWidth*sx))),
+    maxWidth:Math.max(1,Math.min(8192,Math.round(rule.maxWidth*sx))),
+    properties:{...rule.properties,
+      ...(rule.properties.Position?{Position:scaleUd2(rule.properties.Position,sx,sy)}:{}),
+      ...(rule.properties.Size?{Size:scaleUd2(rule.properties.Size,sx,sy)}:{})
+    }
+  }));
+}
 function scaleNode(node:UiNode,sx:number,sy:number):UiNode{
   const result:UiNode={...node,properties:{...node.properties},children:node.children.map(child=>scaleNode(child,sx,sy))};
   // Roblox scale is parent-relative; only absolute offsets change in pixel density conversion.
   for(const key of ["Position","Size","CanvasSize","CellSize","CellPadding"]){
     const value=node.properties[key];
     if(isDimension(value)){
-      result.properties[key]={type:"UDim2",
-        x:{scale:value.x.scale,offset:Math.round(value.x.offset*sx*1000)/1000},
-        y:{scale:value.y.scale,offset:Math.round(value.y.offset*sy*1000)/1000}};
+      result.properties[key]=scaleUd2(value,sx,sy);
     }
   }
   return result;
@@ -77,6 +91,7 @@ export function convertDimensional(raw:unknown):Result{
     const validated=UiSpatial3DSchema.parse(spatial);
     const surface=surfaceDimensions(validated);
     output.root=scaleNode(output.root,surface.width/viewport.width,surface.height/viewport.height);
+    scaleResponsive(output,surface.width/viewport.width,surface.height/viewport.height);
     output.spatial3d=validated;
     if(output.spatialParts?.length)throw new UiConversionError("Documento 2D não pode conter Parts secundárias.","INVALID_SOURCE");
   }else{
@@ -86,6 +101,7 @@ export function convertDimensional(raw:unknown):Result{
       throw new UiConversionError("Documento possui Parts secundárias. Use flattenParts=true para achatar explicitamente.","SPATIAL_PARTS_REQUIRE_FLATTEN");
     const surface=surfaceDimensions(original);
     output.root=scaleNode(output.root,viewport.width/surface.width,viewport.height/surface.height);
+    scaleResponsive(output,viewport.width/surface.width,viewport.height/surface.height);
     if(document.spatialParts?.length){
       const additions:UiNode[]=[];
       for(const part of document.spatialParts){
@@ -141,7 +157,7 @@ function matchNodes(source:UiDocument,destination:UiDocument,map:Record<string,s
   };
   // Fail on ambiguous aliases rather than overwriting two source nodes into one destination.
   for(const [id,entry] of sources){
-    if(entry.node.className==="ScreenGui")continue;
+    if(entry.node.className==="ScreenGui"||DECORATORS.has(entry.node.className))continue;
     const to=resolve(id);
     if(!to||!destinations.has(to)){unmatched.push(id);continue;}
     if(used.has(to))throw new UiConversionError("Vários nós de origem apontam para "+to,"AMBIGUOUS_MAPPING");
