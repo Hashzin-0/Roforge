@@ -47,7 +47,7 @@ export const canTransferInstitutionalProfile=(slug:string,role:string|null,actor
  if(slug==="roforge")return false;
  if(role==="owner")return true;
  if(role==="admin")return !!actorId&&row?.assigned_admin_id===actorId&&row?.assigned_admin_can_transfer===true;
- return !role&&!!actorId&&(row?.owner_user_id===actorId||row?.manager_user_id===actorId);
+ return false;
 };
 async function findStaticAuthor(slug:string){
  const entries=await staticEntries();
