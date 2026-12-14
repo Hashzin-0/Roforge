@@ -41,373 +41,1284 @@ paths:
   /community/submissions:
     get:
       summary: Listar contribuições aprovadas e enviar pacote auditado
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema: {"type":"string","maxLength":80}
+        - in: query
+          name: sort
+          required: false
+          schema: {"type":"string","enum":["hype","recent","efficacy"]}
+        - in: query
+          name: limit
+          required: false
+          schema: {"type":"integer","minimum":1,"maximum":100}
       responses:
-        "200": { description: Resposta processada }
+        "200":
+          description: Resposta processada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"results":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"kind":{"type":"string"},"slug":{"type":"string"},"title":{"type":"string"},"description":{"type":"string"},"status":{"type":"string"},"audit_status":{"type":"string"},"author":{"type":"object","properties":{"username":{"type":"string"},"display_name":{"type":"string"}}},"metrics":{"type":"object","properties":{"stars":{"type":"integer"},"hypes":{"type":"integer"},"review_count":{"type":"integer"},"efficacy":{"type":"integer"}}}}}},"total":{"type":"integer"},"limit":{"type":"integer"},"ranked_sample_limit":{"type":"integer"}},"required":["results","total","limit","ranked_sample_limit"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     post:
       summary: Listar contribuições aprovadas e enviar pacote auditado
+      security:
+        - SupabaseBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"kind":{"type":"string","enum":["skill","agent","mcp","api","diretriz","vault","asset","template","script"]},"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","minLength":10,"maxLength":4000},"category":{"type":"string","default":"Geral","maxLength":80},"version":{"type":"string","default":"1.0.0","maxLength":40},"license":{"type":"string","default":"unspecified","maxLength":100},"source_url":{"type":"string","format":"uri","nullable":true,"maxLength":2048},"tags":{"type":"array","items":{"type":"string","maxLength":40},"maxItems":12,"default":[]},"support_status":{"type":"string","enum":["active","limited","paused","discontinued","one_off","unspecified"],"default":"unspecified"},"availability":{"type":"string","default":"available"},"files":{"type":"array","items":{"type":"object","properties":{"path":{"type":"string","minLength":1,"maxLength":300},"content":{"type":"string","maxLength":2000000},"encoding":{"type":"string","enum":["base64"]},"mediaType":{"type":"string","maxLength":100}},"required":["path","content"],"additionalProperties":false},"minItems":1,"maxItems":40}},"required":["kind","title","description","license","files"],"additionalProperties":false}
       responses:
         "200": { description: Resposta processada }
-        "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "201":
+          description: Recurso criado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"id":{"type":"string","format":"uuid"},"slug":{"type":"string"},"status":{"type":"string"},"audit_status":{"type":"string"},"antivirus":{"type":"object","properties":{"status":{"type":"string"}}},"findings":{"type":"array","items":{"type":"object","properties":{}}},"public":{"type":"boolean"}},"required":["id","slug","status","audit_status","antivirus","findings","public"]}
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/submissions/{id}:
     get:
       summary: Detalhe, atualização ou exclusão de submissão
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
-        "200": { description: Resposta processada }
+        "200":
+          description: Resposta processada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"entry":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"kind":{"type":"string"},"slug":{"type":"string"},"title":{"type":"string"},"description":{"type":"string"},"status":{"type":"string"},"audit_status":{"type":"string"},"author":{"type":"object","properties":{"username":{"type":"string"},"display_name":{"type":"string"}}},"metrics":{"type":"object","properties":{}},"audit_summary":{"type":"object","properties":{}}}}},"required":["entry"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     patch:
       summary: Detalhe, atualização ou exclusão de submissão
+      security:
+        - SupabaseBearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","minLength":10,"maxLength":4000},"category":{"type":"string","maxLength":80},"source_url":{"type":"string","format":"uri","nullable":true,"maxLength":2048},"tags":{"type":"array","items":{"type":"string","maxLength":40},"maxItems":12},"availability":{"type":"string"}},"additionalProperties":false}
       responses:
-        "200": { description: Resposta processada }
+        "200":
+          description: Resposta processada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"updated":{"type":"boolean"},"status":{"type":"string"}},"required":["updated","status"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
       summary: Detalhe, atualização ou exclusão de submissão
+      security:
+        - SupabaseBearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
-        "200": { description: Resposta processada }
+        "200":
+          description: Resposta processada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"deleted":{"type":"boolean"}},"required":["deleted"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/submissions/{id}/audit:
     get:
       summary: Consultar a auditoria da submissão (autor ou moderador)
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/submissions/{id}/files:
     get:
       summary: Obter URL temporária para arquivo autorizado
+      parameters:
+        - in: query
+          name: path
+          required: true
+          schema: {"type":"string","minLength":1}
       responses:
-        "200": { description: Resposta processada }
+        "200":
+          description: Resposta processada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"url":{"type":"string","format":"uri"},"expires_in":{"type":"integer"}},"required":["url","expires_in"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/mine:
     get:
       summary: Consultar submissões próprias, incluindo pendentes
+      security:
+        - SupabaseBearerAuth: []
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/rankings:
     get:
       summary: Top da comunidade por Hype
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/reactions:
     put:
       summary: Dar/remover estrela e Hype
+      security:
+        - SupabaseBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["star","hype"]}},"required":["submission_id","kind"],"additionalProperties":false}
       responses:
-        "200": { description: Resposta processada }
+        "200":
+          description: Resposta processada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"active":{"type":"boolean"}},"required":["active"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
       summary: Dar/remover estrela e Hype
+      security:
+        - SupabaseBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["star","hype"]}},"required":["submission_id","kind"],"additionalProperties":false}
       responses:
-        "200": { description: Resposta processada }
+        "200":
+          description: Resposta processada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"active":{"type":"boolean"}},"required":["active"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/comments:
     post:
       summary: Criar comentário
+      security:
+        - SupabaseBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"body":{"type":"string","minLength":2,"maxLength":3000},"sentiment":{"type":"string","enum":["positive","negative","neutral"],"default":"neutral"}},"required":["submission_id","body"],"additionalProperties":false}
       responses:
         "200": { description: Resposta processada }
-        "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "201":
+          description: Recurso criado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"id":{"type":"string","format":"uuid"}},"required":["id"]}
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/comments/{id}:
     get:
       summary: Consultar comentários e remover comentário próprio
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
-        "200": { description: Resposta processada }
+        "200":
+          description: Resposta processada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"results":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"user_id":{"type":"string","format":"uuid"},"body":{"type":"string"},"sentiment":{"type":"string"},"created_at":{"type":"string","format":"date-time"},"author":{"type":"object","properties":{"username":{"type":"string"},"display_name":{"type":"string"}}}}}}},"required":["results"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
       summary: Consultar comentários e remover comentário próprio
+      security:
+        - SupabaseBearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
-        "200": { description: Resposta processada }
+        "200":
+          description: Resposta processada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"deleted":{"type":"boolean"}},"required":["deleted"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/reviews:
     post:
       summary: Enviar avaliação com evidências
+      security:
+        - SupabaseBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"rating":{"type":"string","enum":["excellent","good","regular","bad","terrible"]},"task_description":{"type":"string","minLength":10,"maxLength":2000},"commentary":{"type":"string","minLength":10,"maxLength":4000},"before":{"type":"object","properties":{"name":{"type":"string","maxLength":80},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000}},"required":["name","mediaType","content"],"additionalProperties":false},"after":{"type":"object","properties":{"name":{"type":"string","maxLength":80},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000}},"required":["name","mediaType","content"],"additionalProperties":false}},"required":["submission_id","rating","task_description","commentary","before","after"],"additionalProperties":false}
       responses:
         "200": { description: Resposta processada }
-        "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "201":
+          description: Recurso criado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"id":{"type":"string","format":"uuid"},"status":{"type":"string","const":"pending"},"evidence_precheck":{"type":"object","properties":{}},"gemini_triage":{"type":"object","properties":{}},"message":{"type":"string"}},"required":["id","status","evidence_precheck","gemini_triage","message"]}
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/reviews/{id}:
     get:
       summary: Listar avaliações comprovadas e verificadas
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
-        "200": { description: Resposta processada }
+        "200":
+          description: Resposta processada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"results":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"user_id":{"type":"string","format":"uuid"},"rating":{"type":"string"},"score":{"type":"integer"},"task_description":{"type":"string"},"commentary":{"type":"string"},"status":{"type":"string"},"version":{"type":"string"},"author":{"type":"object","properties":{"username":{"type":"string"},"display_name":{"type":"string"}}}}}}},"required":["results"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/review-evidence/{id}:
     get:
       summary: Obter URL assinada de evidência verificada
+      parameters:
+        - in: query
+          name: stage
+          required: true
+          schema: {"type":"string","enum":["before","after"]}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/reports:
     post:
       summary: Denunciar conteúdo
+      security:
+        - SupabaseBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"reason":{"type":"string","minLength":10,"maxLength":2000}},"required":["submission_id","reason"],"additionalProperties":false}
       responses:
-        "200": { description: Resposta processada }
+        "200":
+          description: Resposta processada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"reported":{"type":"boolean"},"notice":{"type":"string"}},"required":["reported","notice"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/moderation:
     post:
       summary: Aprovar ou reprovar conteúdo (administrador)
+      security:
+        - SupabaseBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"entity":{"type":"string","enum":["submission","review","version"]},"id":{"type":"string","format":"uuid"},"decision":{"type":"string","enum":["approve","reject"]}},"required":["entity","id","decision"],"additionalProperties":false}
       responses:
-        "200": { description: Resposta processada }
+        "200":
+          description: Resposta processada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"id":{"type":"string","format":"uuid"},"decision":{"type":"string"}},"required":["id","decision"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: Autenticação Supabase exigida em escritas }
-        "403": { description: Permissão negada }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: Autenticação Supabase exigida em escritas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Permissão negada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
         "422": { description: Arquivo não auditável ou evidência inconclusiva }
-        "503": { description: Dependência de segurança não configurada }
+        "503":
+          description: Dependência de segurança não configurada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/threads/{submission_id}:
     get:
       summary: Listar discussões ou pedidos agrupados por status
+      parameters:
+        - in: path
+          name: submission_id
+          required: true
+          schema: {"type":"string","format":"uuid"}
+        - in: query
+          name: kind
+          required: true
+          schema: {"type":"string","enum":["request","discussion"]}
+        - in: query
+          name: group
+          required: false
+          schema: {"type":"string","enum":["pendentes","andamento","finalizados"]}
+        - in: query
+          name: status
+          required: false
+          schema: {"type":"string","enum":["open","closed"]}
       responses:
-        "200": { description: Operação concluída }
+        "200":
+          description: Operação concluída
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"results":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"author_id":{"type":"string","format":"uuid"},"kind":{"type":"string"},"title":{"type":"string"},"body":{"type":"string"},"status":{"type":"string"},"author":{"type":"object","properties":{}},"votes":{"type":"integer"}}}},"group":{"type":["string","null"]}},"required":["results","group"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/threads:
     post:
       summary: Criar discussão ou pedido
+      security:
+        - SupabaseBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["discussion","request"]},"title":{"type":"string","minLength":5,"maxLength":160},"body":{"type":"string","minLength":10,"maxLength":5000}},"required":["submission_id","kind","title","body"],"additionalProperties":false}
       responses:
         "200": { description: Operação concluída }
-        "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "201":
+          description: Recurso criado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"id":{"type":"string","format":"uuid"},"status":{"type":"string"}},"required":["id","status"]}
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/thread/{id}:
     get:
       summary: Ler tópico e alterar status autorizado
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
-        "200": { description: Operação concluída }
+        "200":
+          description: Operação concluída
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"thread":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"submission_id":{"type":"string","format":"uuid"},"author_id":{"type":"string","format":"uuid"},"kind":{"type":"string"},"title":{"type":"string"},"body":{"type":"string"},"status":{"type":"string"},"author":{"type":"object","properties":{}},"votes":{"type":"integer"}}},"replies":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"author_id":{"type":"string","format":"uuid"},"body":{"type":"string"},"author":{"type":"object","properties":{}}}}}},"required":["thread","replies"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     patch:
       summary: Ler tópico e alterar status autorizado
+      security:
+        - SupabaseBearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"status":{"type":"string","enum":["open","closed","unseen","seen","analyzing","in_progress","completed","rejected","duplicate"]}},"required":["status"],"additionalProperties":false}
       responses:
-        "200": { description: Operação concluída }
+        "200":
+          description: Operação concluída
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"id":{"type":"string","format":"uuid"},"status":{"type":"string"}},"required":["id","status"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/thread-replies:
     post:
       summary: Responder ao tópico
+      security:
+        - SupabaseBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"},"body":{"type":"string","minLength":2,"maxLength":3000}},"required":["thread_id","body"],"additionalProperties":false}
       responses:
         "200": { description: Operação concluída }
-        "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "201":
+          description: Recurso criado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"id":{"type":"string","format":"uuid"}},"required":["id"]}
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/request-votes:
     put:
       summary: Adicionar ou remover apoio a pedido
+      security:
+        - SupabaseBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"}},"required":["thread_id"],"additionalProperties":false}
       responses:
-        "200": { description: Operação concluída }
+        "200":
+          description: Operação concluída
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"active":{"type":"boolean"}},"required":["active"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
       summary: Adicionar ou remover apoio a pedido
+      security:
+        - SupabaseBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"}},"required":["thread_id"],"additionalProperties":false}
       responses:
-        "200": { description: Operação concluída }
+        "200":
+          description: Operação concluída
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"active":{"type":"boolean"}},"required":["active"]}
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/watches:
     get:
       summary: Listar e gerenciar acompanhamento individual
+      security:
+        - SupabaseBearerAuth: []
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     put:
       summary: Listar e gerenciar acompanhamento individual
+      security:
+        - SupabaseBearerAuth: []
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
       summary: Listar e gerenciar acompanhamento individual
+      security:
+        - SupabaseBearerAuth: []
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/watches/{id}:
     get:
       summary: Consultar acompanhamento da publicação
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/versions:
     post:
       summary: Enviar versão nova auditada com changelog
+      security:
+        - SupabaseBearerAuth: []
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/versions/{submission_id}:
     get:
       summary: Listar versões e lançamentos pendentes próprios
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/versions/{submission_id}/download:
     get:
       summary: Obter download temporário da versão aprovada
+      parameters:
+        - in: query
+          name: version
+          required: true
+          schema: {"type":"string"}
+        - in: query
+          name: path
+          required: true
+          schema: {"type":"string"}
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/support/{id}:
     patch:
       summary: Atualizar status de suporte do pacote
+      security:
+        - SupabaseBearerAuth: []
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
-        "400": { description: Entrada inválida }
-        "401": { description: JWT Supabase obrigatório em operações privadas }
-        "403": { description: Operação sem autorização }
-        "404": { description: Não encontrado }
-        "503": { description: Dependência indisponível }
+        "400":
+          description: Entrada inválida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "401":
+          description: JWT Supabase obrigatório em operações privadas
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Operação sem autorização
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "503":
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/thread/{id}/seen:
     post:
       summary: Marcar pedido como visto quando o autor da publicação abrir o tópico
+      security:
+        - SupabaseBearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
-        "200": { description: Indicador atualizado }
-        "401": { description: JWT Supabase obrigatório }
-        "403": { description: Apenas o autor da publicação ou moderador }
-        "404": { description: Tópico não encontrado }
+        "200":
+          description: Indicador atualizado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"status":{"type":"string"}},"required":["status"]}
+        "401":
+          description: JWT Supabase obrigatório
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "403":
+          description: Apenas o autor da publicação ou moderador
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+        "404":
+          description: Tópico não encontrado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
