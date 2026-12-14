@@ -314,7 +314,8 @@ export function convertDimensional(raw:unknown):Result{
         }
         if(output.root.children.length){
           if((output.spatialParts?.length??0)>=32)throw new UiConversionError("Limite de Parts.","PART_LIMIT");
-          output.spatialParts!.push({id:"RoforgeBase",name:"Roforge Base",
+          output.spatialParts??=[];
+          output.spatialParts.push({id:"RoforgeBase",name:"Roforge Base",
             position:primary.position,rotation:primary.rotation,size:primary.size,face:primary.face,
             pixelsPerStud:primary.pixelsPerStud,anchored:primary.anchored,canCollide:primary.canCollide,
             transparency:primary.transparency,alwaysOnTop:primary.alwaysOnTop,
