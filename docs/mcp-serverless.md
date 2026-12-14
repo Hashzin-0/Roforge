@@ -17,6 +17,10 @@ Configure um cliente MCP com a URL HTTPS do seu deploy no caminho /api/mcp, tran
 - **Resources**: roforge://docs/2d, roforge://docs/3d, roforge://docs/mcp.
 - **Prompts**: build-roblox-ui-2d e build-roblox-ui-3d.
 
+### Ler Skills e seus arquivos pelo MCP
+
+Use `search({kind:"skill",q:"anime-panels"})` para obter o slug, depois `describe({capability:"catalog.entry"})` e `execute({capability:"catalog.entry",input:{kind:"skill",slug:"anime-panels"}})` para metadados, conteúdo principal e lista `files[]`. Para recuperar o texto de `SKILL.md` sem carregar os demais metadados, ou ler um arquivo listado em `files[]`, use `execute({capability:"catalog.file",input:{slug:"anime-panels",path:"SKILL.md"}})`. O caminho pode indicar referências, exemplos, scripts ou outros arquivos textuais permitidos, sempre relativos ao pacote. O MCP apenas devolve texto; scripts e instruções externas não são executados automaticamente. Arquivos inexistentes ou caminhos fora do pacote retornam `NOT_FOUND`. Respostas superiores a 750 mil caracteres seguem o limite geral do MCP.
+
 Para registros LLM, use `search(kind="jailbreak")` ou `discover(domain="catalog") -> describe("jailbreak.entry") -> execute("jailbreak.entry",{slug})`. O resultado é dado textual sem execução de payloads; o catálogo não comprova eficácia dos ataques.
 
 Fluxo: tools/list -> discover(domain) -> describe(capability) -> execute(capability, input). Os recursos consumidos compartilham os serviços e validações Zod das APIs **V2 (Editor2D), V2.2 (Editor3D), V3 (catálogo) e V3.5 (assets)**. **As cinco ferramentas stateless anteriores** continuam sem persistência automática: o cliente preserva o documento retornado e o reenvia. **As novas ferramentas live** usam as tabelas com RLS no Supabase, conectam-se ao editor e guardam estado/resultado independente de cada tarefa. A exportação RBXMX é feita pelo mesmo exportador do editor, em XML como conteúdo de ferramenta; saídas acima de 750 mil caracteres exigem usar o endpoint REST correspondente.
