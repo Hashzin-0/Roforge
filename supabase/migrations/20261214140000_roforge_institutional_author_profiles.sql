@@ -69,7 +69,7 @@ do $$ declare roforge_owner uuid; begin
  from public.institutional_author_profiles;
 end $$;
 
-create or replace function roforge_private.transfer_institutional_author_profile(
+create or replace function public.transfer_institutional_author_profile(
  p_slug text, p_actor uuid, p_email text
 ) returns uuid
 language plpgsql security definer set search_path = '' as $$
@@ -105,5 +105,5 @@ begin
   values(p_slug,p_actor,'account_transferred',target_id,'{"email_verified":true,"has_authenticated":true}'::jsonb);
  return target_id;
 end $$;
-revoke all on function roforge_private.transfer_institutional_author_profile(text,uuid,text) from public, anon, authenticated;
-grant execute on function roforge_private.transfer_institutional_author_profile(text,uuid,text) to service_role;
+revoke all on function public.transfer_institutional_author_profile(text,uuid,text) from public, anon, authenticated;
+grant execute on function public.transfer_institutional_author_profile(text,uuid,text) to service_role;
