@@ -1,0 +1,45 @@
+VANTA OBSIDIAN VAULT - START HERE
+=================================
+
+Thanks for buying the Vanta Obsidian Vault: 979 linked notes on Roblox UI, VFX,
+animation, game systems, maps, audio and growth, plus 10 guides updated for 2026.
+
+1. UNZIP
+   Right-click the zip > Extract All (Mac: double-click it).
+   Put the "Vanta Obsidian Vault" folder somewhere it will stay,
+   for example Documents. Don't open the notes from inside the zip.
+
+2. GET OBSIDIAN (free)
+   Download it from obsidian.md and install it.
+
+3. OPEN THE VAULT
+   Open Obsidian > "Open folder as vault" > pick the "Vanta Obsidian Vault" folder.
+   If Obsidian asks whether you trust the author, choose Trust.
+   No plugins are needed.
+
+4. START ON THE HOME PAGE
+   It opens on "00 Start Here/Home". From there:
+   - Pick what you're building and open that section's index.
+   - Read "How to Use This Vault" (2 minutes).
+   - Press Ctrl+G (Mac: Cmd+G) for the graph view. Each colour is a section.
+
+5. THE LOOK
+   The black and chrome theme turns on by itself. If it doesn't:
+   Settings > Appearance > CSS snippets > turn on "vanta".
+   Settings > Appearance > Base color scheme > Dark.
+
+FIND THINGS FAST
+- Ctrl+O (Mac: Cmd+O): jump to any note by name, e.g. "slash", "shop", "datastore".
+- Ctrl+Shift+F (Mac: Cmd+Shift+F): search inside every note.
+- Search tag:#guide to list the 2026 guides.
+
+MAKE IT YOURS
+Add your own notes anywhere and link them with [[Note name]].
+Templates are in "99 Templates".
+
+LICENCE
+Personal use: one buyer, one user. Use it to build and sell your own games.
+Please don't share or resell the vault files.
+Not affiliated with Roblox Corporation or Obsidian.
+
+Questions? Join the Vanta Studios Discord: discord.gg/VantaStudios
