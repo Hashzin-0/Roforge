@@ -3,6 +3,7 @@
 if not plugin then return end
 local HTTP = game:GetService("HttpService")
 local StarterGui = game:GetService("StarterGui")
+local StarterPlayer = game:GetService("StarterPlayer")
 local Workspace = game:GetService("Workspace")
 local History = game:GetService("ChangeHistoryService")
 local InsertService = game:GetService("InsertService")
@@ -192,54 +193,168 @@ local function panel(spec,name,partId)
     gui.Parent=part
     return part,gui
 end
+
+-- Generated locally by the trusted plugin, not received from the API.
+-- Camera-relative positions update only the HUD anchor; artists may Tween
+-- each RoforgeHudPose.Value to rotate cards around their own panel.
+local HUD_RUNTIME=[[
+local Workspace=game:GetService("Workspace")
+local RunService=game:GetService("RunService")
+local id=script:GetAttribute("RoforgeDocumentId")
+local folder
+for _,item in ipairs(Workspace:GetChildren()) do
+    if item:IsA("Folder") and item:GetAttribute("RoforgeDocumentId")==id then
+        folder=item
+        break
+    end
+end
+if not folder then return end
+local distance=folder:GetAttribute("RoforgeHudDistance") or 10
+local parts={}
+for _,part in ipairs(folder:GetDescendants()) do
+    if part:IsA("BasePart") then
+        local pose=part:FindFirstChild("RoforgeHudPose")
+        if pose and pose:IsA("CFrameValue") then
+            part.Transparency=part:GetAttribute("RoforgeVisibleTransparency") or 0
+            part.Anchored=true
+            part.CanCollide=false
+            part.CanTouch=false
+            part.CanQuery=true
+            table.insert(parts,{part=part,pose=pose})
+        end
+    end
+end
+local update=RunService.RenderStepped:Connect(function()
+    local camera=Workspace.CurrentCamera
+    if not camera then return end
+    local anchor=camera.CFrame*CFrame.new(0,0,-distance)*CFrame.Angles(0,math.pi,0)
+    for _,entry in ipairs(parts) do
+        if entry.part.Parent then entry.part.CFrame=anchor*entry.pose.Value end
+    end
+end)
+script.Destroying:Connect(function() update:Disconnect() end)
+]]
+local function purgeStudioSurfaces(documentId)
+    for _,item in ipairs(StarterGui:GetChildren()) do
+        if item:IsA("SurfaceGui") and item:GetAttribute("RoforgeDocumentId")==documentId then item:Destroy() end
+    end
+end
+local function attachActiveSurface(part,original,documentId,partId)
+    local active=original:Clone()
+    active.Name=part.Name.."UI"
+    active.Enabled=true
+    active.Adornee=part
+    active.ResetOnSpawn=false
+    active:SetAttribute("RoforgeDocumentId",documentId)
+    active:SetAttribute("RoforgePartId",partId or "main")
+    active.Parent=StarterGui
+    original.Enabled=false
+end
+local function makeHudPose(part,spec,base)
+    -- Spatial Parts in advanced mode are local to the main panel; other Parts
+    -- are local to the HUD anchor. No forced camera-facing on animation.
+    local relative=CFrame.new(spec.position.x,spec.position.y,spec.position.z)*
+        CFrame.Angles(math.rad(spec.rotation.x),math.rad(spec.rotation.y),math.rad(spec.rotation.z))
+    if base then
+        relative=CFrame.new(base.position.x,base.position.y,base.position.z)*
+            CFrame.Angles(math.rad(base.rotation.x),math.rad(base.rotation.y),math.rad(base.rotation.z))*
+            relative
+    end
+    local pose=Instance.new("CFrameValue")
+    pose.Name="RoforgeHudPose"
+    pose.Value=relative
+    pose.Parent=part
+    part:SetAttribute("RoforgeVisibleTransparency",spec.transparency)
+    part.Transparency=1
+    part.Anchored=true
+    part.CanCollide=false
+    part.CanTouch=false
+    part.CanQuery=true
+end
+local function syncStudioSurfaces(documentId)
+    local folder
+    for _,item in ipairs(Workspace:GetChildren()) do
+        if item:IsA("Folder") and item:GetAttribute("RoforgeDocumentId")==documentId then folder=item break end
+    end
+    if not folder then return end
+    purgeStudioSurfaces(documentId)
+    for _,part in ipairs(folder:GetDescendants()) do
+        if part:IsA("BasePart") then
+            local gui=part:FindFirstChildOfClass("SurfaceGui")
+            if gui then
+                attachActiveSurface(part,gui,documentId,part:GetAttribute("RoforgePartId"))
+            end
+        end
+    end
+end
 local function build(payload)
     local doc=payload.document
+    local documentId=payload.documentId
     assert(type(doc)=="table" and type(doc.root)=="table" and doc.root.className=="ScreenGui","Documento inválido.")
-    local created
+    local hud=doc.spatialTarget=="hud" and (doc.spatial3d~=nil or (doc.spatialParts and #doc.spatialParts>0))
+    local created,world
     if doc.spatial3d then
         created=Instance.new("Folder")
         created.Name="Roforge Studio - "..doc.name
-        local part,gui=panel(doc.spatial3d,doc.spatial3d.partName,nil)
-        part.Parent=created
-        gui:SetAttribute("RoforgeId",doc.root.id)
-        for _,child in ipairs(doc.root.children or {}) do node(child).Parent=gui end
+        local primary,g=panel(doc.spatial3d,doc.spatial3d.partName,nil)
+        primary.Parent=created
+        g:SetAttribute("RoforgeId",doc.root.id)
+        for _,child in ipairs(doc.root.children or {}) do node(child).Parent=g end
+        if hud then makeHudPose(primary,doc.spatial3d,nil) end
         for _,extra in ipairs(doc.spatialParts or {}) do
-            local p,g=panel(extra,extra.name,extra.id)
-            -- Advanced part coordinates are local to the primary panel.
-            local rotation=CFrame.Angles(math.rad(doc.spatial3d.rotation.x),
-                math.rad(doc.spatial3d.rotation.y),math.rad(doc.spatial3d.rotation.z))
-            p.CFrame=part.CFrame*CFrame.new(extra.position.x,extra.position.y,extra.position.z)*
+            local part,surface=panel(extra,extra.name,extra.id)
+            part.CFrame=primary.CFrame*CFrame.new(extra.position.x,extra.position.y,extra.position.z)*
                 CFrame.Angles(math.rad(extra.rotation.x),math.rad(extra.rotation.y),math.rad(extra.rotation.z))
-            p.Parent=created
-            for _,child in ipairs(extra.nodes or {}) do node(child).Parent=g end
+            if hud then makeHudPose(part,extra,doc.spatial3d) end
+            part.Parent=created
+            for _,child in ipairs(extra.nodes or {}) do node(child).Parent=surface end
         end
+        world=created
     else
         created=node(doc.root)
-    end
-    created:SetAttribute("RoforgeDocumentId",payload.documentId)
-    local previous=existing(payload.documentId)
-    local previousHybrid=Workspace:FindFirstChild("Roforge Hybrid - "..payload.documentId)
-    if doc.spatial3d then
-        created.Parent=Workspace
-    else
-        created.Parent=StarterGui
         if doc.spatialMode=="hybrid" then
-            local world=Instance.new("Folder")
-            world.Name="Roforge Hybrid - "..payload.documentId
-            world:SetAttribute("RoforgeDocumentId",payload.documentId)
+            world=Instance.new("Folder")
+            world.Name="Roforge Hybrid - "..documentId
             for _,extra in ipairs(doc.spatialParts or {}) do
-                local p,g=panel(extra,extra.name,extra.id)
-                p.Parent=world
-                for _,child in ipairs(extra.nodes or {}) do node(child).Parent=g end
+                local part,surface=panel(extra,extra.name,extra.id)
+                if hud then makeHudPose(part,extra,nil) end
+                part.Parent=world
+                for _,child in ipairs(extra.nodes or {}) do node(child).Parent=surface end
             end
-            world.Parent=Workspace
         end
     end
-    if previous then previous:Destroy() end
-    if previousHybrid and previousHybrid~=previous then previousHybrid:Destroy() end
+    created:SetAttribute("RoforgeDocumentId",documentId)
+    if world then
+        world:SetAttribute("RoforgeDocumentId",documentId)
+        if hud then world:SetAttribute("RoforgeHudDistance",doc.hudDistance or 10) end
+    end
+    local previous=existing(documentId)
+    local previousWorld
+    for _,item in ipairs(Workspace:GetChildren()) do
+        if item:IsA("Folder") and item:GetAttribute("RoforgeDocumentId")==documentId then previousWorld=item break end
+    end
+    local scripts=StarterPlayer:FindFirstChild("StarterPlayerScripts")
+    local oldRuntime=scripts and scripts:FindFirstChild("RoforgeHudRuntime-"..documentId)
+    local newRuntime
+    if hud then
+        assert(scripts,"StarterPlayerScripts não encontrado.")
+        newRuntime=Instance.new("LocalScript")
+        newRuntime.Name="RoforgeHudRuntime-"..documentId
+        newRuntime:SetAttribute("RoforgeDocumentId",documentId)
+        newRuntime.Source=HUD_RUNTIME
+    end
+    if world then world.Parent=Workspace end
+    if created~=world then created.Parent=StarterGui end
+    if previous and previous~=created then previous:Destroy() end
+    if previousWorld and previousWorld~=world then previousWorld:Destroy() end
+    purgeStudioSurfaces(documentId)
+    if world then syncStudioSurfaces(documentId) end
+    if oldRuntime then oldRuntime:Destroy() end
+    if newRuntime then newRuntime.Parent=scripts end
     pcall(function() Selection:Set({created}) end)
     return 1
 end
+
 local function findNode(root,id,partId)
     local scope=root
     if partId then
@@ -309,6 +424,7 @@ local function patch(payload)
         error(result)
     end
     backup:Destroy()
+    syncStudioSurfaces(payload.documentId)
     if lastCreated then pcall(function() Selection:Set({lastCreated}) end) end
     return result
 end
