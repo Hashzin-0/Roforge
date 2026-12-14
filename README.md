@@ -115,7 +115,7 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 - `POST /api/v2/ui/export` / `POST /api/v2.5/ui/export`: exportam documento e pacote Roblox.
 - `GET /api/v1.5/docs` oferece contratos, guias e instruções para agentes.
 
-As rotas antigas de `/api/v1`, `/api/catalog` e `/api/v4` continuam operantes como aliases de compatibilidade. Os endpoints de assets e comunidade para assets são documentados em `/api/v3.5`; novas integrações devem usar a versão canônica. A API permanece stateless e não executa Luau. A rota render produz representação estruturada, não pixels, e a rota test faz validação estática, não testes em Roblox Studio.
+As rotas antigas de `/api/v1` e `/api/catalog` continuam operantes como aliases de compatibilidade. Assets e comunidade para assets usam `/api/v3.5` como versão canônica. A API permanece stateless e não executa Luau. A rota render produz representação estruturada, não pixels, e a rota test faz validação estática, não testes em Roblox Studio.
 
 Os contratos OpenAPI versionados ficam em `docs/api/v*.yaml` e são servidos pela documentação da API. O card **Roforge API** reúne os namespaces próprios; a navegação lateral organiza operações por domínio e cada detalhe mostra parâmetros, corpo, autenticação e respostas que o handler declara. A API permanece stateless onde indicado e não executa Luau.
 
