@@ -96,7 +96,7 @@ export function docsRoblox(request: NextRequest) {
 }
 export function docsOpenapiIndex(request: NextRequest) {
   const denied = limited(request);
-  return denied ?? json({ versions: [...namespaceVersions, "v1.5", "v4", "legacy", "legacy-capabilities"],
+  return denied ?? json({ versions: [...namespaceVersions, "v1.5", "legacy", "legacy-capabilities"],
     base: "/api/v0.5/docs/openapi/{version}" });
 }
 export async function docsOpenapi(request: NextRequest, version: string) {
