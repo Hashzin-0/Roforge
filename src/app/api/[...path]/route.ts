@@ -8,16 +8,16 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 const routeModules = {
-  "studio/assets": () => import("@/lib/server/api-route-handlers/studio/assets/route.ts"),
-  "studio/roblox/callback": () => import("@/lib/server/api-route-handlers/studio/roblox/callback/route.ts"),
-  "studio": () => import("@/lib/server/api-route-handlers/studio/route.ts"),
-  "v2.2/ui/convert": () => import("@/lib/server/api-route-handlers/v2.2/ui/convert/route.ts"),
-  "v2.2/ui/transfer-motion": () => import("@/lib/server/api-route-handlers/v2.2/ui/transfer-motion/route.ts"),
-  "v2.2/ui/transfer-style": () => import("@/lib/server/api-route-handlers/v2.2/ui/transfer-style/route.ts"),
-  "v2/ui/convert": () => import("@/lib/server/api-route-handlers/v2/ui/convert/route.ts"),
-  "v2/ui/transfer-motion": () => import("@/lib/server/api-route-handlers/v2/ui/transfer-motion/route.ts"),
-  "v2/ui/transfer-style": () => import("@/lib/server/api-route-handlers/v2/ui/transfer-style/route.ts"),
-  "v3/catalog/interactions": () => import("@/lib/server/api-route-handlers/v3/catalog/interactions/route.ts"),
+  "studio/assets": () => import("@/lib/server/api-route-handlers/studio/assets/route"),
+  "studio/roblox/callback": () => import("@/lib/server/api-route-handlers/studio/roblox/callback/route"),
+  "studio": () => import("@/lib/server/api-route-handlers/studio/route"),
+  "v2.2/ui/convert": () => import("@/lib/server/api-route-handlers/v2.2/ui/convert/route"),
+  "v2.2/ui/transfer-motion": () => import("@/lib/server/api-route-handlers/v2.2/ui/transfer-motion/route"),
+  "v2.2/ui/transfer-style": () => import("@/lib/server/api-route-handlers/v2.2/ui/transfer-style/route"),
+  "v2/ui/convert": () => import("@/lib/server/api-route-handlers/v2/ui/convert/route"),
+  "v2/ui/transfer-motion": () => import("@/lib/server/api-route-handlers/v2/ui/transfer-motion/route"),
+  "v2/ui/transfer-style": () => import("@/lib/server/api-route-handlers/v2/ui/transfer-style/route"),
+  "v3/catalog/interactions": () => import("@/lib/server/api-route-handlers/v3/catalog/interactions/route"),
 } as const;
 type RouteKey = keyof typeof routeModules;
 const allowedMethods = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const;
