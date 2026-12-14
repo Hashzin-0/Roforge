@@ -8,7 +8,6 @@ export const FileInput = z.object({
 }).strict();
 export const SubmissionInput = z.object({
  kind:Kind, title:z.string().trim().min(3).max(120), description:z.string().trim().min(10).max(4000),
- slug:z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100),
  category:z.string().trim().min(1).max(80).default("Geral"),
  version:z.string().trim().min(1).max(40).default("1.0.0"),
  license:z.string().trim().min(1).max(100).default("unspecified"),

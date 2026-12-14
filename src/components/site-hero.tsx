@@ -7,7 +7,7 @@ type SiteHeroProps = {
   description?: ReactNode;
   children?: ReactNode;
   aside?: ReactNode;
-  variant?: "page" | "detail" | "catalog";
+  variant?: "page" | "detail" | "catalog" | "resource";
 };
 
 export function SiteHero({eyebrow,title,description,children,aside,variant="page"}:SiteHeroProps) {

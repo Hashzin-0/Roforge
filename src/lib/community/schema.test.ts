@@ -1,8 +1,18 @@
 import {describe,it,expect} from "vitest";
+import {slugFromTitle,slugCandidate} from "./slug";
 import {SubmissionInput,ReviewInput,RatingPoints,communityApproved,efficacyLabel,ProfileInput,ThreadInput,ThreadStatusInput,ThreadReplyInput,FollowInput,WatchInput,VersionUploadInput,SupportStatusInput,CommentInput,reviewPolarity,requestGroup} from "./schema";
 describe("community input security",()=>{
- const submission={kind:"skill",title:"Agent Roblox",slug:"agent-roblox",description:"Criação de interfaces Roblox demonstráveis.",files:[{path:"SKILL.md",content:"# Intro"}]};
+ const submission={kind:"skill",title:"Agent Roblox",description:"Criação de interfaces Roblox demonstráveis.",files:[{path:"SKILL.md",content:"# Intro"}]};
  it("accepts safe textual submissions",()=>{expect(SubmissionInput.safeParse(submission).success).toBe(true);});
+ it("generates collision-safe identifiers without user-supplied slugs",()=>{
+  expect(slugFromTitle("Criação & Gestão!")).toBe("criacao-gestao");
+  expect(slugFromTitle("Coração, ação, versão")).toBe("coracao-acao-versao");
+  expect(slugFromTitle("Æther œuvre Straße")).toBe("aether-oeuvre-strasse");
+  expect(slugFromTitle("🎮")).toBe("recurso");
+  expect(slugCandidate("criacao-gestao",2)).toBe("criacao-gestao-2");
+  expect(slugCandidate("a".repeat(120),99)).toHaveLength(100);
+  expect(SubmissionInput.safeParse({...submission,slug:"manual"}).success).toBe(false);
+ });
  it("rejects traversal and spoofing",()=>{
   expect(SubmissionInput.safeParse({...submission,files:[{path:"../escape.md",content:"x"}]}).success).toBe(false);
   expect(SubmissionInput.safeParse({...submission,status:"approved"}).success).toBe(false);
