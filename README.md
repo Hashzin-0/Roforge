@@ -1,6 +1,6 @@
 # Roforge — Roblox UI Forge
 
-Roforge é um projeto open source com editor visual para interfaces Roblox, registry inicial de classes, APIs versionadas e catálogo separado de Skills, agentes, MCPs e APIs.
+Roforge é um projeto open source para criar interfaces Roblox, com editor visual, APIs versionadas, catálogo integrado e recursos de comunidade. Skills, agentes, MCPs, APIs, assets, diretrizes e Vaults exibem sua origem e autoria.
 
 ## Editor visual
 
@@ -24,7 +24,7 @@ O site possui rotas independentes para cada área:
 - `/catalogo/vault`, `/catalogo/vault/:slug` e `/catalogo/vault/:slug/arquivo/:path*` — Vaults, visualização de arquivos, busca, download de materiais disponíveis e licença de uso explícita.
 - `/catalogo/assets`, `/catalogo/assets/:category`, `/catalogo/assets/:category/:slug` — biblioteca de assets e categorias extensíveis (3D, 2D, R6, R15, VFX, UI, UX, SFX, música, animações, materiais, mapas, shaders).
 
-As entradas identificam a origem como **próprias**, **externas** ou **parceiros**. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. A área MCP registra o Roforge Mini MCP stateless; sua disponibilidade remota depende de deploy autorizado.
+O catálogo e a comunidade usam a mesma navegação. Além das abas **Próprias**, **Externas** e **Parceiros**, a aba **Comunidade** reúne as publicações comunitárias. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. O Roforge Mini MCP é stateless; sua disponibilidade remota depende de deploy autorizado.
 
 ## Jailbreaks de LLMs
 
@@ -71,7 +71,7 @@ Consulte o [índice da biblioteca](skills/README.md).
 
 ## Estado e limitações
 
-O catálogo é parcial. O documento e o histórico permanecem apenas na memória da sessão; ainda não há salvar/abrir na nuvem, autenticação, colaboração, múltiplas telas ou importação de arquivos. A exportação deve ser revisada e testada no Roblox Studio.
+O catálogo é parcial. Usuários autenticados podem salvar projetos UI no Supabase; edição simultânea por várias pessoas não está disponível. A exportação deve ser revisada e testada no Roblox Studio.
 
 O preview web não emula SurfaceGui/BillboardGui no mundo, ViewportFrame, profundidade, iluminação, física, câmera ou hit-testing do Roblox Engine. Consulte [arquitetura do editor](docs/visual-editor.md) e [arquitetura geral](docs/architecture.md).
 
@@ -179,13 +179,19 @@ As notas de arte e animação do **fwjelaa vault** estão sob [CC BY 4.0](https:
 
 ### Catálogo, perfis e comunidade
 
-O catálogo reúne as origens Próprias, Externas, Parceiros e Comunidade. O card **Roforge API** abre a navegação por categoria em `/catalogo/api/roforge`. Os detalhes de cada endpoint exibem os parâmetros, o corpo e as respostas registrados no contrato OpenAPI daquela versão. As URLs anteriores continuam disponíveis.
+O catálogo é uma área única com as abas **Próprias**, **Externas**, **Parceiros** e **Comunidade**. A autoria nos cards abre o perfil correspondente; o avatar e o nome da conta no cabeçalho abrem `/perfil/me`. A rota canônica é `/perfil/{nome}`, que exibe o perfil e todos os recursos do autor. Não há uma segunda página de autores nem redirecionamento para `/autores`.
 
-Em `/autores`, cada autor tem um perfil e sua lista de recursos. O avatar da conta abre `/perfil/me`. Owners administram o perfil Roforge. Admins e owners também podem editar os demais perfis e transferir a moderação de suas conversas para uma conta confirmada, após verificar a autoria e registrar a evidência. A transferência preserva os créditos do catálogo.
+Os perfis dos autores externos e parceiros ficam inicialmente vinculados ao owner Supabase confirmado `aymatsu00@gmail.com`. O owner pode designar um admin para cuidar de cada perfil separadamente. Admins sem essa designação não podem editar esses perfis. O Roforge é administrado somente pelos owners e não aceita transferência.
 
-Comentários, pedidos, discussões e avaliações textuais do catálogo usam `/api/v3/catalog/interactions?key=catalog:vault:doom`. O GET público lista contribuições aprovadas. POST exige JWT e recebe `{"kind":"comment","body":"Texto da contribuição"}`, retornando HTTP 201 com `{"status":"pending"}`. PATCH exige permissão sobre o recurso e recebe o ID da contribuição e uma decisão. Avaliações com evidências de publicações da comunidade continuam no fluxo próprio. A aprovação de uma publicação após a auditoria concede o selo Roforge automaticamente.
+O owner pode permitir, individualmente em cada perfil, que o admin designado transfira o vínculo da conta. Essa permissão não autoriza transferências de contas de usuários comuns nem de outros perfis. O owner também pode transferir qualquer perfil de autor, exceto Roforge. O destino só é aceito quando já existe no Supabase, tem o e-mail confirmado e já entrou no Roforge ao menos uma vez. A autoria e os créditos de catálogo permanecem atribuídos às fontes originais; o perfil não exibe o e-mail da conta.
 
-Para habilitar a persistência dos perfis institucionais e das conversas no ambiente de destino, aplique a migration `20261214000100_catalog_author_profiles.sql`. As tabelas usam RLS e são acessadas pelo servidor após validação de identidade e permissão.
+Indicadores e interações usam uma chave de recurso estável (`ResourceKey`) para reunir comentários, pedidos, avaliações e discussões no contexto de cada item. Estados vazios oferecem ações para participar ou publicar. A aprovação de uma publicação concede o selo Roforge Verified automaticamente; o painel não apresenta opção manual para concedê-lo.
+
+O card **Roforge API** está em `/catalogo/api`. A navegação lateral agrupa endpoints por categoria. Os detalhes usam os contratos OpenAPI para documentar autenticação, parâmetros, corpo, respostas e erros; as rotas existentes continuam funcionais.
+
+A rota `/api/v1/community/profiles/{nome}` serve os perfis públicos. As permissões de moderação, designação de admin e transferência são verificadas no servidor. A tabela de perfis institucionais e seu histórico são protegidos por RLS e acessados com credenciais exclusivas do backend.
+
+Para habilitar perfis institucionais no ambiente Supabase, aplique `supabase/migrations/20261214140000_roforge_institutional_author_profiles.sql`. A migration atribui os autores atualmente catalogados ao owner confirmado indicado e cria o controle individual do admin e da permissão de transferência. Consulte também `docs/supabase-auth-and-data.md`.
 
 ### Importação integral Shinju e Lih
 

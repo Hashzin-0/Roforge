@@ -197,7 +197,7 @@ async function moderation(req:NextRequest){
  const {user,db,error}=await requireWrite(req);if(error||!user||!db)return error!;
  if(!isAdmin(user))return fail("FORBIDDEN",403);
  const result=await body(req);if("response" in result)return result.response!;
- const parsed=z.object({entity:z.enum(["submission","review","version"]),id:z.string().uuid(),decision:z.enum(["approve","reject"]),roforge_verified:z.boolean().optional()}).strict().safeParse(result.value);
+ const parsed=z.object({entity:z.enum(["submission","review","version"]),id:z.string().uuid(),decision:z.enum(["approve","reject"])}).strict().safeParse(result.value);
  if(!parsed.success)return fail("INVALID_MODERATION");
  const {entity,id,decision}=parsed.data;
  if(entity==="submission"){
