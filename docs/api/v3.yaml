@@ -528,7 +528,7 @@ paths:
         - in: path
           name: id
           required: true
-          schema: {"type":"string","maxLength":80}
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200":
           description: Resposta processada
@@ -563,7 +563,7 @@ paths:
         - in: path
           name: id
           required: true
-          schema: {"type":"string","maxLength":80}
+          schema: {"type":"string","format":"uuid"}
       requestBody:
         required: true
         content:
@@ -603,7 +603,7 @@ paths:
         - in: path
           name: id
           required: true
-          schema: {"type":"string","maxLength":80}
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200":
           description: Resposta processada
@@ -863,7 +863,7 @@ paths:
         - in: path
           name: id
           required: true
-          schema: {"type":"string","maxLength":80}
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200":
           description: Resposta processada
@@ -898,7 +898,7 @@ paths:
         - in: path
           name: id
           required: true
-          schema: {"type":"string","maxLength":80}
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200":
           description: Resposta processada
@@ -970,7 +970,7 @@ paths:
         - in: path
           name: id
           required: true
-          schema: {"type":"string","maxLength":80}
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200":
           description: Resposta processada
@@ -1110,7 +1110,7 @@ paths:
         - in: path
           name: submission_id
           required: true
-          schema: {"type":"string","maxLength":80}
+          schema: {"type":"string","format":"uuid"}
         - in: query
           name: kind
           required: true
@@ -1202,7 +1202,7 @@ paths:
         - in: path
           name: id
           required: true
-          schema: {"type":"string","maxLength":80}
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200":
           description: Operação concluída
@@ -1241,7 +1241,7 @@ paths:
         - in: path
           name: id
           required: true
-          schema: {"type":"string","maxLength":80}
+          schema: {"type":"string","format":"uuid"}
       requestBody:
         required: true
         content:
@@ -1660,7 +1660,7 @@ paths:
         - in: path
           name: id
           required: true
-          schema: {"type":"string","maxLength":80}
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200":
           description: Indicador atualizado
