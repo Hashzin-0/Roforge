@@ -20,7 +20,7 @@ const MAX_BODY_BYTES = 2_000_000;
 const MAX_RESULT_CHARS = 750_000;
 type Id = string | number | null;
 type JsonObject = Record<string, unknown>;
-type ToolOutput = { content: Array<{ type: "text"; text: string }>; isError?: boolean };
+type ToolOutput = { content: Array<{ type: "text"; text: string }>; isError?: boolean; structuredContent?: JsonObject };
 
 const capabilities = {
   "ui.create.2d": { path: "/api/v2/ui/create", method: "POST", description: "Criar documento ScreenGui 2D (stateless).", input: "{name?,document?,root?,motion?,responsive?,interactions?,tokens?}" },
@@ -160,7 +160,10 @@ async function execute(request: NextRequest, capability: Capability, input: Json
   if (capability === "catalog.entry") {
     if (!["skill", "agent", "mcp", "api"].includes(String(input.kind)) || typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
     const item = await getCatalogEntry(input.kind as CatalogKind, input.slug);
-    return toolText(item ?? { error: "NOT_FOUND" }, !item);
+    const value = item ?? { error: "NOT_FOUND" };
+    const output = toolText(value, !item);
+    if (item && !output.isError && output.content[0].text === JSON.stringify(item)) output.structuredContent = item;
+    return output;
   }
   if (capability === "catalog.file") {
     if (typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug) ||
@@ -169,7 +172,10 @@ async function execute(request: NextRequest, capability: Capability, input: Json
     }
     const path = (input.path as string | undefined) ?? "SKILL.md";
     const file = await getCatalogFile("skill", input.slug, path);
-    return toolText(file ? { slug: input.slug, path, fileName: file.fileName, content: file.content } : { error: "NOT_FOUND" }, !file);
+    const value = file ? { slug: input.slug, path, fileName: file.fileName, content: file.content } : { error: "NOT_FOUND" };
+    const output = toolText(value, !file);
+    if (file && !output.isError && output.content[0].text === JSON.stringify(value)) output.structuredContent = value;
+    return output;
   }
   if (capability === "jailbreak.entry") {
     if (typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
