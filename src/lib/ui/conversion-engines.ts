@@ -249,6 +249,13 @@ export function convertDimensional(raw:unknown):Result{
           part.rotation={x:previousPrimary.rotation.x+part.rotation.x,
             y:previousPrimary.rotation.y+part.rotation.y,
             z:previousPrimary.rotation.z+part.rotation.z};
+          // The original source layout now belongs to a ScreenGui, not the former SurfaceGui.
+          if(part.sourceLayout){
+            if(isDimension(part.sourceLayout.position))part.sourceLayout.position=
+              scaleUd2(part.sourceLayout.position,viewport.width/pixels.width,viewport.height/pixels.height);
+            if(isDimension(part.sourceLayout.size))part.sourceLayout.size=
+              scaleUd2(part.sourceLayout.size,viewport.width/pixels.width,viewport.height/pixels.height);
+          }
         }
         if((output.spatialParts?.length??0)>0 &&
           Object.values(previousPrimary.rotation).some(angle=>angle!==0))
