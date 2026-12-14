@@ -5,11 +5,12 @@ import {AvailabilityNotice} from "@/components/catalog/wishlist-ui";
 import {availabilityLabel} from "@/lib/resource-lifecycle";
 import Link from "next/link";
 import {notFound} from "next/navigation";
-import {Archive,ArrowLeft,Download,ExternalLink,FolderOpen} from "lucide-react";
+import {Archive,ArrowLeft,ExternalLink,FolderOpen} from "lucide-react";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {VaultFileBrowser} from "@/components/catalog/vault-file-browser";
+import {VaultDownloadActions} from "@/components/catalog/vault-download-actions";
 import {getVaultEntry,getVaultIndex} from "@/lib/resource-catalog";
-import {getVantaFiles,getVantaArchiveParts,vaultFileUrl} from "@/lib/vault-files";
+import {getVantaFiles,getVantaArchiveOmissions,getVantaArchiveParts,vaultFileUrl} from "@/lib/vault-files";
 type Props={params:Promise<{slug:string}>};
 export const dynamicParams=false;
 export async function generateStaticParams(){return (await getVaultIndex()).map(item=>({slug:item.slug}));}
@@ -18,13 +19,14 @@ export default async function VaultDetail({params}:Props){
  const {slug}=await params;const item=await getVaultEntry(slug);if(!item)notFound();
  const files=await getVantaFiles(slug);
  const available=files.length;const archiveParts=item.availability==="available"?await getVantaArchiveParts(slug):[];
+ const individualFiles=item.availability==="available"?await getVantaArchiveOmissions(slug):[];
  return <main className="site-shell"><div className="detail-back"><Link href="/catalogo/vault"><ArrowLeft size={15}/>Voltar aos Vaults</Link><span>Vault / {item.version}</span></div><CatalogNav active="vault"/>
  <SiteHero variant="detail" eyebrow={<><Archive size={14}/>BIBLIOTECA DE CONHECIMENTO</>} title={<>{item.title}</>} description={<>{item.description}</>} aside={<details className="detail-meta catalog-info-details"><summary><Info size={18}/> Informações</summary><div className="catalog-info-bento"><div><small>Autor</small><strong>{item.authorUrl?<a href={item.authorUrl} target="_blank" rel="noreferrer">{item.author}</a>:item.author}</strong></div><div><small>Versão</small><strong>{item.version}</strong></div><div><small>Licença original e exceção</small><strong>{item.license}</strong></div><div><small>Arquivos incorporados</small><strong>{available} de {item.itemCount??"—"}</strong></div></div></details>}><div className="detail-tags">{item.tags.map(tag=><span key={tag}>{tag}</span>)}</div><div className="resource-actions">
  {available>0&&item.availability==="available"&&<><Link className="button-secondary" href={vaultFileUrl(slug,"00 Start Here/Home.md")}><FolderOpen size={15}/>Começar pela Home</Link></>}
  </div><AvailabilityNotice availability={item.availability} resourceKey={"catalog:vault:"+slug}/></SiteHero>
  <section className="resource-section"><div className="resource-section-header"><h2>Disponibilidade e direitos da coleção</h2></div><p>{item.notice}</p>{available<(item.itemCount??0)&&<p>O pacote original enviado contém {item.itemCount} entradas; por enquanto, o repositório disponibiliza {available} arquivos coincidentes com esse pacote. O ZIP deste catálogo contém somente a parte já incorporada, não a coleção completa.</p>}</section>
  <section className="resource-section"><div className="resource-section-header"><h2>Áreas de conhecimento</h2><span>{item.sections.length} seções</span></div><div className="resource-tags">{item.sections.map(section=><span key={section}>{section}</span>)}</div></section>
- {item.availability==="available"&&<section className="resource-section"><div className="resource-section-header"><h2>Downloads em partes</h2><span>{archiveParts.length} pacote(s)</span></div><div className="resource-actions">{archiveParts.map(part=><a key={part.number} className="button-secondary" href={"/api/v3/vaults/"+slug+"/archive?part="+part.number}><Download size={15}/>Parte {part.number} · {part.fileCount} arquivos</a>)}</div></section>}
+ {item.availability==="available"&&<section className="resource-section"><div className="resource-section-header"><h2>Baixar arquivos</h2><span>{archiveParts.length} pacote(s) ZIP</span></div><VaultDownloadActions slug={slug} parts={archiveParts} individualFiles={individualFiles}/></section>}
  <section className="resource-section"><div className="resource-section-header"><h2>Explorar arquivos</h2><span>{available} catalogados · {availabilityLabel(item.availability)}</span></div><VaultFileBrowser slug={slug} files={files} downloadable={item.availability==="available"}/></section>
  {item.sourceUrl&&item.availability==="available"&&<a className="resource-source" href={item.sourceUrl} target="_blank" rel="noreferrer">Arquivos no GitHub <ExternalLink size={15}/></a>}
  <p><Link href={"/perfil/"+encodeURIComponent(item.author)}>Perfil de {item.author}</Link></p><CatalogResourceExtras resourceKey={"catalog:vault:"+slug}/><footer className="site-footer"><Link href="/catalogo/vault">Todos os Vaults</Link><Link href="/catalogo">Catálogo completo</Link></footer></main>;

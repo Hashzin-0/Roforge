@@ -9,6 +9,7 @@ import {getVantaFiles,readVantaFile,resolveVaultWikilinks} from "@/lib/vault-fil
 import {getVaultEntry} from "@/lib/resource-catalog";
 type Props={params:Promise<{slug:string;path:string[]}>};
 export const dynamic="force-dynamic";
+export const dynamicParams=true;
 export async function generateMetadata({params}:Props){
  const {slug,path}=await params;const file=path.join("/");
  return {title:file+" — "+slug+" | Roforge"};

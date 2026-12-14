@@ -50,11 +50,11 @@
     "origin": "own",
     "author": "Roforge",
     "authorUrl": "https://github.com/Hashzin-0/Roforge",
-    "sourceUrl": "https://github.com/Hashzin-0/Roforge/tree/fix/anime-td-maps-kim-credit/vaults/doom",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge/tree/main/vaults/doom/content",
     "version": "1.0",
     "license": "Textos do Doom originais; licenças das fontes externas conforme RIGHTS_AND_SOURCES.md",
     "redistribution": "permitted",
-    "notice": "Importação integral do Shinju Vault com arquivos originais, índice e hashes SHA-256. Licenças e autoria originais preservadas.",
+    "notice": "O Doom reúne o conteúdo anterior, os 21.163 arquivos Shinju na raiz, os cinco arquivos exclusivos do Vanta e o merge LihFolk V2: 243 arquivos exclusivos importados e 1.193 arquivos byte a byte idênticos mapeados para conteúdo DOOM existente. Manifestos registram as correspondências e créditos.",
     "tags": [
       "roblox",
       "doom",
@@ -76,11 +76,12 @@
       "Kenney",
       "UI/UX",
       "Engenharia e segurança",
-      "Shinju",
-      "Shinju Vault completo"
+      "Shinju integrado",
+      "Vanta V2.5 deduplicado",
+      "LihFolk Vault V2"
     ],
-    "itemCount": 23196,
-    "documentCount": 10369,
-    "availability": "development"
+    "itemCount": 23445,
+    "documentCount": 10374,
+    "availability": "available"
   }
 ]

@@ -17,13 +17,13 @@
 | Isaiah | https://github.com/isaiahagi/roblox-ai | Código e documentação MIT, mídia externa por autor. |
 | Cinematic UI skill | https://github.com/nipanop/Cinematic-UI-skill | Sem licença explícita verificada, link-only. |
 | UI Resources | https://ui-resources.com/ | Diretório de terceiros, não licença de redistribuição. |
-| LihFolk | https://github.com/lihfolk-cy/v2-vault | Notas CC BY 4.0 com créditos, asset pack separado restrito. |
+| LihFolk Vault V2 | https://github.com/lihfolk-cy/v2-vault/tree/43ba05dbad93e9ff4e4b06633d10260ca59f0602/LihFolk%20Vault%20V2 | Notas, renders e scripts CC BY 4.0 com crédito “LihFolk Vault V2”; links externos mantêm direitos próprios. Manifesto: `vaults/doom/ingest/lihfolk-v2-merge.json`. |
 | Roblox recursos oficiais | https://github.com/Roblox/resources | MIT, exemplos e experiências completas. |
 | Roblox docs | https://github.com/Roblox/creator-docs | CC BY 4.0 prosa / MIT exemplos. |
 
 Outras Skills especializadas a comparar contra Vanta: https://github.com/MSayib/roblox-dev-skill, https://github.com/TabooHarmony/roblox-brain, https://github.com/EL4CTEO/roblox-skills, https://github.com/andrian-syh/roblox-optimum, https://github.com/WojciechJelen/roblox-dev-kit, https://github.com/officialmmt/OpenRoblox, https://github.com/0CE4NS/claude-roblox-gamedev-kit, https://github.com/Taneelkins/claude-brain-starter, https://github.com/Filhao2019/Roblox-Obsidian-Vault.
 
-**Auditoria:** somente texto/metadados analisados; nenhum binário de terceiros foi executado, convertido ou testado no Studio. Não instalar automaticamente SKILLs, pacotes ZIP ou RBXM; revisar require(assetId), loadstring, HttpService, scripts ocultos, obfuscação, ZIP traversal e licenças antes de importar. Um scan estático não garante ausência de malware. **Dedup:** esta importação é um índice de links, sem alegar que as Skills/notas já passaram por comparação semântica contra os 3.285 arquivos do Vanta.
+**Auditoria:** somente texto/metadados analisados; nenhum binário de terceiros foi executado, convertido ou testado no Studio. Não instalar automaticamente SKILLs, pacotes ZIP ou RBXM; revisar require(assetId), loadstring, HttpService, scripts ocultos, obfuscação, ZIP traversal e licenças antes de importar. Um scan estático não garante ausência de malware. **Dedup:** o merge Vanta foi comparado por SHA-256 contra os arquivos Doom e Shinju. Reutilizações byte a byte e caminhos alternativos estão registrados em `vaults/doom/ingest/vanta-merge.json`; isso não substitui revisão semântica ou de licenças por item.
 
 | 0CE4NS claude-roblox-gamedev-kit (Skills) | https://github.com/0CE4NS/claude-roblox-gamedev-kit | MIT; 38 arquivos LICENSE/skills preservados com Git SHA idêntico; complementos externos seguem suas próprias licenças. |
 | roblox-optimum (Skills) | https://github.com/andrian-syh/roblox-optimum | MIT; 56 arquivos LICENSE/skills preservados com Git SHA idêntico; complementos externos seguem suas próprias licenças. |
