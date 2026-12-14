@@ -197,6 +197,19 @@ paths:
   /community/submissions:
     get:
       summary: Listar contribuições aprovadas e enviar pacote auditado
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema: {"type":"string","maxLength":80}
+        - in: query
+          name: sort
+          required: false
+          schema: {"type":"string","enum":["hype","recent","efficacy"]}
+        - in: query
+          name: limit
+          required: false
+          schema: {"type":"integer","minimum":1,"maximum":100}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -207,6 +220,11 @@ paths:
         "503": { description: Dependência de segurança não configurada }
     post:
       summary: Listar contribuições aprovadas e enviar pacote auditado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"kind":{"type":"string","enum":["skill","agent","mcp","api","diretriz","vault","asset","template","script"]},"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","minLength":10,"maxLength":4000},"category":{"type":"string","default":"Geral","maxLength":80},"version":{"type":"string","default":"1.0.0","maxLength":40},"license":{"type":"string","default":"unspecified","maxLength":100},"source_url":{"type":"string","format":"uri","nullable":true,"maxLength":2048},"tags":{"type":"array","items":{"type":"string","maxLength":40},"maxItems":12,"default":[]},"support_status":{"type":"string","enum":["active","limited","paused","discontinued","one_off","unspecified"],"default":"unspecified"},"availability":{"type":"string","default":"available"},"files":{"type":"array","items":{"type":"object","properties":{"path":{"type":"string","minLength":1,"maxLength":300},"content":{"type":"string","maxLength":2000000},"encoding":{"type":"string","enum":["base64"]},"mediaType":{"type":"string","maxLength":100}},"required":["path","content"]},"minItems":1,"maxItems":40}},"required":["kind","title","description","license","files"]}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -218,6 +236,11 @@ paths:
   /community/submissions/{id}:
     get:
       summary: Detalhe, atualização ou exclusão de submissão
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","maxLength":80}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -228,6 +251,16 @@ paths:
         "503": { description: Dependência de segurança não configurada }
     patch:
       summary: Detalhe, atualização ou exclusão de submissão
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","maxLength":80}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","minLength":10,"maxLength":4000},"category":{"type":"string","maxLength":80},"source_url":{"type":"string","format":"uri","nullable":true,"maxLength":2048},"tags":{"type":"array","items":{"type":"string","maxLength":40},"maxItems":12},"availability":{"type":"string"}}}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -238,6 +271,11 @@ paths:
         "503": { description: Dependência de segurança não configurada }
     delete:
       summary: Detalhe, atualização ou exclusão de submissão
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","maxLength":80}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -293,6 +331,11 @@ paths:
   /community/reactions:
     put:
       summary: Dar/remover estrela e Hype
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["star","hype"]}},"required":["submission_id","kind"]}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -303,6 +346,11 @@ paths:
         "503": { description: Dependência de segurança não configurada }
     delete:
       summary: Dar/remover estrela e Hype
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["star","hype"]}},"required":["submission_id","kind"]}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -314,6 +362,11 @@ paths:
   /community/comments:
     post:
       summary: Criar comentário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"body":{"type":"string","minLength":2,"maxLength":3000},"sentiment":{"type":"string","enum":["positive","negative","neutral"],"default":"neutral"}},"required":["submission_id","body"]}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -325,6 +378,11 @@ paths:
   /community/comments/{id}:
     get:
       summary: Consultar comentários e remover comentário próprio
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","maxLength":80}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -335,6 +393,11 @@ paths:
         "503": { description: Dependência de segurança não configurada }
     delete:
       summary: Consultar comentários e remover comentário próprio
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","maxLength":80}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -346,6 +409,11 @@ paths:
   /community/reviews:
     post:
       summary: Enviar avaliação com evidências
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"rating":{"type":"string","enum":["excellent","good","regular","bad","terrible"]},"task_description":{"type":"string","minLength":10,"maxLength":2000},"commentary":{"type":"string","minLength":10,"maxLength":4000},"before":{"type":"object","properties":{"name":{"type":"string","maxLength":80},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000}},"required":["name","mediaType","content"]},"after":{"type":"object","properties":{"name":{"type":"string","maxLength":80},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000}},"required":["name","mediaType","content"]}},"required":["submission_id","rating","task_description","commentary","before","after"]}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -357,6 +425,11 @@ paths:
   /community/reviews/{id}:
     get:
       summary: Listar avaliações comprovadas e verificadas
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","maxLength":80}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -379,6 +452,11 @@ paths:
   /community/reports:
     post:
       summary: Denunciar conteúdo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"reason":{"type":"string","minLength":10,"maxLength":2000}},"required":["submission_id","reason"]}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -390,6 +468,11 @@ paths:
   /community/moderation:
     post:
       summary: Aprovar ou reprovar conteúdo (administrador)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"entity":{"type":"string","enum":["submission","review","version"]},"id":{"type":"string","format":"uuid"},"decision":{"type":"string","enum":["approve","reject"]}},"required":["entity","id","decision"]}
       responses:
         "200": { description: Resposta processada }
         "201": { description: Recurso criado }
@@ -401,6 +484,11 @@ paths:
   /community/threads/{submission_id}:
     get:
       summary: Listar discussões ou pedidos agrupados por status
+      parameters:
+        - in: path
+          name: submission_id
+          required: true
+          schema: {"type":"string","maxLength":80}
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
@@ -412,6 +500,11 @@ paths:
   /community/threads:
     post:
       summary: Criar discussão ou pedido
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["discussion","request"]},"title":{"type":"string","minLength":5,"maxLength":160},"body":{"type":"string","minLength":10,"maxLength":5000}},"required":["submission_id","kind","title","body"]}
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
@@ -423,6 +516,11 @@ paths:
   /community/thread/{id}:
     get:
       summary: Ler tópico e alterar status autorizado
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","maxLength":80}
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
@@ -433,6 +531,16 @@ paths:
         "503": { description: Dependência indisponível }
     patch:
       summary: Ler tópico e alterar status autorizado
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","maxLength":80}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"status":{"type":"string","enum":["open","closed","unseen","seen","analyzing","in_progress","completed","rejected","duplicate"]}},"required":["status"]}
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
@@ -444,6 +552,11 @@ paths:
   /community/thread-replies:
     post:
       summary: Responder ao tópico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"},"body":{"type":"string","minLength":2,"maxLength":3000}},"required":["thread_id","body"]}
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
@@ -455,6 +568,11 @@ paths:
   /community/request-votes:
     put:
       summary: Adicionar ou remover apoio a pedido
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"}},"required":["thread_id"]}
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
@@ -465,6 +583,11 @@ paths:
         "503": { description: Dependência indisponível }
     delete:
       summary: Adicionar ou remover apoio a pedido
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"}},"required":["thread_id"]}
       responses:
         "200": { description: Operação concluída }
         "201": { description: Recurso criado }
@@ -562,6 +685,11 @@ paths:
   /community/thread/{id}/seen:
     post:
       summary: Marcar pedido como visto quando o autor da publicação abrir o tópico
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","maxLength":80}
       responses:
         "200": { description: Indicador atualizado }
         "401": { description: JWT Supabase obrigatório }
