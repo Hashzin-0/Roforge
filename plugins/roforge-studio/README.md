@@ -23,3 +23,5 @@ O Open Cloud funciona no backend Roforge, não no plugin local. Após autorizar 
 ## Uso no VS Code
 
 O Roforge Studio executa no **Roblox Studio**, mesmo quando a LLM é utilizada no VS Code. Basta conectar a IA ao MCP Roforge e instalar o plugin no Studio: **não é preciso Rojo**. Rojo é uma opção **separada** para quem também quer sincronizar arquivos locais Luau do VS Code para o Studio. Confira `docs/roforge-studio.md`.
+
+Para sincronizar **somente scripts do jogo** no VS Code, o Roblox Studio também inclui a Sincronização de Script nativa, sem Rojo. Para sincronizar hierarquias mais amplas a partir de arquivos, Rojo continua sendo uma ferramenta opcional independente.

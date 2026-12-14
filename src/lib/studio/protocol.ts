@@ -43,9 +43,16 @@ export const StudioSelectionTargetSchema=z.object({
 export const StudioSelectSchema=z.object({
   targets:z.array(StudioSelectionTargetSchema).min(1).max(50),requestId:z.string().uuid().optional()
 }).strict();
+export const StudioSelectionValueSchema=z.union([
+  RobloxPropertyValueSchema,
+  z.object({type:z.literal("Vector3"),
+    x:z.number().finite().min(-1_000_000).max(1_000_000),
+    y:z.number().finite().min(-1_000_000).max(1_000_000),
+    z:z.number().finite().min(-1_000_000).max(1_000_000)}).strict()
+]);
 export const StudioEditSelectionSchema=z.object({
   revision:z.string().uuid(),changes:z.array(z.object({
-    property:StudioSelectedPropertySchema,value:RobloxPropertyValueSchema
+    property:StudioSelectedPropertySchema,value:StudioSelectionValueSchema
   }).strict()).min(1).max(20),requestId:z.string().uuid().optional()
 }).strict();
 export const StudioSelectionReportSchema=z.object({

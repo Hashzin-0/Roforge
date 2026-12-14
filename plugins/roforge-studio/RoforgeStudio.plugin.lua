@@ -111,6 +111,7 @@ local function convert(v)
     if v.type=="UDim" then return UDim.new(v.scale,v.offset) end
     if v.type=="UDim2" then return UDim2.new(v.x.scale,v.x.offset,v.y.scale,v.y.offset) end
     if v.type=="Vector2" then return Vector2.new(v.x,v.y) end
+    if v.type=="Vector3" then return Vector3.new(v.x,v.y,v.z) end
     if v.type=="Rect" then return Rect.new(v.min.x,v.min.y,v.max.x,v.max.y) end
     if v.type=="Color3" then return Color3.new(v.r,v.g,v.b) end
     if v.type=="EnumItem" then
@@ -349,7 +350,7 @@ local function selectionReport()
         local instance=current[i]
         local documentId,partId=managedInfo(instance)
         local nodeId=instance:GetAttribute("RoforgeId")
-        local managed=type(documentId)=="string" and type(nodeId)=="string"
+        local managed=type(documentId)=="string"
         table.insert(objects,{
             name=instance.Name:sub(1,100),
             className=instance.ClassName:sub(1,80),

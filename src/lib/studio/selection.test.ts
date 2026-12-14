@@ -38,5 +38,11 @@ describe("Roforge Studio native selection contracts",()=>{
     expect(StudioEditSelectionSchema.safeParse({
       revision,changes:Array.from({length:21},()=>({property:"Transparency",value:0.1}))
     }).success).toBe(false);
+    expect(StudioEditSelectionSchema.safeParse({
+      revision,changes:[{property:"Position",value:{type:"Vector3",x:12,y:5,z:0}}]
+    }).success).toBe(true);
+    expect(StudioEditSelectionSchema.safeParse({
+      revision,changes:[{property:"Position",value:{type:"Vector3",x:Infinity,y:5,z:0}}]
+    }).success).toBe(false);
   });
 });

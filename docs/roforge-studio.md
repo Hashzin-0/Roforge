@@ -78,3 +78,9 @@ Por padrão, o plugin **bloqueia edição de objetos externos ao Roforge**; a pe
 **Rojo é opcional e atende outra finalidade:** ao programar scripts do jogo em arquivos locais no VS Code e querer que sejam sincronizados com as instâncias correspondentes no Roblox Studio, use Rojo v7 (extensão VS Code ou CLI para o servidor e o plugin Rojo no Studio). Essa sincronização é independente da ponte de comandos do Roforge, e o projeto/arquivo `*.project.json` deve mapear apenas scripts que o desenvolvedor quer que o Rojo controle. Evite apontar o Rojo para objetos construídos dinamicamente pelo Roforge Studio: duas ferramentas sobrescrevendo as mesmas instâncias causariam conflitos. Não é necessário instalar Rojo para conversar com LLM, usar MCP, fazer Direct Build/Live Build ou publicar assets.
 
 Documentação oficial: https://rojo.space/docs/v7/getting-started/installation/ e https://rojo.space/docs/v7/sync-details/; Roblox Selection: https://create.roblox.com/docs/reference/engine/classes/Selection.
+
+### Sincronização de scripts sem Rojo (opção nativa Roblox)
+
+O Roblox Studio oferece **Sincronização de Script** nativa e bidirecional com editores externos. Para programar Luau no VS Code sem gerenciar um projeto inteiro via Rojo, selecione uma pasta no Explorer do Studio e escolha `Sincronização de Script > Sincronizar com Diretório...`; abra o diretório no VS Code. Alterações de arquivos Luau são sincronizadas com os Scripts/LocalScripts/ModuleScripts da experiência. É uma alternativa oficial ao Rojo para quem precisa sincronizar **somente scripts**. Se o objetivo for usar exclusivamente a LLM + Roforge Studio, não é necessário usar nem Rojo nem Sincronização de Script.
+
+Ao usar Rojo ou Script Sync junto com Roforge Studio, mantenha cada recurso sob **um único dono de sincronização**; não sincronize as mesmas instâncias entre ferramentas concorrentes. Fontes oficiais: https://create.roblox.com/docs/scripting/sync e https://rojo.space/docs/v7/ .
