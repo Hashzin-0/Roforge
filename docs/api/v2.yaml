@@ -113,7 +113,7 @@ paths:
           application/json:
             schema:
               type: object
-              description: Corpo estrito UiApiBatch: document, de 1 a 100 operations discriminadas por op e dryRun opcional (padrão false). Cada operação admite somente seus campos documentados no schema da engine em /schemas.
+              description: "Corpo estrito UiApiBatch: document, de 1 a 100 operations discriminadas por op e dryRun opcional (padrão false). Cada operação admite somente seus campos documentados no schema da engine em /schemas."
       responses:
         "200":
           description: Operação concluída
