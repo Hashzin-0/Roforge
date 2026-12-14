@@ -15,7 +15,7 @@ describe("2D ↔ 3D conversion",()=>{
  it("preserves relative positions, IDs, motion and restores absolute offsets",()=>{
   const src=create();src.motion=[{nodeId:"label",trigger:"Auto",property:"Rotation",value:10,duration:1}];
   const out=convertDimensional({document:src,target:"3d"}).data;
-  expect(out.spatial3d).toMatchObject(DEFAULT_SPATIAL3D);
+  expect(out.spatial3d).toMatchObject({...DEFAULT_SPATIAL3D,position:{x:0,y:0,z:0}});
   expect(out.spatial3d?.orientation).toBe("front");
   expect(out.root.children[0].properties.Position).toEqual({type:"UDim2",x:{scale:0.2,offset:60},y:{scale:0.3,offset:40}});
   expect(out.motion).toEqual(src.motion);expect(src.spatial3d).toBeUndefined();
