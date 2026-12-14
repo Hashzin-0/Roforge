@@ -84,3 +84,7 @@ Documentação oficial: https://rojo.space/docs/v7/getting-started/installation/
 O Roblox Studio oferece **Sincronização de Script** nativa e bidirecional com editores externos. Para programar Luau no VS Code sem gerenciar um projeto inteiro via Rojo, selecione uma pasta no Explorer do Studio e escolha `Sincronização de Script > Sincronizar com Diretório...`; abra o diretório no VS Code. Alterações de arquivos Luau são sincronizadas com os Scripts/LocalScripts/ModuleScripts da experiência. É uma alternativa oficial ao Rojo para quem precisa sincronizar **somente scripts**. Se o objetivo for usar exclusivamente a LLM + Roforge Studio, não é necessário usar nem Rojo nem Sincronização de Script.
 
 Ao usar Rojo ou Script Sync junto com Roforge Studio, mantenha cada recurso sob **um único dono de sincronização**; não sincronize as mesmas instâncias entre ferramentas concorrentes. Fontes oficiais: https://create.roblox.com/docs/scripting/sync e https://rojo.space/docs/v7/ .
+
+## Motores de conversão e portabilidade de Motion
+
+A LLM pode transformar documentos pelo MCP (`ui.convert.*`, `ui.style.*`, `ui.motion-transfer.*`), conferir o documento produzido e encaminhá-lo ao plugin Roforge Studio com `studio_build`. As transformações não alteram uma sessão Studio sem uma chamada de construção explícita. [Documentação de conversões](roforge-ui-conversions.md).
