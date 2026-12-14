@@ -17,7 +17,7 @@ const metadata = [
   { version: "v2.5", domain: "game-editor", description: "EditorJogo: parâmetros dinâmicos dentro do jogo Roblox; em desenvolvimento, não executável." },
   { version: "v2.7", domain: "generation3d", description: "Geração3D de modelos; em breve, não executável." },
   { version: "v3", domain: "catalog", description: "Skills, agentes, MCPs, diretrizes, capacidades, APIs e Vaults." },
-  { version: "v3.5", domain: "assets", description: "Assets Roblox, autores, licença, prévia, download e categorias." }
+  { version: "v3.5", domain: "assets", description: "Assets Roblox, recursos comunitários de assets, autores, licenças, prévias, downloads e categorias." }
 ];
 const docsIndex = [
   { slug: "architecture", title: "Visão geral e migração", path: "/api/v0.5/docs" },
@@ -105,7 +105,7 @@ export async function docsOpenapi(request: NextRequest, version: string) {
   let file: string;
   if (version === "legacy") file = "docs/openapi.yaml";
   else if (version === "legacy-capabilities") file = "docs/capabilities-openapi.yaml";
-  else if (version === "v1.5" || version === "v4") file = "docs/api/" + version + ".yaml";
+  else if (version === "v1.5") file = "docs/api/" + version + ".yaml";
   else if (namespaceVersions.some(item => item === version)) file = "docs/api/" + version + ".yaml";
   else return NextResponse.json({ error: { code: "NOT_FOUND" } }, { status: 404 });
   return raw(await readFile(join(process.cwd(), file), "utf8"), "application/yaml; charset=utf-8");
