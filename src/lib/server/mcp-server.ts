@@ -85,15 +85,15 @@ function logMcp(level: LogLevel, event: string, fields: Record<string, string | 
   else console.info(line);
 }
 function toolErrorClass(output: ToolOutput): string {
-  if (!output.isError) return "none";
   const raw = output.content[0]?.text;
   if (raw) {
     try {
       const value = JSON.parse(raw) as { error?: unknown };
       if (typeof value.error === "string" && /^[A-Z0-9_]{1,64}$/.test(value.error)) return value.error.toLowerCase();
+      if (!output.isError && value && typeof value === "object" && Object.keys(value).length === 0) return "empty_result";
     } catch { /* classification only; never log response content */ }
   }
-  return "tool_error";
+  return output.isError ? "tool_error" : "none";
 }
 function rpc(id: Id, result: unknown, status = 200): NextResponse {
   return NextResponse.json({ jsonrpc: "2.0", id, result }, { status, headers: responseHeaders });
@@ -275,8 +275,11 @@ async function dispatch(request: NextRequest, method: string, params: unknown, i
       const output = await callTool(request, params.name, params.arguments ?? {});
       const resultBytes = Buffer.byteLength(JSON.stringify(output), "utf8");
       const errorClass = toolErrorClass(output);
-      logMcp(output.isError ? "warn" : "info", capability ? "mcp.catalog" : "mcp.tool", {
-        requestId, tool: params.name, capability, outcome: output.isError ? "error" : "success",
+      const emptyCatalogResult = capability === "catalog.entry" && errorClass === "empty_result";
+      logMcp(output.isError || emptyCatalogResult ? "warn" : "info",
+        emptyCatalogResult ? "mcp.catalog.empty_response" : capability ? "mcp.catalog" : "mcp.tool", {
+        requestId, tool: params.name, capability,
+        outcome: emptyCatalogResult ? "empty_result" : output.isError ? "error" : "success",
         errorClass, durationMs: Math.round(performance.now() - startedAt), resultBytes
       });
       return rpc(id, output);
