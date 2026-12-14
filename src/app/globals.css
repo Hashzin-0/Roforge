@@ -669,3 +669,11 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .skill-tabs-panel{min-width:0;padding:10px 0}
 .skill-tabs-panel .skill-files-section,.skill-tabs-panel .skill-curation-section,.skill-tabs-panel .detail-content,.skill-tabs-panel .catalog-install-section{max-width:none;margin:0}
 @media(max-width:760px){.site-hero--resource{grid-template-columns:minmax(0,1fr);gap:17px}.site-hero--detail:has(> .catalog-info-details){grid-template-columns:minmax(0,1fr);gap:14px}.skill-package-aside{padding:16px}.catalog-info-bento{width:min(410px,calc(100vw - 54px))}.catalog-info-details .catalog-info-bento{left:0;right:auto}}
+
+/* Override legacy detail-meta direct-child rules for the collapsible Bento. */
+.catalog-info-details > div.catalog-info-bento{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+ padding:12px;border:1px solid #425139;border-radius:12px;
+ background:#182017;
+}
+.site-hero--resource .catalog-info-panel{margin-left:auto}
