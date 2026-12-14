@@ -492,7 +492,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"kind":{"type":"string","enum":["skill","agent","mcp","api","diretriz","vault","asset","template","script"]},"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","minLength":10,"maxLength":4000},"category":{"type":"string","default":"Geral","maxLength":80},"version":{"type":"string","default":"1.0.0","maxLength":40},"license":{"type":"string","default":"unspecified","maxLength":100},"source_url":{"type":"string","format":"uri","nullable":true,"maxLength":2048},"tags":{"type":"array","items":{"type":"string","maxLength":40},"maxItems":12,"default":[]},"support_status":{"type":"string","enum":["active","limited","paused","discontinued","one_off","unspecified"],"default":"unspecified"},"availability":{"type":"string","default":"available"},"files":{"type":"array","items":{"type":"object","properties":{"path":{"type":"string","minLength":1,"maxLength":300},"content":{"type":"string","maxLength":2000000},"encoding":{"type":"string","enum":["base64"]},"mediaType":{"type":"string","maxLength":100}},"required":["path","content"]},"minItems":1,"maxItems":40}},"required":["kind","title","description","license","files"]}
+            schema: {"type":"object","properties":{"kind":{"type":"string","enum":["skill","agent","mcp","api","diretriz","vault","asset","template","script"]},"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","minLength":10,"maxLength":4000},"category":{"type":"string","default":"Geral","maxLength":80},"version":{"type":"string","default":"1.0.0","maxLength":40},"license":{"type":"string","default":"unspecified","maxLength":100},"source_url":{"type":"string","format":"uri","nullable":true,"maxLength":2048},"tags":{"type":"array","items":{"type":"string","maxLength":40},"maxItems":12,"default":[]},"support_status":{"type":"string","enum":["active","limited","paused","discontinued","one_off","unspecified"],"default":"unspecified"},"availability":{"type":"string","default":"available"},"files":{"type":"array","items":{"type":"object","properties":{"path":{"type":"string","minLength":1,"maxLength":300},"content":{"type":"string","maxLength":2000000},"encoding":{"type":"string","enum":["base64"]},"mediaType":{"type":"string","maxLength":100}},"required":["path","content"],"additionalProperties":false},"minItems":1,"maxItems":40}},"required":["kind","title","description","license","files"],"additionalProperties":false}
       responses:
         "200": { description: Resposta processada }
         "201":
@@ -568,7 +568,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","minLength":10,"maxLength":4000},"category":{"type":"string","maxLength":80},"source_url":{"type":"string","format":"uri","nullable":true,"maxLength":2048},"tags":{"type":"array","items":{"type":"string","maxLength":40},"maxItems":12},"availability":{"type":"string"}}}
+            schema: {"type":"object","properties":{"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","minLength":10,"maxLength":4000},"category":{"type":"string","maxLength":80},"source_url":{"type":"string","format":"uri","nullable":true,"maxLength":2048},"tags":{"type":"array","items":{"type":"string","maxLength":40},"maxItems":12},"availability":{"type":"string"}},"additionalProperties":false}
       responses:
         "200":
           description: Resposta processada
@@ -751,7 +751,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["star","hype"]}},"required":["submission_id","kind"]}
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["star","hype"]}},"required":["submission_id","kind"],"additionalProperties":false}
       responses:
         "200":
           description: Resposta processada
@@ -786,7 +786,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["star","hype"]}},"required":["submission_id","kind"]}
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["star","hype"]}},"required":["submission_id","kind"],"additionalProperties":false}
       responses:
         "200":
           description: Resposta processada
@@ -822,7 +822,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"body":{"type":"string","minLength":2,"maxLength":3000},"sentiment":{"type":"string","enum":["positive","negative","neutral"],"default":"neutral"}},"required":["submission_id","body"]}
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"body":{"type":"string","minLength":2,"maxLength":3000},"sentiment":{"type":"string","enum":["positive","negative","neutral"],"default":"neutral"}},"required":["submission_id","body"],"additionalProperties":false}
       responses:
         "200": { description: Resposta processada }
         "201":
@@ -929,7 +929,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"rating":{"type":"string","enum":["excellent","good","regular","bad","terrible"]},"task_description":{"type":"string","minLength":10,"maxLength":2000},"commentary":{"type":"string","minLength":10,"maxLength":4000},"before":{"type":"object","properties":{"name":{"type":"string","maxLength":80},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000}},"required":["name","mediaType","content"]},"after":{"type":"object","properties":{"name":{"type":"string","maxLength":80},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000}},"required":["name","mediaType","content"]}},"required":["submission_id","rating","task_description","commentary","before","after"]}
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"rating":{"type":"string","enum":["excellent","good","regular","bad","terrible"]},"task_description":{"type":"string","minLength":10,"maxLength":2000},"commentary":{"type":"string","minLength":10,"maxLength":4000},"before":{"type":"object","properties":{"name":{"type":"string","maxLength":80},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000}},"required":["name","mediaType","content"],"additionalProperties":false},"after":{"type":"object","properties":{"name":{"type":"string","maxLength":80},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000}},"required":["name","mediaType","content"],"additionalProperties":false}},"required":["submission_id","rating","task_description","commentary","before","after"],"additionalProperties":false}
       responses:
         "200": { description: Resposta processada }
         "201":
@@ -1028,7 +1028,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"reason":{"type":"string","minLength":10,"maxLength":2000}},"required":["submission_id","reason"]}
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"reason":{"type":"string","minLength":10,"maxLength":2000}},"required":["submission_id","reason"],"additionalProperties":false}
       responses:
         "200":
           description: Resposta processada
@@ -1064,7 +1064,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"entity":{"type":"string","enum":["submission","review","version"]},"id":{"type":"string","format":"uuid"},"decision":{"type":"string","enum":["approve","reject"]}},"required":["entity","id","decision"]}
+            schema: {"type":"object","properties":{"entity":{"type":"string","enum":["submission","review","version"]},"id":{"type":"string","format":"uuid"},"decision":{"type":"string","enum":["approve","reject"]}},"required":["entity","id","decision"],"additionalProperties":false}
       responses:
         "200":
           description: Resposta processada
@@ -1140,7 +1140,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["discussion","request"]},"title":{"type":"string","minLength":5,"maxLength":160},"body":{"type":"string","minLength":10,"maxLength":5000}},"required":["submission_id","kind","title","body"]}
+            schema: {"type":"object","properties":{"submission_id":{"type":"string","format":"uuid"},"kind":{"type":"string","enum":["discussion","request"]},"title":{"type":"string","minLength":5,"maxLength":160},"body":{"type":"string","minLength":10,"maxLength":5000}},"required":["submission_id","kind","title","body"],"additionalProperties":false}
       responses:
         "200": { description: Operação concluída }
         "201":
@@ -1224,7 +1224,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"status":{"type":"string","enum":["open","closed","unseen","seen","analyzing","in_progress","completed","rejected","duplicate"]}},"required":["status"]}
+            schema: {"type":"object","properties":{"status":{"type":"string","enum":["open","closed","unseen","seen","analyzing","in_progress","completed","rejected","duplicate"]}},"required":["status"],"additionalProperties":false}
       responses:
         "200":
           description: Operação concluída
@@ -1264,7 +1264,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"},"body":{"type":"string","minLength":2,"maxLength":3000}},"required":["thread_id","body"]}
+            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"},"body":{"type":"string","minLength":2,"maxLength":3000}},"required":["thread_id","body"],"additionalProperties":false}
       responses:
         "200": { description: Operação concluída }
         "201":
@@ -1304,7 +1304,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"}},"required":["thread_id"]}
+            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"}},"required":["thread_id"],"additionalProperties":false}
       responses:
         "200":
           description: Operação concluída
@@ -1343,7 +1343,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"}},"required":["thread_id"]}
+            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"}},"required":["thread_id"],"additionalProperties":false}
       responses:
         "200":
           description: Operação concluída
@@ -1721,7 +1721,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"source_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"target_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey ou external:{slug}"},"relation":{"type":"string","enum":["requires","optional","development","incompatible","works_with","similar"]},"version_constraint":{"type":"string","maxLength":80,"default":""},"notes":{"type":"string","maxLength":800,"default":""},"target_label":{"type":"string","maxLength":140,"default":""},"target_url":{"type":"string","format":"uri","nullable":true}},"required":["source_key","target_key","relation"]}
+            schema: {"type":"object","properties":{"source_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"target_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey ou external:{slug}"},"relation":{"type":"string","enum":["requires","optional","development","incompatible","works_with","similar"]},"version_constraint":{"type":"string","maxLength":80,"default":""},"notes":{"type":"string","maxLength":800,"default":""},"target_label":{"type":"string","maxLength":140,"default":""},"target_url":{"type":"string","format":"uri","nullable":true}},"required":["source_key","target_key","relation"],"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -1824,7 +1824,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"status":{"type":"string","enum":["approved","rejected"]}},"required":["status"]}
+            schema: {"type":"object","properties":{"status":{"type":"string","enum":["approved","rejected"]}},"required":["status"],"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2060,7 +2060,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"slug":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":100},"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","maxLength":2000,"default":""},"visibility":{"type":"string","enum":["public","unlisted","private"],"default":"private"},"cover_url":{"type":"string","format":"uri","nullable":true}},"required":["slug","title"]}
+            schema: {"type":"object","properties":{"slug":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":100},"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","maxLength":2000,"default":""},"visibility":{"type":"string","enum":["public","unlisted","private"],"default":"private"},"cover_url":{"type":"string","format":"uri","nullable":true}},"required":["slug","title"],"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2298,7 +2298,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"slug":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":100},"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","maxLength":2000,"default":""},"visibility":{"type":"string","enum":["public","unlisted","private"],"default":"private"},"cover_url":{"type":"string","format":"uri","nullable":true}}}
+            schema: {"type":"object","properties":{"slug":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":100},"title":{"type":"string","minLength":3,"maxLength":120},"description":{"type":"string","maxLength":2000,"default":""},"visibility":{"type":"string","enum":["public","unlisted","private"],"default":"private"},"cover_url":{"type":"string","format":"uri","nullable":true}},"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2394,7 +2394,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"resource_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0},"notes":{"type":"string","maxLength":500,"default":""},"collection_id":{"type":"string","format":"uuid"}},"required":["resource_key","collection_id"]}
+            schema: {"type":"object","properties":{"resource_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0},"notes":{"type":"string","maxLength":500,"default":""},"collection_id":{"type":"string","format":"uuid"}},"required":["resource_key","collection_id"],"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2448,7 +2448,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"position":{"type":"integer","minimum":0,"maximum":10000},"notes":{"type":"string","maxLength":500}}}
+            schema: {"type":"object","properties":{"position":{"type":"integer","minimum":0,"maximum":10000},"notes":{"type":"string","maxLength":500}},"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2689,7 +2689,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"title":{"type":"string","minLength":3,"maxLength":160},"description":{"type":"string","maxLength":3000,"default":""},"status":{"type":"string","enum":["planned","in_progress","completed","canceled"],"default":"planned"},"target_version":{"type":"string","maxLength":60,"default":""},"progress":{"type":"integer","minimum":0,"maximum":100,"default":0},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0},"request_thread_id":{"type":"string","format":"uuid","nullable":true}},"required":["resource_key","title"]}
+            schema: {"type":"object","properties":{"title":{"type":"string","minLength":3,"maxLength":160},"description":{"type":"string","maxLength":3000,"default":""},"status":{"type":"string","enum":["planned","in_progress","completed","canceled"],"default":"planned"},"target_version":{"type":"string","maxLength":60,"default":""},"progress":{"type":"integer","minimum":0,"maximum":100,"default":0},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0},"request_thread_id":{"type":"string","format":"uuid","nullable":true}},"required":["resource_key","title"],"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2743,7 +2743,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"title":{"type":"string","minLength":3,"maxLength":160},"description":{"type":"string","maxLength":3000,"default":""},"status":{"type":"string","enum":["planned","in_progress","completed","canceled"],"default":"planned"},"target_version":{"type":"string","maxLength":60,"default":""},"progress":{"type":"integer","minimum":0,"maximum":100,"default":0},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0},"request_thread_id":{"type":"string","format":"uuid","nullable":true}}}
+            schema: {"type":"object","properties":{"title":{"type":"string","minLength":3,"maxLength":160},"description":{"type":"string","maxLength":3000,"default":""},"status":{"type":"string","enum":["planned","in_progress","completed","canceled"],"default":"planned"},"target_version":{"type":"string","maxLength":60,"default":""},"progress":{"type":"integer","minimum":0,"maximum":100,"default":0},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0},"request_thread_id":{"type":"string","format":"uuid","nullable":true}},"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2839,7 +2839,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"},"resource_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"target_version":{"type":"string","maxLength":60,"default":""}},"required":["thread_id","resource_key"]}
+            schema: {"type":"object","properties":{"thread_id":{"type":"string","format":"uuid"},"resource_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"target_version":{"type":"string","maxLength":60,"default":""}},"required":["thread_id","resource_key"],"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2937,7 +2937,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"question":{"type":"string","minLength":5,"maxLength":250},"answer":{"type":"string","minLength":5,"maxLength":5000},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0}},"required":["resource_key","question","answer"]}
+            schema: {"type":"object","properties":{"question":{"type":"string","minLength":5,"maxLength":250},"answer":{"type":"string","minLength":5,"maxLength":5000},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0}},"required":["resource_key","question","answer"],"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -2991,7 +2991,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"question":{"type":"string","minLength":5,"maxLength":250},"answer":{"type":"string","minLength":5,"maxLength":5000},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0}}}
+            schema: {"type":"object","properties":{"question":{"type":"string","minLength":5,"maxLength":250},"answer":{"type":"string","minLength":5,"maxLength":5000},"position":{"type":"integer","minimum":0,"maximum":10000,"default":0}},"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -3087,7 +3087,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"resource_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"thread_id":{"type":"string","format":"uuid"},"reply_id":{"type":"string","format":"uuid"}},"required":["resource_key","thread_id","reply_id"]}
+            schema: {"type":"object","properties":{"resource_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"thread_id":{"type":"string","format":"uuid"},"reply_id":{"type":"string","format":"uuid"}},"required":["resource_key","thread_id","reply_id"],"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -3178,7 +3178,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"primary_resource_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"title":{"type":"string","minLength":4,"maxLength":140},"description":{"type":"string","minLength":15,"maxLength":4000},"demo_url":{"type":"string","format":"uri","nullable":true},"resource_keys":{"type":"array","items":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"}},"media":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":100},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000,"contentEncoding":"base64"}},"required":["name","mediaType","content"]}}},"required":["primary_resource_key","title","description","resource_keys","media"]}
+            schema: {"type":"object","properties":{"primary_resource_key":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"},"title":{"type":"string","minLength":4,"maxLength":140},"description":{"type":"string","minLength":15,"maxLength":4000},"demo_url":{"type":"string","format":"uri","nullable":true},"resource_keys":{"type":"array","items":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"}},"media":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":100},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000,"contentEncoding":"base64"}},"required":["name","mediaType","content"],"additionalProperties":false}}},"required":["primary_resource_key","title","description","resource_keys","media"],"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
@@ -3323,7 +3323,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {"type":"object","properties":{"title":{"type":"string","minLength":4,"maxLength":140},"description":{"type":"string","minLength":15,"maxLength":4000},"demo_url":{"type":"string","format":"uri","nullable":true},"resource_keys":{"type":"array","items":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"}},"media":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":100},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000,"contentEncoding":"base64"}},"required":["name","mediaType","content"]}}}}
+            schema: {"type":"object","properties":{"title":{"type":"string","minLength":4,"maxLength":140},"description":{"type":"string","minLength":15,"maxLength":4000},"demo_url":{"type":"string","format":"uri","nullable":true},"resource_keys":{"type":"array","items":{"type":"string","minLength":12,"maxLength":180,"description":"ResourceKey canônica catalog:{kind}:{slug} ou community:{uuid}"}},"media":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":100},"mediaType":{"type":"string","enum":["image/png","image/jpeg","video/mp4"]},"content":{"type":"string","minLength":20,"maxLength":2000000,"contentEncoding":"base64"}},"required":["name","mediaType","content"],"additionalProperties":false}}},"additionalProperties":false}
       responses:
         "200": { description: Consulta ou operação concluída }
         "201": { description: Recurso criado }
