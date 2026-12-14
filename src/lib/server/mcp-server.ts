@@ -11,6 +11,7 @@ import { getAssetEntry, getAssetIndex } from "@/lib/resource-catalog";
 import {handleWishlist} from "@/lib/server/resource-wishlist-api";
 import {enginePreview} from "@/lib/resource-lifecycle";
 import { engineCreate, engineDiscovery, engineExport, engineInspect, engineOperations, engineValidate } from "./engine-api";
+import {engineConvert} from "./ui-conversion-api";
 import { checkRateLimit } from "./rate-limit";
 import { getRateLimitKey, readBoundedJson } from "./request-guard";
 
@@ -24,6 +25,12 @@ type JsonObject = Record<string, unknown>;
 type ToolOutput = { content: Array<{ type: "text"; text: string }>; isError?: boolean; structuredContent?: JsonObject };
 
 const capabilities = {
+  "ui.convert.2d": { path:"/api/v2/ui/convert",method:"POST",description:"Converter interface 2D em painel 3D com proporções mantidas.",input:"{document,target,viewport?,spatial3d?}" },
+  "ui.convert.3d": { path:"/api/v2.2/ui/convert",method:"POST",description:"Converter interface espacial 3D em ScreenGui 2D; flattenParts opcional.",input:"{document,target,viewport?,flattenParts?}" },
+  "ui.style.2d": { path:"/api/v2/ui/transfer-style",method:"POST",description:"Portar somente estilo da interface fonte ao destino sem mudar layout ou motion.",input:"{source,destination,mapping?,strict?,includeDecorators?}" },
+  "ui.style.3d": { path:"/api/v2.2/ui/transfer-style",method:"POST",description:"Portar aparência entre interfaces com componentes 3D sem mudar geometria.",input:"{source,destination,mapping?,strict?,includeDecorators?}" },
+  "ui.motion-transfer.2d": { path:"/api/v2/ui/transfer-motion",method:"POST",description:"Transferir somente animações de X para Y preservando estilo e funcionalidade.",input:"{source,destination,mapping?,strict?,mode?}" },
+  "ui.motion-transfer.3d": { path:"/api/v2.2/ui/transfer-motion",method:"POST",description:"Portar motion entre 2D e 3D sem interferir no estilo.",input:"{source,destination,mapping?,strict?,mode?}" },
   "ui.create.2d": { path: "/api/v2/ui/create", method: "POST", description: "Criar documento ScreenGui 2D (stateless).", input: "{name?,document?,root?,motion?,responsive?,interactions?,tokens?}" },
   "ui.create.3d": { path: "/api/v2.2/ui/create", method: "POST", description: "Criar painel espacial SurfaceGui 3D (stateless).", input: "{name?,document?,root?,spatial3d?,spatialParts?,gameplayCamera?}" },
   "ui.edit.2d": { path: "/api/v2/ui/operations", method: "POST", description: "Aplicar lote atômico de operações 2D.", input: "{document,operations:[...],dryRun?}" },
@@ -193,7 +200,10 @@ async function execute(request: NextRequest, capability: Capability, input: Json
   const info = capabilities[capability];
   const req = internalPost(request, info.path, input);
   let response: Response;
-  if (capability.startsWith("ui.create.")) response = await engineCreate(req, dimension);
+  if (capability.startsWith("ui.convert.")) response = await engineConvert(req,"dimensional");
+  else if (capability.startsWith("ui.style.")) response = await engineConvert(req,"style");
+  else if (capability.startsWith("ui.motion-transfer.")) response = await engineConvert(req,"motion");
+  else if (capability.startsWith("ui.create.")) response = await engineCreate(req, dimension);
   else if (capability.startsWith("ui.edit.")) response = await engineOperations(req, dimension);
   else if (capability.startsWith("ui.validate.")) response = await engineValidate(req, dimension);
   else if (capability.startsWith("ui.test.")) response = await engineInspect(req, dimension, "test");
