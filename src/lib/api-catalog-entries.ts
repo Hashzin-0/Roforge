@@ -552,11 +552,26 @@ const endpointDefinitions: Array<[string,string,string,"GET"|"POST"|"PUT"|"PATCH
     "Lista categorias do catálogo de assets"
   ]
 ];
+const apiDomainLabels:Record<string,string>={
+ catalog:"Catálogo",community:"Comunidade",security:"Segurança",privacy:"Privacidade",usage:"Indicadores de uso",
+ resources:"Recursos",relations:"Relações", "dependency-tree":"Dependências",suggestions:"Sugestões",
+ collections:"Coleções","collection-items":"Itens de coleção",roadmap:"Roadmap",faq:"FAQ",showcases:"Showcases",
+ thread:"Discussões","evidence-precheck":"Evidências","game-editor":"Editor de jogo","generate-3d":"Geração 3D",
+ engines:"Engines",wishlist:"Lista de desejos",releases:"Lançamentos",categories:"Categorias",components:"Componentes",
+ capabilities:"Capacidades",ui:"Editor UI",docs:"Documentação",health:"Saúde",status:"Status"
+};
+function apiEndpointCategory(namespace:string,endpoint:string){
+ const prefix="/api/"+namespace;
+ const route=endpoint.startsWith(prefix)?endpoint.slice(prefix.length):endpoint;
+ const parts=route.split("/").filter(Boolean);
+ const domain=parts[0]==="community"?parts[1]??"community":parts[0]??"geral";
+ return "Roforge API "+namespace+" · "+(apiDomainLabels[domain]??domain.charAt(0).toLocaleUpperCase("pt-BR")+domain.slice(1));
+}
 export const apiNamespaceEntries: CatalogItem[] = endpointDefinitions.map(([slug,title,namespace,method,endpoint,description]) => ({
-  slug,title,description,category:"Roforge API "+namespace,author:"Roforge",origin:"own",kind:"api",
+  slug,title,description,category:apiEndpointCategory(namespace,endpoint),author:"Roforge",origin:"own",kind:"api",
   availability:slug==="engine-game-editor"?"development":slug==="engine-generate-3d"?"soon":"available",
   method,endpoint,tags:[namespace,"api",["v2","v2.2","v2.5","v2.7"].includes(namespace)?"engine":namespace==="v0"?"system":namespace==="v0.5"?"documentation":namespace==="v1"?"users":namespace==="v3.5"?"assets":"catalog"],
   sourceUrl:"https://github.com/Hashzin-0/Roforge/blob/main/docs/api/"+namespace+".yaml",
   sourceLabel:"Ver contrato OpenAPI",
-  content:slug==="mcp-serverless" ? "## Roforge MCP Serverless\n\n**Método:** POST\n\n**Rota:** `/api/mcp`\n\n**Transporte:** Streamable HTTP stateless.\n\n**Autenticação:** Bearer opcional via ROFORGE_MCP_TOKEN; bloqueio de Origin cruzada e limites de tráfego.\n\n**Documentação:** docs/mcp-serverless.md.\n\nA rota só existe remotamente após deploy autorizado." : "## Contrato\n\n**Método:** "+method+"\n\n**Rota:** `"+endpoint+"`\n\n**Domínio:** "+namespace+"\n\n**Autenticação:** "+((slug.startsWith("community-")||slug.startsWith("phase4-")||slug.startsWith("security-")||slug.startsWith("privacy-")||slug.startsWith("usage-")||slug.startsWith("wishlist-")||slug==="resource-release") && method!=="GET" ? "JWT Supabase obrigatório, com auditoria e permissões." : (slug.startsWith("community-")||slug.startsWith("phase4-")||slug.startsWith("security-")||slug.startsWith("privacy-")||slug.startsWith("usage-")||slug.startsWith("wishlist-")||slug==="resource-release") ? "JWT Supabase obrigatório para dados do usuário e operações administrativas, conforme cargo; leituras privadas não são públicas." : "pública e anônima; com validação de entrada e limite de requisições.")+"\n\n"+description+". Consulte o contrato e o guia oficial em /api/v0.5/docs."
+  content:slug==="mcp-serverless" ? "## Roforge MCP Serverless\n\n**Método:** POST\n\n**Rota:** `/api/mcp`\n\n**Transporte:** Streamable HTTP stateless.\n\n**Autenticação:** Bearer opcional via ROFORGE_MCP_TOKEN; bloqueio de Origin cruzada e limites de tráfego.\n\n**Documentação:** docs/mcp-serverless.md.\n\nA rota só existe remotamente após deploy autorizado." : "## Contrato\n\n**Método:** "+method+"\n\n**Rota:** `"+endpoint+"`\n\n**Domínio:** "+namespace+"\n\n**Autenticação:** "+((slug.startsWith("community-")||slug.startsWith("phase4-")||slug.startsWith("security-")||slug.startsWith("privacy-")||slug.startsWith("usage-")||slug.startsWith("wishlist-")||slug==="resource-release") && method!=="GET" ? "JWT Supabase obrigatório, com auditoria e permissões." : (slug.startsWith("community-")||slug.startsWith("phase4-")||slug.startsWith("security-")||slug.startsWith("privacy-")||slug.startsWith("usage-")||slug.startsWith("wishlist-")||slug==="resource-release") ? "JWT Supabase obrigatório para dados do usuário e operações administrativas, conforme cargo; leituras privadas não são públicas." : "pública e anônima; com validação de entrada e limite de requisições.")+"\n\n"+description+". Consulte a especificação OpenAPI em /api/v0.5/docs/openapi/"+namespace+" e os exemplos em /api/v0.5/docs/examples."
 }));
