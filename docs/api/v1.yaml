@@ -106,11 +106,15 @@ paths:
         "503": { description: Serviço indisponível }
   /community/profiles/me:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: Perfil do usuário autenticado
       responses:
         "200": { description: Perfil autenticado }
         "401": { description: JWT Supabase exigido }
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Atualizar bio, username e projetos próprios
       requestBody:
         required: true
@@ -126,6 +130,8 @@ paths:
         "401": { description: JWT Supabase exigido }
   /community/follows:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: Consultar autores seguidos e filtros
       responses:
         "200":
@@ -155,6 +161,8 @@ paths:
         "404": { description: Não encontrado }
         "503": { description: Dependência indisponível }
     put:
+      security:
+        - SupabaseBearerAuth: []
       summary: Seguir autor, consultar e atualizar categorias
       requestBody:
         required: true
@@ -174,6 +182,8 @@ paths:
         "404": { description: Não encontrado }
         "503": { description: Dependência indisponível }
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Seguir autor, consultar e atualizar categorias
       responses:
         "200":
@@ -189,6 +199,8 @@ paths:
         "503": { description: Dependência indisponível }
   /community/notifications:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: Notificações e contagem não lida
       responses:
         "200":
@@ -204,6 +216,8 @@ paths:
         "503": { description: Dependência indisponível }
   /community/notifications/{id}:
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Marcar notificação como lida
       requestBody:
         required: true
@@ -224,6 +238,8 @@ paths:
         "503": { description: Dependência indisponível }
   /community/notifications/read-all:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Marcar todas como lidas
       requestBody:
         required: true
@@ -939,6 +955,8 @@ paths:
 
   /community/security/me:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -953,6 +971,8 @@ paths:
 
   /community/security/cases:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -967,6 +987,8 @@ paths:
 
   /community/security/cases/{id}:
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -981,6 +1003,8 @@ paths:
 
   /community/security/appeals:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -993,6 +1017,8 @@ paths:
         "428": { description: Termos atuais ainda não aceitos }
         "503": { description: Serviço indisponível }
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -1007,6 +1033,8 @@ paths:
 
   /community/security/appeals/{id}:
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -1021,6 +1049,8 @@ paths:
 
   /community/security/report-fraud/{id}:
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -1049,6 +1079,8 @@ paths:
 
   /community/privacy/choices:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -1061,6 +1093,8 @@ paths:
         "428": { description: Termos atuais ainda não aceitos }
         "503": { description: Serviço indisponível }
     put:
+      security:
+        - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -1075,6 +1109,8 @@ paths:
 
   /community/privacy/terms:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -1089,6 +1125,8 @@ paths:
 
   /community/privacy/rights:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -1101,6 +1139,8 @@ paths:
         "428": { description: Termos atuais ainda não aceitos }
         "503": { description: Serviço indisponível }
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -1115,6 +1155,8 @@ paths:
 
   /community/privacy/rights/{id}:
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -1129,6 +1171,8 @@ paths:
 
   /community/privacy/rights/all:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -1143,6 +1187,8 @@ paths:
 
   /community/privacy/export:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -1157,6 +1203,8 @@ paths:
 
   /community/privacy/delete-challenge:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -1171,6 +1219,8 @@ paths:
 
   /community/privacy/account:
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
