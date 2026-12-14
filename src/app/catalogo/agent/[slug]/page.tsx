@@ -22,7 +22,7 @@ export default async function AgentDetail({params}:Props){const {slug}=await par
  ];
  return <main className="site-shell"><div className="detail-back"><Link href="/catalogo/agent"><ArrowLeft size={15}/>Voltar aos agentes</Link></div><CatalogNav active="agent"/>
  <SiteHero variant="resource" eyebrow={<><Bot size={14}/>AGENTE</>} title={item.title} description={item.description}
-  aside={<aside className="skill-package-aside"><h2>Arquivos do agente</h2><p>{files.length?files.length+" arquivo(s) cadastrado(s)":"Arquivos locais não cadastrados"}</p>{files.length>0&&<ul>{files.slice(0,5).map(f=><li key={f.path}><FileText size={13}/>{f.path}</li>)}</ul>}
+  aside={<aside className="skill-package-aside"><h2>Arquivos do agente</h2><p>{files.length?files.length+" arquivo(s) cadastrado(s)":"Arquivos locais não cadastrados"}</p>{files.length>0&&<ul>{files.map(f=><li key={f.path}><FileText size={13}/>{f.path}</li>)}</ul>}
     <SkillDownloadActions availability={item.availability} kind="agent" slug={slug} markdownUrl={item.downloadUrl} hasCompletePackage={files.length>1}/>
     {item.packageUrl&&<a className="button-secondary detail-source-button" href={item.packageUrl} target="_blank" rel="noopener noreferrer"><Github size={16}/>Ver pacote</a>}
     {item.sourceUrl&&item.sourceUrl!==item.packageUrl&&<a className="button-secondary detail-source-button" href={item.sourceUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={15}/>Fonte original</a>}

@@ -38,7 +38,7 @@ export default async function SkillDetail({params}:Props){
  return <main className="site-shell"><div className="detail-back"><Link href="/catalogo/skill"><ArrowLeft size={15}/>Voltar às Skills</Link></div><CatalogNav active="skill"/>
  <SiteHero variant="resource" eyebrow={<><BookOpen size={14}/>SKILL</>} title={item.title} description={item.description}
   aside={<aside className="skill-package-aside"><h2>Arquivos do pacote</h2><p>{files.length?files.length+" arquivo(s) no pacote":"Arquivos locais não cadastrados"}</p>
-   {files.length>0&&<ul>{files.slice(0,5).map(file=><li key={file.path}><FileText size={13}/>{file.path}</li>)}{files.length>5&&<li>+ {files.length-5} arquivos</li>}</ul>}
+   {files.length>0&&<ul>{files.map(file=><li key={file.path}><FileText size={13}/>{file.path}</li>)}</ul>}
    <SkillDownloadActions availability={item.availability} kind="skill" slug={slug} markdownUrl={item.downloadUrl} hasCompletePackage={files.length>1}/>
    <div className="skill-detail-actions">{item.packageUrl&&<a className="button-secondary detail-source-button" href={item.packageUrl} target="_blank" rel="noopener noreferrer"><Github size={16}/>Ver pacote<ArrowUpRight size={14}/></a>}
    {item.sourceUrl&&item.sourceUrl!==item.packageUrl&&<a className="button-secondary detail-source-button" href={item.sourceUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={15}/>Fonte original<ArrowUpRight size={14}/></a>}</div>
