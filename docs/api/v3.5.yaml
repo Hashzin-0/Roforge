@@ -127,6 +127,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Listar contribuições aprovadas e enviar pacote auditado
       requestBody:
         required: true
@@ -198,6 +200,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Detalhe, atualização ou exclusão de submissão
       parameters:
         - in: path
@@ -238,6 +242,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Detalhe, atualização ou exclusão de submissão
       parameters:
         - in: path
@@ -337,6 +343,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/mine:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: Consultar submissões próprias, incluindo pendentes
       responses:
         "200": { description: Resposta processada }
@@ -391,6 +399,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/reactions:
     put:
+      security:
+        - SupabaseBearerAuth: []
       summary: Dar/remover estrela e Hype
       requestBody:
         required: true
@@ -426,6 +436,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Dar/remover estrela e Hype
       requestBody:
         required: true
@@ -462,6 +474,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/comments:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Criar comentário
       requestBody:
         required: true
@@ -533,6 +547,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Consultar comentários e remover comentário próprio
       parameters:
         - in: path
@@ -569,6 +585,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/reviews:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Enviar avaliação com evidências
       requestBody:
         required: true
@@ -673,6 +691,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/reports:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Denunciar conteúdo
       requestBody:
         required: true
@@ -709,6 +729,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/moderation:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Aprovar ou reprovar conteúdo (administrador)
       requestBody:
         required: true
@@ -797,6 +819,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/threads:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Criar discussão ou pedido
       requestBody:
         required: true
@@ -876,6 +900,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Ler tópico e alterar status autorizado
       parameters:
         - in: path
@@ -921,6 +947,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/thread-replies:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Responder ao tópico
       requestBody:
         required: true
@@ -961,6 +989,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/request-votes:
     put:
+      security:
+        - SupabaseBearerAuth: []
       summary: Adicionar ou remover apoio a pedido
       requestBody:
         required: true
@@ -1000,6 +1030,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Adicionar ou remover apoio a pedido
       requestBody:
         required: true
@@ -1040,6 +1072,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/watches:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: Listar e gerenciar acompanhamento individual
       responses:
         "200": { description: Operação concluída }
@@ -1070,6 +1104,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     put:
+      security:
+        - SupabaseBearerAuth: []
       summary: Listar e gerenciar acompanhamento individual
       responses:
         "200": { description: Operação concluída }
@@ -1100,6 +1136,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Listar e gerenciar acompanhamento individual
       responses:
         "200": { description: Operação concluída }
@@ -1162,6 +1200,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/versions:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Enviar versão nova auditada com changelog
       responses:
         "200": { description: Operação concluída }
@@ -1264,6 +1304,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/support/{id}:
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Atualizar status de suporte do pacote
       responses:
         "200": { description: Operação concluída }
@@ -1295,6 +1337,8 @@ paths:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
   /community/thread/{id}/seen:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Marcar pedido como visto quando o autor da publicação abrir o tópico
       parameters:
         - in: path
@@ -1325,6 +1369,8 @@ paths:
 
   /community/evidence-precheck:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Triagem determinística de evidências antes/depois (não comprova execução)
       responses:
         "200": { description: Evidências distintas; pendente de revisão humana }
@@ -1399,6 +1445,8 @@ paths:
 
   /community/relations:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Propor ou registrar vínculo de dependência e combinação
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       requestBody:
@@ -1505,6 +1553,8 @@ paths:
 
   /community/relations/{id}:
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Aprovar, recusar ou remover relação
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -1561,6 +1611,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Aprovar, recusar ou remover relação
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -1766,6 +1818,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Listar ou criar coleções públicas
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       requestBody:
@@ -1819,6 +1873,8 @@ paths:
 
   /community/collections/mine:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: Listar coleções próprias com todas visibilidades
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       responses:
@@ -1867,6 +1923,8 @@ paths:
 
   /community/collections/following:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: Listar coleções seguidas
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       responses:
@@ -2019,6 +2077,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Detalhar, modificar ou excluir coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -2075,6 +2135,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Detalhar, modificar ou excluir coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -2128,6 +2190,8 @@ paths:
 
   /community/collection-items:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Adicionar recurso à coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       requestBody:
@@ -2181,6 +2245,8 @@ paths:
 
   /community/collection-items/{id}:
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Reordenar ou remover item da coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -2237,6 +2303,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Reordenar ou remover item da coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -2290,6 +2358,8 @@ paths:
 
   /community/collection-follows/{id}:
     put:
+      security:
+        - SupabaseBearerAuth: []
       summary: Seguir ou deixar de seguir coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -2341,6 +2411,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Seguir ou deixar de seguir coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -2447,6 +2519,8 @@ paths:
 
   /community/roadmap:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Criar etapa do roadmap da publicação
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       requestBody:
@@ -2500,6 +2574,8 @@ paths:
 
   /community/roadmap/{id}:
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Editar ou excluir etapa do roadmap
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -2556,6 +2632,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Editar ou excluir etapa do roadmap
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -2609,6 +2687,8 @@ paths:
 
   /community/roadmap/from-request:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Transformar pedido existente em etapa de roadmap
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       requestBody:
@@ -2715,6 +2795,8 @@ paths:
 
   /community/faq:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Criar pergunta frequente
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       requestBody:
@@ -2768,6 +2850,8 @@ paths:
 
   /community/faq/{id}:
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Editar ou remover pergunta frequente
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -2824,6 +2908,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Editar ou remover pergunta frequente
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -2877,6 +2963,8 @@ paths:
 
   /community/faq/from-discussion:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Converter resposta de discussão em FAQ
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       requestBody:
@@ -2985,6 +3073,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Explorar Showcases e enviar demonstração com mídia auditada
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       requestBody:
@@ -3038,6 +3128,8 @@ paths:
 
   /community/showcases/mine:
     get:
+      security:
+        - SupabaseBearerAuth: []
       summary: Consultar demonstrações próprias, inclusive pendentes
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       responses:
@@ -3137,6 +3229,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     patch:
+      security:
+        - SupabaseBearerAuth: []
       summary: Detalhar, editar, moderar ou remover Showcase
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -3193,6 +3287,8 @@ paths:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
     delete:
+      security:
+        - SupabaseBearerAuth: []
       summary: Detalhar, editar, moderar ou remover Showcase
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
       parameters:
@@ -3284,6 +3380,8 @@ paths:
 
   /community/usage/heartbeat:
     post:
+      security:
+        - SupabaseBearerAuth: []
       summary: Métricas de utilização autenticada
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
@@ -3319,3 +3417,9 @@ paths:
           content:
             application/json:
               schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+components:
+  securitySchemes:
+    SupabaseBearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
