@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties,type KeyboardEvent,type PointerEvent} from "react";
 import {useSearchParams} from "next/navigation";
-import {ArrowRight,Check,ChevronRight,Code2,ExternalLink,KeyRound,LockKeyhole,LogIn,RefreshCw,ShieldCheck,UserRound,X} from "lucide-react";
+import {ArrowRight,Check,ChevronRight,Code2,ExternalLink,LockKeyhole,LogIn,RefreshCw,ShieldCheck,UserRound,X} from "lucide-react";
 import {supabaseBrowser} from "@/lib/supabase/client";
 import {useAuthUser} from "@/lib/supabase/use-auth";
 
