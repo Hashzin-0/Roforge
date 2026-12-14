@@ -42,7 +42,7 @@ export function CommunityCollectionsPage(){
  </section>;
 }
 export function CommunityCollectionDetail({id}:{id:string}){
- const {user}=useAuthUser();const [collection,setCollection]=useState<Collection|null>(null),[items,setItems]=useState<Item[]>([]),[error,setError]=useState(""),[message,setMessage]=useState(""),[selected,setSelected]=useState<Resource|null>(null),[notes,setNotes]=useState(""),[plan,setPlan]=useState<string[]>([]),[warnings,setWarnings]=useState<string[]>([]),[busy,setBusy]=useState(false);
+ const {user}=useAuthUser();const [collection,setCollection]=useState<Collection|null>(null),[items,setItems]=useState<Item[]>([]),[error,setError]=useState(""),[selected,setSelected]=useState<Resource|null>(null),[notes,setNotes]=useState(""),[plan,setPlan]=useState<string[]>([]),[warnings,setWarnings]=useState<string[]>([]),[busy,setBusy]=useState(false);
  const load=useCallback(async()=>{
   const x=await communityRequest(root+"/collections/"+enc(id));
   setCollection(x.collection as Collection);setItems((x.items??[]) as Item[]);
@@ -84,7 +84,7 @@ export function CommunityCollectionDetail({id}:{id:string}){
  return <section className="community-section phase4-module">
  <p><Link href="/catalogo/colecoes">Coleções</Link> / {collection.title}</p>
  <h1>{collection.title}</h1>{collection.cover_url&&<Image unoptimized width={480} height={270} alt="" src={collection.cover_url} className="phase4-cover"/>}<p>{collection.description}</p><p>{collection.visibility==="public"?"Pública":collection.visibility==="unlisted"?"Não listada":"Privada"} · {collection.followers??0} seguidores</p>
- {error&&<p className="community-error" role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
+ {error&&<p className="community-error" role="alert">{error}</p>}
  {user&&!own&&<button disabled={busy} onClick={()=>void act("/collection-follows/"+id,collection.following?"DELETE":"PUT")}>{collection.following?"Deixar de seguir":"Seguir coleção"}</button>}
  <h2>Recursos ({items.length})</h2><ol className="phase4-linked">{items.map(item=><li key={item.id}><div className="community-row"><Link href={item.resource.url}>{item.resource.title}</Link><small>{item.resource.kind} · {item.resource.version??"Versão não informada"}</small></div>{item.notes&&<p>{item.notes}</p>}
  {own&&<div className="community-row"><button disabled={busy} onClick={()=>void shift(item,-1)}>Subir</button><button disabled={busy} onClick={()=>void shift(item,1)}>Descer</button><button disabled={busy} onClick={()=>void act("/collection-items/"+item.id,"DELETE")}>Remover</button></div>}

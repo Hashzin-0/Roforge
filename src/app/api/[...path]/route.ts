@@ -30,17 +30,17 @@ async function dispatch(request: NextRequest, { params }: Context): Promise<Resp
   if (!Object.prototype.hasOwnProperty.call(routeModules, path)) {
     return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
   }
-  const module = (await routeModules[path as RouteKey]()) as unknown as Module;
-  const available = allowedMethods.filter(method => typeof module[method] === "function");
-  if (typeof module.GET === "function" && !available.includes("HEAD")) available.push("HEAD");
+  const endpointModule = (await routeModules[path as RouteKey]()) as unknown as Module;
+  const available = allowedMethods.filter(method => typeof endpointModule[method] === "function");
+  if (typeof endpointModule.GET === "function" && !available.includes("HEAD")) available.push("HEAD");
   if (!available.includes("OPTIONS")) available.push("OPTIONS");
   const allow = available.join(", ");
 
-  if (request.method === "OPTIONS" && typeof module.OPTIONS !== "function") {
+  if (request.method === "OPTIONS" && typeof endpointModule.OPTIONS !== "function") {
     return new Response(null, { status: 204, headers: { Allow: allow } });
   }
-  const method = request.method === "HEAD" && typeof module.HEAD !== "function" ? "GET" : request.method;
-  const selected = module[method];
+  const method = request.method === "HEAD" && typeof endpointModule.HEAD !== "function" ? "GET" : request.method;
+  const selected = endpointModule[method];
   if (typeof selected !== "function") {
     return NextResponse.json({ error: "METHOD_NOT_ALLOWED" }, { status: 405, headers: { Allow: allow } });
   }
