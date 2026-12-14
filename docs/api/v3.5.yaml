@@ -1431,32 +1431,32 @@ paths:
               additionalProperties: false
               required: [before, after]
               properties:
-                before: type: object
-                  additionalProperties: false
-                  required: [mediaType, content]
-                  properties:
-                    mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
-                    content: { type: string, minLength: 1, maxLength: 2000000 }
-                after: type: object
-                  additionalProperties: false
-                  required: [mediaType, content]
-                  properties:
-                    mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
-                    content: { type: string, minLength: 1, maxLength: 2000000 }
-      responses:
-        "200": { description: Evidências distintas; pendente de revisão humana }
-        "401":
-          description: Autenticação exigida
-          content:
-            application/json:
-              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
-        "415":
-          description: Assinatura de mídia inválida
-          content:
-            application/json:
-              schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
-        "422": { description: Evidências idênticas }
-
+                before:
+                    additionalProperties: false
+                    required: [mediaType, content]
+                    properties:
+                      mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
+                      content: { type: string, minLength: 1, maxLength: 2000000 }
+                after:
+                    additionalProperties: false
+                    required: [mediaType, content]
+                    properties:
+                      mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
+                      content: { type: string, minLength: 1, maxLength: 2000000 }
+        responses:
+          "200": { description: Evidências distintas; pendente de revisão humana }
+          "401":
+            description: Autenticação exigida
+            content:
+              application/json:
+                schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+          "415":
+            description: Assinatura de mídia inválida
+            content:
+              application/json:
+                schema: {"type":"object","properties":{"error":{"type":"string"}},"required":["error"]}
+          "422": { description: Evidências idênticas }
+  
   /community/resources:
     get:
       summary: Buscar todos os tipos de recursos catalogados
