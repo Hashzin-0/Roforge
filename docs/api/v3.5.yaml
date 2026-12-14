@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: Roforge Assets
+  title: Roforge Assets and Community
   version: 1.0.0
-  description: Contrato público de v3.5. Limites e validação aplicam-se às rotas.
+  description: Namespace canônico de assets e operações comunitárias de assets. Limites e validação aplicam-se às rotas.
 servers:
   - url: /api/v3.5
 paths:
