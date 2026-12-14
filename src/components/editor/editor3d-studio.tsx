@@ -154,7 +154,11 @@ export function Editor3DStudio({
     {vector("position", "Position (studs)", 0.25)}
     {vector("rotation", "Orientation (graus)", 5)}
     <label>Orientação inicial
-      <select value={current.orientation??"front"} onChange={event=>changeCurrent({...current,orientation:event.target.value as "front"|"perspective"})}>
+      <select value={current.orientation??"front"} onChange={event=>{
+        const next=event.target.value as "front"|"perspective";
+        changeCurrent({...current,orientation:next,
+          rotation:{...current.rotation,y:next==="front"?0:12}});
+      }}>
         <option value="front">Frontal</option><option value="perspective">Perspectiva</option>
       </select>
     </label>
