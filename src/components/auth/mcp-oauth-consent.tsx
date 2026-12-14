@@ -73,7 +73,7 @@ export function McpOAuthConsent(){
    else setDetails(data as AuthorizationDetails);
   }).catch(()=>{if(requestRef.current===id)setError("Falha ao consultar a autorização. Verifique sua conexão.");})
     .finally(()=>{if(requestRef.current===id)setFetching(false);});
-  return()=>{requestRef.current++;};
+  return()=>{if(requestRef.current===id)requestRef.current=id+1;};
  },[authorizationId,user,loading,retry]);
  useEffect(()=>()=>{if(redirectRef.current!==null)window.clearTimeout(redirectRef.current);},[]);
  const reset=useCallback(()=>{setPhase("ready");setProgress(0);setBusy(false);triggered.current=false;dragging.current=null;},[]);
