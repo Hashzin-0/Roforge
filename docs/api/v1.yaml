@@ -11,6 +11,11 @@ paths:
       summary: Consultar a lista pessoal de desejos ou um recurso pelo resource_key
       security:
         - SupabaseBearer: []
+      parameters:
+        - in: query
+          name: resource_key
+          required: false
+          schema: {"type":"string","minLength":12,"maxLength":180}
       responses:
         "200":
           description: Desejos do usuário autenticado
@@ -22,6 +27,7 @@ paths:
       summary: Adicionar aos desejos um recurso ainda não lançado
       security:
         - SupabaseBearer: []
+      parameters:
       requestBody:
         required: true
         content:
@@ -38,6 +44,7 @@ paths:
       summary: Remover um recurso da lista de desejos
       security:
         - SupabaseBearer: []
+      parameters:
       requestBody:
         required: true
         content:
@@ -58,6 +65,7 @@ paths:
         não concede permissão de lançamento ao usuário comum.
       security:
         - SupabaseBearer: []
+      parameters:
       requestBody:
         required: true
         content:
@@ -75,18 +83,33 @@ paths:
   /engines:
     get:
       summary: Estados públicos das engines Roforge
+      parameters:
       responses:
         "200": { description: EditorJogo em desenvolvimento e Geração3D em breve }
   /community/profiles/{username}:
     get:
       summary: Perfil público do autor, links externos e publicações
+      parameters:
+        - in: path
+          name: username
+          required: true
+          schema: {"type":"string","maxLength":254}
       responses:
-        "200": { description: Perfil público }
+        "200":
+          description: Perfil público
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"profile":{"type":"object","properties":{"id":{"type":"string","format":"uuid","nullable":true},"username":{"type":"string"},"display_name":{"type":"string"},"avatar_url":{"type":"string","format":"uri","nullable":true},"banner_url":{"type":"string","format":"uri","nullable":true},"bio":{"type":"string"},"links":{"type":"array","items":{"type":"object","properties":{"label":{"type":"string"},"url":{"type":"string","format":"uri"}}}},"institutional":{"type":"boolean"},"can_manage":{"type":"boolean"},"roforge_owner_only":{"type":"boolean"},"can_assign_admin":{"type":"boolean"},"assigned_admin_id":{"type":"string","format":"uuid","nullable":true},"assigned_admin_can_transfer":{"type":"boolean"},"can_transfer":{"type":"boolean"}}},"publications":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"kind":{"type":"string"},"slug":{"type":"string"},"title":{"type":"string"},"description":{"type":"string"},"href":{"type":"string"},"status":{"type":"string","const":"approved"},"created_at":{"type":"string","format":"date-time","nullable":true}}}},"admin_options":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"label":{"type":"string"}}}}}}
         "404": { description: Autor não encontrado }
     patch:
       security:
         - SupabaseBearerAuth: []
       summary: Editar perfil institucional, designar admin ou transferir vínculo após autenticação do autor
+      parameters:
+        - in: path
+          name: username
+          required: true
+          schema: {"type":"string","maxLength":254}
       requestBody:
         required: true
         content:
@@ -109,13 +132,19 @@ paths:
       security:
         - SupabaseBearerAuth: []
       summary: Perfil do usuário autenticado
+      parameters:
       responses:
-        "200": { description: Perfil autenticado }
+        "200":
+          description: Perfil autenticado
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"profile":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"username":{"type":"string"},"display_name":{"type":"string"},"avatar_url":{"type":"string","format":"uri","nullable":true},"banner_url":{"type":"string","format":"uri","nullable":true},"bio":{"type":"string"},"links":{"type":"array","items":{"type":"object","properties":{"label":{"type":"string"},"url":{"type":"string"}}}}}}}}
         "401": { description: JWT Supabase exigido }
     patch:
       security:
         - SupabaseBearerAuth: []
       summary: Atualizar bio, username e projetos próprios
+      parameters:
       requestBody:
         required: true
         content:
@@ -133,6 +162,7 @@ paths:
       security:
         - SupabaseBearerAuth: []
       summary: Consultar autores seguidos e filtros
+      parameters:
       responses:
         "200":
           description: Operação concluída
@@ -148,6 +178,11 @@ paths:
   /community/follows/{author_id}:
     get:
       summary: Seguir autor, consultar e atualizar categorias
+      parameters:
+        - in: path
+          name: author_id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200":
           description: Operação concluída
@@ -164,6 +199,11 @@ paths:
       security:
         - SupabaseBearerAuth: []
       summary: Seguir autor, consultar e atualizar categorias
+      parameters:
+        - in: path
+          name: author_id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       requestBody:
         required: true
         content:
@@ -185,6 +225,11 @@ paths:
       security:
         - SupabaseBearerAuth: []
       summary: Seguir autor, consultar e atualizar categorias
+      parameters:
+        - in: path
+          name: author_id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200":
           description: Operação concluída
@@ -202,6 +247,11 @@ paths:
       security:
         - SupabaseBearerAuth: []
       summary: Notificações e contagem não lida
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema: {"type":"integer","minimum":1,"maximum":100,"default":30}
       responses:
         "200":
           description: Operação concluída
@@ -219,6 +269,11 @@ paths:
       security:
         - SupabaseBearerAuth: []
       summary: Marcar notificação como lida
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       requestBody:
         required: true
         content:
@@ -241,6 +296,7 @@ paths:
       security:
         - SupabaseBearerAuth: []
       summary: Marcar todas como lidas
+      parameters:
       requestBody:
         required: true
         content:
@@ -263,6 +319,7 @@ paths:
     get:
       summary: Listar ou criar coleções públicas
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
       responses:
         "200":
           description: Consulta ou operação concluída
@@ -311,6 +368,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: Listar ou criar coleções públicas
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
       requestBody:
         required: true
         content:
@@ -366,6 +424,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: Listar coleções próprias com todas visibilidades
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
       responses:
         "200":
           description: Consulta ou operação concluída
@@ -416,6 +475,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: Listar coleções seguidas
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
       responses:
         "200":
           description: Consulta ou operação concluída
@@ -683,6 +743,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: Adicionar recurso à coleção
       description: Recursos privados exigem token autenticado e verificação de ownership. Entradas são validadas com Zod e limites de frequência.
+      parameters:
       requestBody:
         required: true
         content:
@@ -959,6 +1020,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       responses:
         "200":
           description: Operação bem-sucedida
@@ -979,6 +1041,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       responses:
         "200":
           description: Operação bem-sucedida
@@ -999,6 +1062,11 @@ paths:
         - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       requestBody:
         required: true
         content:
@@ -1024,6 +1092,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       responses:
         "200":
           description: Operação bem-sucedida
@@ -1042,6 +1111,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       requestBody:
         required: true
         content:
@@ -1067,6 +1137,11 @@ paths:
         - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       requestBody:
         required: true
         content:
@@ -1092,6 +1167,11 @@ paths:
         - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       requestBody:
         required: true
         content:
@@ -1115,6 +1195,11 @@ paths:
     get:
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       responses:
         "200":
           description: Operação bem-sucedida
@@ -1135,6 +1220,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       responses:
         "200":
           description: Operação bem-sucedida
@@ -1153,6 +1239,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       requestBody:
         required: true
         content:
@@ -1178,6 +1265,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       requestBody:
         required: true
         content:
@@ -1203,6 +1291,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       responses:
         "200":
           description: Operação bem-sucedida
@@ -1221,6 +1310,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       requestBody:
         required: true
         content:
@@ -1246,6 +1336,11 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {"type":"string","format":"uuid"}
       requestBody:
         required: true
         content:
@@ -1271,6 +1366,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       responses:
         "200":
           description: Operação bem-sucedida
@@ -1291,6 +1387,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       responses:
         "200":
           description: Operação bem-sucedida
@@ -1311,6 +1408,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       responses:
         "200":
           description: Operação bem-sucedida
@@ -1331,6 +1429,7 @@ paths:
         - SupabaseBearerAuth: []
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      parameters:
       requestBody:
         required: true
         content:
