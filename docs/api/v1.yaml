@@ -1429,9 +1429,6 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-
-components:
-  securitySchemes:
     SupabaseBearerAuth:
       type: http
       scheme: bearer
