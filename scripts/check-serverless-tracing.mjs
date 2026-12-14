@@ -8,11 +8,8 @@ const required={
  "vaults/vanta-v2-5/index.json": ["/catalogo/vault/[slug]/page","/api/v3/vaults/[slug]/files/route"],
  "assets/catalog.json": ["/catalogo/assets/page","/api/v4/assets/route"],
 };
-const server=join(root,".next/server");
+const server=join(root,".next/server/app");
 const normalize=path=>path.replace(/^\/+/,"").replace(/\/$/,"");
-const routeTraces=[
- ...Object.values(required).flat()
-].map(route=>join(server,normalize(route)+".js.nft.json"));
 const failures=[];
 for(const [file,routes] of Object.entries(required)){
  assert(existsSync(join(root,file)), "Missing source: "+file);
