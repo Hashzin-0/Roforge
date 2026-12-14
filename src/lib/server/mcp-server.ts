@@ -1,4 +1,5 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
+import { STUDIO_MCP_TOOLS, studioToolDefinitions, callStudioTool } from "./studio-bridge";
 import {getJailbreakBySlug,getJailbreakIndex} from "@/lib/jailbreaks";
 import { liveToolDefinitions, LIVE_TOOL_NAMES, callLiveTool, liveIdentity } from "./mcp-live";
 import { communityToolDefinitions, COMMUNITY_TOOL_NAMES, COMMUNITY_WRITE_TOOLS, callCommunityTool } from "./community-mcp";
@@ -59,6 +60,7 @@ const toolDefinitions = [
   {name:"wishlist_add",description:"Adicionar Skill, Agent, MCP, Vault, asset, engine ou publicação EM DESENVOLVIMENTO/EM BREVE aos desejos.",inputSchema:{type:"object",properties:{resource_key:{type:"string"}},required:["resource_key"],additionalProperties:false}},
   {name:"wishlist_remove",description:"Remover recurso dos desejos.",inputSchema:{type:"object",properties:{resource_key:{type:"string"}},required:["resource_key"],additionalProperties:false}},
   ...liveToolDefinitions,
+  ...studioToolDefinitions,
   ...communityToolDefinitions
 ];
 
@@ -205,6 +207,7 @@ async function execute(request: NextRequest, capability: Capability, input: Json
 async function callTool(request: NextRequest, name: string, args: unknown): Promise<ToolOutput> {
   if (!object(args)) return toolText({ error: "INVALID_ARGUMENTS", message: "Envie argumentos como objeto." }, true);
   if ((LIVE_TOOL_NAMES as readonly string[]).includes(name)) return callLiveTool(request, name, args);
+  if ((STUDIO_MCP_TOOLS as readonly string[]).includes(name)) return callStudioTool(request,name,args);
   if ((COMMUNITY_TOOL_NAMES as readonly string[]).includes(name)) return callCommunityTool(request,name,args);
   if(name==="game_editor"||name==="generate_3d"){
    const slug=name==="game_editor"?"editor-jogo":"geracao-3d",engine=enginePreview(slug)!;
@@ -269,7 +272,7 @@ async function dispatch(request: NextRequest, method: string, params: unknown, i
   if (method === "tools/list") return rpc(id, { tools: toolDefinitions });
   if (method === "tools/call") {
     if (!object(params) || typeof params.name !== "string" || !toolDefinitions.some(tool => tool.name === params.name)) return rpcError(id, -32602, "Ferramenta desconhecida.");
-    if (((LIVE_TOOL_NAMES as readonly string[]).includes(params.name) || (COMMUNITY_WRITE_TOOLS as readonly string[]).includes(params.name) || ["wishlist","wishlist_add","wishlist_remove"].includes(params.name)) && !await liveIdentity(request)) {
+    if (((LIVE_TOOL_NAMES as readonly string[]).includes(params.name) || (STUDIO_MCP_TOOLS as readonly string[]).includes(params.name) || (COMMUNITY_WRITE_TOOLS as readonly string[]).includes(params.name) || ["wishlist","wishlist_add","wishlist_remove"].includes(params.name)) && !await liveIdentity(request)) {
       return new NextResponse(JSON.stringify({jsonrpc:"2.0",id,error:{code:-32001,message:"OAuth Supabase necessário. Autentique a conta Roforge no cliente MCP."}}),{
         status:401,headers:{...responseHeaders,"Content-Type":"application/json", "WWW-Authenticate":`Bearer resource_metadata="${request.nextUrl.origin}/.well-known/oauth-protected-resource/api/mcp"`}
       });
