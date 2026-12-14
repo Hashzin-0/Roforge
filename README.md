@@ -104,8 +104,8 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 | `/api/v2.2` | Engine 3D stateless: conversões, Parts, SurfaceGui e câmera |
 | `/api/v2.5` | EditorJogo reservado; status de desenvolvimento, sem execução |
 | `/api/v2.7` | Geração 3D reservada; status em breve, sem geração |
-| `/api/v3` e `/api/v3.5` | Catálogo, comunidade, assets e recursos relacionados |
-| `/api/v4` | Namespace de assets e operações comunitárias ainda declaradas no contrato |
+| `/api/v3` | Catálogo e comunidade |
+| `/api/v3.5` | Assets, autoria, licenças, prévias, downloads, categorias e recursos comunitários de assets |
 
 ### Criação por API / LLMs
 
