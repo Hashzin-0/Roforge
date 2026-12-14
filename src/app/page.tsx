@@ -205,14 +205,14 @@ export default async function HomePage() {
               Ver motores e roadmaps <ArrowRight size={15} />
             </span>
           </Link>
-          <Link href="/catalogo/comunidade" className={featureCardClass}>
+          <Link href="/catalogo" className={featureCardClass}>
             <Users className="text-[#b9d99a]" size={24} aria-hidden="true" />
-            <h3 className="text-lg font-semibold">Comunidade</h3>
+            <h3 className="text-lg font-semibold">Catálogo e comunidade</h3>
             <p className="text-sm leading-7 text-[#9aa392]">
-              Publicações, compartilhamentos e participação no ecossistema de recursos.
+              Explore recursos oficiais e da comunidade em uma única biblioteca, com filtros por origem.
             </p>
             <span className="mt-auto inline-flex items-center gap-2 pt-3 text-xs font-semibold text-[#c4dfa8]">
-              Acessar comunidade <ArrowRight size={15} />
+              Explorar catálogo <ArrowRight size={15} />
             </span>
           </Link>
           <Link href="/desejos" className={featureCardClass}>
