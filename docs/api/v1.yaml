@@ -960,7 +960,11 @@ paths:
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"state":{"type":"object","description":"Current account restriction state"},"penalties":{"type":"array","items":{"type":"object"}},"appeals":{"type":"array","items":{"type":"object"}}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -976,7 +980,11 @@ paths:
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"results":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"submission_id":{"type":"string","format":"uuid","nullable":true},"accused_id":{"type":"string","format":"uuid","nullable":true},"reason":{"type":"string"},"status":{"type":"string"},"created_at":{"type":"string","format":"date-time"},"resolved_at":{"type":"string","format":"date-time","nullable":true},"previous_status":{"type":"string","nullable":true},"resolution_notes":{"type":"string","nullable":true}}}}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -991,8 +999,17 @@ paths:
         - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"decision":{"type":"string","enum":["approved","malicious","dismissed"]},"notes":{"type":"string","minLength":8,"maxLength":3000}},"required":["decision","notes"],"additionalProperties":false}
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"resolved":{"type":"boolean"},"status":{"type":"string","enum":["approved","malicious","dismissed"]}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1008,7 +1025,11 @@ paths:
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"results":{"type":"array","items":{"type":"object"}}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1021,8 +1042,17 @@ paths:
         - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","oneOf":[{"type":"object","properties":{"case_id":{"type":"string","format":"uuid"},"explanation":{"type":"string","minLength":15,"maxLength":4000}},"required":["case_id","explanation"],"additionalProperties":false},{"type":"object","properties":{"penalty_id":{"type":"string","format":"uuid"},"explanation":{"type":"string","minLength":15,"maxLength":4000}},"required":["penalty_id","explanation"],"additionalProperties":false}]}
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"appeal":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"status":{"type":"string"}}}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1037,8 +1067,17 @@ paths:
         - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"decision":{"type":"string","enum":["accepted","rejected"]},"response":{"type":"string","minLength":10,"maxLength":3000}},"required":["decision","response"],"additionalProperties":false}
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"status":{"type":"string","enum":["accepted","rejected"]}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1053,8 +1092,17 @@ paths:
         - SupabaseBearerAuth: []
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"evidence":{"type":"string","minLength":30,"maxLength":1600}},"required":["evidence"],"additionalProperties":false}
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"penalty":{"type":"object"}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1068,7 +1116,11 @@ paths:
       summary: Security Center, reputação e moderação
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"user_id":{"type":"string","format":"uuid"},"score":{"type":"integer","nullable":true},"classification":{"type":"string","enum":["nao_classificado","confiavel","regular","em_observacao","restrito"]},"factors":{"type":"object","properties":{"security":{"type":"integer"},"quality":{"type":"integer"},"maintenance":{"type":"integer"},"integrity":{"type":"integer"},"contributions":{"type":"integer"}}},"approved_publications":{"type":"integer"},"verified_reviews":{"type":"integer"},"confirmed_penalties":{"type":"integer"},"note":{"type":"string"}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
