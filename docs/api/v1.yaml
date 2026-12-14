@@ -52,6 +52,27 @@ paths:
       responses:
         "200": { description: Perfil público }
         "404": { description: Autor não encontrado }
+    patch:
+      security:
+        - SupabaseBearerAuth: []
+      summary: Editar perfil institucional, designar admin ou transferir vínculo após autenticação do autor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"type":"object","properties":{"display_name":{"type":"string","minLength":1,"maxLength":120},"bio":{"type":"string","maxLength":1600},"avatar_url":{"type":"string","format":"uri","nullable":true},"banner_url":{"type":"string","format":"uri","nullable":true},"links":{"type":"array","items":{"type":"object","properties":{"label":{"type":"string","minLength":1,"maxLength":40},"url":{"type":"string","format":"uri","pattern":"^https://"}},"required":["label","url"],"additionalProperties":false},"maxItems":8},"transfer_email":{"type":"string","format":"email","maxLength":254},"assigned_admin_id":{"type":"string","format":"uuid","nullable":true},"assigned_admin_can_transfer":{"type":"boolean"},"additionalProperties":false}
+      responses:
+        "200":
+          description: Perfil atualizado ou transferido
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"updated":{"type":"boolean"},"transferred":{"type":"boolean"}},"required":["updated","transferred"]}
+        "400": { description: Entrada inválida }
+        "401": { description: JWT Supabase obrigatório }
+        "403": { description: Permissão insuficiente }
+        "404": { description: Perfil ou conta de destino não encontrado }
+        "409": { description: Conta destino sem e-mail confirmado ou login prévio }
+        "503": { description: Serviço indisponível }
   /community/profiles/me:
     get:
       summary: Perfil do usuário autenticado
@@ -586,6 +607,13 @@ paths:
 components:
   securitySchemes:
     SupabaseBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+components:
+  securitySchemes:
+    SupabaseBearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
