@@ -6,10 +6,10 @@ const required={
  "vaults/catalog.json": ["/catalogo/vault/page","/catalogo/vault/[slug]/page","/api/v3/vaults/route","/api/v3/vaults/[slug]/route"],
  "vaults/doom/index.json": ["/catalogo/vault/page","/api/v3/vaults/route"],
  "vaults/vanta-v2-5/index.json": ["/catalogo/vault/[slug]/page","/api/v3/vaults/[slug]/files/route"],
- "assets/catalog.json": ["/catalogo/assets/page","/api/v4/assets/route"],
+ "assets/catalog.json": ["/catalogo/assets/page","/api/v3.5/assets/route"],
 };
 const server=join(root,".next/server/app");
-const normalize=path=>path.replace(/^\/+/,"").replace(/\/$/,"");
+const normalize=path=>path.replace(/^\\/+/,"").replace(/\\/$/,"");
 const failures=[];
 for(const [file,routes] of Object.entries(required)){
  assert(existsSync(join(root,file)), "Missing source: "+file);
