@@ -56,6 +56,31 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
     const detail=await (await handleMcpPost(request("tools/call",{name:"execute",arguments:{capability:"jailbreak.entry",input:{slug:"artprompt-ascii"}}}))).json();
     expect(JSON.parse(detail.result.content[0].text).slug).toBe("artprompt-ascii");
   });
+  it("consulta metadados da Skill e recupera SKILL.md e arquivo auxiliar pelo MCP", async () => {
+    const entry = await (await handleMcpPost(request("tools/call", { name: "execute",
+      arguments: { capability: "catalog.entry", input: { kind: "skill", slug: "anime-panels" } } }))).json();
+    expect(entry.result.isError).not.toBe(true);
+    const metadata = JSON.parse(entry.result.content[0].text);
+    expect(metadata.slug).toBe("anime-panels");
+    expect(metadata.files.some((file: { path: string }) => file.path === "SKILL.md")).toBe(true);
+
+    const main = await (await handleMcpPost(request("tools/call", { name: "execute",
+      arguments: { capability: "catalog.file", input: { slug: "anime-panels" } } }))).json();
+    expect(main.result.isError).not.toBe(true);
+    const skill = JSON.parse(main.result.content[0].text);
+    expect(skill.path).toBe("SKILL.md");
+    expect(skill.content).toContain("Anime");
+
+    const auxiliary = await (await handleMcpPost(request("tools/call", { name: "execute",
+      arguments: { capability: "catalog.file", input: { slug: "3d-interactive-ui", path: "references/spatial-composition.md" } } }))).json();
+    expect(auxiliary.result.isError).not.toBe(true);
+    expect(JSON.parse(auxiliary.result.content[0].text).content.length).toBeGreaterThan(100);
+
+    const traversal = await (await handleMcpPost(request("tools/call", { name: "execute",
+      arguments: { capability: "catalog.file", input: { slug: "anime-panels", path: "../manifest.json" } } }))).json();
+    expect(traversal.result.isError).toBe(true);
+    expect(JSON.parse(traversal.result.content[0].text).error).toBe("NOT_FOUND");
+  });
   it("cria, edita e valida documento 2D pelo serviço real", async () => {
     const created = await (await handleMcpPost(request("tools/call", { name: "execute",
       arguments: { capability: "ui.create.2d", input: { name: "McpInventory" } } }))).json();
