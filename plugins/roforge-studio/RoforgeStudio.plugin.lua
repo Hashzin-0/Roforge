@@ -214,7 +214,7 @@ local function build(payload)
     local previous=existing(payload.documentId)
     created.Parent=doc.spatial3d and Workspace or StarterGui
     if previous then previous:Destroy() end
-    Selection:Set({created})
+    pcall(function() Selection:Set({created}) end)
     return 1
 end
 local function findNode(root,id,partId)
@@ -282,7 +282,7 @@ local function patch(payload)
         error(result)
     end
     backup:Destroy()
-    if lastCreated then Selection:Set({lastCreated}) end
+    if lastCreated then pcall(function() Selection:Set({lastCreated}) end) end
     return result
 end
 local function insertAsset(payload,commandId)
@@ -319,7 +319,7 @@ local function insertAsset(payload,commandId)
     instance:SetAttribute("RoforgeImportId",commandId)
     instance:SetAttribute("RoforgeAssetId",payload.assetId)
     instance.Parent=target
-    Selection:Set({instance})
+    pcall(function() Selection:Set({instance}) end)
     return 1
 end
 local selectedProperties = {}
@@ -350,6 +350,9 @@ local function selectionReport()
         local instance=current[i]
         local documentId,partId=managedInfo(instance)
         local nodeId=instance:GetAttribute("RoforgeId")
+        if type(documentId)~="string" or #documentId~=36 or not documentId:match("^[0-9a-fA-F%-]+$") then documentId=nil end
+        if type(nodeId)~="string" then nodeId=nil end
+        if type(partId)~="string" or #partId>64 then partId=nil end
         local managed=type(documentId)=="string"
         table.insert(objects,{
             name=instance.Name:sub(1,100),
@@ -446,8 +449,13 @@ local function poll()
         local ok,err=pcall(function()
             if selectionDirty then
                 local report=selectionReport()
-                rpc(report,true)
-                if selectedRevision==report.revision then selectionDirty=false end
+                local reported,reportError=pcall(function() rpc(report,true) end)
+                if reported then
+                    if selectedRevision==report.revision then selectionDirty=false end
+                else
+                    -- Selection telemetry must never prevent the Direct/Live Build queue from running.
+                    warn("[Roforge Studio] Seleção não sincronizada: "..tostring(reportError))
+                end
             end
             local response=rpc({action="pull"},true)
             for _,command in ipairs(response.commands or {}) do

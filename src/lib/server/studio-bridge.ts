@@ -173,6 +173,13 @@ export async function callStudioTool(request:NextRequest,name:string,raw:unknown
         stale,studio_online:Date.now()-Date.parse(session.last_seen_at)<60_000});
     }
     if(name==="studio_select"||name==="studio_edit_selection"){
+      if(name==="studio_edit_selection"){
+        const {data:selection,error:selectionError}=await db.from("studio_selection_snapshots")
+          .select("revision,updated_at").eq("session_id",session.id).eq("owner_id",userId).maybeSingle();
+        if(selectionError)throw selectionError;
+        if(!selection||selection.revision!==a.revision||Date.now()-Date.parse(selection.updated_at)>30_000)
+          return toolResult({error:"STALE_SELECTION",message:"Consulte studio_get_selection e repita com a revisão atual."},true);
+      }
       const payload=name==="studio_select"?StudioSelectSchema.parse({targets:a.targets,requestId:a.requestId}):
         StudioEditSelectionSchema.parse({revision:a.revision,changes:a.changes,requestId:a.requestId});
       const requestId=typeof a.requestId==="string"?a.requestId:randomUUID();
