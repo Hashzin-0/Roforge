@@ -3,6 +3,23 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Arquivos lidos dinamicamente via process.cwd() não são detectados pelo tracer.
+  // Incluir somente catálogos e índices pequenos; não empacotar os ZIPs e mídias dos Vaults.
+  outputFileTracingIncludes: {
+    "/*": [
+      "./vaults/catalog.json",
+      "./assets/catalog.json",
+      "./vaults/vanta-v2-5/index.json",
+      "./vaults/doom/index.json",
+      "./skills/**/*",
+      "./directives/**/*",
+      "./docs/api/*.md",
+      "./docs/mcp-serverless.md",
+    ],
+    "/api/v3/vaults/doom/kenney": [
+      "./vaults/doom/archives/kenney-cc0/index.json",
+    ],
+  },
   // Habilita a View Transitions API nativa para a navegação do App Router.
   experimental: {
     viewTransition: true,
