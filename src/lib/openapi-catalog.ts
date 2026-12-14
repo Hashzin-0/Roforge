@@ -4,7 +4,7 @@ import {parse} from "yaml";
 import {apiEndpointCategory} from "./api-catalog-entries";
 import type {CatalogItem} from "./catalog";
 
-const versions=["v0","v0.5","v1","v1.5","v2","v2.2","v2.5","v2.7","v3","v3.5","v4"] as const;
+const versions=["v0","v0.5","v1","v1.5","v2","v2.2","v2.5","v2.7","v3","v3.5"] as const;
 const methods=["get","post","put","patch","delete"] as const;
 type ApiMethod=typeof methods[number];
 type Operation={summary?:string;description?:string;tags?:string[];operationId?:string};
