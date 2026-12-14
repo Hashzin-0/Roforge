@@ -56,6 +56,38 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
     const detail=await (await handleMcpPost(request("tools/call",{name:"execute",arguments:{capability:"jailbreak.entry",input:{slug:"artprompt-ascii"}}}))).json();
     expect(JSON.parse(detail.result.content[0].text).slug).toBe("artprompt-ascii");
   });
+  it("consulta metadados da Skill e recupera SKILL.md e arquivo auxiliar pelo MCP", async () => {
+    const entry = await (await handleMcpPost(request("tools/call", { name: "execute",
+      arguments: { capability: "catalog.entry", input: { kind: "skill", slug: "anime-panels" } } }))).json();
+    expect(entry.result.isError).not.toBe(true);
+    const entryText = entry.result.content[0].text;
+    expect(entryText).not.toBe("{}");
+    const metadata = JSON.parse(entryText);
+    expect(metadata.slug).toBe("anime-panels");
+    expect(metadata.content).toBeTypeOf("string");
+    expect(metadata.content.length).toBeGreaterThan(0);
+    expect(entry.result.structuredContent.slug).toBe("anime-panels");
+    expect(entry.result.structuredContent.content).toBe(metadata.content);
+    expect(metadata.files.some((file: { path: string }) => file.path === "SKILL.md")).toBe(true);
+
+    const main = await (await handleMcpPost(request("tools/call", { name: "execute",
+      arguments: { capability: "catalog.file", input: { slug: "anime-panels" } } }))).json();
+    expect(main.result.isError).not.toBe(true);
+    const skill = JSON.parse(main.result.content[0].text);
+    expect(skill.path).toBe("SKILL.md");
+    expect(skill.content).toContain("Anime");
+    expect(main.result.structuredContent.content).toBe(skill.content);
+
+    const auxiliary = await (await handleMcpPost(request("tools/call", { name: "execute",
+      arguments: { capability: "catalog.file", input: { slug: "3d-interactive-ui", path: "references/spatial-composition.md" } } }))).json();
+    expect(auxiliary.result.isError).not.toBe(true);
+    expect(JSON.parse(auxiliary.result.content[0].text).content.length).toBeGreaterThan(100);
+
+    const traversal = await (await handleMcpPost(request("tools/call", { name: "execute",
+      arguments: { capability: "catalog.file", input: { slug: "anime-panels", path: "../manifest.json" } } }))).json();
+    expect(traversal.result.isError).toBe(true);
+    expect(JSON.parse(traversal.result.content[0].text).error).toBe("NOT_FOUND");
+  });
   it("cria, edita e valida documento 2D pelo serviço real", async () => {
     const created = await (await handleMcpPost(request("tools/call", { name: "execute",
       arguments: { capability: "ui.create.2d", input: { name: "McpInventory" } } }))).json();
@@ -109,4 +141,23 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping", padding: "x".repeat(2_000_001) }) });
     expect((await handleMcpPost(large)).status).toBe(413);
   });
+  it("emite logs JSON correlacionáveis sem incluir payloads ou credenciais", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const response = await handleMcpPost(request("tools/call", { name: "execute",
+      arguments: { capability: "catalog.entry", input: { kind: "skill", slug: "anime-panels" } } }));
+    expect(response.headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/i);
+    const records = [...info.mock.calls, ...warn.mock.calls].map(([line]) => JSON.parse(String(line)));
+    expect(records.some(record => record.event === "mcp.request" && record.requestId)).toBe(true);
+    expect(records.some(record => record.event === "mcp.catalog" && record.capability === "catalog.entry" &&
+      record.outcome === "success" && typeof record.durationMs === "number" && record.resultBytes > 0)).toBe(true);
+    expect(records.some(record => record.event === "mcp.response" && record.responseBytes > 0)).toBe(true);
+    const serialized = JSON.stringify(records);
+    expect(serialized).not.toContain("Anime Panels");
+    expect(serialized).not.toContain("SKILL.md");
+    expect(serialized).not.toContain("secret-token");
+    info.mockRestore();
+    warn.mockRestore();
+  });
+
 });

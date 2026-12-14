@@ -1,0 +1,7 @@
+# Integração no Shinju — teste solo
+
+Place 105342455243395. Os dois modelos e os 12 scripts anteriores já estavam instalados quando a integração foi retomada. 91 e 89 MeshParts, 16 ossos por NPC, mapas ColorMap presentes em 91 e 89 SurfaceAppearance. Rig importado usa AnimationController e Motor6D, sem Humanoid. Posições preservadas. Backup Team Create versão 224.
+
+Testes em Play (1 cliente): E abriu diálogo; três respostas corretas, retorno e encerramento confirmados; teleporte temporário do personagem a 19 studs fechou diálogo e NPC entrou em RETURNING_TO_IDLE; prompts de 6 studs e estados de conversa confirmados. Movimentos amostrados após adição do LocalScript AmbientPoseFallback: antebraço do informante mudou 0,7405 studs e do residente 0,1064 studs; Transform mudou nos dois. Fallback é cosmético, não é AnimationTrack FBX publicado. Nenhum ID inventado. Sem validação visual detalhada de todas as poses, multiplayer, mobile, gamepad, respawn ou performance. Output retornou aviso de EditableImage inacessível; origem não confirmada, nenhuma configuração de segurança alterada.
+
+Arquivo alterado no Studio: StarterPlayer/StarterPlayerScripts/VillageNPCClient/AmbientPoseFallback (LocalScript novo); cópia local em 08_Scripts/Roblox. Salvamento confirmado Team Create versão 226, sem publicar. Play encerrado. Clipes FBX originais ainda aguardam importação e IDs do proprietário; antes de ativar, verificar compatibilidade com o rig rígido importado. O fallback desativa por estado quando atributo ANI correspondente tem ID válido.

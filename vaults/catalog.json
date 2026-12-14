@@ -54,7 +54,7 @@
     "version": "1.0",
     "license": "Textos do Doom originais; licenças das fontes externas conforme RIGHTS_AND_SOURCES.md",
     "redistribution": "permitted",
-    "notice": "Vault separado do Vanta. Inclui 2.033 documentos e Skills com hash verificado no conteudo, mais 53.097 assets Kenney CC0 em sete ZIPs originais sem perdas com hashes individuais em vaults/doom/archives/kenney-cc0. O espelho Kenney nao cobre todos os pacotes oficiais. Os ~55 GB do Top G privado nao foram incorporados. Creditos e licencas preservados.",
+    "notice": "Importação integral do Shinju Vault com arquivos originais, índice e hashes SHA-256. Licenças e autoria originais preservadas.",
     "tags": [
       "roblox",
       "doom",
@@ -75,10 +75,12 @@
       "Animação 100STYLE",
       "Kenney",
       "UI/UX",
-      "Engenharia e segurança"
+      "Engenharia e segurança",
+      "Shinju",
+      "Shinju Vault completo"
     ],
-    "itemCount": 2033,
-    "documentCount": 2033,
+    "itemCount": 23196,
+    "documentCount": 10369,
     "availability": "development"
   }
 ]

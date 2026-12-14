@@ -1,0 +1,38 @@
+[
+  {
+    "id": "NPC-001",
+    "name": "VillageInformant",
+    "mesh_count": 91,
+    "triangles": 4178,
+    "bones": 16,
+    "clips": [
+      "ANI-001_Idle",
+      "ANI-002_Talk",
+      "ANI-003_Listen",
+      "ANI-004_CrossArms",
+      "ANI-005_HandGesture",
+      "ANI-006_HeadMotion",
+      "ANI-007_Greeting",
+      "ANI-008_Return"
+    ],
+    "fbx": "C:\\Users\\Joaqu\\Documents\\SHINOBI_NPC_SYSTEM\\06_Models\\FBX\\VillageInformant.fbx"
+  },
+  {
+    "id": "NPC-002",
+    "name": "VillageResident",
+    "mesh_count": 89,
+    "triangles": 4268,
+    "bones": 16,
+    "clips": [
+      "ANI-001_Idle",
+      "ANI-002_Talk",
+      "ANI-003_Listen",
+      "ANI-004_CrossArms",
+      "ANI-005_HandGesture",
+      "ANI-006_HeadMotion",
+      "ANI-007_Greeting",
+      "ANI-008_Return"
+    ],
+    "fbx": "C:\\Users\\Joaqu\\Documents\\SHINOBI_NPC_SYSTEM\\06_Models\\FBX\\VillageResident.fbx"
+  }
+]

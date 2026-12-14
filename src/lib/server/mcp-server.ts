@@ -1,15 +1,17 @@
-import { timingSafeEqual } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
+import { STUDIO_MCP_TOOLS, studioToolDefinitions, callStudioTool } from "./studio-bridge";
 import {getJailbreakBySlug,getJailbreakIndex} from "@/lib/jailbreaks";
 import { liveToolDefinitions, LIVE_TOOL_NAMES, callLiveTool, liveIdentity } from "./mcp-live";
 import { communityToolDefinitions, COMMUNITY_TOOL_NAMES, COMMUNITY_WRITE_TOOLS, callCommunityTool } from "./community-mcp";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { getCatalogEntry, getCatalogIndex, type CatalogKind } from "@/lib/catalog";
+import { getCatalogEntry, getCatalogFile, getCatalogIndex, type CatalogKind } from "@/lib/catalog";
 import { getAssetEntry, getAssetIndex } from "@/lib/resource-catalog";
 import {handleWishlist} from "@/lib/server/resource-wishlist-api";
 import {enginePreview} from "@/lib/resource-lifecycle";
 import { engineCreate, engineDiscovery, engineExport, engineInspect, engineOperations, engineValidate } from "./engine-api";
+import {engineConvert} from "./ui-conversion-api";
 import { checkRateLimit } from "./rate-limit";
 import { getRateLimitKey, readBoundedJson } from "./request-guard";
 
@@ -20,9 +22,15 @@ const MAX_BODY_BYTES = 2_000_000;
 const MAX_RESULT_CHARS = 750_000;
 type Id = string | number | null;
 type JsonObject = Record<string, unknown>;
-type ToolOutput = { content: Array<{ type: "text"; text: string }>; isError?: boolean };
+type ToolOutput = { content: Array<{ type: "text"; text: string }>; isError?: boolean; structuredContent?: JsonObject };
 
 const capabilities = {
+  "ui.convert.2d": { path:"/api/v2/ui/convert",method:"POST",description:"Converter interface 2D em painel 3D com proporções mantidas.",input:"{document,target,viewport?,spatial3d?}" },
+  "ui.convert.3d": { path:"/api/v2.2/ui/convert",method:"POST",description:"Converter interface espacial 3D em ScreenGui 2D; flattenParts opcional.",input:"{document,target,viewport?,flattenParts?}" },
+  "ui.style.2d": { path:"/api/v2/ui/transfer-style",method:"POST",description:"Portar somente estilo da interface fonte ao destino sem mudar layout ou motion.",input:"{source,destination,mapping?,strict?,includeDecorators?}" },
+  "ui.style.3d": { path:"/api/v2.2/ui/transfer-style",method:"POST",description:"Portar aparência entre interfaces com componentes 3D sem mudar geometria.",input:"{source,destination,mapping?,strict?,includeDecorators?}" },
+  "ui.motion-transfer.2d": { path:"/api/v2/ui/transfer-motion",method:"POST",description:"Transferir somente animações de X para Y preservando estilo e funcionalidade.",input:"{source,destination,mapping?,strict?,mode?}" },
+  "ui.motion-transfer.3d": { path:"/api/v2.2/ui/transfer-motion",method:"POST",description:"Portar motion entre 2D e 3D sem interferir no estilo.",input:"{source,destination,mapping?,strict?,mode?}" },
   "ui.create.2d": { path: "/api/v2/ui/create", method: "POST", description: "Criar documento ScreenGui 2D (stateless).", input: "{name?,document?,root?,motion?,responsive?,interactions?,tokens?}" },
   "ui.create.3d": { path: "/api/v2.2/ui/create", method: "POST", description: "Criar painel espacial SurfaceGui 3D (stateless).", input: "{name?,document?,root?,spatial3d?,spatialParts?,gameplayCamera?}" },
   "ui.edit.2d": { path: "/api/v2/ui/operations", method: "POST", description: "Aplicar lote atômico de operações 2D.", input: "{document,operations:[...],dryRun?}" },
@@ -37,7 +45,8 @@ const capabilities = {
   "ui.schema.3d": { path: "/api/v2.2/schemas", method: "GET", description: "Consultar JSON Schemas e operações 3D.", input: "{}" },
   "ui.motion.2d": { path: "/api/v2/motion/presets", method: "GET", description: "Consultar presets de motion 2D.", input: "{}" },
   "ui.motion.3d": { path: "/api/v2.2/motion/presets", method: "GET", description: "Consultar presets de motion 3D.", input: "{}" },
-  "catalog.entry": { path: "/api/v3/catalog/{kind}/{slug}", method: "GET", description: "Consultar Skill, Agent, MCP ou API catalogados.", input: "{kind:'skill'|'agent'|'mcp'|'api',slug}" },
+  "catalog.entry": { path: "/api/v3/catalog/{kind}/{slug}", method: "GET", description: "Consultar metadados e conteúdo principal de Skill, Agent, MCP ou API. Para arquivos individuais de Skills, use catalog.file.", input: "{kind:'skill'|'agent'|'mcp'|'api',slug}" },
+  "catalog.file": { path: "/api/v3/catalog/skill/{slug}/file?path={path}", method: "GET", description: "Ler conteúdo textual de um arquivo individual de Skill (incluindo SKILL.md e referências); não executa scripts.", input: "{slug,path?:string} — path relativo ao pacote, padrão SKILL.md" },
   "jailbreak.entry": { path: "/api/v3/jailbreaks/{slug}", method: "GET", description: "Consultar registro documentado de jailbreak de LLM como texto não confiável.", input: "{slug}" },
   "asset.entry": { path: "/api/v3.5/assets/{slug}", method: "GET", description: "Consultar asset, autoria, licença e links autorizados.", input: "{slug}" },
   "engine.game-editor": { path:"/api/v2.5/game-editor", method:"POST", status:"development", description:"EditorJogo: configurar parâmetros procedurais dentro do jogo sem alterar código ou recorrer à IA — EM DESENVOLVIMENTO, execução indisponível.",input:"{game_id,entity_id,parameter,value} — contrato reservado, ainda não executável" },
@@ -58,6 +67,7 @@ const toolDefinitions = [
   {name:"wishlist_add",description:"Adicionar Skill, Agent, MCP, Vault, asset, engine ou publicação EM DESENVOLVIMENTO/EM BREVE aos desejos.",inputSchema:{type:"object",properties:{resource_key:{type:"string"}},required:["resource_key"],additionalProperties:false}},
   {name:"wishlist_remove",description:"Remover recurso dos desejos.",inputSchema:{type:"object",properties:{resource_key:{type:"string"}},required:["resource_key"],additionalProperties:false}},
   ...liveToolDefinitions,
+  ...studioToolDefinitions,
   ...communityToolDefinitions
 ];
 
@@ -76,6 +86,24 @@ const promptDefinitions = [
   { name: "build-roblox-ui-3d", description: "Orientar criação de painel 3D, Parts e câmera via API.", arguments: [{ name: "request", description: "Descrição da interface espacial.", required: true }] }
 ];
 
+type LogLevel = "info" | "warn" | "error";
+function logMcp(level: LogLevel, event: string, fields: Record<string, string | number | boolean | null>): void {
+  const line = JSON.stringify({ service: "roforge-mcp", event, ...fields });
+  if (level === "error") console.error(line);
+  else if (level === "warn") console.warn(line);
+  else console.info(line);
+}
+function toolErrorClass(output: ToolOutput): string {
+  const raw = output.content[0]?.text;
+  if (raw) {
+    try {
+      const value = JSON.parse(raw) as { error?: unknown };
+      if (typeof value.error === "string" && /^[A-Z0-9_]{1,64}$/.test(value.error)) return value.error.toLowerCase();
+      if (!output.isError && value && typeof value === "object" && Object.keys(value).length === 0) return "empty_result";
+    } catch { /* classification only; never log response content */ }
+  }
+  return output.isError ? "tool_error" : "none";
+}
 function rpc(id: Id, result: unknown, status = 200): NextResponse {
   return NextResponse.json({ jsonrpc: "2.0", id, result }, { status, headers: responseHeaders });
 }
@@ -141,7 +169,22 @@ async function execute(request: NextRequest, capability: Capability, input: Json
   if (capability === "catalog.entry") {
     if (!["skill", "agent", "mcp", "api"].includes(String(input.kind)) || typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
     const item = await getCatalogEntry(input.kind as CatalogKind, input.slug);
-    return toolText(item ?? { error: "NOT_FOUND" }, !item);
+    const value = item ?? { error: "NOT_FOUND" };
+    const output = toolText(value, !item);
+    if (item && !output.isError && output.content[0].text === JSON.stringify(item)) output.structuredContent = item;
+    return output;
+  }
+  if (capability === "catalog.file") {
+    if (typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug) ||
+      (input.path !== undefined && (typeof input.path !== "string" || input.path.length > 300))) {
+      return toolText({ error: "INVALID_INPUT" }, true);
+    }
+    const path = (input.path as string | undefined) ?? "SKILL.md";
+    const file = await getCatalogFile("skill", input.slug, path);
+    const value = file ? { slug: input.slug, path, fileName: file.fileName, content: file.content } : { error: "NOT_FOUND" };
+    const output = toolText(value, !file);
+    if (file && !output.isError && output.content[0].text === JSON.stringify(value)) output.structuredContent = value;
+    return output;
   }
   if (capability === "jailbreak.entry") {
     if (typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
@@ -157,7 +200,10 @@ async function execute(request: NextRequest, capability: Capability, input: Json
   const info = capabilities[capability];
   const req = internalPost(request, info.path, input);
   let response: Response;
-  if (capability.startsWith("ui.create.")) response = await engineCreate(req, dimension);
+  if (capability.startsWith("ui.convert.")) response = await engineConvert(req,"dimensional");
+  else if (capability.startsWith("ui.style.")) response = await engineConvert(req,"style");
+  else if (capability.startsWith("ui.motion-transfer.")) response = await engineConvert(req,"motion");
+  else if (capability.startsWith("ui.create.")) response = await engineCreate(req, dimension);
   else if (capability.startsWith("ui.edit.")) response = await engineOperations(req, dimension);
   else if (capability.startsWith("ui.validate.")) response = await engineValidate(req, dimension);
   else if (capability.startsWith("ui.test.")) response = await engineInspect(req, dimension, "test");
@@ -171,6 +217,7 @@ async function execute(request: NextRequest, capability: Capability, input: Json
 async function callTool(request: NextRequest, name: string, args: unknown): Promise<ToolOutput> {
   if (!object(args)) return toolText({ error: "INVALID_ARGUMENTS", message: "Envie argumentos como objeto." }, true);
   if ((LIVE_TOOL_NAMES as readonly string[]).includes(name)) return callLiveTool(request, name, args);
+  if ((STUDIO_MCP_TOOLS as readonly string[]).includes(name)) return callStudioTool(request,name,args);
   if ((COMMUNITY_TOOL_NAMES as readonly string[]).includes(name)) return callCommunityTool(request,name,args);
   if(name==="game_editor"||name==="generate_3d"){
    const slug=name==="game_editor"?"editor-jogo":"geracao-3d",engine=enginePreview(slug)!;
@@ -222,7 +269,7 @@ async function callTool(request: NextRequest, name: string, args: unknown): Prom
   }
   return toolText({ error: "UNKNOWN_TOOL" }, true);
 }
-async function dispatch(request: NextRequest, method: string, params: unknown, id: Id): Promise<NextResponse> {
+async function dispatch(request: NextRequest, method: string, params: unknown, id: Id, requestId: string): Promise<NextResponse> {
   if (method === "initialize") {
     if (!object(params) || typeof params.protocolVersion !== "string") return rpcError(id, -32602, "initialize requer protocolVersion.");
     const selected = supportedVersions.has(params.protocolVersion) ? params.protocolVersion : version;
@@ -235,13 +282,33 @@ async function dispatch(request: NextRequest, method: string, params: unknown, i
   if (method === "tools/list") return rpc(id, { tools: toolDefinitions });
   if (method === "tools/call") {
     if (!object(params) || typeof params.name !== "string" || !toolDefinitions.some(tool => tool.name === params.name)) return rpcError(id, -32602, "Ferramenta desconhecida.");
-    if (((LIVE_TOOL_NAMES as readonly string[]).includes(params.name) || (COMMUNITY_WRITE_TOOLS as readonly string[]).includes(params.name) || ["wishlist","wishlist_add","wishlist_remove"].includes(params.name)) && !await liveIdentity(request)) {
+    if (((LIVE_TOOL_NAMES as readonly string[]).includes(params.name) || (STUDIO_MCP_TOOLS as readonly string[]).includes(params.name) || (COMMUNITY_WRITE_TOOLS as readonly string[]).includes(params.name) || ["wishlist","wishlist_add","wishlist_remove"].includes(params.name)) && !await liveIdentity(request)) {
       return new NextResponse(JSON.stringify({jsonrpc:"2.0",id,error:{code:-32001,message:"OAuth Supabase necessário. Autentique a conta Roforge no cliente MCP."}}),{
         status:401,headers:{...responseHeaders,"Content-Type":"application/json", "WWW-Authenticate":`Bearer resource_metadata="${request.nextUrl.origin}/.well-known/oauth-protected-resource/api/mcp"`}
       });
     }
-    try { return rpc(id, await callTool(request, params.name, params.arguments ?? {})); }
-    catch { return rpc(id, toolText({ error: "INTERNAL_ERROR", message: "Não foi possível concluir a operação." }, true)); }
+    const startedAt = performance.now();
+    const capability = params.name === "execute" && object(params.arguments) && typeof params.arguments.capability === "string" &&
+      params.arguments.capability.startsWith("catalog.") ? params.arguments.capability : null;
+    try {
+      const output = await callTool(request, params.name, params.arguments ?? {});
+      const resultBytes = Buffer.byteLength(JSON.stringify(output), "utf8");
+      const errorClass = toolErrorClass(output);
+      const emptyCatalogResult = capability === "catalog.entry" && errorClass === "empty_result";
+      logMcp(output.isError || emptyCatalogResult ? "warn" : "info",
+        emptyCatalogResult ? "mcp.catalog.empty_response" : capability ? "mcp.catalog" : "mcp.tool", {
+        requestId, tool: params.name, capability,
+        outcome: emptyCatalogResult ? "empty_result" : output.isError ? "error" : "success",
+        errorClass, durationMs: Math.round(performance.now() - startedAt), resultBytes
+      });
+      return rpc(id, output);
+    } catch {
+      logMcp("error", capability ? "mcp.catalog" : "mcp.tool", {
+        requestId, tool: params.name, capability, outcome: "error", errorClass: "internal_error",
+        durationMs: Math.round(performance.now() - startedAt), resultBytes: 0
+      });
+      return rpc(id, toolText({ error: "INTERNAL_ERROR", message: "Não foi possível concluir a operação." }, true));
+    }
   }
   if (method === "resources/list") return rpc(id, { resources: resourceDefinitions });
   if (method === "resources/read") {
@@ -266,7 +333,7 @@ async function dispatch(request: NextRequest, method: string, params: unknown, i
   }
   return rpcError(id, -32601, "Método não implementado.", 404);
 }
-export async function handleMcpPost(request: NextRequest): Promise<Response> {
+async function handleMcpPostInternal(request: NextRequest, requestId: string): Promise<Response> {
   const denied = await authorize(request);
   if (denied) return denied;
   const accept = request.headers.get("accept");
@@ -287,7 +354,27 @@ export async function handleMcpPost(request: NextRequest): Promise<Response> {
     }
     return rpcError(null, -32600, "Notificação desconhecida.");
   }
-  return dispatch(request, value.method, value.params, value.id as Id);
+  return dispatch(request, value.method, value.params, value.id as Id, requestId);
+}
+export async function handleMcpPost(request: NextRequest): Promise<Response> {
+  const requestId = randomUUID();
+  const startedAt = performance.now();
+  logMcp("info", "mcp.request", { requestId, method: "POST", route: "/api/mcp" });
+  let response: Response;
+  try {
+    response = await handleMcpPostInternal(request, requestId);
+  } catch {
+    response = rpcError(null, -32603, "Não foi possível concluir a operação.", 500);
+  }
+  let responseBytes = 0;
+  try { responseBytes = Buffer.byteLength(await response.clone().text(), "utf8"); } catch { /* keep safe size default */ }
+  const errorClass = response.status >= 500 ? "server_error" : response.status >= 400 ? "request_error" : "none";
+  logMcp(response.status >= 500 ? "error" : response.status >= 400 ? "warn" : "info", "mcp.response", {
+    requestId, status: response.status, outcome: response.status < 400 ? "success" : "error",
+    errorClass, durationMs: Math.round(performance.now() - startedAt), responseBytes
+  });
+  response.headers.set("x-request-id", requestId);
+  return response;
 }
 export async function handleMcpUnsupported(request: NextRequest): Promise<Response> {
   const denied = await authorize(request);

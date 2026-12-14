@@ -1,5 +1,8 @@
 import type { CatalogItem } from "./catalog";
 const endpointDefinitions: Array<[string,string,string,"GET"|"POST"|"PUT"|"PATCH"|"DELETE",string,string]> = [
+  ["catalog-conversation","Consultar conversa do recurso","v3","GET","/api/v3/catalog/interactions","Consulta por ResourceKey"],
+  ["catalog-contribute","Enviar contribuição para moderação","v3","POST","/api/v3/catalog/interactions","Conta autenticada"],
+  ["catalog-moderate","Moderar contribuição do catálogo","v3","PATCH","/api/v3/catalog/interactions","Equipe ou responsável verificado"],
   ["security-v1-case-resolve","Aprovar, bloquear ou retirar recurso sob análise","v1","PATCH","/api/v1/community/security/cases/{id}","Somente moderador, com justificativa"],
   ["security-v1-appeal-review","Revisar recurso de suspensão","v1","PATCH","/api/v1/community/security/appeals/{id}","Somente moderador"],
   ["security-v1-abusive-report","Sancionar denúncia comprovadamente fraudulenta","v1","PATCH","/api/v1/community/security/report-fraud/{id}","Somente moderador e com evidências"],

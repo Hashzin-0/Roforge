@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
       "./skills/**/*",
       "./directives/**/*",
       "./docs/api/*.md",
+      "./docs/api/*.yaml",
       "./docs/mcp-serverless.md",
     ],
     "/api/v3/vaults/doom/kenney": [

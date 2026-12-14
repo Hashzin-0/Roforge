@@ -1,0 +1,178 @@
+[
+  {
+    "character": "VillageInformant",
+    "action": "VillageInformant_ANI-001_Idle",
+    "frames": [
+      1,
+      151
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageInformant\\ANI-001_Idle.fbx",
+    "bytes": 257468
+  },
+  {
+    "character": "VillageInformant",
+    "action": "VillageInformant_ANI-002_Talk",
+    "frames": [
+      1,
+      121
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageInformant\\ANI-002_Talk.fbx",
+    "bytes": 229612
+  },
+  {
+    "character": "VillageInformant",
+    "action": "VillageInformant_ANI-003_Listen",
+    "frames": [
+      1,
+      121
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageInformant\\ANI-003_Listen.fbx",
+    "bytes": 228636
+  },
+  {
+    "character": "VillageInformant",
+    "action": "VillageInformant_ANI-004_CrossArms",
+    "frames": [
+      1,
+      37
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageInformant\\ANI-004_CrossArms.fbx",
+    "bytes": 150156
+  },
+  {
+    "character": "VillageInformant",
+    "action": "VillageInformant_ANI-005_HandGesture",
+    "frames": [
+      1,
+      61
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageInformant\\ANI-005_HandGesture.fbx",
+    "bytes": 173420
+  },
+  {
+    "character": "VillageInformant",
+    "action": "VillageInformant_ANI-006_HeadMotion",
+    "frames": [
+      1,
+      46
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageInformant\\ANI-006_HeadMotion.fbx",
+    "bytes": 159372
+  },
+  {
+    "character": "VillageInformant",
+    "action": "VillageInformant_ANI-007_Greeting",
+    "frames": [
+      1,
+      46
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageInformant\\ANI-007_Greeting.fbx",
+    "bytes": 159740
+  },
+  {
+    "character": "VillageInformant",
+    "action": "VillageInformant_ANI-008_Return",
+    "frames": [
+      1,
+      31
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageInformant\\ANI-008_Return.fbx",
+    "bytes": 155404
+  },
+  {
+    "character": "VillageResident",
+    "action": "VillageResident_ANI-001_Idle",
+    "frames": [
+      1,
+      151
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageResident\\ANI-001_Idle.fbx",
+    "bytes": 257468
+  },
+  {
+    "character": "VillageResident",
+    "action": "VillageResident_ANI-002_Talk",
+    "frames": [
+      1,
+      121
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageResident\\ANI-002_Talk.fbx",
+    "bytes": 229612
+  },
+  {
+    "character": "VillageResident",
+    "action": "VillageResident_ANI-003_Listen",
+    "frames": [
+      1,
+      121
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageResident\\ANI-003_Listen.fbx",
+    "bytes": 228636
+  },
+  {
+    "character": "VillageResident",
+    "action": "VillageResident_ANI-004_CrossArms",
+    "frames": [
+      1,
+      37
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageResident\\ANI-004_CrossArms.fbx",
+    "bytes": 150156
+  },
+  {
+    "character": "VillageResident",
+    "action": "VillageResident_ANI-005_HandGesture",
+    "frames": [
+      1,
+      61
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageResident\\ANI-005_HandGesture.fbx",
+    "bytes": 173420
+  },
+  {
+    "character": "VillageResident",
+    "action": "VillageResident_ANI-006_HeadMotion",
+    "frames": [
+      1,
+      46
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageResident\\ANI-006_HeadMotion.fbx",
+    "bytes": 159356
+  },
+  {
+    "character": "VillageResident",
+    "action": "VillageResident_ANI-007_Greeting",
+    "frames": [
+      1,
+      46
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageResident\\ANI-007_Greeting.fbx",
+    "bytes": 159740
+  },
+  {
+    "character": "VillageResident",
+    "action": "VillageResident_ANI-008_Return",
+    "frames": [
+      1,
+      31
+    ],
+    "headPoseChanges": true,
+    "file": "07_Animations\\VillageResident\\ANI-008_Return.fbx",
+    "bytes": 155404
+  }
+]

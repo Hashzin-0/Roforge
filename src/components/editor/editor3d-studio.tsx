@@ -9,10 +9,15 @@ import { clientPointOnSurface, type SurfacePoint, type SurfaceQuad } from "@/lib
 export type SpatialView = "spatial" | "surface" | "split" | "camera" | "simulate";
 
 export function Editor3DStudio({
-  config, onChange, view, onViewChange, onAddComponent, onImportImage, parts, onPartsChange, selectedPartId, onSelectPart, camera, onCameraChange, selectedNodeId, onSelectNode, onUpdatePartNode, onRemovePartNode
+  config, onChange, placement, onPlacementChange, hudDistance, onHudDistanceChange, onConvert, view, onViewChange, onAddComponent, onImportImage, parts, onPartsChange, selectedPartId, onSelectPart, camera, onCameraChange, selectedNodeId, onSelectNode, onUpdatePartNode, onRemovePartNode
 }: {
   config: UiSpatial3D | undefined;
   onChange: (value: UiSpatial3D) => void;
+  placement: "hud"|"world";
+  onPlacementChange: (value:"hud"|"world")=>void;
+  hudDistance:number;
+  onHudDistanceChange:(distance:number)=>void;
+  onConvert:(options:{target:"2d"|"3d";mode?:"normal"|"advanced"|"hybrid";nodeIds?:string[]})=>void;
   view: SpatialView;
   onViewChange: (view: SpatialView) => void;
   onAddComponent: (className: string) => void;
@@ -29,6 +34,11 @@ export function Editor3DStudio({
   onRemovePartNode: (partId: string, nodeId: string) => void;
 }) {
   const [componentQuery, setComponentQuery] = useState("");
+  const [conversionError,setConversionError]=useState("");
+  const convert=(options:{target:"2d"|"3d";mode?:"normal"|"advanced"|"hybrid";nodeIds?:string[]})=>{
+    try{onConvert(options);setConversionError("");}
+    catch(error){setConversionError(error instanceof Error?error.message:"Falha na conversão.");}
+  };
   const spatial = config ?? DEFAULT_SPATIAL3D;
   const selectedChild = parts.find(p => p.id === selectedPartId);
   const dims = surfaceDimensions(selectedChild ? { ...selectedChild, partName:selectedChild.name } : spatial);
@@ -63,9 +73,37 @@ export function Editor3DStudio({
   );
   return <div className="roforge-3d-editor">
     <div className="roforge-panel-heading">Editor3D <span>SurfaceGui</span></div>
-    <p className="roforge-inspector-description">A Part define a superfície física. A mesma hierarquia de componentes da ScreenGui é projetada na face selecionada.</p>
-    {!config ? <button type="button" className="roforge-image-import" onClick={() => onChange({ ...DEFAULT_SPATIAL3D })}>Criar PanelPart + SurfaceGui</button> : null}
+    <p className="roforge-inspector-description">Part + SurfaceGui para HUD 3D ou painel no mundo. A orientação frontal é inicial; os elementos podem girar independentemente durante as animações.</p>
+    <fieldset className="roforge-3d-fieldset">
+      <legend>Destino da interface</legend>
+      <div role="group" aria-label="Destino 3D">
+        <button type="button" className={placement==="hud"?"roforge-3d-active-part":""} onClick={()=>onPlacementChange("hud")}>HUD 3D</button>
+        <button type="button" className={placement==="world"?"roforge-3d-active-part":""} onClick={()=>onPlacementChange("world")}>Painel no mundo</button>
+      </div>
+      {placement==="hud"?<label>Distância HUD (studs)
+        <input type="number" min={2} max={60} step={0.5} value={hudDistance}
+          onChange={event=>{const value=Number(event.target.value);if(Number.isFinite(value))onHudDistanceChange(Math.max(2,Math.min(60,value)));}}/>
+      </label>:null}
+      <p className="roforge-inspector-description">HUD: SurfaceGui no PlayerGui com Adornee na Part local. Mundo: Part fixa no Workspace. ViewportFrame é opcional para visualização de modelos 3D.</p>
+    </fieldset>
+    {!config ? <button type="button" className="roforge-image-import" onClick={() => onChange({ ...DEFAULT_SPATIAL3D,position:placement==="hud"?{x:0,y:0,z:0}:DEFAULT_SPATIAL3D.position })}>Criar PanelPart + SurfaceGui</button> : null}
 
+    <fieldset className="roforge-3d-fieldset">
+      <legend>Converter interface ou componente</legend>
+      <button type="button" onClick={()=>convert({target:"3d",mode:"normal"})}>Toda interface → 3D normal</button>
+      <button type="button" onClick={()=>convert({target:"3d",mode:"advanced"})}>Toda interface → 3D avançado</button>
+      <button type="button" onClick={()=>convert({target:"3d",mode:"hybrid"})}>Toda interface → 3D híbrido</button>
+      <button type="button" disabled={!selectedNodeId||selectedNodeId==="screen-root"}
+        onClick={()=>convert({target:"3d",mode:config?"advanced":"hybrid",nodeIds:[selectedNodeId]})}>
+        Componente selecionado → 3D
+      </button>
+      <button type="button" disabled={!selectedNodeId||selectedNodeId==="screen-root"}
+        onClick={()=>convert({target:"2d",nodeIds:[selectedNodeId]})}>
+        Componente selecionado → 2D
+      </button>
+      <button type="button" onClick={()=>convert({target:"2d"})}>Toda interface → 2D</button>
+      {conversionError?<p role="alert" className="roforge-image-error">{conversionError}</p>:null}
+    </fieldset>
     <div className="roforge-3d-component-panel">
       <div className="roforge-panel-heading">Elementos da SurfaceGui <span>nativos</span></div>
       <button type="button" className="roforge-image-import" onClick={onImportImage}>Importar imagem</button>
@@ -115,6 +153,15 @@ export function Editor3DStudio({
     </label>
     {vector("position", "Position (studs)", 0.25)}
     {vector("rotation", "Orientation (graus)", 5)}
+    <label>Orientação inicial
+      <select value={current.orientation??"front"} onChange={event=>{
+        const next=event.target.value as "front"|"perspective";
+        changeCurrent({...current,orientation:next,
+          rotation:{...current.rotation,y:next==="front"?0:12}});
+      }}>
+        <option value="front">Frontal</option><option value="perspective">Perspectiva</option>
+      </select>
+    </label>
     {vector("size", "Size (studs)", 0.25)}
     <label>PixelsPerStud
       <input type="number" min={8} max={256} step={1} value={current.pixelsPerStud}

@@ -12,7 +12,7 @@ export const ResourceKey=z.string().min(12).max(180).regex(canonical);
 export const DependencyTarget=z.string().min(12).max(180).refine(key=>canonical.test(key)||external.test(key));
 export type Resource={
  key:string;title:string;description:string;kind:string;tags:string[];category:string;url:string;
- owner_id:string|null;version?:string;source_url?:string|null
+ owner_id:string|null;author?:string;version?:string;source_url?:string|null
 };
 export const isExternalKey=(key:string)=>external.test(key);
 export const resourceNamespace=(kind:string)=>kind==="asset"?"v3.5":"v3";
@@ -24,7 +24,7 @@ export function resourceUrl(key:string):string{
  if(kind==="vault")return "/catalogo/vault/"+slug;
  if(kind==="engine")return "/engines/"+slug;
  if(kind==="diretriz")return "/catalogo/diretriz/"+slug;
- if(kind==="mcp")return "/catalogo/mcp";
+
  return "/catalogo/"+kind+"/"+slug;
 }
 export async function resolveResource(db:SupabaseClient,key:string):Promise<Resource|null>{
@@ -40,23 +40,23 @@ export async function resolveResource(db:SupabaseClient,key:string):Promise<Reso
  }
  if(["skill","agent","mcp","api"].includes(kind)){
   const x=await getCatalogEntry(kind as CatalogKind,slug);
-  return x?{key,title:x.title,description:x.description,kind,tags:x.tags,category:x.category,owner_id:null,url:resourceUrl(key),source_url:x.sourceUrl}:null;
+  return x?{key,author:x.author,title:x.title,description:x.description,kind,tags:x.tags,category:x.category,owner_id:null,url:resourceUrl(key),source_url:x.sourceUrl}:null;
  }
  if(kind==="asset"){
   const x=await getAssetEntry(slug);
-  return x?{key,title:x.title,description:x.description,kind,tags:x.tags,category:x.categories.join(", "),owner_id:null,url:"/catalogo/assets/"+x.categories[0]+"/"+slug,source_url:x.sourceUrl}:null;
+  return x?{key,author:x.author,title:x.title,description:x.description,kind,tags:x.tags,category:x.categories.join(", "),owner_id:null,url:"/catalogo/assets/"+x.categories[0]+"/"+slug,source_url:x.sourceUrl}:null;
  }
  if(kind==="vault"){
   const x=await getVaultEntry(slug);
-  return x?{key,title:x.title,description:x.description,kind,tags:x.tags,category:"Vault",owner_id:null,url:resourceUrl(key),version:x.version,source_url:x.sourceUrl}:null;
+  return x?{key,author:x.author,title:x.title,description:x.description,kind,tags:x.tags,category:"Vault",owner_id:null,url:resourceUrl(key),version:x.version,source_url:x.sourceUrl}:null;
  }
  if(kind==="engine"){
   const x=enginePreview(slug);
-  return x?{key,title:x.title,description:x.description,kind,tags:["roblox","engine"],category:"Engine",owner_id:null,url:resourceUrl(key)}:null;
+  return x?{key,author:"Roforge",title:x.title,description:x.description,kind,tags:["roblox","engine"],category:"Engine",owner_id:null,url:resourceUrl(key)}:null;
  }
  if(kind==="diretriz"){
   const x=await getDirectiveBySlug(slug);
-  return x?{key,title:x.title,description:x.description,kind,tags:x.tags,category:x.scope,owner_id:null,url:resourceUrl(key),source_url:x.sourceUrl}:null;
+  return x?{key,author:x.author,title:x.title,description:x.description,kind,tags:x.tags,category:x.scope,owner_id:null,url:resourceUrl(key),source_url:x.sourceUrl}:null;
  }
  return null;
 }

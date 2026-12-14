@@ -28,7 +28,6 @@ export function AdminDashboard({area,role}:{area:string;role:Role}){
  const [userId,setUserId]=useState("");
  const [targetRole,setTargetRole]=useState("reviewer");
  const [hours,setHours]=useState("6");
- const [verify,setVerify]=useState(false);
  const [recruitDraft,setRecruitDraft]=useState<Record<string,string>>({});
  const [announcement,setAnnouncement]=useState({id:"",title:"",body:"",href:"/",active:true,priority:0});
  const access=useMemo(()=>items.filter(([, ,minimum])=>rank(role)>=minimum),[role]);
@@ -105,7 +104,6 @@ export function AdminDashboard({area,role}:{area:string;role:Role}){
     <div className="admin-actions"><button disabled={busy} onClick={()=>void run({action:"announcement",...(announcement.id?{id:announcement.id}:{}),title:announcement.title,body:announcement.body,href:announcement.href,active:announcement.active,priority:announcement.priority})}>Salvar anúncio</button>
     <button onClick={()=>setAnnouncement({id:"",title:"",body:"",href:"/",active:true,priority:0})}>Novo</button></div></section>}
    {["cases","appeals","privacy"].includes(area)&&<section className="admin-form"><label>{area==="privacy"?"Resposta ao titular":area==="appeals"?"Resposta ao recurso":"Fundamentação da decisão"}<textarea rows={3} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Documente o motivo antes de decidir"/></label></section>}
-   {["submissions","reviews","versions"].includes(area)&&rank(role)>=3&&<label className="admin-inline admin-form"><input type="checkbox" checked={verify} onChange={e=>setVerify(e.target.checked)}/> Conceder selo Roforge Verified ao aprovar publicação</label>}
    {area!=="overview"&&<section className="admin-list"><h2>Registros {records.length?("("+records.length+")"):""}</h2>
     {!loading&&records.length===0&&<p>Nenhum registro disponível nesta seção.</p>}
     {records.map((row,index)=>{
@@ -131,7 +129,7 @@ export function AdminDashboard({area,role}:{area:string;role:Role}){
        <button disabled={busy||row.role==="admin"&&role!=="owner"} onClick={()=>void run({action:"application",id,decision:"reject"})}>Recusar</button>
       </>:row.status==="accepted"&&<button disabled={busy||row.role==="admin"&&role!=="owner"} onClick={()=>void run({action:"application",id,decision:"revoke"})}>Revogar admissão</button>}</div>}
       {["submissions","reviews","versions"].includes(area)&&<div className="admin-actions">
-       <button disabled={busy} onClick={()=>void run({action:"moderate",entity:area==="submissions"?"submission":area==="reviews"?"review":"version",id,decision:"approve",...(area==="submissions"?{verified:verify}:{})})}>Aprovar</button>
+       <button disabled={busy} onClick={()=>void run({action:"moderate",entity:area==="submissions"?"submission":area==="reviews"?"review":"version",id,decision:"approve"})}>Aprovar</button>
        <button disabled={busy} onClick={()=>void run({action:"moderate",entity:area==="submissions"?"submission":area==="reviews"?"review":"version",id,decision:"reject"})}>Rejeitar</button>
        {area==="reviews"&&<><button onClick={()=>void evidence(id,"before")}>Ver antes</button><button onClick={()=>void evidence(id,"after")}>Ver depois</button></>}
       </div>}

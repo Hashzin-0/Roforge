@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createDefaultDocument, createNodeForClass, addChild } from "./editor-document";
 import { UiDocumentSchema } from "./schema";
 import { exportRbxmx } from "./rbxmx-export";
+import { convertDimensional } from "./conversion-engines";
 
 function sampleDocument() {
   let doc = createDefaultDocument();
@@ -121,5 +122,73 @@ describe("RBXMX export", () => {
     const result = exportRbxmx(addChild(doc, doc.root.id, node), "static");
     expect(result.warnings).toHaveLength(1);
     expect(result.xml).toContain("Asset externo pendente");
+  });
+});
+
+
+describe("Hybrid ScreenGui + world SurfaceGui package",()=>{
+  it("exports a native hybrid panel with a named, anchored world Part and interactive client clone",()=>{
+    const src=sampleDocument();
+    const converted=convertDimensional({document:src,target:"3d",mode:"hybrid",nodeIds:["frame-1"],placement:"world"}).data;
+    const exported=exportRbxmx(converted,"static");
+    const world=exported.files.find(f=>f.path.startsWith("Workspace/RoforgeHybrid_"));
+    expect(world?.className).toBe("Folder");
+    expect(world?.content).toContain('<Item class="SurfaceGui"');
+    expect(world?.content).toContain('<bool name="Anchored">true</bool>');
+    const client=exported.files.find(f=>f.path==="StarterPlayerScripts/RoforgeUI.client")?.source;
+    expect(client).toContain("RoforgeHybrid_");
+    expect(client).toContain("surface.Adornee = part");
+    expect(client).toContain("surface.Parent = playerGui");
+    expect(exported.xml).toContain("RoforgeHybrid_");
+    expect(exported.files.some(f=>f.className==="ScreenGui")).toBe(true);
+    expect(src.spatialParts).toBeUndefined();
+  });
+  it("exports hybrid script-mode Part factories and a client controller",()=>{
+    const hybrid=convertDimensional({document:sampleDocument(),target:"3d",mode:"hybrid",nodeIds:["frame-1"],placement:"world"}).data;
+    const out=exportRbxmx(hybrid,"scripted");
+    expect(out.files.some(f=>f.path==="ServerScriptService/RoforgeSurface.server")).toBe(true);
+    expect(out.files.some(f=>f.path.endsWith("/SpatialFactory_part-frame-1"))).toBe(true);
+    expect(out.files.find(f=>f.path==="StarterPlayerScripts/RoforgeUI.client")?.source).toContain("SpatialFactory_part-frame-1");
+    expect(out.xml).toContain("RoforgeHybrid_");
+  });
+});
+
+
+describe("HUD 3D SurfaceGui camera-relative export",()=>{
+  it("creates a static single-Part HUD entirely on the client without Workspace installation",()=>{
+    const hud=convertDimensional({document:sampleDocument(),target:"3d",mode:"normal",placement:"hud"}).data;
+    const output=exportRbxmx(hud,"static");
+    expect(output.files.some(x=>x.destination==="Workspace")).toBe(false);
+    expect(output.files.some(x=>x.destination==="ServerScriptService")).toBe(false);
+    expect(output.files.some(x=>x.className==="SurfaceGui")).toBe(true);
+    const client=output.files.find(x=>x.path==="StarterPlayerScripts/RoforgeUI.client")?.source??"";
+    expect(client).toContain('Instance.new("Part")');
+    expect(client).toContain('surface.Adornee=part');
+    expect(client).toContain('surface.Parent=playerGui');
+    expect(client).toContain('RoforgeHudPose');
+    expect(client).toContain('camera.CFrame');
+    expect(client).toContain('RunService:BindToRenderStep');
+    expect(client).not.toContain("ViewportFrame");
+    expect(JSON.parse(output.files.find(x=>x.path==="InstallationManifest")!.content!).spatialTarget).toBe("hud");
+  });
+  it("generates advanced multiple HUD parts in scripted mode with independent pose",()=>{
+    const hud=convertDimensional({document:sampleDocument(),target:"3d",mode:"advanced",placement:"hud"}).data;
+    const out=exportRbxmx(hud,"scripted");
+    const client=out.files.find(x=>x.path==="StarterPlayerScripts/RoforgeUI.client")?.source??"";
+    expect(client.match(/createPart\(/g)?.length).toBeGreaterThan(2);
+    expect(client).toContain('CFrame.new(');
+    expect(client).toContain('entry.pose.Value');
+    expect(out.files.some(f=>f.destination==="ServerScriptService")).toBe(false);
+    expect(out.files.some(f=>f.path.includes("SpatialFactory_"))).toBe(true);
+  });
+  it("keeps 2D ScreenGui and renders a selected HUD 3D banner",()=>{
+    const hud=convertDimensional({document:sampleDocument(),target:"3d",mode:"hybrid",
+      nodeIds:["frame-1"],placement:"hud"}).data;
+    const out=exportRbxmx(hud,"static");
+    const client=out.files.find(x=>x.path==="StarterPlayerScripts/RoforgeUI.client")?.source??"";
+    expect(client).toContain('screen.Parent=playerGui');
+    expect(client).toContain('surface.Parent=playerGui');
+    expect(client).toContain('HUD_part-frame-1');
+    expect(out.files.some(x=>x.destination==="Workspace")).toBe(false);
   });
 });

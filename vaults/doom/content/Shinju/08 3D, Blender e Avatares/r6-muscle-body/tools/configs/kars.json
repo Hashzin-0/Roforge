@@ -1,0 +1,155 @@
+{
+  "_about": "Kars-style ripped character from the user's reference (2026-12-02): bare torso, purple neck wrap + shoulder cloth, metal bracers, briefs + belt + loincloth, knee pads, tall boots.",
+  "name": "kars",
+  "lab": "~/Downloads/r6-muscle-lab/kars",
+  "builder": "make_kars.py",
+  "skin": {
+    "paint_env": {
+      "SKIN_BASE": "228,198,160",
+      "SKIN_SHADOW": "192,152,116",
+      "SKIN_DEEP": "140,102,80",
+      "SKIN_BAND": "236,210,174",
+      "SKIN_HI": "246,228,200",
+      "SKIN_HAND_LIFT": "0.6"
+    },
+    "bake_env": {
+      "SKIN_BASE": "228,198,160",
+      "SKIN_SHADOW": "192,152,116",
+      "SKIN_DEEP": "140,102,80",
+      "SKIN_BAND": "236,210,174",
+      "SKIN_HI": "246,228,200",
+      "SKIN_HAND_LIFT": "0.6"
+    }
+  },
+  "cloth_env": {
+    "SKIN_CREASE_W": "0",
+    "SKIN_OCCL_W": "0",
+    "SKIN_NSMOOTH": "400",
+    "SKIN_TERM": "-0.2"
+  },
+  "paint_env": {
+    "SKIN_FOLD_SHADE": "1.5",
+    "SKIN_AO": "1"
+  },
+  "colours": {
+    "purple": {
+      "SKIN_BASE": "84,60,98",
+      "SKIN_SHADOW": "58,40,72",
+      "SKIN_DEEP": "36,24,48",
+      "SKIN_BAND": "84,60,98",
+      "SKIN_HI": "84,60,98"
+    },
+    "lavender": {
+      "SKIN_BASE": "132,106,146",
+      "SKIN_SHADOW": "100,78,116",
+      "SKIN_DEEP": "68,50,84",
+      "SKIN_BAND": "132,106,146",
+      "SKIN_HI": "132,106,146"
+    },
+    "black": {
+      "SKIN_BASE": "36,34,44",
+      "SKIN_SHADOW": "24,22,30",
+      "SKIN_DEEP": "14,13,18",
+      "SKIN_BAND": "36,34,44",
+      "SKIN_HI": "36,34,44"
+    },
+    "boot": {
+      "SKIN_BASE": "60,56,72",
+      "SKIN_SHADOW": "42,38,52",
+      "SKIN_DEEP": "26,24,34",
+      "SKIN_BAND": "60,56,72",
+      "SKIN_HI": "60,56,72"
+    },
+    "metal": {
+      "SKIN_BASE": "88,88,100",
+      "SKIN_SHADOW": "62,62,74",
+      "SKIN_DEEP": "40,40,50",
+      "SKIN_BAND": "88,88,100",
+      "SKIN_HI": "88,88,100"
+    },
+    "silver": {
+      "SKIN_BASE": "176,178,190",
+      "SKIN_SHADOW": "128,130,144",
+      "SKIN_DEEP": "88,90,104",
+      "SKIN_BAND": "176,178,190",
+      "SKIN_HI": "176,178,190"
+    }
+  },
+  "paint_groups": [
+    {
+      "colour": "purple",
+      "folds": "vest",
+      "parts": "Cloth_Mantle",
+      "fit": "loose"
+    },
+    {
+      "colour": "purple",
+      "folds": "sleeve",
+      "parts": "Cloth_CapR,Cloth_CapL",
+      "fit": "loose"
+    },
+    {
+      "colour": "purple",
+      "folds": "",
+      "parts": "Cloth_Scarf",
+      "fit": "loose"
+    },
+    {
+      "colour": "purple",
+      "folds": "",
+      "parts": "Cloth_BandR,Cloth_BandL",
+      "fit": "loose"
+    },
+    {
+      "colour": "lavender",
+      "folds": "",
+      "parts": "Cloth_Loin",
+      "fit": "loose"
+    },
+    {
+      "colour": "black",
+      "folds": "",
+      "parts": "Cloth_Briefs,Cloth_BriefR,Cloth_BriefL",
+      "fit": "fitted"
+    },
+    {
+      "colour": "boot",
+      "folds": "",
+      "parts": "Cloth_BootR,Cloth_BootL"
+    },
+    {
+      "colour": "metal",
+      "folds": "",
+      "parts": "Cloth_BracerR,Cloth_BracerL,Cloth_PadR,Cloth_PadL,Cloth_Belt"
+    },
+    {
+      "colour": "silver",
+      "folds": "",
+      "parts": "Cloth_ArmRimR,Cloth_ArmRimL,Cloth_LegRimR,Cloth_LegRimL"
+    }
+  ],
+  "head": {
+    "face": "head/face_src.png",
+    "skin": "228,198,160",
+    "env": {
+      "SKIN_SHADOW": "192,152,116",
+      "FACE_TOP": "0.72",
+      "FACE_W_DEG": "84"
+    },
+    "_hair": "hand-made by make_kars_hair.py (catalog Kars hairs 131134020499405 / 74093200304812 are paid UGC not owned -> Studio LoadAsset 'Authentication required'); look copied from 74093200304812",
+    "hair_builder": "make_kars_hair.py",
+    "hair_env": {
+      "HAIR_COLS": "28,20,26;48,34,44;72,50,64",
+      "HAIR_EDGE_HI": "1.55",
+      "HAIR_EDGE_LO": "0.55",
+      "HAIR_TIP_DARK": "0.40"
+    }
+  },
+  "export": true,
+  "check": {
+    "HANDS_Z": 2.1,
+    "ALLOW": "-1.2,-2,0.18,1.2,2,2.3;-1.2,-2,-0.97,1.2,2,-0.20",
+    "MIN_PX": 25,
+    "_note": "bare character: arm skin, torso above the belt and the thighs (between briefs and knee band) are allowed; briefs + boots must cover"
+  }
+}

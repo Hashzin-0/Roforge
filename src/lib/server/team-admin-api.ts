@@ -167,9 +167,7 @@ export async function handleTeamAdmin(req:NextRequest){
     const update:{status:string;published_at:string|null;roforge_verified?:boolean}={
      status:decision==="approve"?"approved":"blocked",published_at:decision==="approve"?new Date().toISOString():null
     };
-    // A reviewer cannot silently strip a previously conferred Roforge seal.
-    if(decision==="reject")update.roforge_verified=false;
-    else if(roleRank(role)>=3&&p.data.verified!==undefined)update.roforge_verified=p.data.verified;
+    update.roforge_verified=decision==="approve";
     const {error}=await db.from("community_submissions").update(update).eq("id",id);
     if(error)return denied("MODERATION_FAILED",503);
    }else if(entity==="review"){
@@ -186,7 +184,7 @@ export async function handleTeamAdmin(req:NextRequest){
      if(error)return denied("MODERATION_FAILED",503);
     }
    }
-   await audit(db,actor.id,"moderation_"+decision,id,{entity,verified:p.data.verified===true});
+   await audit(db,actor.id,"moderation_"+decision,id,{entity,verified:entity==="submission"&&decision==="approve"});
    return answer({updated:true});
   }
   if(a==="ban"||a==="unban"){

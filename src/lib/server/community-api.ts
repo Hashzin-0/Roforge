@@ -199,11 +199,11 @@ async function moderation(req:NextRequest){
  const result=await body(req);if("response" in result)return result.response!;
  const parsed=z.object({entity:z.enum(["submission","review","version"]),id:z.string().uuid(),decision:z.enum(["approve","reject"]),roforge_verified:z.boolean().optional()}).strict().safeParse(result.value);
  if(!parsed.success)return fail("INVALID_MODERATION");
- const {entity,id,decision,roforge_verified}=parsed.data;
+ const {entity,id,decision}=parsed.data;
  if(entity==="submission"){
   const row=await submission(db,id);if(!row)return fail("NOT_FOUND",404);
   if(decision==="approve"&&(row.audit_status==="blocked"||row.audit_summary?.antivirus?.status!=="clean"))return fail("AUDIT_NOT_CLEAN",422);
-  const {error:err}=await db.from("community_submissions").update({status:decision==="approve"?"approved":"blocked",roforge_verified:decision==="approve"&&roforge_verified===true,published_at:decision==="approve"?new Date().toISOString():null}).eq("id",id);
+  const {error:err}=await db.from("community_submissions").update({status:decision==="approve"?"approved":"blocked",roforge_verified:decision==="approve",published_at:decision==="approve"?new Date().toISOString():null}).eq("id",id);
   if(err)return fail("MODERATION_FAILED",503);
  }else if(entity==="review"){
   const {error:err}=await db.from("community_reviews").update({status:decision==="approve"?"verified":"rejected"}).eq("id",id);

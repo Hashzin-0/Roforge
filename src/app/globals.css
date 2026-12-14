@@ -617,7 +617,7 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .vault-file-unreleased{display:flex;justify-content:space-between;gap:8px;padding:8px;color:var(--text-muted,#a7b4a3);font-size:12px}
 
 /* Estrutura única para os heroes das páginas comuns. */
-.site-layout-header{padding-top:0;padding-bottom:0}
+.site-layout-header{min-height:0;padding-top:0;padding-bottom:0}
 .site-hero{max-width:1440px;margin:0 auto;padding:50px 0 28px;border-bottom:1px solid #2e3729;min-width:0}
 .site-hero-main{min-width:0}
 .site-hero h1{margin:12px 0 10px;font-size:clamp(32px,4vw,48px);font-weight:750;line-height:1.12;letter-spacing:-.04em;color:#edf0e7;overflow-wrap:anywhere}
