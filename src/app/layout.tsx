@@ -4,6 +4,7 @@ import {SiteChrome} from "@/components/site-chrome";
 import "./globals.css";
 import "./page-transitions.css";
 import "./community.css";
+import "./mcp-consent.css";
 import "./admin.css";
 export const metadata:Metadata={
  title:{default:"Roforge — Roblox UI Forge",template:"%s | Roforge"},
