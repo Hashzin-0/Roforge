@@ -20,7 +20,7 @@ describe("institutional author profile access",()=>{
  });
  it("lets the linked author manage their own profile",()=>{
   expect(canManageInstitutionalProfile("partner",null,"author-id",{owner_user_id:"author-id"})).toBe(true);
-  expect(canTransferInstitutionalProfile("partner",null,"author-id",{owner_user_id:"author-id"})).toBe(true);
+  expect(canTransferInstitutionalProfile("partner",null,"author-id",{owner_user_id:"author-id"})).toBe(false);
  });
  it("creates stable, accent-free profile slugs",()=>{
   expect(slugifyAuthor("Roforge")).toBe("roforge");
