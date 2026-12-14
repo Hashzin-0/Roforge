@@ -14,6 +14,10 @@ const viewportSchema=z.object({
 export const DimensionalConversionSchema=z.object({
   document:UiDocumentSchema,
   target:z.enum(["2d","3d"]),
+  mode:z.enum(["normal","advanced","hybrid"]).optional(),
+  nodeIds:z.array(z.string().min(1).max(100)).min(1).max(32).optional(),
+  orientation:z.enum(["front","perspective"]).default("front"),
+  depthStep:z.number().finite().min(0.05).max(2).default(0.22),
   viewport:viewportSchema.default({width:1920,height:1080}),
   spatial3d:UiSpatial3DSchema.optional(),
   flattenParts:z.boolean().default(false)
@@ -79,50 +83,225 @@ function scaleNode(node:UiNode,sx:number,sy:number):UiNode{
   return result;
 }
 
-export function convertDimensional(raw:unknown):Result{
-  const {document,target,viewport,spatial3d,flattenParts}=DimensionalConversionSchema.parse(raw);
-  const isSpatial=Boolean(document.spatial3d);
-  if((target==="3d")===isSpatial)throw new UiConversionError(
-    "O documento já pertence à dimensão solicitada.","SAME_DIMENSION");
-  const warnings:string[]=[];
-  const output:UiDocument=structuredClone(document);
-  if(target==="3d"){
-    const spatial=spatial3d??structuredClone(DEFAULT_SPATIAL3D);
-    const validated=UiSpatial3DSchema.parse(spatial);
-    const surface=surfaceDimensions(validated);
-    output.root=scaleNode(output.root,surface.width/viewport.width,surface.height/viewport.height);
-    scaleResponsive(output,surface.width/viewport.width,surface.height/viewport.height);
-    output.spatial3d=validated;
-    if(output.spatialParts?.length)throw new UiConversionError("Documento 2D não pode conter Parts secundárias.","INVALID_SOURCE");
-  }else{
-    const original=document.spatial3d!;
-    if(spatial3d)throw new UiConversionError("spatial3d só é aceito ao converter para 3D.","UNEXPECTED_SPATIAL");
-    if(document.spatialParts?.length&&!flattenParts)
-      throw new UiConversionError("Documento possui Parts secundárias. Use flattenParts=true para achatar explicitamente.","SPATIAL_PARTS_REQUIRE_FLATTEN");
-    const surface=surfaceDimensions(original);
-    output.root=scaleNode(output.root,viewport.width/surface.width,viewport.height/surface.height);
-    scaleResponsive(output,viewport.width/surface.width,viewport.height/surface.height);
-    if(document.spatialParts?.length){
-      const additions:UiNode[]=[];
-      for(const part of document.spatialParts){
-        const bounds=surfaceDimensions({...part,partName:part.name});
-        for(const node of part.nodes)additions.push(scaleNode(node,viewport.width/bounds.width,viewport.height/bounds.height));
-      }
-      output.root.children=[...output.root.children,...additions];
-      warnings.push("Parts secundárias foram achatadas em ScreenGui; posições, faces e profundidades 3D não são representáveis em 2D.");
+
+// Screen-space bounds are computed once, before the selected element is moved
+// into an independent SurfaceGui. Rotation/constraint-driven positions are
+// explicitly approximate; the exact original UDim2 values are stored for reversal.
+type Rect={x:number;y:number;width:number;height:number};
+function dims(value:unknown,parent:number,fallback:number):number{
+  if(value && typeof value==="object" && "scale" in value && "offset" in value){
+    const v=value as {scale:number;offset:number};
+    return v.scale*parent+v.offset;
+  }
+  return fallback;
+}
+function nodeBounds(node:UiNode,parent:Rect):Rect{
+  const size=node.properties.Size;
+  const pos=node.properties.Position;
+  const point=node.properties.AnchorPoint;
+  const x=isDimension(size)?dims(size.x,parent.width,200):200;
+  const y=isDimension(size)?dims(size.y,parent.height,100):100;
+  const width=Math.max(12,Math.abs(x)),height=Math.max(12,Math.abs(y));
+  let anchorX=0,anchorY=0;
+  if(point && typeof point==="object" && point.type==="Vector2"){
+    anchorX=point.x;anchorY=point.y;
+  }
+  return {x:parent.x+(isDimension(pos)?dims(pos.x,parent.width,0):0)-anchorX*width,
+    y:parent.y+(isDimension(pos)?dims(pos.y,parent.height,0):0)-anchorY*height,
+    width,height};
+}
+type Located={node:UiNode;parent:UiNode;index:number;rect:Rect};
+function locateNode(root:UiNode,id:string,screen:Rect):Located|undefined{
+  function scan(parent:UiNode,area:Rect):Located|undefined{
+    for(const [index,node] of parent.children.entries()){
+      const rect=nodeBounds(node,area);
+      if(node.id===id)return {node,parent,index,rect};
+      const nested=scan(node,rect);
+      if(nested)return nested;
     }
-    delete output.spatial3d;
-    delete output.spatialParts;
-    // Gameplay camera is spatial context; do not silently retain 3D parallax in 2D.
-    if(output.gameplayCamera){
-      delete output.gameplayCamera;
-      warnings.push("Configuração de câmera 3D removida; nenhuma animação de UI foi alterada.");
+    return undefined;
+  }
+  return scan(root,screen);
+}
+const whole={type:"UDim2" as const,x:{scale:1,offset:0},y:{scale:1,offset:0}};
+const origin={type:"UDim2" as const,x:{scale:0,offset:0},y:{scale:0,offset:0}};
+function restoreParts(doc:UiDocument,ids:Set<string>|null,flatten:boolean,warnings:string[]):void{
+  const remaining:NonNullable<UiDocument["spatialParts"]>=[];
+  for(const part of doc.spatialParts??[]){
+    const source=part.sourceLayout;
+    const shouldRestore=ids===null || part.nodes.some(node=>ids.has(node.id));
+    if(!shouldRestore){remaining.push(part);continue;}
+    if(!source && !flatten)throw new UiConversionError(
+      "A Part "+part.id+" não tem histórico reversível. Autorize flattenParts para achatá-la.",
+      "SPATIAL_PARTS_REQUIRE_FLATTEN");
+    if(source){
+      const node=part.nodes[0];
+      if(!node)continue;
+      const parent=source.parentId===doc.root.id?doc.root:
+        locateNode(doc.root,source.parentId,{x:0,y:0,width:4096,height:4096})?.node;
+      if(!parent)throw new UiConversionError(
+        "O pai original de "+part.id+" não existe mais.","MISSING_ORIGINAL_PARENT");
+      node.properties={...node.properties};
+      if(source.position!==undefined)node.properties.Position=structuredClone(source.position);
+      else delete node.properties.Position;
+      if(source.size!==undefined)node.properties.Size=structuredClone(source.size);
+      else delete node.properties.Size;
+      parent.children.splice(Math.min(source.index,parent.children.length),0,node);
+    }else{
+      // Manually authored secondary Parts may contain several independent nodes.
+      for(const node of part.nodes)doc.root.children.push(node);
+      warnings.push("Part manual "+part.id+" achatada sem preservar posição, profundidade ou orientação.");
+    }
+  }
+  if(remaining.length)doc.spatialParts=remaining;
+  else delete doc.spatialParts;
+}
+function extractParts(doc:UiDocument,selected:string[],canvas:Rect,primary:NonNullable<UiDocument["spatial3d"]>|undefined,
+  depthStep:number,orientation:"front"|"perspective",warnings:string[]):void{
+  const parts=doc.spatialParts??[];
+  const reserved=new Set(parts.map(p=>p.id));
+  for(const nodeId of selected){
+    const located=locateNode(doc.root,nodeId,canvas);
+    if(!located)throw new UiConversionError("Elemento não encontrado ou já convertido: "+nodeId,"NODE_NOT_FOUND");
+    if(parts.length>=32)throw new UiConversionError("Máximo de 32 Parts por interface.","PART_LIMIT");
+    const {node,parent,index,rect}=located;
+    if(!getComponentProperties(node.className).some(p=>p.name==="Position"))
+      throw new UiConversionError("Somente GuiObjects podem ser convertidos isoladamente.","INVALID_NODE");
+    const surface=primary?surfaceDimensions(primary):{width:canvas.width,height:canvas.height};
+    const base=primary??DEFAULT_SPATIAL3D;
+    const x=((rect.x+rect.width/2)/canvas.width-0.5)*base.size.x;
+    const y=(0.5-(rect.y+rect.height/2)/canvas.height)*base.size.y;
+    const z=(parts.length+1)*depthStep;
+    const xStuds=Math.max(0.05,Math.min(512,rect.width/canvas.width*base.size.x));
+    const yStuds=Math.max(0.05,Math.min(512,rect.height/canvas.height*base.size.y));
+    let partId="part-"+node.id.replace(/[^A-Za-z0-9_-]/g,"-").slice(0,49);
+    if(!/^[A-Za-z]/.test(partId))partId="part-"+partId;
+    let suffix=1,unique=partId;
+    while(reserved.has(unique)){unique=partId.slice(0,57)+"-"+suffix++;}partId=unique;
+    reserved.add(partId);
+    const copy=structuredClone(node);
+    const oldPos=copy.properties.Position,oldSize=copy.properties.Size;
+    copy.properties.Position=structuredClone(origin);
+    copy.properties.Size=structuredClone(whole);
+    parent.children.splice(index,1);
+    const position=primary?{x,y,z}:{x:base.position.x+x,y:base.position.y+y,z:base.position.z+z};
+    const size={x:xStuds,y:yStuds,z:0.18};
+    const pixelsPerStud=Math.min(256,Math.max(8,Math.floor(Math.min(4096/xStuds,4096/yStuds,
+      Math.max(rect.width/xStuds,rect.height/yStuds)))));
+    parts.push({
+      id:partId,name:("Layer "+parts.length+" "+node.name).replace(/[^A-Za-z0-9 _-]/g,"").slice(0,80)||"Layer",
+      position,rotation:{x:0,y:orientation==="front"?0:12,z:0},size,face:"Front",
+      pixelsPerStud,anchored:true,canCollide:false,transparency:0,
+      alwaysOnTop:false,lightInfluence:0,color:"#ffffff",label:node.name.slice(0,120),
+      orientation,sourceLayout:{parentId:parent.id,index,
+        ...(oldPos!==undefined?{position:structuredClone(oldPos)}:{}),
+        ...(oldSize!==undefined?{size:structuredClone(oldSize)}:{})},nodes:[copy]
+    });
+  }
+  if(parts.length)doc.spatialParts=parts;
+  if(selected.length)warnings.push("Posição visual calculada na resolução de referência; layouts automáticos e rotação podem exigir ajuste manual no Studio.");
+}
+export function convertDimensional(raw:unknown):Result{
+  const {document,target,viewport,spatial3d,flattenParts,nodeIds,mode,orientation,depthStep}=
+    DimensionalConversionSchema.parse(raw);
+  const output:UiDocument=structuredClone(document);
+  const warnings:string[]=[];
+  const initial=output.spatialMode??(output.spatial3d?
+    (output.spatialParts?.length?"advanced":"normal"):(output.spatialParts?.length?"hybrid":"2d"));
+  const selected=nodeIds??[];
+  const canvas={x:0,y:0,width:viewport.width,height:viewport.height};
+  if(target==="3d"){
+    const desired=mode??(selected.length?(output.spatial3d?"advanced":"hybrid"):"normal");
+    if(desired==="normal"){
+      if(output.spatialParts?.length)restoreParts(output,null,flattenParts,warnings);
+      if(!output.spatial3d){
+        const primary=UiSpatial3DSchema.parse({...structuredClone(spatial3d??DEFAULT_SPATIAL3D),orientation});
+        const pixels=surfaceDimensions(primary);
+        output.root=scaleNode(output.root,pixels.width/viewport.width,pixels.height/viewport.height);
+        scaleResponsive(output,pixels.width/viewport.width,pixels.height/viewport.height);
+        output.spatial3d=primary;
+      }
+      output.spatialMode="normal";
+    }else if(desired==="advanced"){
+      if(output.spatialMode==="hybrid"){
+        restoreParts(output,null,flattenParts,warnings);
+      }
+      if(!output.spatial3d){
+        const primary=UiSpatial3DSchema.parse({...structuredClone(spatial3d??DEFAULT_SPATIAL3D),orientation});
+        const pixels=surfaceDimensions(primary);
+        output.root=scaleNode(output.root,pixels.width/viewport.width,pixels.height/viewport.height);
+        scaleResponsive(output,pixels.width/viewport.width,pixels.height/viewport.height);
+        output.spatial3d=primary;
+      }
+      const pixels=surfaceDimensions(output.spatial3d!);
+      const ids=selected.length?selected:output.root.children.filter(n=>
+        getComponentProperties(n.className).some(p=>p.name==="Position")).map(n=>n.id);
+      if(ids.length)extractParts(output,ids,{x:0,y:0,width:pixels.width,height:pixels.height},
+        output.spatial3d,depthStep,orientation,warnings);
+      output.spatialMode=output.spatialParts?.length?"advanced":"normal";
+    }else{
+      if(output.spatial3d){
+        restoreParts(output,null,flattenParts,warnings);
+        const pixels=surfaceDimensions(output.spatial3d);
+        output.root=scaleNode(output.root,viewport.width/pixels.width,viewport.height/pixels.height);
+        scaleResponsive(output,viewport.width/pixels.width,viewport.height/pixels.height);
+        delete output.spatial3d;
+      }
+      const ids=selected.length?selected:output.root.children.filter(n=>
+        getComponentProperties(n.className).some(p=>p.name==="Position")).map(n=>n.id);
+      if(!ids.length&&!output.spatialParts?.length)throw new UiConversionError(
+        "Nenhum componente visual disponível para modo híbrido.","EMPTY_SELECTION");
+      if(ids.length)extractParts(output,ids,canvas,undefined,depthStep,orientation,warnings);
+      output.spatialMode="hybrid";
+    }
+  }else{
+    if(spatial3d||mode)throw new UiConversionError("spatial3d/mode não se aplicam ao destino 2D.","INVALID_DESTINATION_OPTIONS");
+    if(selected.length){
+      if(!output.spatialParts?.length)throw new UiConversionError(
+        "A conversão parcial para 2D exige Parts individuais.","MISSING_PARTS");
+      const requested=new Set(selected);
+      for(const id of requested)if(!output.spatialParts.some(p=>p.nodes.some(n=>n.id===id)))
+        throw new UiConversionError("Elemento 3D não encontrado: "+id,"NODE_NOT_FOUND");
+      // Full 3D panels need a separate 2D overlay when only some children
+      // are restored: preserve remaining content in a dedicated World Part.
+      if(output.spatial3d){
+        const primary=output.spatial3d;
+        if(output.root.children.length){
+          if((output.spatialParts?.length??0)>=32)throw new UiConversionError("Limite de Parts.","PART_LIMIT");
+          output.spatialParts!.push({id:"RoforgeBase",name:"Roforge Base",
+            position:primary.position,rotation:primary.rotation,size:primary.size,face:primary.face,
+            pixelsPerStud:primary.pixelsPerStud,anchored:primary.anchored,canCollide:primary.canCollide,
+            transparency:primary.transparency,alwaysOnTop:primary.alwaysOnTop,
+            lightInfluence:primary.lightInfluence,color:"#ffffff",label:"Painel 3D preservado",
+            nodes:output.root.children});
+          output.root.children=[];
+        }
+        delete output.spatial3d;
+        warnings.push("Componentes 3D restantes mantidos em Parts no mundo; a seleção retornou à ScreenGui.");
+      }
+      restoreParts(output,requested,flattenParts,warnings);
+      if(output.spatialParts?.length)output.spatialMode="hybrid";
+      else delete output.spatialMode;
+    }else{
+      if(!output.spatial3d&&!output.spatialParts?.length)throw new UiConversionError(
+        "O documento já é inteiramente 2D.","SAME_DIMENSION");
+      restoreParts(output,null,flattenParts,warnings);
+      if(output.spatial3d){
+        const pixels=surfaceDimensions(output.spatial3d);
+        output.root=scaleNode(output.root,viewport.width/pixels.width,viewport.height/pixels.height);
+        scaleResponsive(output,viewport.width/pixels.width,viewport.height/pixels.height);
+        delete output.spatial3d;
+      }
+      delete output.spatialMode;
+      if(output.gameplayCamera){delete output.gameplayCamera;
+        warnings.push("Configurações exclusivas da câmera espacial foram removidas.");}
     }
   }
   const validated=UiDocumentSchema.parse(output);
   return {data:validated,meta:{
-    engine:"dimensional-conversion",source:isSpatial?"3d":"2d",target,
-    preserved:["node ids","hierarchy","relative scale","motion","responsive","interactions","tokens","component definitions"],
+    engine:"dimensional-conversion",source:initial,target,
+    mode:output.spatialMode??"2d",nodeIds:selected,
+    preserved:["node IDs","motion","interactions","tokens","component definitions","responsive rules"],
     viewport,warnings
   }};
 }
