@@ -1,0 +1,8 @@
+{
+  "attachmentFolderPath": "./",
+  "newLinkFormat": "shortest",
+  "useMarkdownLinks": false,
+  "showUnsupportedFiles": false,
+  "readableLineLength": true,
+  "userIgnoreFilters": []
+}

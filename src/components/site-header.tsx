@@ -4,7 +4,7 @@ import {AdminHeaderLink} from "@/components/admin/admin-header-link";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {CommunityNotificationBell} from "@/components/community/community-social-ui";
-import {Blocks,BookOpen,Home,Shapes,Users,ShieldCheck,Settings} from "lucide-react";
+import {Blocks,BookOpen,Home,Shapes,ShieldCheck,Settings} from "lucide-react";
 
 const navigation = [
  {href:"/",title:"Início",Icon:Home},
@@ -12,15 +12,13 @@ const navigation = [
  {href:"/engines",title:"Engines",Icon:null},
  {href:"/desejos",title:"Desejos",Icon:null},
  {href:"/catalogo",title:"Catálogo",Icon:BookOpen},
- {href:"/catalogo/comunidade",title:"Comunidade",Icon:Users},
  {href:"/seguranca",title:"Segurança",Icon:ShieldCheck},
  {href:"/configuracoes/privacidade",title:"Privacidade",Icon:Settings},
 ] as const;
 
 export function SiteHeader() {
  const path = usePathname();
- const active = path.startsWith("/catalogo/comunidade") ? "/catalogo/comunidade"
-  : path.startsWith("/catalogo") ? "/catalogo"
+ const active = path.startsWith("/catalogo") ? "/catalogo"
   : navigation.find(item => item.href !== "/" && (path === item.href || path.startsWith(item.href + "/")))?.href ?? "/";
  return <header className="site-header">
   <Link href="/" className="site-brand" aria-label="Roforge — início"><span className="site-brand-mark"><Shapes size={19}/></span><span><strong>ROFORGE</strong><small>Roblox UI Forge</small></span></Link>

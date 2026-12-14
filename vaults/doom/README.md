@@ -9,3 +9,9 @@ O catalogo `content/14 Reference Library/DOOM_CATALOGS.json` adicionalmente cont
 **Kenney CC0 foi importado:** 53.097 arquivos originais do espelho publico, 264.533.204 bytes, preservados em sete ZIPs independentes em `archives/kenney-cc0/`, com `index.json` e `manifest.jsonl.gz` de hashes. Este conjunto e separado dos 2.033 arquivos de texto. O espelho nao representa todos os pacotes oficiais Kenney. API de descoberta: `/api/v3/vaults/doom/kenney`.
 
 Fontes e direitos: [RIGHTS_AND_SOURCES.md](content/00%20META/RIGHTS_AND_SOURCES.md). Licenca MIT de projetos terceiros nao concede direitos sobre material externo incorporado neles.
+
+### Shinju no Doom Vault
+
+O Doom inclui 3501 documentos, imagens e configurações do Shinju. O [registro de importação](ingest/shinju.json) identifica arquivos, tamanhos, hashes SHA-256 e cobertura por pasta. As bibliotecas de terceiros mantêm a autoria e as licenças de origem. O pacote LihFolk é uma referência, sem redistribuição dos assets.
+
+As notas de arte e animação do **fwjelaa vault** estão sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). As imagens identificadas com `vantaSource` no registro coincidem byte a byte com o acervo Vanta já autorizado.

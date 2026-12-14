@@ -42,8 +42,8 @@ function Badges({entry}:{entry:Entry}){
  const count=entry.metrics?.review_count??0,score=entry.metrics?.efficacy??0;
  return <div className="community-badges"><span>{entry.version.startsWith("v")?entry.version:"v"+entry.version}</span><span>{({"active":"Suporte ativo","limited":"Suporte limitado","paused":"Em pausa","discontinued":"Descontinuado","one_off":"Versão única · sem suporte","unspecified":"Suporte não informado"} as Record<string,string>)[entry.support_status??"unspecified"]??"Não informado"}</span><span>{entry.status==="approved"?"Auditoria concluída":entry.status}</span>{entry.availability&&entry.availability!=="available"&&<span>{availabilityLabel(entry.availability)}</span>}{communityApproved(score,count)&&<span>✓ Aprovado pela comunidade</span>}{entry.roforge_verified&&<span>✓ Aprovado pelo Roforge</span>}</div>;
 }
-export function CommunityExplorer(){
- const [kind,setKind]=useState("all"),[sort,setSort]=useState("hype"),[q,setQ]=useState("");
+export function CommunityExplorer({initialKind}:{initialKind?:string}={}){
+ const [kind,setKind]=useState(initialKind??"all"),[sort,setSort]=useState("hype"),[q,setQ]=useState("");
  const [entries,setEntries]=useState<Entry[]>([]),[error,setError]=useState(""),[loading,setLoading]=useState(true);
  const load=useCallback(async()=>{
   setLoading(true);setError("");
@@ -55,10 +55,10 @@ export function CommunityExplorer(){
   }catch(e){setError(errorString(e));}finally{setLoading(false);}
  },[sort,q,kind]);
  useEffect(()=>{void load();},[load]);
- return <section className="community-section"><div className="community-actions"><input aria-label="Buscar contribuições" placeholder="Buscar Skills, Agents, Assets..." value={q} onChange={e=>setQ(e.target.value)}/><select aria-label="Tipo" value={kind} onChange={e=>setKind(e.target.value)}>{["all","skill","agent","mcp","api","diretriz","vault","asset","template","script"].map(v=><option key={v} value={v}>{v==="all"?"Todas as categorias":v}</option>)}</select><select aria-label="Ordenar" value={sort} onChange={e=>setSort(e.target.value)}><option value="hype">Top Hype</option><option value="recent">Recentes</option><option value="efficacy">Eficácia</option></select><Link className="community-primary" href="/catalogo/comunidade/enviar">Enviar contribuição</Link></div>
+ return <section className="community-section"><div className="community-actions"><input aria-label="Buscar contribuições" placeholder="Buscar Skills, Agents, Assets..." value={q} onChange={e=>setQ(e.target.value)}/><select disabled={!!initialKind} aria-label="Tipo" value={kind} onChange={e=>setKind(e.target.value)}>{["all","skill","agent","mcp","api","diretriz","vault","asset","template","script"].map(v=><option key={v} value={v}>{v==="all"?"Todas as categorias":v}</option>)}</select><select aria-label="Ordenar" value={sort} onChange={e=>setSort(e.target.value)}><option value="hype">Top Hype</option><option value="recent">Recentes</option><option value="efficacy">Eficácia</option></select><Link className="community-primary" href="/catalogo/comunidade/enviar">Enviar contribuição</Link></div>
  {loading&&<p>Carregando contribuições...</p>}{error&&<p role="alert" className="community-error">{error}</p>}
  {!loading&&!error&&<div className="community-grid">{entries.map(entry=><article className="community-card" key={entry.id}><div className="community-row"><span className="community-kind">{entry.kind.toUpperCase()}</span><Badges entry={entry}/></div><h2><Link href={"/catalogo/comunidade/"+entry.id+"?namespace="+namespaces(entry.kind)}>{entry.title}</Link></h2>{entry.author&&<p className="community-author">Por <Link href={"/perfil/"+entry.author.username}>{entry.author.display_name}</Link></p>}<p>{entry.description}</p><MetricSummary metrics={entry.metrics}/><UsageIndicator resourceKey={"community:"+entry.id}/><Link className="community-small-link" href={"/catalogo/comunidade/"+entry.id+"?namespace="+namespaces(entry.kind)}>Ver contribuição</Link></article>)}</div>}
- {!loading&&!error&&!entries.length&&<p>Nenhuma contribuição pública encontrada.</p>}</section>;
+ {!loading&&!error&&!entries.length&&<p>Nenhuma contribuição pública encontrada. <Link href="/catalogo/comunidade/enviar">Enviar a primeira contribuição</Link></p>}</section>;
 }
 export function CommunitySubmit(){
  const {user}=useAuthUser();

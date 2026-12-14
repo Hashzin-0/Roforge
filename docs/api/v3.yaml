@@ -1158,3 +1158,41 @@ paths:
         "423": { description: Conta congelada ou suspensa }
         "428": { description: Termos atuais ainda não aceitos }
         "503": { description: Serviço indisponível }
+  /catalog/interactions:
+    parameters:
+      - { in: query, name: key, required: true, schema: { type: string }, example: "catalog:vault:doom" }
+    get:
+      summary: Lista até 100 contribuições aprovadas. Moderadores autenticados também veem pendências.
+      responses:
+        "200": { description: Lista e permissão para moderação, content: { application/json: { example: { items: [], moderate: false } } } }
+    post:
+      summary: Cria contribuição pendente com Bearer JWT de conta ativa.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, body]
+              properties:
+                kind: { type: string, enum: [comment, request, discussion, feedback] }
+                body: { type: string, minLength: 2, maxLength: 3000 }
+      responses:
+        "201": { description: Aguardando moderação, content: { application/json: { example: { status: pending } } } }
+        "401": { description: Autenticação obrigatória }
+    patch:
+      summary: Registra decisão da equipe ou do administrador verificado do autor.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, status]
+              properties:
+                id: { type: string, format: uuid }
+                status: { type: string, enum: [approved, rejected] }
+      responses:
+        "200": { description: Identificador da contribuição moderada, content: { application/json: { schema: { type: object, properties: { id: { type: string, format: uuid } } } } } }
+        "403": { description: Sem permissão para o recurso }
+        "409": { description: Contribuição inexistente ou já moderada }

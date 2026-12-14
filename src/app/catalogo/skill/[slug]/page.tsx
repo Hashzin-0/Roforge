@@ -50,6 +50,6 @@ export default async function SkillDetail({params}:Props){
    {label:"Categoria",value:item.category}]} note={item.note}/>
  </SiteHero>
  <SkillDetailTabs tabs={tabs}/>
- <CatalogResourceExtras resourceKey={"catalog:skill:"+slug}/>
+ <p><Link href={"/autores/"+encodeURIComponent(item.author)}>Perfil de {item.author}</Link></p><CatalogResourceExtras resourceKey={"catalog:skill:"+slug}/>
  <footer className="site-footer"><Link href="/catalogo/skill"><ArrowLeft size={14}/>Todas as Skills</Link><Link href="/catalogo">Catálogo completo</Link></footer></main>;
 }

@@ -156,6 +156,7 @@ A integração de agentes MCP usa `POST /api/mcp` (Streamable HTTP stateless): m
 
 O Supabase hospeda perfis e projetos de UI por usuário. O editor oferece login Google, salvamento manual e automático (após o primeiro salvamento), lista de projetos e exclusão. Cada documento mantém elementos 2D/3D, motion, câmera e propriedades no schema compartilhado. Os catálogos seguem públicos. Para configurar o OAuth Google e revisar políticas RLS, consulte [Supabase Auth e dados](docs/supabase-auth-and-data.md).
 
+
 ## Roforge Studio (integração Roblox Studio)
 
 Código-fonte em `plugins/roforge-studio/RoforgeStudio.plugin.lua`, documentação em `docs/roforge-studio.md`. O plugin local conecta a sessão Studio ao MCP Roforge para Direct Build 2D/3D, Live Build, Multi Edit e gerenciamento de assets via Open Cloud/OAuth Roblox. A funcionalidade depende de migrações Supabase, credenciais protegidas e um backend HTTPS acessível; o plugin ainda não está publicado na Creator Store. A exportação RBXMX existente permanece disponível como alternativa. Não há alegação de teste end-to-end no Roblox Studio sem uma sessão conectada.
@@ -169,3 +170,19 @@ Três motores stateless estão disponíveis pelas rotas de Editor2D v2 e Editor3
 ## Editor3D: HUD e painéis no mundo
 
 O Editor3D permite escolher **HUD 3D** (padrão para novo painel) ou **Painel no mundo** e converter a interface inteira ou elementos selecionados nos modos normal, avançado e híbrido. Em HUD, exportação estática e scriptada constroem Parts locais relativas à câmera; SurfaceGuis interativas são montadas no PlayerGui por Adornee. Os elementos podem rotacionar pelo CFrameValue RoforgeHudPose, independentemente da orientação inicial. ViewportFrame não é exigido para SurfaceGuis. O Roforge Studio suporta o mesmo destino em Live Build. [Contratos e limites](docs/editor3d.md).
+
+### Shinju no Doom Vault
+
+O Doom inclui 3501 documentos, imagens e configurações do Shinju. O [registro de importação](vaults/doom/ingest/shinju.json) identifica arquivos, tamanhos, hashes SHA-256 e cobertura por pasta. As bibliotecas de terceiros mantêm a autoria e as licenças de origem. O pacote LihFolk é uma referência, sem redistribuição dos assets.
+
+As notas de arte e animação do **fwjelaa vault** estão sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). As imagens identificadas com `vantaSource` no registro coincidem byte a byte com o acervo Vanta já autorizado.
+
+### Catálogo, perfis e comunidade
+
+O catálogo reúne as origens Próprias, Externas, Parceiros e Comunidade. O card **Roforge API** abre a navegação por categoria em `/catalogo/api/roforge`. Os detalhes de cada endpoint exibem os parâmetros, o corpo e as respostas registrados no contrato OpenAPI daquela versão. As URLs anteriores continuam disponíveis.
+
+Em `/autores`, cada autor tem um perfil e sua lista de recursos. O avatar da conta abre `/perfil/me`. Owners administram o perfil Roforge. Admins e owners também podem editar os demais perfis e transferir a moderação de suas conversas para uma conta confirmada, após verificar a autoria e registrar a evidência. A transferência preserva os créditos do catálogo.
+
+Comentários, pedidos, discussões e avaliações textuais do catálogo usam `/api/v3/catalog/interactions?key=catalog:vault:doom`. O GET público lista contribuições aprovadas. POST exige JWT e recebe `{"kind":"comment","body":"Texto da contribuição"}`, retornando HTTP 201 com `{"status":"pending"}`. PATCH exige permissão sobre o recurso e recebe o ID da contribuição e uma decisão. Avaliações com evidências de publicações da comunidade continuam no fluxo próprio. A aprovação de uma publicação após a auditoria concede o selo Roforge automaticamente.
+
+Para habilitar a persistência dos perfis institucionais e das conversas no ambiente de destino, aplique a migration `20261214000100_catalog_author_profiles.sql`. As tabelas usam RLS e são acessadas pelo servidor após validação de identidade e permissão.

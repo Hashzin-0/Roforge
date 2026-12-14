@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { LogIn, LogOut } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -40,11 +41,11 @@ export function GoogleAuthControl() {
 
   return <div className="roforge-account">
     {loading ? <span className="roforge-account-loading">Conta…</span> : user ? <>
-      <span className="roforge-account-user" title={user.email}>
+      <Link href="/perfil/me" className="roforge-account-user" title={user.email}>
         {avatar ? <span className="roforge-account-avatar" role="img" aria-label="Avatar do Google"
           style={{ backgroundImage: "url(" + JSON.stringify(avatar) + ")" }} /> : null}
         <span>{userDisplayName(metadata ?? {}, user.email)}</span>
-      </span>
+      </Link>
       <button type="button" disabled={busy} onClick={() => void signOut()}><LogOut size={14} /> Sair</button>
     </> : <button type="button" disabled={busy} onClick={() => void signIn()}>
       <LogIn size={14} /> Entrar com Google
