@@ -43,3 +43,7 @@ The baseline AI-builder tools and workflows are indexed above. Reading a workflo
 - Reference Breakdown - a pro dev Website Pages 07-09: which model and effort, the two-level vault with a DONE / PROVEN / TOLD request ledger, voice dictation numbers
 
 **Back:** Home
+
+
+
+
