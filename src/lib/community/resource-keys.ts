@@ -4,9 +4,10 @@ import type {SupabaseClient} from "@supabase/supabase-js";
 import {getCatalogEntry,getCatalogIndex,type CatalogKind} from "@/lib/catalog";
 import {getAssetEntry,getAssetIndex,getVaultEntry,getVaultIndex} from "@/lib/resource-catalog";
 import {getDirectiveBySlug,getDirectiveIndex} from "@/lib/directives";
+import {getJailbreakBySlug,getJailbreakIndex} from "@/lib/jailbreaks";
 
 const slug="[a-z0-9]+(?:-[a-z0-9]+)*";
-const canonical=new RegExp("^(?:community:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|catalog:(?:skill|agent|mcp|api|asset|vault|diretriz|engine):"+slug+")$");
+const canonical=new RegExp("^(?:community:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|catalog:(?:skill|agent|mcp|api|asset|vault|diretriz|jailbreak|engine):"+slug+")$");
 const external=new RegExp("^external:"+slug+"$");
 export const ResourceKey=z.string().min(12).max(180).regex(canonical);
 export const DependencyTarget=z.string().min(12).max(180).refine(key=>canonical.test(key)||external.test(key));
@@ -37,6 +38,10 @@ export async function resolveResource(db:SupabaseClient,key:string):Promise<Reso
    category:data.category,owner_id:data.owner_id,url:resourceUrl(key)+"?namespace="+resourceNamespace(data.kind),
    version:data.version,source_url:data.source_url
   }:null;
+ }
+ if(kind==="jailbreak"){
+  const x=getJailbreakBySlug(slug);
+  return x?{key,author:x.author,title:x.title,description:x.description,kind,tags:x.tags,category:x.category,owner_id:null,url:resourceUrl(key),source_url:x.sourceUrl}:null;
  }
  if(["skill","agent","mcp","api"].includes(kind)){
   const x=await getCatalogEntry(kind as CatalogKind,slug);
@@ -73,14 +78,15 @@ export async function searchResources(db:SupabaseClient,q:string,limit=20):Promi
  const query=q.trim().toLocaleLowerCase("pt-BR");
  if(query.length<2)return [];
  const rows:Resource[]=[];
- const [c,assets,vaults,directives,community]=await Promise.all([
-  getCatalogIndex(),getAssetIndex(),getVaultIndex(),getDirectiveIndex(),
+ const [c,assets,vaults,directives,jailbreaks,community]=await Promise.all([
+  getCatalogIndex(),getAssetIndex(),getVaultIndex(),getDirectiveIndex(),getJailbreakIndex(),
   db.from("community_submissions").select("id,owner_id,kind,title,description,category,tags,version,source_url").eq("status","approved").ilike("title","%"+query.replace(/[%_]/g,"")+"%").limit(40)
  ]);
  for(const x of c)rows.push({key:"catalog:"+x.kind+":"+x.slug,title:x.title,description:x.description,kind:x.kind,tags:x.tags,category:x.category,owner_id:null,url:resourceUrl("catalog:"+x.kind+":"+x.slug),source_url:x.sourceUrl});
  for(const x of assets)rows.push({key:"catalog:asset:"+x.slug,title:x.title,description:x.description,kind:"asset",tags:x.tags,category:x.categories.join(", "),owner_id:null,url:"/catalogo/assets/"+x.categories[0]+"/"+x.slug,source_url:x.sourceUrl});
  for(const x of vaults)rows.push({key:"catalog:vault:"+x.slug,title:x.title,description:x.description,kind:"vault",tags:x.tags,category:"Vault",owner_id:null,url:resourceUrl("catalog:vault:"+x.slug),source_url:x.sourceUrl});
  for(const x of directives)rows.push({key:"catalog:diretriz:"+x.slug,title:x.title,description:x.description,kind:"diretriz",tags:x.tags,category:x.scope,owner_id:null,url:resourceUrl("catalog:diretriz:"+x.slug),source_url:x.sourceUrl});
+ for(const x of jailbreaks)rows.push({key:"catalog:jailbreak:"+x.slug,title:x.title,description:x.description,kind:"jailbreak",tags:x.tags,category:x.category,owner_id:null,url:resourceUrl("catalog:jailbreak:"+x.slug),source_url:x.sourceUrl});
  for(const x of community.data??[])rows.push({key:"community:"+x.id,title:x.title,description:x.description,kind:x.kind,tags:x.tags??[],category:x.category,owner_id:x.owner_id,url:resourceUrl("community:"+x.id)+"?namespace="+resourceNamespace(x.kind),version:x.version,source_url:x.source_url});
  return rows.filter(r=>[r.title,r.kind,r.description,...r.tags].some(s=>s.toLocaleLowerCase("pt-BR").includes(query))).slice(0,limit);
 }
