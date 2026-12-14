@@ -302,6 +302,8 @@ export const UiDocumentSchema = z.object({
   root: UiNodeSchema,
   spatial3d: UiSpatial3DSchema.optional(),
   spatialMode: z.enum(["normal","advanced","hybrid"]).optional(),
+  spatialTarget: z.enum(["hud","world"]).optional(),
+  hudDistance: z.number().finite().min(2).max(60).optional(),
   spatialParts: z.array(UiSpatialPartSchema).max(32).optional(),
   gameplayCamera: UiGameplayCameraSchema.optional(),
   motion: z.array(UiMotionActionSchema).max(250).optional(),
@@ -350,6 +352,8 @@ export const UiDocumentSchema = z.object({
   };
 
   visit(document.root, ["root"]);
+  if (document.spatialTarget && !document.spatial3d && !document.spatialParts?.length) context.addIssue({
+    code:z.ZodIssueCode.custom,path:["spatialTarget"],message:"Destino 3D exige Part ou painel espacial." });
   if (document.spatialParts?.length && !document.spatial3d && document.spatialMode!=="hybrid") context.addIssue({
     code: z.ZodIssueCode.custom,path:["spatialParts"],message:"Parts sem painel principal exigem spatialMode hybrid." });
   if (document.spatialMode==="hybrid" && (document.spatial3d || !document.spatialParts?.length)) context.addIssue({

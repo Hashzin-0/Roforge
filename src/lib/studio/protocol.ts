@@ -84,6 +84,8 @@ export function prepareStudioBuild(raw:unknown) {
     name:parsed.document.name,root:sanitizeStudioNode(parsed.document.root),
     ...(parsed.document.spatial3d?{spatial3d:parsed.document.spatial3d}:{}),
     ...(parsed.document.spatialMode?{spatialMode:parsed.document.spatialMode}:{}),
+    ...(parsed.document.spatialTarget?{spatialTarget:parsed.document.spatialTarget}:{}),
+    ...(parsed.document.hudDistance!==undefined?{hudDistance:parsed.document.hudDistance}:{}),
     ...(parsed.document.spatialParts?{spatialParts:parsed.document.spatialParts.map(part=>({...part,nodes:part.nodes.map(sanitizeStudioNode)}))}:{})
   }, requestId:parsed.requestId};
 }

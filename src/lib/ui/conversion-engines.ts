@@ -15,6 +15,8 @@ export const DimensionalConversionSchema=z.object({
   document:UiDocumentSchema,
   target:z.enum(["2d","3d"]),
   mode:z.enum(["normal","advanced","hybrid"]).optional(),
+  placement:z.enum(["hud","world"]).optional(),
+  hudDistance:z.number().finite().min(2).max(60).optional(),
   nodeIds:z.array(z.string().min(1).max(100)).min(1).max(32).optional(),
   orientation:z.enum(["front","perspective"]).default("front"),
   depthStep:z.number().finite().min(0.05).max(2).default(0.22),
@@ -204,13 +206,19 @@ function extractParts(doc:UiDocument,selected:string[],canvas:Rect,primary:NonNu
   if(selected.length)warnings.push("Posição visual calculada na resolução de referência; layouts automáticos e rotação podem exigir ajuste manual no Studio.");
 }
 export function convertDimensional(raw:unknown):Result{
-  const {document,target,viewport,spatial3d,flattenParts,nodeIds,mode,orientation,depthStep}=
+  const {document,target,viewport,spatial3d,flattenParts,nodeIds,mode,orientation,depthStep,placement,hudDistance}=
     DimensionalConversionSchema.parse(raw);
   const output:UiDocument=structuredClone(document);
   const warnings:string[]=[];
   const initial=output.spatialMode??(output.spatial3d?
     (output.spatialParts?.length?"advanced":"normal"):(output.spatialParts?.length?"hybrid":"2d"));
   const selected=nodeIds??[];
+  if(target==="3d"){
+    output.spatialTarget=placement??output.spatialTarget??"hud";
+    if(hudDistance!==undefined)output.hudDistance=hudDistance;
+    else if(output.spatialTarget==="hud")output.hudDistance??=10;
+  }else if(placement!==undefined||hudDistance!==undefined)
+    throw new UiConversionError("placement/hudDistance apenas para 3D.","INVALID_DESTINATION_OPTIONS");
   const canvas={x:0,y:0,width:viewport.width,height:viewport.height};
   if(target==="3d"){
     const desired=mode??(selected.length?(output.spatial3d?"advanced":"hybrid"):
@@ -333,7 +341,7 @@ export function convertDimensional(raw:unknown):Result{
         warnings.push("Componentes 3D restantes mantidos em Parts no mundo; a seleção retornou à ScreenGui.");
       }else restoreParts(output,requested,flattenParts,warnings);
       if(output.spatialParts?.length)output.spatialMode="hybrid";
-      else delete output.spatialMode;
+      else {delete output.spatialMode;delete output.spatialTarget;delete output.hudDistance;}
     }else{
       if(!output.spatial3d&&!output.spatialParts?.length)throw new UiConversionError(
         "O documento já é inteiramente 2D.","SAME_DIMENSION");
@@ -345,6 +353,8 @@ export function convertDimensional(raw:unknown):Result{
         delete output.spatial3d;
       }
       delete output.spatialMode;
+      delete output.spatialTarget;
+      delete output.hudDistance;
       if(output.gameplayCamera){delete output.gameplayCamera;
         warnings.push("Configurações exclusivas da câmera espacial foram removidas.");}
     }
@@ -354,7 +364,7 @@ export function convertDimensional(raw:unknown):Result{
     engine:"dimensional-conversion",source:initial,target,
     mode:output.spatialMode??"2d",nodeIds:selected,
     preserved:["node IDs","motion","interactions","tokens","component definitions","responsive rules"],
-    viewport,warnings
+    viewport,placement:output.spatialTarget??null,warnings
   }};
 }
 

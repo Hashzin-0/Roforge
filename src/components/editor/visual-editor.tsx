@@ -2043,7 +2043,14 @@ export default function VisualEditor() {
               {!filteredComponents.length ? <p className="roforge-empty">Nenhum elemento encontrado.</p> : null}
             </div>
             </> : activeEngine === "editor3d" ? <Editor3DStudio config={document.spatial3d}
-                onChange={(next) => commit({ ...document, spatial3d: next })}
+                onChange={next=>commit({...document,spatial3d:next,spatialTarget:document.spatialTarget??"hud"})}
+                placement={document.spatialTarget??"hud"}
+                onPlacementChange={target=>commit({...document,spatialTarget:target,
+                  ...(target==="hud"?{hudDistance:document.hudDistance??10}:{}),
+                  ...(!document.spatial3d?{spatial3d:{...DEFAULT_SPATIAL3D,position:target==="hud"?{x:0,y:0,z:0}:DEFAULT_SPATIAL3D.position}}:{})})}
+                hudDistance={document.hudDistance??10}
+                onHudDistanceChange={distance=>commit({...document,hudDistance:distance,spatialTarget:"hud",
+                  ...(!document.spatial3d?{spatial3d:{...DEFAULT_SPATIAL3D,position:{x:0,y:0,z:0}}}:{})})}
                 parts={document.spatialParts ?? []}
                 onPartsChange={parts => commit({ ...document, spatialParts: parts })}
                 selectedPartId={selectedPartId} onSelectPart={selectSpatialPart}
