@@ -159,3 +159,5 @@ O Supabase hospeda perfis e projetos de UI por usuário. O editor oferece login 
 ## Roforge Studio (integração Roblox Studio)
 
 Código-fonte em `plugins/roforge-studio/RoforgeStudio.plugin.lua`, documentação em `docs/roforge-studio.md`. O plugin local conecta a sessão Studio ao MCP Roforge para Direct Build 2D/3D, Live Build, Multi Edit e gerenciamento de assets via Open Cloud/OAuth Roblox. A funcionalidade depende de migrações Supabase, credenciais protegidas e um backend HTTPS acessível; o plugin ainda não está publicado na Creator Store. A exportação RBXMX existente permanece disponível como alternativa. Não há alegação de teste end-to-end no Roblox Studio sem uma sessão conectada.
+
+A integração de Selection do Roforge Studio permite leitura da seleção, seleção múltipla de nós gerenciados, edição restrita dos objetos selecionados e opção local de autorização para editar objetos externos. **O uso do Roforge Studio via LLM/MCP no VS Code não exige Rojo.** Rojo é opcional para sincronizar arquivos locais Luau com o Roblox Studio e não deve controlar as mesmas instâncias do Direct/Live Build.

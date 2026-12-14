@@ -62,3 +62,19 @@ studio_multi_task enfileira de 2 a 8 tarefas com kind=build/patch na mesma sess�
 ## Inserção direta de assets
 
 studio_insert_asset recebe session_id, assetId, assetType (Model, Sound ou Animation), target (serviço do Roblox previamente permitido), name opcional e requestId opcional. O plugin cria instâncias Sound/Animation com os IDs e usa InsertService:LoadAsset para modelos próprios/autorizados. Modelos com LuaSourceContainer são rejeitados antes de serem colocados na experiência. A operação só finaliza após ACK e está sujeita às permissões do Roblox. Não instala scripts vindos de assets externos. Migração adicional: 20261214014000_roforge_studio_insert_assets.sql.
+
+## Seleção nativa do Roblox Studio
+
+A integração utiliza `Selection:Get()`, `Selection:Set()` e `Selection.SelectionChanged` do Roblox Studio. Enquanto o Live Build estiver ativo, o plugin envia ao backend metadados compactos dos primeiros 50 objetos selecionados (nome, classe, caminho, identificador Roforge, e revisão UUID); não envia o código-fonte de scripts. A seleção é específica da sessão, com estado temporário em `studio_selection_snapshots`, gravado somente pela ponte autenticada. A ferramenta `studio_get_selection` retorna `stale=true` quando a amostra estiver desatualizada.
+
+`studio_select` seleciona 1 a 50 objetos administrados pelo Roforge por `documentId`, `nodeId`, `partId?`. Também seleciona automaticamente a raiz em Direct Build e o novo objeto em adições/importações. `studio_edit_selection` aplica até 20 propriedades permitidas a no máximo 50 objetos **atualmente selecionados**. A revisão `revision` obtida em `studio_get_selection` é obrigatória e deve coincidir com a seleção no momento da execução para evitar edições depois de mudanças manuais.
+
+Por padrão, o plugin **bloqueia edição de objetos externos ao Roforge**; a pessoa pode ativar temporariamente o botão local "Edição externa: Permitida", assumindo que a seleção é intencional. O código fonte, propriedades Parent/Source e a execução de scripts permanecem proibidos. O comando não permite remoção ou execução arbitrária nos objetos externos. Edições do Studio respeitam a gravação pelo ChangeHistoryService para Ctrl+Z quando o Studio habilita gravação. Migração: `20261214015000_roforge_studio_selection.sql`.
+
+## VS Code, LLM e Rojo
+
+**Rojo não é pré-requisito para executar o Roforge Studio com uma LLM no VS Code.** O cliente de IA/VS Code fala com o MCP hospedado do Roforge; a ponte MCP/API envia comandos HTTPS ao plugin, que continua executando no Roblox Studio (aberto na mesma máquina ou outra estação com sessão conectada). O VS Code não executa plugins Roblox diretamente.
+
+**Rojo é opcional e atende outra finalidade:** ao programar scripts do jogo em arquivos locais no VS Code e querer que sejam sincronizados com as instâncias correspondentes no Roblox Studio, use Rojo v7 (extensão VS Code ou CLI para o servidor e o plugin Rojo no Studio). Essa sincronização é independente da ponte de comandos do Roforge, e o projeto/arquivo `*.project.json` deve mapear apenas scripts que o desenvolvedor quer que o Rojo controle. Evite apontar o Rojo para objetos construídos dinamicamente pelo Roforge Studio: duas ferramentas sobrescrevendo as mesmas instâncias causariam conflitos. Não é necessário instalar Rojo para conversar com LLM, usar MCP, fazer Direct Build/Live Build ou publicar assets.
+
+Documentação oficial: https://rojo.space/docs/v7/getting-started/installation/ e https://rojo.space/docs/v7/sync-details/; Roblox Selection: https://create.roblox.com/docs/reference/engine/classes/Selection.

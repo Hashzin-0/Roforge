@@ -29,6 +29,34 @@ export const StudioBindSchema = z.object({
   assetId:z.string().regex(/^[1-9]\d{0,19}$/), partId:partId.optional(), requestId:z.string().uuid().optional()
 }).strict();
 export type StudioPatch = z.infer<typeof StudioPatchSchema>;
+
+// Only safe visual/physical properties may be edited on arbitrary, explicitly selected Studio objects.
+export const StudioSelectedPropertySchema=z.enum([
+  "Name","Transparency","Reflectance","Anchored","CanCollide","Color","Material",
+  "Visible","Enabled","Active","Size","Position","Rotation","AnchorPoint",
+  "BackgroundColor3","BackgroundTransparency","BorderSizePixel",
+  "Text","TextColor3","TextTransparency","TextSize","Image","ImageColor3","ImageTransparency"
+]);
+export const StudioSelectionTargetSchema=z.object({
+  documentId:z.string().uuid(),nodeId,partId:partId.optional()
+}).strict();
+export const StudioSelectSchema=z.object({
+  targets:z.array(StudioSelectionTargetSchema).min(1).max(50),requestId:z.string().uuid().optional()
+}).strict();
+export const StudioEditSelectionSchema=z.object({
+  revision:z.string().uuid(),changes:z.array(z.object({
+    property:StudioSelectedPropertySchema,value:RobloxPropertyValueSchema
+  }).strict()).min(1).max(20),requestId:z.string().uuid().optional()
+}).strict();
+export const StudioSelectionReportSchema=z.object({
+  action:z.literal("selection"),revision:z.string().uuid(),
+  objects:z.array(z.object({
+    name:z.string().max(100),className:z.string().max(80),path:z.string().max(240),
+    managed:z.boolean(),documentId:z.string().uuid().nullable(),nodeId:z.string().max(100).nullable(),
+    partId:z.string().max(64).nullable()
+  }).strict()).max(50),
+  truncated:z.boolean()
+}).strict();
 const allowedClasses = new Set(components.map(c=>c.className).filter(c=>!/(?:Script|Source)/i.test(c)));
 export function sanitizeStudioNode(node:UiNode):UiNode {
   if (!allowedClasses.has(node.className)) throw new Error("Classe de UI não permitida no Studio: "+node.className);

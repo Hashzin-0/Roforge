@@ -6,6 +6,10 @@ local StarterGui = game:GetService("StarterGui")
 local Workspace = game:GetService("Workspace")
 local History = game:GetService("ChangeHistoryService")
 local InsertService = game:GetService("InsertService")
+local Selection = game:GetService("Selection")
+local selectedRevision = HTTP:GenerateGUID(false)
+local selectionDirty = true
+local allowExternalSelection = plugin:GetSetting("RoforgeStudio.allowExternalSelection") == true
 local SETTINGS = "RoforgeStudio."
 local sessionToken = plugin:GetSetting(SETTINGS.."token")
 local applied = plugin:GetSetting(SETTINGS.."receipts") or {}
@@ -66,6 +70,7 @@ local urlInput=textbox(plugin:GetSetting(SETTINGS.."origin") or "https://roforge
 local codeInput=textbox("","Código gerado por studio_pair")
 local connect=button("Conectar conta Roforge")
 local live=button("Iniciar Live Build")
+local externalPermission=button(allowExternalSelection and "Edição externa: Permitida" or "Edição externa: Bloqueada")
 local status=Instance.new("TextLabel")
 status.Size=UDim2.new(1,0,0,60)
 status.TextWrapped=true
@@ -75,6 +80,17 @@ status.TextSize=15
 status.Text="Use studio_pair no MCP para vincular a conta."
 status.Parent=frame
 local function say(message) status.Text=message end
+externalPermission.MouseButton1Click:Connect(function()
+    allowExternalSelection=not allowExternalSelection
+    plugin:SetSetting("RoforgeStudio.allowExternalSelection",allowExternalSelection)
+    externalPermission.Text=allowExternalSelection and "Edição externa: Permitida" or "Edição externa: Bloqueada"
+    say(allowExternalSelection and "Objetos selecionados fora do Roforge podem receber edições permitidas." or
+        "Objetos externos protegidos.")
+end)
+Selection.SelectionChanged:Connect(function()
+    selectedRevision=HTTP:GenerateGUID(false)
+    selectionDirty=true
+end)
 local function endpoint()
     local base=urlInput.Text:gsub("/+$","")
     assert(base:match("^https://[%w%.%-]+$"),"Origem HTTPS inválida.")
@@ -197,6 +213,7 @@ local function build(payload)
     local previous=existing(payload.documentId)
     created.Parent=doc.spatial3d and Workspace or StarterGui
     if previous then previous:Destroy() end
+    Selection:Set({created})
     return 1
 end
 local function findNode(root,id,partId)
@@ -218,6 +235,7 @@ local function patch(payload)
     local root=existing(payload.documentId)
     assert(root,"Construa o documento antes de editar.")
     local backup=root:Clone()
+    local lastCreated=nil
     local ok,result=pcall(function()
         local count=0
         for _,op in ipairs(payload.operations or {}) do
@@ -230,7 +248,9 @@ local function patch(payload)
                     parent=part and part:FindFirstChildOfClass("SurfaceGui")
                 end
                 assert(parent,"Pai não encontrado.")
-                node(op.node).Parent=parent
+                local created=node(op.node)
+                created.Parent=parent
+                lastCreated=created
             elseif op.op=="removeNode" then
                 local instance=findNode(root,op.nodeId,op.partId)
                 assert(instance~=root and not instance:IsA("SurfaceGui"),"Raiz protegida.")
@@ -261,6 +281,7 @@ local function patch(payload)
         error(result)
     end
     backup:Destroy()
+    if lastCreated then Selection:Set({lastCreated}) end
     return result
 end
 local function insertAsset(payload,commandId)
@@ -297,7 +318,103 @@ local function insertAsset(payload,commandId)
     instance:SetAttribute("RoforgeImportId",commandId)
     instance:SetAttribute("RoforgeAssetId",payload.assetId)
     instance.Parent=target
+    Selection:Set({instance})
     return 1
+end
+local selectedProperties = {}
+for _,name in ipairs({
+    "Name","Transparency","Reflectance","Anchored","CanCollide","Color","Material",
+    "Visible","Enabled","Active","Size","Position","Rotation","AnchorPoint",
+    "BackgroundColor3","BackgroundTransparency","BorderSizePixel",
+    "Text","TextColor3","TextTransparency","TextSize","Image","ImageColor3","ImageTransparency"
+}) do selectedProperties[name]=true end
+local function managedInfo(instance)
+    local ancestor=instance
+    local documentId=nil
+    local partId=nil
+    while ancestor and ancestor~=game do
+        if not partId then partId=ancestor:GetAttribute("RoforgePartId") end
+        if ancestor:GetAttribute("RoforgeDocumentId") then
+            documentId=ancestor:GetAttribute("RoforgeDocumentId")
+            break
+        end
+        ancestor=ancestor.Parent
+    end
+    return documentId,partId
+end
+local function selectionReport()
+    local objects={}
+    local current=Selection:Get()
+    for i=1,math.min(#current,50) do
+        local instance=current[i]
+        local documentId,partId=managedInfo(instance)
+        local nodeId=instance:GetAttribute("RoforgeId")
+        local managed=type(documentId)=="string" and type(nodeId)=="string"
+        table.insert(objects,{
+            name=instance.Name:sub(1,100),
+            className=instance.ClassName:sub(1,80),
+            path=instance:GetFullName():sub(1,240),
+            managed=managed,
+            documentId=managed and documentId or HTTP:JSONNull,
+            nodeId=managed and nodeId or HTTP:JSONNull,
+            partId=managed and type(partId)=="string" and partId or HTTP:JSONNull
+        })
+    end
+    return {action="selection",revision=selectedRevision,objects=objects,truncated=#current>50}
+end
+local function selectManaged(payload)
+    local targetInstances={}
+    local seen={}
+    for _,ref in ipairs(payload.targets or {}) do
+        local root=existing(ref.documentId)
+        assert(root,"Documento gerenciado não encontrado.")
+        local instance=findNode(root,ref.nodeId,ref.partId)
+        if not seen[instance] then
+            table.insert(targetInstances,instance)
+            seen[instance]=true
+        end
+    end
+    assert(#targetInstances>0 and #targetInstances<=50,"Seleção fora do limite.")
+    Selection:Set(targetInstances)
+    return #targetInstances
+end
+local function editCurrentSelection(payload)
+    assert(selectedRevision==payload.revision,"A seleção mudou; consulte studio_get_selection novamente.")
+    local targets=Selection:Get()
+    assert(#targets>0 and #targets<=50,"Seleção vazia ou maior que o permitido.")
+    local changes=payload.changes
+    assert(type(changes)=="table" and #changes>0 and #changes<=20,"Lote inválido.")
+    for _,instance in ipairs(targets) do
+        assert(instance~=game and not instance:IsA("LuaSourceContainer"),"Objeto não editável.")
+        local documentId=managedInfo(instance)
+        assert(documentId or allowExternalSelection,
+            "Edição externa bloqueada. Habilite o controle no plugin, se desejar.")
+        for _,change in ipairs(changes) do
+            assert(selectedProperties[change.property],"Propriedade fora da lista permitida.")
+        end
+    end
+    -- Restore every successful edit if any property fails mid-batch.
+    local originals={}
+    local ok,result=pcall(function()
+        local count=0
+        for _,instance in ipairs(targets) do
+            for _,change in ipairs(changes) do
+                local key=change.property
+                originals[#originals+1]={instance=instance,key=key,value=instance[key]}
+                property(instance,key,change.value)
+                count+=1
+            end
+        end
+        return count
+    end)
+    if not ok then
+        for i=#originals,1,-1 do
+            local original=originals[i]
+            pcall(function() original.instance[original.key]=original.value end)
+        end
+        error(result)
+    end
+    return result
 end
 local function execute(command)
     for _,id in ipairs(applied) do
@@ -309,6 +426,8 @@ local function execute(command)
         if command.kind=="build" then return build(command.payload) end
         if command.kind=="patch" then return patch(command.payload) end
         if command.kind=="insert_asset" then return insertAsset(command.payload,command.id) end
+        if command.kind=="select" then return selectManaged(command.payload) end
+        if command.kind=="edit_selection" then return editCurrentSelection(command.payload) end
         error("Comando não autorizado.")
     end)
     if recording then pcall(function() History:FinishRecording(recording,
@@ -324,6 +443,11 @@ local function poll()
     processing=true
     while running and sessionToken do
         local ok,err=pcall(function()
+            if selectionDirty then
+                local report=selectionReport()
+                rpc(report,true)
+                if selectedRevision==report.revision then selectionDirty=false end
+            end
             local response=rpc({action="pull"},true)
             for _,command in ipairs(response.commands or {}) do
                 local success,outcome=pcall(function() return execute(command) end)
@@ -344,6 +468,7 @@ local function start()
     if not sessionToken then say("Pareie a conta primeiro.") return end
     if running then return end
     running=true
+    selectionDirty=true
     live.Text="Pausar Live Build"
     say("Conectado. Aguardando comandos...")
     task.spawn(poll)

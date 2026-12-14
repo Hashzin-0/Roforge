@@ -15,3 +15,11 @@ Documentação completa: docs/roforge-studio.md.
 ## Publicação de assets
 
 O Open Cloud funciona no backend Roforge, não no plugin local. Após autorizar a conta Roblox com studio_asset_connect, use studio_asset_publish com bindings para preencher ImageLabels, Sounds, Animations e outros objetos quando aprovados. A configuração exige credenciais OAuth Roblox e uma origem HTTPS. Os uploads são limitados a custo esperado de zero Robux.
+
+## Seleção nativa
+
+`studio_get_selection` acompanha a seleção atual do Studio (até 50 instâncias); `studio_select` seleciona nós administrados pelo Roforge e `studio_edit_selection` aplica alterações de propriedades permitidas usando uma revisão validada. Por padrão, nenhuma edição externa é autorizada: ative "Edição externa: Permitida" no plugin somente quando quiser manipular objetos selecionados que não foram criados pelo Roforge.
+
+## Uso no VS Code
+
+O Roforge Studio executa no **Roblox Studio**, mesmo quando a LLM é utilizada no VS Code. Basta conectar a IA ao MCP Roforge e instalar o plugin no Studio: **não é preciso Rojo**. Rojo é uma opção **separada** para quem também quer sincronizar arquivos locais Luau do VS Code para o Studio. Confira `docs/roforge-studio.md`.
