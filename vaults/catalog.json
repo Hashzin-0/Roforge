@@ -54,7 +54,7 @@
     "version": "1.0",
     "license": "Textos do Doom originais; licenças das fontes externas conforme RIGHTS_AND_SOURCES.md",
     "redistribution": "permitted",
-    "notice": "O Doom reúne o conteúdo anterior, os 21.163 arquivos Shinju na raiz e os cinco arquivos exclusivos do Vanta. Os 3.280 arquivos Vanta byte a byte idênticos a itens existentes são mapeados no ledger e não foram duplicados. Autoria, fontes e avisos de licença são mantidos.",
+    "notice": "O Doom reúne o conteúdo anterior, os 21.163 arquivos Shinju na raiz, os cinco arquivos exclusivos do Vanta e o merge LihFolk V2: 243 arquivos exclusivos importados e 1.193 arquivos byte a byte idênticos mapeados para conteúdo DOOM existente. Manifestos registram as correspondências e créditos.",
     "tags": [
       "roblox",
       "doom",
@@ -77,9 +77,10 @@
       "UI/UX",
       "Engenharia e segurança",
       "Shinju integrado",
-      "Vanta V2.5 deduplicado"
+      "Vanta V2.5 deduplicado",
+      "LihFolk Vault V2"
     ],
-    "itemCount": 23201,
+    "itemCount": 23445,
     "documentCount": 10374,
     "availability": "available"
   }

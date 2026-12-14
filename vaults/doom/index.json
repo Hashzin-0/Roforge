@@ -116003,5 +116003,1225 @@
     "path": "START HERE.txt",
     "size": 1721,
     "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/_data/roblox_facts_2026.json",
+    "size": 41847,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/_tools/api_check.py",
+    "size": 17369,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/_tools/build_index.py",
+    "size": 27361,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/_tools/consistency.py",
+    "size": 13824,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/_tools/eval.py",
+    "size": 3200,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/_tools/eval/tasks.jsonl",
+    "size": 19963,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/_tools/link_builder.py",
+    "size": 56657,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/_tools/localise_connected.py",
+    "size": 2484,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/_tools/README.md",
+    "size": 9257,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/_tools/snippets.py",
+    "size": 3912,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/_tools/vault.py",
+    "size": 19215,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/app.json",
+    "size": 126,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/appearance.json",
+    "size": 377,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/bookmarks.json",
+    "size": 169,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/community-plugins.json",
+    "size": 21,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/core-plugins.json",
+    "size": 673,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/graph.json",
+    "size": 8413,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/plugins/lihfolk-graph/main.js",
+    "size": 2107,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/plugins/lihfolk-graph/manifest.json",
+    "size": 281,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/snippets/celestial-base.css",
+    "size": 2796,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/snippets/celestial-fx.css",
+    "size": 6558,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/snippets/celestial-lite.css",
+    "size": 19851,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/snippets/celestial-v2-banners.css",
+    "size": 21454,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/snippets/celestial-v2-chrome.css",
+    "size": 14283,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/snippets/celestial-v2-hud.css",
+    "size": 24619,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/snippets/celestial-v2-notes.css",
+    "size": 33526,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/snippets/celestial-v2.css",
+    "size": 87585,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/snippets/graph-cosmic.css",
+    "size": 3984,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/snippets/lihfolk-home.css",
+    "size": 13230,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/snippets/vault-folder-colors.css",
+    "size": 6490,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/.obsidian/snippets/vault-polish.css",
+    "size": 16329,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/00 Start Here.md",
+    "size": 33930,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/000 Home.md",
+    "size": 4418,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/04 Data and Persistence/Serial-Numbered Limited Items - Atomic Counters.md",
+    "size": 9697,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/04 Data and Persistence/Session Locking and Profile Libraries.md",
+    "size": 26633,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/05 UI and UX/Designing Roblox UI in Figma - Frames, Safe Areas and Tokens.md",
+    "size": 11329,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/05 UI and UX/Figma Property Mapping for Roblox UI.md",
+    "size": 14964,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/05 UI and UX/Figma to Roblox UI - Pipeline and Handoff.md",
+    "size": 12181,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/05 UI and UX/Menu Archetypes - Shop Settings Codes Rewards.md",
+    "size": 16575,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/05 UI and UX/Onboarding and FTUE - Tutorials That Keep Players.md",
+    "size": 9873,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/05 UI and UX/Text Fonts and Rich Text.md",
+    "size": 19105,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/05 UI and UX/Tutorial Step Design Patterns - Teach by Doing.md",
+    "size": 8304,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/05 UI and UX/UI Design Systems.md",
+    "size": 18715,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/05 UI and UX/UI Style Directions - A Visual Vocabulary for Briefs.md",
+    "size": 14865,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/06 World Building and Art/House Construction Method - Modular Kit Workflow.md",
+    "size": 21926,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/06 World Building and Art/World Composition and Set Dressing - Designed, Not Scattered.md",
+    "size": 7819,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/07 Lighting VFX and Audio/AoE Telegraphs - Readable Ground Warnings.md",
+    "size": 11386,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/07 Lighting VFX and Audio/Auras, Shields and Status Effects.md",
+    "size": 13113,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/07 Lighting VFX and Audio/Designing VFX Textures and Flipbooks in Figma.md",
+    "size": 11943,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/07 Lighting VFX and Audio/Elemental VFX Kits - Fire, Ice, Earth, Water, Wind and Lightning.md",
+    "size": 10788,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/07 Lighting VFX and Audio/Escalation and Grandeur Without Clutter.md",
+    "size": 8916,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/07 Lighting VFX and Audio/Ice Ball Cast to Explosion - Approved Recipe.md",
+    "size": 5980,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/07 Lighting VFX and Audio/Projectile VFX - Muzzle, Travel and Impact.md",
+    "size": 10427,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/07 Lighting VFX and Audio/Replicating VFX - Server Validates, Clients Render.md",
+    "size": 11197,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/07 Lighting VFX and Audio/Screen Damage Effects - Hit Flash, Low-Health Vignette and Blur.md",
+    "size": 9509,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/07 Lighting VFX and Audio/Slash VFX Recipes - Crescent and Ring.md",
+    "size": 18463,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/07 Lighting VFX and Audio/VFX Previews in Blender for Roblox - Colour and Framing.md",
+    "size": 8102,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/07 Lighting VFX and Audio/VFX Readability and Value - Lessons from Blind Reviews.md",
+    "size": 10974,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/02 Rigging and Importing/Exporting FBX vs GLB.md",
+    "size": 16144,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/03 Authoring/Animation Capture and Mocap.md",
+    "size": 14001,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/03 Authoring/Arm Twist and Grip Roll - Lessons from Baked Sword Clips.md",
+    "size": 10628,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/03 Authoring/Blade Grip and Wrist Limits.md",
+    "size": 9470,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/03 Authoring/Free Mocap and Mixamo Licensing for Roblox.md",
+    "size": 8655,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/03 Authoring/Human Swing Biomechanics.md",
+    "size": 6682,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/03 Authoring/Locomotion and Melee Reference Numbers.md",
+    "size": 7209,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/03 Authoring/Locomotion Clip Lessons - Jump, Sprint, Idle.md",
+    "size": 6913,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/03 Authoring/Locomotion Readability - Lessons from Blind Panels.md",
+    "size": 6268,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/03 Authoring/R15 Run Cycle Key Poses.md",
+    "size": 10250,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/03 Authoring/Spin and Whole-Body Rotation Moves.md",
+    "size": 9082,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/04 Procedural/Foot Placement and Ground IK.md",
+    "size": 14925,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/04 Procedural/Procedural Weapon Motion.md",
+    "size": 17227,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/06 Pipelines and Tooling/Arm Baker Internals.md",
+    "size": 31236,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/06 Pipelines and Tooling/Arm QA Metrics Reference.md",
+    "size": 19709,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/06 Pipelines and Tooling/Case Study - Fixing Hundreds of Attack Clips.md",
+    "size": 14273,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/06 Pipelines and Tooling/Ground Fitting Pipeline.md",
+    "size": 15362,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/06 Pipelines and Tooling/Pipeline - Arm IK Baking and QA.md",
+    "size": 15526,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/08 Animation/08 Snippets/Snippets - IK.md",
+    "size": 28895,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/10 Game Design and Genres/First-Time User Experience and Onboarding.md",
+    "size": 23536,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/11 Monetization Publishing and Live Ops/Measuring Onboarding - Funnels, Drop-off and A-B Tests.md",
+    "size": 7512,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/Automated Testing with TestEZ and Jest-Lua.md",
+    "size": 20409,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/Debugger Breakpoints and Logging.md",
+    "size": 15510,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/Dupe Hunting Test Script - Trades, Gifts, Drops and Rejoins.md",
+    "size": 9060,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/Gated Tester Commands and Debug Panels.md",
+    "size": 9630,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/Genre QA Passes - Test Checklists per Game Type.md",
+    "size": 9186,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/In-Game Bug Report Button with Automatic Context.md",
+    "size": 9957,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/Load and Soak Testing Servers - Long Sessions and Many Clients.md",
+    "size": 9810,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/QA Checklists Before Release.md",
+    "size": 13563,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/Save Migration Tests - Fixture Saves and Golden Files.md",
+    "size": 9017,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/StreamingEnabled QA - Forcing Stream-Out to Catch Nil Bugs.md",
+    "size": 8885,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/Testing Strategies and Frameworks.md",
+    "size": 18605,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/Testing Time-Based Features with a Controllable Clock.md",
+    "size": 9068,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/12 Performance Testing and Debugging/UI Automation with VirtualInput and StudioTestService.md",
+    "size": 10739,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/13 Production and Case Studies/Asset Pipelines.md",
+    "size": 20545,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/13 Production and Case Studies/Case Study - Enemy Roster Rebuild.md",
+    "size": 16675,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/13 Production and Case Studies/Documentation and Knowledge Bases.md",
+    "size": 15882,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/13 Production and Case Studies/Lessons Learned Index.md",
+    "size": 15328,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/13 Production and Case Studies/Post-Mortem - Building a Melee Action Game.md",
+    "size": 13670,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/13 Production and Case Studies/Ship a Game in 30 Days - Week-by-Week Plan for a Solo Dev.md",
+    "size": 8216,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/13 Production and Case Studies/Team Roles and Workflows.md",
+    "size": 15230,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/13 Production and Case Studies/Template Reskin Checklist - One Codebase, New Game.md",
+    "size": 7779,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/14 3D Modeling/Bezier Curves and Splines for Modellers.md",
+    "size": 21132,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/14 3D Modeling/Curve-Based Modelling in Blender for Roblox.md",
+    "size": 21004,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/14 3D Modeling/Mesh Gates for Generated Models - Symmetry, Seating and Caps.md",
+    "size": 6235,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/14 3D Modeling/Procedural Creatures - Fused Shells, Quad Cages and Faceting.md",
+    "size": 6355,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/14 3D Modeling/Procedural Model Kits - Lessons.md",
+    "size": 6660,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/14 3D Modeling/Stylized Creatures - Soft Forms, Painted Gradients and Light Rigs.md",
+    "size": 14610,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/Agent Orchestration - Sub-Agents, Hooks and Skill Costs.md",
+    "size": 7085,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/AI Asset Pipelines - Scoring, Reviewers and Spot Checks.md",
+    "size": 7160,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/AI Pitfalls - Assets and Import.md",
+    "size": 8709,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/AI Pitfalls - Data and Monetization.md",
+    "size": 8258,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/AI Pitfalls - Physics and Animation.md",
+    "size": 8651,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/Benchmark - Does a Knowledge Vault Make AI Better at Roblox.md",
+    "size": 6004,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/Local vs Cloud AI - Keeping Unreleased Game Code Private.md",
+    "size": 9172,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/Obsidian Vaults for AI Agents - Structure, Graph and Theming.md",
+    "size": 6973,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/Roblox Built-In AI Tools Timeline 2023-2026.md",
+    "size": 8328,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/Token Cost Benchmarks.md",
+    "size": 6824,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/What AI Models Get Wrong in Roblox.md",
+    "size": 8981,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/Who Owns AI-Generated Code and Assets.md",
+    "size": 9349,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/15 AI Tools/Windows Tooling Pitfalls for Agent Pipelines.md",
+    "size": 6443,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/16 MCP and Agents/Agent Handoff Notes - Project State and Resume Templates.md",
+    "size": 8974,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/16 MCP and Agents/AI-Ready Project Boilerplate - Repo Layout Agents Navigate Well.md",
+    "size": 9900,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/16 MCP and Agents/Case Study - Building a Game with AI Agents.md",
+    "size": 14037,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/17 Pipelines/UI Asset Pipeline.md",
+    "size": 15335,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/19 Concept Sheets/Concept Sheets.md",
+    "size": 1602,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/21 LihFolk UI Design System/Glossy Icon Style - Owner Reference.md",
+    "size": 2749,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/21 LihFolk UI Design System/LihFolk UI Design System.md",
+    "size": 8489,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/21 LihFolk UI Design System/LihFolk UI Spec.md",
+    "size": 11470,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/23 Debugging Deep Dives/Debugging UI Layout and Input.md",
+    "size": 20270,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/24 Worked Builds/Codes Redemption System End to End.md",
+    "size": 29069,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/24 Worked Builds/Daily Rewards System End to End.md",
+    "size": 24513,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/24 Worked Builds/Global Leaderboards End to End.md",
+    "size": 27226,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/24 Worked Builds/Pet Hatching and Following End to End.md",
+    "size": 43781,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/24 Worked Builds/Quest Chain System End to End.md",
+    "size": 39981,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/24 Worked Builds/Rebirth and Prestige System End to End.md",
+    "size": 36145,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/24 Worked Builds/Saved Inventory End to End.md",
+    "size": 44531,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/24 Worked Builds/Shop with Game Passes and Developer Products End to End.md",
+    "size": 28496,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/24 Worked Builds/Weekend Build - Survival Gather, Craft and Place.md",
+    "size": 8498,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/27 Marketing and Growth/Game Icon Design - Readable at Small Sizes.md",
+    "size": 8016,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/29 Luau Cookbook/Cookbook - UI.md",
+    "size": 21302,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/40 Game Math/Curves in Luau - Paths Beams and Motion.md",
+    "size": 22660,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/41 Multiplayer Services/Session State Across Places.md",
+    "size": 26896,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/42 Accessibility and Inclusive Design/Onboarding Accessibility and Cross-Device Prompts.md",
+    "size": 6501,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/44 Materials and Surfaces/Procedural Materials and Skies - Lessons.md",
+    "size": 6383,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/45 Procedural Blender Assets/images/p45_dash_arrive.png",
+    "size": 960578,
+    "kind": "image"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/45 Procedural Blender Assets/images/p45_dash_burst.png",
+    "size": 971881,
+    "kind": "image"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/45 Procedural Blender Assets/images/p45_void_owl_posed.png",
+    "size": 2219296,
+    "kind": "image"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/45 Procedural Blender Assets/scripts/build_log_cabin.py",
+    "size": 31749,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/45 Procedural Blender Assets/Stylised Log Cabin Worked Example.md",
+    "size": 15537,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/49 Roblox Platform Features/Regional Compliance - Paid Random Items and Country Rules.md",
+    "size": 9763,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/49 Roblox Platform Features/Roblox Changes 2025-2026.md",
+    "size": 8200,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/50 Team Collaboration and Project Management/Code Review for Luau Teams.md",
+    "size": 19577,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/52 Core Concepts/Safe Area.md",
+    "size": 4296,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/56 Field Notes/Blind Review Scores - Noise, Panels and Shipping the Best Version.md",
+    "size": 5051,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Bezier Curves.md",
+    "size": 2031,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/BindToClose.md",
+    "size": 6126,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Blender.md",
+    "size": 9883,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/CFrame.md",
+    "size": 11210,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Coroutines.md",
+    "size": 3216,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Daily Rewards.md",
+    "size": 3968,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/DataStore.md",
+    "size": 8486,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Decimation.md",
+    "size": 2886,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Developer Products.md",
+    "size": 5961,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/DisplayOrder.md",
+    "size": 1920,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Exponential Backoff.md",
+    "size": 2827,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/FBX.md",
+    "size": 4042,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/GetMarkerReachedSignal.md",
+    "size": 2622,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/GetProductInfoAsync.md",
+    "size": 2997,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/GuiService.md",
+    "size": 3928,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Hitboxes.md",
+    "size": 5453,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Humanoid.md",
+    "size": 9795,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Interpolation.md",
+    "size": 6936,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Item Duplication.md",
+    "size": 5029,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/KeyframeMarker.md",
+    "size": 2419,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/KeyframeSequence.md",
+    "size": 3885,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Leaderboards.md",
+    "size": 6221,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/LocalScript.md",
+    "size": 7286,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Login Streaks.md",
+    "size": 4653,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Modular Kits.md",
+    "size": 2630,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Motor6D.md",
+    "size": 4996,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Paid Random Items.md",
+    "size": 5576,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/PBR.md",
+    "size": 3100,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/PlayerRemoving.md",
+    "size": 4515,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/PolicyService.md",
+    "size": 3818,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/ProcessReceipt.md",
+    "size": 5288,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Quests.md",
+    "size": 7111,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/R15.md",
+    "size": 6154,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Rebirth.md",
+    "size": 4279,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Reduced Motion.md",
+    "size": 3154,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/ReplicatedStorage.md",
+    "size": 10112,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Replication.md",
+    "size": 9479,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Rojo.md",
+    "size": 4651,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Script.md",
+    "size": 4634,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/ServerStorage.md",
+    "size": 6089,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Silhouette.md",
+    "size": 7652,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/TestEZ.md",
+    "size": 4092,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Tool.md",
+    "size": 2701,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Topology.md",
+    "size": 3585,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/UIScale.md",
+    "size": 3606,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/UIStroke.md",
+    "size": 3099,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/UpdateAsync.md",
+    "size": 3955,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Vertex Colours.md",
+    "size": 4603,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/WaitForChild.md",
+    "size": 8464,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/Wally.md",
+    "size": 3262,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/57 API and Concept Atlas/ZIndex.md",
+    "size": 2161,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/58 Player QoL and Game Tweaks/Feedback - Autosave Indicator Ping Display and Error Toasts.md",
+    "size": 8997,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/58 Player QoL and Game Tweaks/Purchase Receipts and Purchase History in UI.md",
+    "size": 8941,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/59 Viral and Trend Game Teardowns/Teardown - Bee Swarm Simulator.md",
+    "size": 10422,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/59 Viral and Trend Game Teardowns/Teardown - Escape Tsunami for Brainrots.md",
+    "size": 11907,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/59 Viral and Trend Game Teardowns/Teardown - Fish It.md",
+    "size": 11985,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/59 Viral and Trend Game Teardowns/Teardown - Plants vs Brainrots.md",
+    "size": 12141,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/59 Viral and Trend Game Teardowns/Teardown - Ride A Pet.md",
+    "size": 9426,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/59 Viral and Trend Game Teardowns/Teardown - Sol's RNG.md",
+    "size": 12184,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/59 Viral and Trend Game Teardowns/Teardown - Steal An Egg.md",
+    "size": 15679,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/59 Viral and Trend Game Teardowns/Teardown - Tap Simulator REBORN.md",
+    "size": 10915,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/59 Viral and Trend Game Teardowns/Viral and Trend Teardowns Start Here.md",
+    "size": 7714,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/59 Viral and Trend Game Teardowns/Viral Game Anatomy - Hooks, Loops and Timing.md",
+    "size": 17988,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/60 High-Craft Game Teardowns/Teardown - Anime Vanguards.md",
+    "size": 9021,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/60 High-Craft Game Teardowns/Teardown - Arsenal.md",
+    "size": 8004,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/60 High-Craft Game Teardowns/Teardown - Blade Ball.md",
+    "size": 9187,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/60 High-Craft Game Teardowns/Teardown - Deepwoken.md",
+    "size": 8794,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/60 High-Craft Game Teardowns/Teardown - Jujutsu Shenanigans.md",
+    "size": 9191,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/60 High-Craft Game Teardowns/Teardown - Phantom Forces.md",
+    "size": 9132,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/60 High-Craft Game Teardowns/Teardown - Pressure.md",
+    "size": 12693,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/60 High-Craft Game Teardowns/Teardown - Welcome to Bloxburg.md",
+    "size": 9124,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/60 High-Craft Game Teardowns/What Craft Looks Like on Roblox - Lessons from Top Studios.md",
+    "size": 14162,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/61 Thumbnails and CTR/Thumbnail Composition for High CTR - Focal Point, Contrast and Readability.md",
+    "size": 12225,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/61 Thumbnails and CTR/Thumbnail Review Checklist and Scoring Rubric.md",
+    "size": 9850,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/61 Thumbnails and CTR/Thumbnails and CTR Start Here.md",
+    "size": 9594,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/AI Skills Start Here.md",
+    "size": 7128,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/INDEX_SLIM.md",
+    "size": 216298,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/INDEX.md",
+    "size": 340751,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/LICENSE.md",
+    "size": 1609,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/ROUTER.md",
+    "size": 5313,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/Skill - Roblox Anti-Exploit Review.md",
+    "size": 2776,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/Skill - Roblox Asset Import.md",
+    "size": 3495,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/Skill - Roblox DataStore Safety.md",
+    "size": 3014,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/Skill - Roblox Debugging.md",
+    "size": 2738,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/Skill - Roblox Monetization Compliance.md",
+    "size": 3306,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/Skill - Roblox Performance Audit.md",
+    "size": 3206,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/Skill - Roblox Secure Remotes.md",
+    "size": 2746,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/Skill - Roblox System Builder.md",
+    "size": 3497,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/Skill - Roblox UI Builder.md",
+    "size": 3063,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/Skill - Roblox Vault Research.md",
+    "size": 2799,
+    "kind": "text"
+  },
+  {
+    "path": "15 Bibliotecas Locais/LihFolk Vault V2/IMPORT.md",
+    "size": 943,
+    "kind": "text"
   }
 ]

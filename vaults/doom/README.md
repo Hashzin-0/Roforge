@@ -2,9 +2,12 @@
 
 Biblioteca Roblox integrada, organizada por áreas de conhecimento e pronta para navegação no site, em uma IDE ou no Obsidian.
 
-O índice `index.json` contém **23.201 arquivos**. Os 21.163 arquivos do Shinju agora ficam diretamente na raiz de `content/`, mantendo sua hierarquia interna. O ledger `ingest/shinju.json` registra tamanho e SHA-256 de cada arquivo.
+O índice `index.json` contém **23.445 arquivos**. Os 21.163 arquivos do Shinju agora ficam diretamente na raiz de `content/`, mantendo sua hierarquia interna. O ledger `ingest/shinju.json` registra tamanho e SHA-256 de cada arquivo.
 
 O Vanta V2.5 foi comparado por SHA-256: **3.280** dos 3.285 arquivos já tinham conteúdo idêntico no Doom/Shinju e são reutilizados sem cópia; os **5 arquivos exclusivos** foram integrados. `ingest/vanta-merge.json` relaciona cada caminho Vanta ao arquivo reaproveitado ou à nova localização. Colisões de caminho com conteúdo diferente foram preservadas com nomes alternativos.
+
+
+A pasta `content/15 Bibliotecas Locais/LihFolk Vault V2/` inclui o conteúdo exclusivo do LihFolk V2 no commit 43ba05dbad93e9ff4e4b06633d10260ca59f0602: **243 arquivos** foram adicionados; **1.193** cópias byte a byte foram reaproveitadas no DOOM sem duplicação. O relatório completo está em `ingest/lihfolk-v2-merge.json`; atribuição CC BY 4.0 em `content/15 Bibliotecas Locais/LihFolk Vault V2/IMPORT.md`.
 
 Autoria e avisos de licença dos pacotes continuam junto ao conteúdo. O vault não apresenta materiais de terceiros como autorais do Roforge. Consulte [fontes e direitos](content/00%20META/RIGHTS_AND_SOURCES.md). Nenhum script ou arquivo enviado foi executado.
 

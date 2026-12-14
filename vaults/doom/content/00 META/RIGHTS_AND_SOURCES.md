@@ -17,7 +17,7 @@
 | Isaiah | https://github.com/isaiahagi/roblox-ai | Código e documentação MIT, mídia externa por autor. |
 | Cinematic UI skill | https://github.com/nipanop/Cinematic-UI-skill | Sem licença explícita verificada, link-only. |
 | UI Resources | https://ui-resources.com/ | Diretório de terceiros, não licença de redistribuição. |
-| LihFolk | https://github.com/lihfolk-cy/v2-vault | Notas CC BY 4.0 com créditos, asset pack separado restrito. |
+| LihFolk Vault V2 | https://github.com/lihfolk-cy/v2-vault/tree/43ba05dbad93e9ff4e4b06633d10260ca59f0602/LihFolk%20Vault%20V2 | Notas, renders e scripts CC BY 4.0 com crédito “LihFolk Vault V2”; links externos mantêm direitos próprios. Manifesto: `vaults/doom/ingest/lihfolk-v2-merge.json`. |
 | Roblox recursos oficiais | https://github.com/Roblox/resources | MIT, exemplos e experiências completas. |
 | Roblox docs | https://github.com/Roblox/creator-docs | CC BY 4.0 prosa / MIT exemplos. |
 
