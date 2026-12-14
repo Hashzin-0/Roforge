@@ -1431,8 +1431,18 @@ paths:
         additionalProperties: false
         required: [before, after]
         properties:
-          before: { $ref: "#/components/schemas/EvidencePrecheckFile" }
-          after: { $ref: "#/components/schemas/EvidencePrecheckFile" }
+          before: type: object
+            additionalProperties: false
+            required: [mediaType, content]
+            properties:
+              mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
+              content: { type: string, minLength: 1, maxLength: 2000000 }
+          after: type: object
+            additionalProperties: false
+            required: [mediaType, content]
+            properties:
+              mediaType: { type: string, enum: [image/png, image/jpeg, video/mp4] }
+              content: { type: string, minLength: 1, maxLength: 2000000 }
       responses:
         "200": { description: Evidências distintas; pendente de revisão humana }
         "401":
