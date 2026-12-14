@@ -1084,7 +1084,11 @@ paths:
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"choices":{"type":"object","properties":{"analytics":{"type":"boolean"},"personalization":{"type":"boolean"},"policy_version":{"type":"string"},"terms_version":{"type":"string","nullable":true}}}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1103,7 +1107,11 @@ paths:
           application/json:
             schema: {"type":"object","properties":{"analytics":{"type":"boolean"},"personalization":{"type":"boolean"}},"required":["analytics","personalization"],"additionalProperties":false}
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"saved":{"type":"boolean"},"choices":{"type":"object","properties":{"analytics":{"type":"boolean"},"personalization":{"type":"boolean"}}}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1124,7 +1132,11 @@ paths:
           application/json:
             schema: {"type":"object","properties":{"accepted":{"type":"boolean","const":true}},"required":["accepted"],"additionalProperties":false}
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"accepted":{"type":"boolean"},"version":{"type":"string"}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1140,7 +1152,11 @@ paths:
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"results":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"kind":{"type":"string"},"message":{"type":"string"},"status":{"type":"string"},"reply":{"type":"string","nullable":true},"created_at":{"type":"string","format":"date-time"}}}}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1160,7 +1176,11 @@ paths:
             schema: {"type":"object","properties":{"kind":{"type":"string","enum":["access","correction","portability","opposition","erasure","review","other"]},"message":{"type":"string","minLength":10,"maxLength":4000}},"required":["kind","message"],"additionalProperties":false}
       responses:
         "200": { description: Operação bem-sucedida }
-        "201": { description: Criação registrada }
+        "201":
+          description: Criação registrada
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"request":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"status":{"type":"string"}}}}}
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
         "403": { description: Acesso negado }
@@ -1180,7 +1200,11 @@ paths:
           application/json:
             schema: {"type":"object","properties":{"status":{"type":"string","enum":["processing","fulfilled","rejected"]},"reply":{"type":"string","minLength":10,"maxLength":3000}},"required":["status","reply"],"additionalProperties":false}
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"updated":{"type":"boolean"}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1196,7 +1220,11 @@ paths:
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"results":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"user_id":{"type":"string","format":"uuid"},"kind":{"type":"string"},"message":{"type":"string"},"status":{"type":"string"},"reply":{"type":"string","nullable":true},"created_at":{"type":"string","format":"date-time"}}}}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1212,7 +1240,11 @@ paths:
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","description":"Exported account data and exported_at; individual fields vary with stored data.","additionalProperties":true}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1228,7 +1260,11 @@ paths:
       summary: LGPD e consentimentos do usuário
       description: Endpoints sujeitos a autenticação, autorização, limites de taxa e revisão quando aplicável.
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"challenge":{"type":"string","pattern":"^[a-f0-9]{32}$"},"expires_in_seconds":{"type":"integer","const":600},"warning":{"type":"string"}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
@@ -1249,7 +1285,11 @@ paths:
           application/json:
             schema: {"type":"object","properties":{"confirmation":{"type":"string","const":"EXCLUIR MINHA CONTA"},"challenge":{"type":"string","pattern":"^[a-f0-9]{32}$"},"remove_public_content":{"type":"boolean"}},"required":["confirmation","challenge","remove_public_content"],"additionalProperties":false}
       responses:
-        "200": { description: Operação bem-sucedida }
+        "200":
+          description: Operação bem-sucedida
+          content:
+            application/json:
+              schema: {"type":"object","properties":{"deleted":{"type":"boolean","const":true},"scope":{"type":"string","enum":["full_author_content","anonymized_public_content_retained"]}}}
         "201": { description: Criação registrada }
         "400": { description: Entrada inválida }
         "401": { description: Autenticação necessária }
