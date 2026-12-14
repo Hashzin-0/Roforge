@@ -615,3 +615,26 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .wish-control{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.wish-control button{display:inline-flex;align-items:center;gap:8px}.wish-control small{font-size:11px;color:#bfceac}
 .wish-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px}.wish-list>.resource-card{display:block;text-decoration:none}
 .vault-file-unreleased{display:flex;justify-content:space-between;gap:8px;padding:8px;color:var(--text-muted,#a7b4a3);font-size:12px}
+
+/* Estrutura única para os heroes das páginas comuns. */
+.site-layout-header{padding-top:0;padding-bottom:0}
+.site-hero{max-width:1440px;margin:0 auto;padding:50px 0 28px;border-bottom:1px solid #2e3729;min-width:0}
+.site-hero-main{min-width:0}
+.site-hero h1{margin:12px 0 10px;font-size:clamp(32px,4vw,48px);font-weight:750;line-height:1.12;letter-spacing:-.04em;color:#edf0e7;overflow-wrap:anywhere}
+.site-hero h1 span{color:#a8ce80}
+.site-hero-main>p{max-width:800px;margin:0;color:#9aa491;font-size:13px;line-height:1.75}
+.site-hero--detail{display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:start;gap:35px;padding:32px 0 35px}
+.site-hero--detail .site-hero-main>p{margin-bottom:12px}
+.site-hero--catalog{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,340px);align-items:end;gap:35px;padding:60px 0 40px}
+.site-hero--catalog h1{font-size:clamp(40px,4.8vw,62px)}
+.site-hero--catalog .catalog-hero-stats{width:100%}
+.site-hero .eyebrow{display:inline-flex;align-items:center;gap:8px}
+.site-hero a:focus-visible{outline:2px solid #a8cf7e;outline-offset:3px}
+@media(max-width:700px){
+ .site-hero{padding:35px 0 24px}
+ .site-hero--detail,.site-hero--catalog{grid-template-columns:minmax(0,1fr);gap:18px}
+ .site-hero--catalog{padding:42px 0 25px}
+ .site-hero--catalog .catalog-hero-stats{grid-template-columns:repeat(4,minmax(0,1fr));min-width:0;gap:8px;padding:12px}
+ .site-hero h1{font-size:clamp(30px,8vw,38px)}
+ .site-hero--catalog h1{font-size:clamp(38px,10vw,52px)}
+}

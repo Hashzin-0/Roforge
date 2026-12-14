@@ -19,7 +19,6 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import {SiteHeader} from "@/components/site-header";
 import {AnnouncementCarousel} from "@/components/home/announcement-carousel";
 import {getHomeAnnouncements} from "@/lib/server/team-news";
 import {getCatalogIndex} from "@/lib/catalog";
@@ -62,7 +61,7 @@ export default async function HomePage() {
 
   return (
     <main className="site-shell">
-      <SiteHeader active="home" />
+      
 
       <section className="home-hero">
         <div className="home-hero-copy">

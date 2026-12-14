@@ -1,6 +1,6 @@
-import {SiteHeader} from "@/components/site-header";
+import {SiteHero} from "@/components/site-hero";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {AssetExplorer} from "@/components/catalog/asset-explorer";
 import {getAssetIndex} from "@/lib/resource-catalog";
 export const metadata={title:"Assets — Catálogo Roforge",description:"Catálogo de assets para Roblox: 3D, 2D, R6, R15, VFX, UI, UX, SFX e outras categorias."};
-export default async function AssetsPage(){const items=await getAssetIndex();return <main className="site-shell"><SiteHeader active="catalogo"/><section className="catalog-page-heading"><span className="eyebrow">BIBLIOTECA / ASSETS</span><h1>Assets</h1><p>Um catálogo dentro do catálogo, com filtros por formato, categoria, origem e compatibilidade.</p></section><CatalogNav active="assets"/><AssetExplorer items={items}/><footer className="site-footer"><span>ROFORGE / ASSETS</span><span>{items.length} recursos</span></footer></main>;}
+export default async function AssetsPage(){const items=await getAssetIndex();return <main className="site-shell"><SiteHero eyebrow={<>BIBLIOTECA / ASSETS</>} title={<>Assets</>} description={<>Um catálogo dentro do catálogo, com filtros por formato, categoria, origem e compatibilidade.</>}/><CatalogNav active="assets"/><AssetExplorer items={items}/><footer className="site-footer"><span>ROFORGE / ASSETS</span><span>{items.length} recursos</span></footer></main>;}
