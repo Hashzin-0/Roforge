@@ -1,4 +1,15 @@
-# Editor3D — SurfaceGui e PanelPart
+# Editor3D — HUD 3D e painéis no mundo
+
+## Destino do painel (seleção explícita no editor)
+
+**HUD 3D** é a opção inicial para novos painéis: o LocalScript instala Parts visuais locais ao cliente, usando a câmera atual como referência de posicionamento e SurfaceGui interativa no PlayerGui apontando ao Part via Adornee. Cada Part armazena CFrameValue "RoforgeHudPose": para cartas orbitais, TweenService deve animar esse valor local, e não alterar permanentemente a câmera. O HUD permanece no enquadramento, mas as partes **não** permanecem automaticamente frontais; a orientação inicial frontal pode evoluir independentemente por animação. O PlayerGui recebe SurfaceGuis nativas, não ViewportFrame.
+
+**Painel no mundo** preserva o fluxo 3D original: Part no Workspace, SurfaceGui nativa com Adornee sob PlayerGui para interação. O painel pode exigir ProximityPrompt, como antes. Documentos preexistentes sem spatialTarget mantêm comportamento world; novos 3D produzidos pelo motor de conversão têm destino hud por padrão.
+
+Os campos serializados são spatialTarget: hud | world e hudDistance: 2..60 (studs). Os modos normal, advanced (múltiplas Parts) e hybrid (2D + 3D) continuam independentes do destino. O painel oferece conversão total e por elemento de 2D para 3D e inversa. Alterar a orientação inicial não desabilita rotações animadas.
+
+**ViewportFrame:** serve para modelos/objetos 3D renderizados em uma ScreenGui, não para renderizar GuiObjects de SurfaceGui aninhadas. Essa limitação é descrita pela Roblox: https://create.roblox.com/docs/reference/engine/classes/ViewportFrame. Para interação de SurfaceGui, recomenda-se parentar ao PlayerGui e configurar Adornee e CanQuery: https://create.roblox.com/docs/reference/engine/classes/SurfaceGui.
+
 
 ## Escopo implementado
 

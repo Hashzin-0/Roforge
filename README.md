@@ -165,3 +165,7 @@ A integração de Selection do Roforge Studio permite leitura da seleção, sele
 ## Motores de conversão UI 2D/3D, estilo e animações
 
 Três motores stateless estão disponíveis pelas rotas de Editor2D v2 e Editor3D v2.2 e pelas capacidades MCP `ui.convert.2d`/`ui.convert.3d`, `ui.style.2d`/`ui.style.3d` e `ui.motion-transfer.2d`/`ui.motion-transfer.3d`. Convertem proporções entre ScreenGui/SurfaceGui, transferem visual sem mover componentes ou portam somente ações motion. Consulte [contratos e limites](docs/roforge-ui-conversions.md). O Script Sync nativo permite editar Luau localmente pelo VS Code; Rojo continua opcional para projetos inteiros em arquivos.
+
+## Editor3D: HUD e painéis no mundo
+
+O Editor3D permite escolher **HUD 3D** (padrão para novo painel) ou **Painel no mundo** e converter a interface inteira ou elementos selecionados nos modos normal, avançado e híbrido. Em HUD, exportação estática e scriptada constroem Parts locais relativas à câmera; SurfaceGuis interativas são montadas no PlayerGui por Adornee. Os elementos podem rotacionar pelo CFrameValue RoforgeHudPose, independentemente da orientação inicial. ViewportFrame não é exigido para SurfaceGuis. O Roforge Studio suporta o mesmo destino em Live Build. [Contratos e limites](docs/editor3d.md).

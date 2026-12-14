@@ -1,4 +1,18 @@
-# Roforge — conversão de interfaces, estilo e animações
+# Motores de conversão Roforge — HUD, mundo, estilos e animações
+
+## Destinos e modos
+
+O destino é **independente do modo espacial**:
+
+- `placement: "hud"` (padrão em novas conversões 2D→3D): Parts são clientes e relativas à câmera; SurfaceGuis interativas são colocadas no PlayerGui, com Adornee para as Parts. Rotações individuais podem ser animadas pelo CFrameValue `RoforgeHudPose`, sem manter cada componente frontal durante sua animação.
+- `placement: "world"`: Parts físicas em Workspace com SurfaceGui interativa via PlayerGui.
+- `mode: "normal"`: uma única Part/SurfaceGui; `advanced`: camadas 3D independentes; `hybrid`: ScreenGui 2D e somente alguns elementos convertidos em Parts 3D.
+- `nodeIds`: seleciona elementos individuais para conversão 2D↔3D; sem `nodeIds`, converte a interface inteira.
+- `orientation: "front" | "perspective"` define somente o ângulo inicial; `hudDistance` ajusta o enquadramento de 2 a 60 studs.
+- A conversão 3D→2D restaura, quando possível, a posição e o tamanho originais dos elementos, exigindo `flattenParts` quando a geometria manual não tem histórico reversível.
+
+Na Roblox, ViewportFrame renderiza modelos/partes 3D, mas não renderiza GuiObjects de SurfaceGui aninhados. Para painéis interativos com SurfaceGui, use PlayerGui+Adornee: https://create.roblox.com/docs/reference/engine/classes/SurfaceGui e https://create.roblox.com/docs/reference/engine/classes/ViewportFrame.
+
 
 Três motores determinísticos e stateless aceitam documentos estruturados UiDocumentSchema. Eles não executam Luau, não modificam automaticamente a sessão Roblox Studio e retornam o novo documento em data, com avisos em meta.
 
@@ -10,7 +24,7 @@ Três motores determinísticos e stateless aceitam documentos estruturados UiDoc
 
 ## Motor 1: Conversão dimensional
 
-Entrada: document (UiDocument), target (2d ou 3d), viewport opcional width/height, spatial3d opcional ao converter para 3d e flattenParts opcional. A dimensão inicial é detectada no documento.
+Entrada: document (UiDocument), target (2d ou 3d), placement (hud|world), hudDistance, mode (normal|advanced|hybrid), nodeIds, orientation, depthStep, viewport opcional width/height, spatial3d opcional ao converter para 3d e flattenParts opcional. A dimensão inicial é detectada no documento.
 
 Em 2D→3D, o documento recebe um painel SurfaceGui em Part e os offsets absolutos de UDim2 são transformados usando a razão entre a resolução de referência da tela e os pixels da SurfaceGui. Coordenadas relativas Scale, IDs, hierarquia, estilo, motion, responsive, interactions, tokens e definições de componentes são preservados.
 

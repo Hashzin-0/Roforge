@@ -25,3 +25,7 @@ O Open Cloud funciona no backend Roforge, não no plugin local. Após autorizar 
 O Roforge Studio executa no **Roblox Studio**, mesmo quando a LLM é utilizada no VS Code. Basta conectar a IA ao MCP Roforge e instalar o plugin no Studio: **não é preciso Rojo**. Rojo é uma opção **separada** para quem também quer sincronizar arquivos locais Luau do VS Code para o Studio. Confira `docs/roforge-studio.md`.
 
 Para sincronizar **somente scripts do jogo** no VS Code, o Roblox Studio também inclui a Sincronização de Script nativa, sem Rojo. Para sincronizar hierarquias mais amplas a partir de arquivos, Rojo continua sendo uma ferramenta opcional independente.
+
+## HUD 3D x painéis no mundo
+
+Com `spatialTarget:"hud"`, o plugin cria o rig de Parts identificado pelo documento, SurfaceGuis ativas em StarterGui (replicadas em PlayerGui) com Adornee e um LocalScript local de runtime confiável que posiciona cada Part relativamente à câmera do jogador. Animadores podem alterar o CFrameValue `RoforgeHudPose` em cada Part, sem limitar a orientação durante órbitas. Com `spatialTarget:"world"` o rig permanece no Workspace nas coordenadas configuradas. Não se usa ViewportFrame para renderizar o conteúdo de SurfaceGui; ViewportFrame continua disponível para modelos 3D separados.

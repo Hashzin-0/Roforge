@@ -27,7 +27,7 @@ O cliente MCP autenticado pelo Supabase chama as ferramentas studio_*. O backend
 | studio_command_status | command_id | Status, conclusão e erros |
 | studio_disconnect | session_id | Revogação da sessão |
 
-documentId e session_id são UUID. O requestId opcional permite a deduplicação de retries. A aplicação de comandos é serializada por sessão. Os documentos 2D são ScreenGui no StarterGui; documentos espaciais criam Parts e SurfaceGuis no Workspace. Somente os objetos marcados com o mesmo RoforgeDocumentId são substituídos no Direct Build.
+documentId e session_id são UUID. O requestId opcional permite a deduplicação de retries. A aplicação de comandos é serializada por sessão. Os documentos 2D usam ScreenGui em StarterGui. No destino world, os documentos espaciais criam Parts em Workspace e SurfaceGuis interativas em StarterGui/PlayerGui via Adornee. No destino hud, o Live Build cria um rig marcado de Parts de edição e instala um LocalScript confiável que posiciona as Parts por cliente perante a câmera, mantendo as SurfaceGuis no PlayerGui; o exportador RBXMX cria essas Parts localmente. Somente os objetos marcados com o mesmo RoforgeDocumentId são substituídos no Direct Build.
 
 O plugin reconhece operações addNode, removeNode, renameNode, setProperty, removeProperty e moveNode. Outros aspectos avançados dos motores 2D/3D permanecem no fluxo tradicional de exportação. O EditorJogo v2.5 e a Geração3D v2.7 preservam sua disponibilidade atual.
 
@@ -88,3 +88,9 @@ Ao usar Rojo ou Script Sync junto com Roforge Studio, mantenha cada recurso sob 
 ## Motores de conversão e portabilidade de Motion
 
 A LLM pode transformar documentos pelo MCP (`ui.convert.*`, `ui.style.*`, `ui.motion-transfer.*`), conferir o documento produzido e encaminhá-lo ao plugin Roforge Studio com `studio_build`. As transformações não alteram uma sessão Studio sem uma chamada de construção explícita. [Documentação de conversões](roforge-ui-conversions.md).
+
+## Destino HUD 3D e painel no mundo
+
+`spatialTarget: "hud" | "world"` controla o local onde a geometria 3D aparece. `hudDistance` controla a distância do HUD à câmera (2–60 studs). No HUD, a orientação inicial frontal é configurável, mas o movimento individual é livre: cada Part possui `RoforgeHudPose` (CFrameValue) para TweenService animar o ângulo local sem travar a orientação. O sistema não altera CameraType nem depende de ViewportFrame. HUD normal usa uma Part; avançado várias; híbrido preserva a ScreenGui 2D e cria apenas os elementos selecionados em 3D.
+
+Os controles renderizados por SurfaceGui devem estar em PlayerGui e referenciar uma Part com `Adornee`. Um ViewportFrame não suporta GuiObjects aninhados; é opcional para modelos 3D. A opção de destino aparece no Editor3D e é respeitada em `studio_build`, nos exports estático/scriptado e nas conversões. No Studio, o plugin instala um LocalScript gerado de fonte local confiável, não executa Luau remoto fornecido por LLM. Os rigs de HUD precisam de validação de animações e input em sessão real de Roblox Studio.
