@@ -42,7 +42,7 @@ export function CommunityCollectionsPage(){
  </section>;
 }
 export function CommunityCollectionDetail({id}:{id:string}){
- const {user}=useAuthUser();const [collection,setCollection]=useState<Collection|null>(null),[items,setItems]=useState<Item[]>([]),[error,setError]=useState(""),[selected,setSelected]=useState<Resource|null>(null),[notes,setNotes]=useState(""),[plan,setPlan]=useState<string[]>([]),[warnings,setWarnings]=useState<string[]>([]),[busy,setBusy]=useState(false);
+ const {user}=useAuthUser();const [collection,setCollection]=useState<Collection|null>(null),[items,setItems]=useState<Item[]>([]),[error,setError]=useState(""),[message,setMessage]=useState(""),[selected,setSelected]=useState<Resource|null>(null),[notes,setNotes]=useState(""),[plan,setPlan]=useState<string[]>([]),[warnings,setWarnings]=useState<string[]>([]),[busy,setBusy]=useState(false);
  const load=useCallback(async()=>{
   const x=await communityRequest(root+"/collections/"+enc(id));
   setCollection(x.collection as Collection);setItems((x.items??[]) as Item[]);
