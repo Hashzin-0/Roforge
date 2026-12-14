@@ -52,8 +52,8 @@ export const StudioSelectionReportSchema=z.object({
   action:z.literal("selection"),revision:z.string().uuid(),
   objects:z.array(z.object({
     name:z.string().max(100),className:z.string().max(80),path:z.string().max(240),
-    managed:z.boolean(),documentId:z.string().uuid().nullable(),nodeId:z.string().max(100).nullable(),
-    partId:z.string().max(64).nullable()
+    managed:z.boolean(),documentId:z.string().uuid().optional(),nodeId:z.string().max(100).optional(),
+    partId:z.string().max(64).optional()
   }).strict()).max(50),
   truncated:z.boolean()
 }).strict();

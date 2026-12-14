@@ -355,9 +355,9 @@ local function selectionReport()
             className=instance.ClassName:sub(1,80),
             path=instance:GetFullName():sub(1,240),
             managed=managed,
-            documentId=managed and documentId or HTTP:JSONNull,
-            nodeId=managed and nodeId or HTTP:JSONNull,
-            partId=managed and type(partId)=="string" and partId or HTTP:JSONNull
+            documentId=managed and documentId or nil,
+            nodeId=managed and nodeId or nil,
+            partId=managed and type(partId)=="string" and partId or nil
         })
     end
     return {action="selection",revision=selectedRevision,objects=objects,truncated=#current>50}
