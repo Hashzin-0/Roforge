@@ -229,3 +229,25 @@ Referências oficiais (consultadas em 9/12/2026):
 ## Editor3D (SurfaceGui)
 
 Uma nova tab Editor3D usa a mesma árvore ScreenGui e Inspector da Editor2D e adiciona parâmetros físicos da PanelPart. A viewport CSS 3D permite órbita, zoom, face, transformações da Part, seleção e edição direta dos elementos (arrastar, redimensionar, grupos, snapping, guias inteligentes, vetores e vértices), além do teste de interação local. A projeção inversa transforma movimentos mouse/touch de perspectiva em coordenadas planas do mesmo documento e preserva desfazer/refazer. O modo Superfície 2D permanece disponível como alternativa de criação, arrasto e redimensionamento; Dividida exibe a projeção e o canvas original. O RBXMX oferece fluxos estático e script completamente distintos. Consulte `docs/editor3d.md`; a prévia não é um emulador da renderização Roblox; a edição espacial utiliza projeção CSS 3D e homografia inversa, sem executar física ou raycast do Studio.
+
+
+## Estilos gráficos universais — compilador nativo primeiro (dezembro de 2026)
+
+O Editor2D agora permite configurar contornos **sólidos, tracejados e pontilhados** em GuiObjects pelo inspetor gráfico, sem criar manualmente filhos Roblox. As escolhas são armazenadas em `editorData.graphicStroke` (cor, espessura, comprimento e intervalo), não em propriedades inexistentes da engine. O documento permanece compatível com schema 1.0.
+
+- **Sólido:** o compilador cria um `UIStroke` nativo em RBXMX e Luau, somente se não existir um contorno nativo explícito no elemento.
+- **Tracejado/pontilhado retangular:** o exportador instala `GraphicStrokeController` compartilhado; o Luau compõe segmentos de `Frame` e refaz a geometria quando `AbsoluteSize` mudar. O botão/texto original continua interativo, sem textura ou asset ID adicional.
+- **Formas vetoriais:** `strokeStyle`, `dashLength` e `dashGap` pertencem à geometria editável, com prévia SVG e conversão do padrão para o PNG do próprio vetor já exigido pelo fluxo de exportação.
+- **Efeitos nativos:** `UIShadow` e `UIBlur` podem ser adicionados diretamente pelo inspetor, com propriedades verificadas na documentação. `UIBlur` é **beta no Roblox Studio (dezembro/2026)** e não deve ser considerado disponível universalmente nos clientes publicados; prévia CSS e Studio podem diferir.
+- **Limites:** bordas tracejadas/pontilhadas do controlador Luau usam quatro arestas retilíneas; cantos `UICorner` arredondados não possuem aderência curva perfeita. Não afirmar fidelidade de pixel nesses casos. UI com clipping e contornos externos exige testes no Studio.
+
+A API v2 aceita `setGraphicStroke` e `removeGraphicStroke` com `nodeId`; não adicione pseudo-propriedades a `node.properties`. A geração é determinística e não executa scripts enviados pelo usuário.
+
+Referências: [UIStroke](https://create.roblox.com/docs/reference/engine/classes/UIStroke), [UIShadow](https://create.roblox.com/docs/reference/engine/classes/UIShadow), [UIBlur](https://create.roblox.com/docs/reference/engine/classes/UIBlur) e [enum UIBlurStrength](https://create.roblox.com/docs/reference/engine/enums/UIBlurStrength).
+
+
+## Composição gráfica e vetores compostos
+
+O Editor2D mantém `editorData.graphicAppearance` com múltiplos preenchimentos, filtros, máscara e mesclagem, todos validados e editáveis. O preview CSS/Canvas é aproximado. Para uma única cor ou um único gradiente linear, o compilador prioriza `BackgroundColor3`/`UIGradient`; para efeitos não nativos, gera PNG **somente da camada de efeito** e inclui um filho `ImageLabel` separado no pacote do Roblox. O conteúdo/texto do botão continua nativo e interativo. Esses PNGs exigem importação/publicação no Studio e vínculo segundo o manifesto; nenhum ID é inventado.
+
+As ferramentas vetoriais trabalham com curvas Bézier, traçados e contornos compostos que respeitam `fill-rule=evenodd`. A operação booleana usa uma grade limitada para gerar contornos editáveis e preserva as duas formas originais, ocultas. Não é uma implementação exata para manufatura/CAD; verifique a aparência no Studio.

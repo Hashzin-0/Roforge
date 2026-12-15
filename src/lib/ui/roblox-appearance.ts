@@ -1,5 +1,6 @@
 import type { UiNode } from "./schema";
 import type { RobloxPropertyValue } from "./roblox-values";
+import { requiresBakedAppearance } from "./graphic-appearance-preview";
 
 /**
  * Browser geometry for documented Roblox UIStroke / UICorner properties.
@@ -99,6 +100,28 @@ export function legacyBorderOutward(mode: string, thickness: number): number {
 /** CornerRadius is a non-replicated convenience setter, not a saved RBXMX field. */
 export function studioProperties(node: UiNode): Record<string, RobloxPropertyValue> {
   const properties = { ...node.properties };
+  if (node.editorData?.graphicStroke?.width && !node.editorData.vectorShape &&
+      !node.children.some(child => child.className === "UIStroke" && child.name !== "__RoforgeGlowStroke" && child.properties.Enabled !== false)) {
+    properties.BorderSizePixel = 0; // Avoid a duplicate legacy Roblox border.
+  }
+  const appearance = node.editorData?.graphicAppearance;
+  if (appearance && !node.editorData?.vectorShape) {
+    if (appearance.clipChildren) properties.ClipsDescendants = true;
+    if (requiresBakedAppearance(appearance) && (appearance.fills.length > 0 || appearance.filters.length > 0)) {
+      // The image holds the effect; the original GuiObject remains interactive.
+      properties.BackgroundTransparency = 1;
+    } else if (appearance.fills.length === 1) {
+      const fill = appearance.fills[0];
+      if (fill.kind === "solid") {
+        const rgb = (i: number) => parseInt(fill.color.slice(i, i + 2), 16) / 255;
+        properties.BackgroundColor3 = { type: "Color3", r: rgb(1), g: rgb(3), b: rgb(5) };
+        properties.BackgroundTransparency = 1 - fill.opacity * appearance.opacity;
+      } else if (fill.kind === "linear") {
+        properties.BackgroundColor3 = { type: "Color3", r: 1, g: 1, b: 1 };
+        properties.BackgroundTransparency = 0;
+      }
+    }
+  }
   if (node.className !== "UICorner") return properties;
   const shorthand = properties.CornerRadius;
   if (shorthand && typeof shorthand === "object" && shorthand.type === "UDim") {

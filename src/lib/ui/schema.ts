@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GraphicAppearanceSchema, type GraphicAppearance } from "./graphic-appearance";
 import { components, getComponentProperties } from "@/lib/registry/components";
 import { matchesRobloxPropertyType, RobloxPropertyValueSchema, type RobloxPropertyValue } from "./roblox-values";
 
@@ -15,17 +16,35 @@ export const VectorPointSchema = VectorCoordinateSchema.extend({
 export const VectorShapeSchema = z.object({
   kind: z.enum(["polygon", "freeform", "path"]),
   points: z.array(VectorPointSchema).min(2).max(512),
+  contours: z.array(z.array(VectorPointSchema).min(3).max(512)).max(32).optional(),
   fill: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   stroke: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   strokeWidth: z.number().finite().min(0).max(32),
+  strokeStyle: z.enum(["solid", "dashed", "dotted"]).optional(),
+  dashLength: z.number().finite().min(1).max(128).optional(),
+  dashGap: z.number().finite().min(1).max(128).optional(),
   closed: z.boolean().optional()
 }).strict().superRefine((shape, context) => {
+  if (shape.contours?.length && shape.closed === false) context.addIssue({
+    code: z.ZodIssueCode.custom, path: ["contours"], message: "Contours adicionais exigem um caminho fechado."
+  });
   if (shape.closed !== false && shape.points.length < 3) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["points"], message: "Uma forma fechada precisa de pelo menos três vértices." });
   }
 });
 
 export type VectorShape = z.infer<typeof VectorShapeSchema>;
+
+// Author-facing graphic properties stay independent of Roblox instances.
+// Solid strokes compile to UIStroke; patterns use responsive Luau geometry.
+export const GraphicStrokeSchema = z.object({
+  style: z.enum(["solid", "dashed", "dotted"]),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  width: z.number().finite().min(0).max(32),
+  dash: z.number().finite().min(1).max(128).default(12),
+  gap: z.number().finite().min(1).max(128).default(6)
+}).strict();
+export type GraphicStroke = z.infer<typeof GraphicStrokeSchema>;
 
 const UploadedImageAssetSchema = z.object({
   fileName: z.string().min(1).max(255),
@@ -60,7 +79,7 @@ export type UiNode = {
   name: string;
   properties: Record<string, RobloxPropertyValue>;
   children: UiNode[];
-  editorData?: { vectorShape?: VectorShape; uploadedImage?: UploadedImageAsset; componentRef?: z.infer<typeof ComponentReferenceSchema>; tokenBindings?: Record<string, string> };
+  editorData?: { graphicAppearance?: GraphicAppearance; graphicStroke?: GraphicStroke; vectorShape?: VectorShape; uploadedImage?: UploadedImageAsset; componentRef?: z.infer<typeof ComponentReferenceSchema>; tokenBindings?: Record<string, string> };
 };
 
 type UiNodeInput = {
@@ -69,7 +88,7 @@ type UiNodeInput = {
   name: string;
   properties?: Record<string, z.input<typeof RobloxPropertyValueSchema>>;
   children?: UiNodeInput[];
-  editorData?: { vectorShape?: z.input<typeof VectorShapeSchema>; uploadedImage?: z.input<typeof UploadedImageAssetSchema>; componentRef?: z.input<typeof ComponentReferenceSchema>; tokenBindings?: Record<string, string> };
+  editorData?: { graphicAppearance?: z.input<typeof GraphicAppearanceSchema>; graphicStroke?: z.input<typeof GraphicStrokeSchema>; vectorShape?: z.input<typeof VectorShapeSchema>; uploadedImage?: z.input<typeof UploadedImageAssetSchema>; componentRef?: z.input<typeof ComponentReferenceSchema>; tokenBindings?: Record<string, string> };
 };
 
 export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy(() => z.object({
@@ -78,7 +97,7 @@ export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy
   name: z.string().min(1).max(100),
   properties: z.record(z.string(), RobloxPropertyValueSchema).default({}),
   children: z.array(UiNodeSchema).max(250).default([]),
-  editorData: z.object({ vectorShape: VectorShapeSchema.optional(), uploadedImage: UploadedImageAssetSchema.optional(), componentRef: ComponentReferenceSchema.optional(), tokenBindings: TokenBindingsSchema.optional() }).strict().optional()
+  editorData: z.object({ graphicAppearance: GraphicAppearanceSchema.optional(), graphicStroke: GraphicStrokeSchema.optional(), vectorShape: VectorShapeSchema.optional(), uploadedImage: UploadedImageAssetSchema.optional(), componentRef: ComponentReferenceSchema.optional(), tokenBindings: TokenBindingsSchema.optional() }).strict().optional()
 }).strict());
 
 export const UiDesignTokenSchema = z.object({

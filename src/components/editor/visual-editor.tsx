@@ -37,16 +37,19 @@ import { previewCanvasDimensions, previewScrollAxes } from "@/lib/ui/roblox-scro
 import { previewGridCells } from "@/lib/ui/roblox-grid-preview";
 import { previewFlexDistribution, previewFlexItem } from "@/lib/ui/roblox-flex-preview";
 import { CompositionStudio } from "./composition-studio";
+import { GraphicEffectsStudio } from "./graphic-effects-studio";
 import { unbindDesignToken } from "@/lib/ui/design-tokens";
 import { SequencePropertyEditor } from "./sequence-editor";
 import { buildRoundedVectorPath } from "@/lib/ui/vector-geometry";
 import { cornerRadii, isBorderStroke, legacyBorderOutward, roundedRectPath, strokeGeometry } from "@/lib/ui/roblox-appearance";
+import { strokeDashArray, type StrokeStyle } from "@/lib/ui/graphic-strokes";
+import { previewGraphicAppearance } from "@/lib/ui/graphic-appearance-preview";
 import { browserPreviewSupports } from "@/lib/ui/property-preview-coverage";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import { useCloudProjects } from "@/lib/cloud/use-cloud-projects";
 import { useMcpEditorBridge } from "@/lib/cloud/use-mcp-editor-bridge";
-import type { UploadedImageAsset, UiDocument, UiNode, UiMotionAction, UiInteractionAction, VectorShape } from "@/lib/ui/schema";
+import type { UploadedImageAsset, UiDocument, UiNode, UiMotionAction, UiInteractionAction, VectorShape, GraphicStroke } from "@/lib/ui/schema";
 
 type ResizeHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "center";
 
@@ -294,7 +297,7 @@ function RenderNode({
   const nodeRef = useRef<HTMLDivElement>(null);
   const [measuredSize, setMeasuredSize] = useState({ width: 0, height: 0 });
   const [pageIndex, setPageIndex] = useState(0);
-  const isRenderableGui = !["UIListLayout", "UIGridLayout", "UIPageLayout", "UITableLayout", "UIFlexItem", "UICorner", "UIStroke", "UIShadow", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale"].includes(node.className);
+  const isRenderableGui = !["UIListLayout", "UIGridLayout", "UIPageLayout", "UITableLayout", "UIFlexItem", "UICorner", "UIStroke", "UIShadow", "UIBlur", "UIGradient", "UIPadding", "UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UIScale"].includes(node.className);
   useEffect(() => {
     if (!isRenderableGui || !nodeRef.current) return;
     const target = nodeRef.current;
@@ -327,7 +330,9 @@ function RenderNode({
   const strokeNodes = node.children.filter((child) => child.className === "UIStroke" && child.properties.Enabled !== false)
     .sort((a, b) => getNumber(a.properties.ZIndex, 1) - getNumber(b.properties.ZIndex, 1));
   const stroke = strokeNodes[0];
+  const graphicStroke = strokeNodes.some(child => child.name !== "__RoforgeGlowStroke") ? undefined : node.editorData?.graphicStroke;
   const shadow = node.children.filter((child) => child.className === "UIShadow" && getBoolean(child.properties.Enabled));
+  const blur = node.children.find((child) => child.className === "UIBlur" && getBoolean(child.properties.Enabled));
   const gradient = node.children.find((child) => child.className === "UIGradient" && getBoolean(child.properties.Enabled));
   const padding = node.children.find((child) => child.className === "UIPadding");
   const aspect = node.children.find((child) => child.className === "UIAspectRatioConstraint");
@@ -402,8 +407,10 @@ function RenderNode({
   const textYAlignment = isTyped(node.properties.TextYAlignment, "EnumItem") ? node.properties.TextYAlignment.value : "Center";
   const textFont = isTyped(node.properties.Font, "EnumItem") ? node.properties.Font.value : "Legacy";
   const vectorShape = node.editorData?.vectorShape;
+  const graphicAppearance = !vectorShape ? node.editorData?.graphicAppearance : undefined;
+  const appearancePreview = previewGraphicAppearance(graphicAppearance);
   // GuiObject.BorderSizePixel and child UIStroke are separate native outlines.
-  const legacyBorder = !vectorShape && legacyThickness > 0;
+  const legacyBorder = !vectorShape && legacyThickness > 0 && !(graphicStroke && graphicStroke.width > 0);
   const sortOrder = listLayout ?? gridLayout ?? pageLayout ?? tableLayout;
   const sortMode = isTyped(sortOrder?.properties.SortOrder, "EnumItem") ? sortOrder.properties.SortOrder.value : "LayoutOrder";
   const sortedChildren = sortOrder && sortMode !== "Custom" ? [...node.children].sort((a, b) =>
@@ -460,13 +467,14 @@ function RenderNode({
     gap: listLayout ? layoutPadding : 0,
     zIndex: isSelected && !gamePreviewEnabled ? 1000 : getNumber(node.properties.ZIndex, 1),
     flexShrink: 0,
-    overflowX: isScrolling ? scrollAxes.x ? "auto" : "hidden" : pageLayout || node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
+    overflowX: isScrolling ? scrollAxes.x ? "auto" : "hidden" : pageLayout || node.className === "CanvasGroup" || (getBoolean(node.properties.ClipsDescendants, false) || graphicAppearance?.clipChildren) ? "hidden" : "visible",
     overflowY: isScrolling ? scrollAxes.y ? "auto" : "hidden" : pageLayout || node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
     overscrollBehavior: isScrolling && isTyped(node.properties.ElasticBehavior,"EnumItem") && node.properties.ElasticBehavior.value==="Never" ? "contain" : undefined,
     scrollbarColor: isScrolling ? scrollColor+" transparent" : undefined,
     scrollbarWidth: isScrolling && scrollThickness===0 ? "none" : undefined,
-    backgroundColor: vectorShape ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
-    backgroundImage: vectorShape ? undefined : gradientFillCss,
+    backgroundColor: vectorShape || (graphicAppearance?.fills.length ?? 0) > 0 ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
+    backgroundImage: vectorShape || graphicAppearance?.fills.length ? undefined : gradientFillCss,
+    backdropFilter: blur ? `blur(${(isTyped(blur.properties.Strength, "EnumItem") ? blur.properties.Strength.value : "Heavy") === "Light" ? 4 : (isTyped(blur.properties.Strength, "EnumItem") ? blur.properties.Strength.value : "Heavy") === "Medium" ? 8 : 14}px)` : undefined,
     opacity: motionOverride?.Opacity ?? (node.className === "CanvasGroup" ? 1 - getNumber(node.properties.GroupTransparency) : 1),
     boxShadow: vectorShape
       ? (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none")
@@ -566,6 +574,10 @@ function RenderNode({
         else onSelect(node.id);
       }}
     >
+      {graphicAppearance && graphicAppearance.fills.length ? <div aria-hidden="true" style={{
+        position: "absolute", inset: 0, pointerEvents: "none", zIndex: 0, borderRadius: cornerRadius,
+        ...appearancePreview
+      }} /> : null}
       {motionOverride?.ShineProgress !== undefined ? <div aria-hidden="true" style={{
         position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none",
         borderRadius: cornerRadius, zIndex: 2
@@ -611,12 +623,14 @@ function RenderNode({
         }) : null}
         <path d={buildRoundedVectorPath(vectorShape, vectorCornerRadii)}
           style={{ filter: vectorShadowCss || undefined }}
+          fillRule="evenodd"
           fill={vectorShape.closed === false ? "none" : gradientFillCss ? "url(#" + vectorGradientId + ")" : vectorShape.fill}
           stroke={stroke ? strokeColor : vectorShape.strokeWidth > 0 ? vectorShape.stroke : "none"}
           strokeOpacity={stroke ? 1 - getNumber(stroke.properties.Transparency) : 1}
           strokeWidth={stroke ? strokeWidth : vectorShape.strokeWidth}
+          strokeDasharray={!stroke ? strokeDashArray(vectorShape.strokeStyle, vectorShape.strokeWidth, vectorShape.dashLength, vectorShape.dashGap) : undefined}
           vectorEffect="non-scaling-stroke"
-          strokeLinejoin={corner ? "round" : (isTyped(stroke?.properties.LineJoinMode, "EnumItem") ? stroke.properties.LineJoinMode.value.toLowerCase() as "round" | "bevel" | "miter" : "round")} strokeLinecap="round" />
+          strokeLinejoin={corner ? "round" : (isTyped(stroke?.properties.LineJoinMode, "EnumItem") ? stroke.properties.LineJoinMode.value.toLowerCase() as "round" | "bevel" | "miter" : "round")} strokeLinecap={!stroke && vectorShape.strokeStyle === "dashed" ? "butt" : "round"} />
       </svg> : null}
       {isImage && !vectorShape ? (validImageUrl
         ? <RobloxPreviewImage key={imageSource} source={imageSource} width={realSize.width} height={realSize.height}
@@ -646,7 +660,7 @@ function RenderNode({
             onClick={(event) => {event.stopPropagation();setPageIndex((index)=>(index+1)%layoutGuiChildren.length);}}>›</button>
         </div>
       ) : null}
-      {!vectorShape && measuredSize.width > 0 && measuredSize.height > 0 && (legacyBorder || borderStrokes.length > 0) ? (
+      {!vectorShape && measuredSize.width > 0 && measuredSize.height > 0 && (legacyBorder || borderStrokes.length > 0 || (graphicStroke && graphicStroke.width > 0)) ? (
         <svg aria-hidden="true" width="100%" height="100%" viewBox={"0 0 " + measuredSize.width + " " + measuredSize.height}
           style={{ position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none", zIndex: 1 }}>
           <defs>
@@ -671,6 +685,12 @@ function RenderNode({
               </linearGradient>;
             })}
           </defs>
+          {graphicStroke && graphicStroke.width > 0 ? <path
+            d={roundedRectPath(measuredSize.width, measuredSize.height,
+              radii ?? { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 }, -graphicStroke.width / 2)}
+            stroke={graphicStroke.color} strokeWidth={graphicStroke.width} fill="none"
+            strokeDasharray={strokeDashArray(graphicStroke.style, graphicStroke.width, graphicStroke.dash, graphicStroke.gap)}
+            strokeLinecap={graphicStroke.style === "dotted" ? "round" : "butt"} /> : null}
           {legacyBorder ? <path d={roundedRectPath(measuredSize.width, measuredSize.height,
               radii ?? { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
               legacyBorderOutward(legacyBorderMode, legacyThickness))}
@@ -1261,7 +1281,7 @@ export default function VisualEditor() {
     return parent?.properties.Position && parent.properties.Size ? parent : undefined;
   };
 
-  const addModifier = (className: "UIGradient" | "UIStroke" | "UICorner" | "UIShadow") => {
+  const addModifier = (className: "UIGradient" | "UIStroke" | "UICorner" | "UIShadow" | "UIBlur") => {
     const target = getModifierTarget();
     if (!target) return;
     if (className === "UIStroke" && target.editorData?.vectorShape) {
@@ -1940,6 +1960,16 @@ export default function VisualEditor() {
     },
     saveProject:(doc)=>cloud.saveNow(doc)
   });
+  const changeGraphicStroke = (patch: Partial<GraphicStroke>) => {
+    if (!selected || !selected.properties.Position || !selected.properties.Size) return;
+    const defaults: GraphicStroke = { style: "solid", color: "#d8edc1", width: 2, dash: 12, gap: 6 };
+    const previous = selected.editorData?.graphicStroke ?? defaults;
+    const nextNode: UiNode = { ...selected,
+      properties: patch.width === 0 ? { ...selected.properties, BorderSizePixel: 0 } : selected.properties,
+      editorData: { ...selected.editorData, graphicStroke: { ...previous, ...patch } } };
+    const update = (node: UiNode): UiNode => node.id === selected.id ? nextNode : { ...node, children: node.children.map(update) };
+    commit({ ...document, root: update(document.root) });
+  };
   const selectedVectorRect = selected?.editorData?.vectorShape ? getNodeRect(document, selected) : undefined;
   const selectedStrokeParentId = selected?.className === "UIStroke" ? findParentId(document.root, selected.id) : undefined;
   const strokeHasCorner = Boolean(selectedStrokeParentId &&
@@ -2351,10 +2381,39 @@ export default function VisualEditor() {
               {selected.id !== document.root.id ? <PropertyRow label="Visível"><input type="checkbox" checked={getBoolean(selected.properties.Visible)} onChange={(event) => changeProperty("Visible", event.target.checked)} /></PropertyRow> : null}
             </section>
 
+            <GraphicEffectsStudio selected={selected} selectedIds={selectedIds} document={document} commit={commit} onSelect={(id) => { setSelectedId(id); setSelectedIds([id]); }} />
+
             <CompositionStudio key={selected.id} document={document} selected={selected} selectedIds={selectedIds}
               commit={commit} select={(id) => { setSelectedId(id); setSelectedIds([id]); setActiveLeftTab("layers"); }}
               createId={() => "composition-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2))}
               changeProperty={changeProperty} />
+
+            {selected.properties.Position && selected.properties.Size && !selected.editorData?.vectorShape ? (
+              <section className="roforge-inspector-section">
+                <div className="roforge-section-title">Contorno gráfico · conversão automática</div>
+                <p className="roforge-inspector-description">Sólido: UIStroke nativo. Tracejado e pontilhado: geometria responsiva criada em Luau, sem converter o botão em imagem.</p>
+                {selected.children.some(child => child.className === "UIStroke" && child.name !== "__RoforgeGlowStroke" && child.properties.Enabled !== false) ?
+                  <p className="roforge-inspector-description">Há um UIStroke manual neste elemento. Ele tem prioridade sobre o contorno gráfico até ser desativado.</p> : null}
+                <PropertyRow label="Contorno"><input type="checkbox" checked={Boolean(selected.editorData?.graphicStroke?.width)}
+                  onChange={(event) => changeGraphicStroke({ width: event.target.checked ? 2 : 0 })} /></PropertyRow>
+                {selected.editorData?.graphicStroke && selected.editorData.graphicStroke.width > 0 ? <>
+                  <PropertyRow label="Estilo"><select aria-label="Estilo do contorno" value={selected.editorData.graphicStroke.style}
+                    onChange={(event) => changeGraphicStroke({ style: event.target.value as StrokeStyle })}>
+                    <option value="solid">Sólido</option><option value="dashed">Tracejado</option><option value="dotted">Pontilhado</option>
+                  </select></PropertyRow>
+                  <PropertyRow label="Cor"><input aria-label="Cor do contorno gráfico" type="color" value={selected.editorData.graphicStroke.color}
+                    onChange={(event) => changeGraphicStroke({ color: event.target.value })} /></PropertyRow>
+                  <PropertyRow label="Espessura"><input aria-label="Espessura do contorno gráfico" type="number" min="0.5" max="32" step="0.5" value={selected.editorData.graphicStroke.width}
+                    onChange={(event) => changeGraphicStroke({ width: Math.min(32, Math.max(0.5, Number(event.target.value) || 0.5)) })} /></PropertyRow>
+                  {selected.editorData.graphicStroke.style !== "solid" ? <>
+                    <PropertyRow label="Comprimento"><input aria-label="Comprimento do traço" type="number" min="1" max="128" value={selected.editorData.graphicStroke.dash}
+                      onChange={(event) => changeGraphicStroke({ dash: Math.min(128, Math.max(1, Number(event.target.value) || 1)) })} /></PropertyRow>
+                    <PropertyRow label="Espaçamento"><input aria-label="Espaçamento dos traços" type="number" min="1" max="128" value={selected.editorData.graphicStroke.gap}
+                      onChange={(event) => changeGraphicStroke({ gap: Math.min(128, Math.max(1, Number(event.target.value) || 1)) })} /></PropertyRow>
+                  </> : null}
+                </> : null}
+              </section>
+            ) : null}
 
             {selected.editorData?.vectorShape ? (
               <section className="roforge-inspector-section">
@@ -2381,6 +2440,18 @@ export default function VisualEditor() {
                       <input type="number" min="0.5" max="32" step="0.5" value={selected.editorData.vectorShape.strokeWidth}
                         onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, strokeWidth: Math.min(32, Math.max(0.5, Number(event.target.value))) }))} />
                     </PropertyRow>
+                    <PropertyRow label="Estilo"><select aria-label="Estilo do contorno vetorial" value={selected.editorData.vectorShape.strokeStyle ?? "solid"}
+                      onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, strokeStyle: event.target.value as StrokeStyle }))}>
+                      <option value="solid">Sólido</option><option value="dashed">Tracejado</option><option value="dotted">Pontilhado</option>
+                    </select></PropertyRow>
+                    {selected.editorData.vectorShape.strokeStyle && selected.editorData.vectorShape.strokeStyle !== "solid" ? <>
+                      <PropertyRow label="Comprimento"><input aria-label="Comprimento do traço vetorial" type="number" min="1" max="128"
+                        value={selected.editorData.vectorShape.dashLength ?? 12}
+                        onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, dashLength: Math.min(128, Math.max(1, Number(event.target.value) || 1)) }))} /></PropertyRow>
+                      <PropertyRow label="Espaçamento"><input aria-label="Espaçamento do traço vetorial" type="number" min="1" max="128"
+                        value={selected.editorData.vectorShape.dashGap ?? 6}
+                        onChange={(event) => commit(updateNodeVectorShape(document, selected.id, { ...selected.editorData!.vectorShape!, dashGap: Math.min(128, Math.max(1, Number(event.target.value) || 1)) }))} /></PropertyRow>
+                    </> : null}
                   </>
                 ) : null}
                 <PropertyRow label="Fechar forma">

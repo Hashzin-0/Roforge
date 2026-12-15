@@ -1,5 +1,7 @@
 import type { UiDocument, UiNode } from "./schema";
 import { buildRoundedVectorPath } from "./vector-geometry";
+import { strokeDashArray } from "./graphic-strokes";
+import { appearancePng, hasGraphicTexture, appearanceSignature } from "./graphic-appearance-assets";
 
 type ZipEntry = { name: string; data: Uint8Array };
 
@@ -56,8 +58,8 @@ function shapeSvg(node: UiNode): string {
     ? `<filter id="vector-shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="${blurRadius}" result="blur"/><feOffset in="blur" dx="${dx}" dy="${dy}" result="offsetBlur"/><feComposite in="SourceAlpha" in2="offsetBlur" operator="out" result="shadowAlpha"/><feFlood flood-color="${rgb}" flood-opacity="${shadowAlpha}" result="shadowColor"/><feComposite in="shadowColor" in2="shadowAlpha" operator="in" result="shadow"/><feComposite in="SourceGraphic" in2="shadow" operator="over"/></filter>`
     : `<filter id="vector-shadow" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${spreadRadius}" result="spread"/><feGaussianBlur in="spread" stdDeviation="${blurRadius}" result="blur"/><feOffset in="blur" dx="${dx}" dy="${dy}" result="offsetBlur"/><feFlood flood-color="${rgb}" flood-opacity="${shadowAlpha}" result="color"/><feComposite in="color" in2="offsetBlur" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`) : "";
   const fill = shape.closed === false ? "none" : shape.fill;
-  const stroke = shape.strokeWidth > 0 ? `stroke="${shape.stroke}" stroke-width="${shape.strokeWidth * 10}"` : 'stroke="none"';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000"><defs>${shadowMarkup}</defs><path d="${d}" fill="${fill}" ${stroke} stroke-linecap="round" stroke-linejoin="round" ${shadow ? 'filter="url(#vector-shadow)"' : ""}/></svg>`;
+  const stroke = shape.strokeWidth > 0 ? `stroke="${shape.stroke}" stroke-width="${shape.strokeWidth * 10}"${strokeDashArray(shape.strokeStyle, shape.strokeWidth * 10, (shape.dashLength ?? 12) * 10, (shape.dashGap ?? 6) * 10) ? ` stroke-dasharray="${strokeDashArray(shape.strokeStyle, shape.strokeWidth * 10, (shape.dashLength ?? 12) * 10, (shape.dashGap ?? 6) * 10)}"` : ""}` : 'stroke="none"';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000"><defs>${shadowMarkup}</defs><path d="${d}" fill-rule="evenodd" fill="${fill}" ${stroke} stroke-linecap="${shape.strokeStyle === "dotted" ? "round" : shape.strokeStyle === "dashed" ? "butt" : "round"}" stroke-linejoin="round" ${shadow ? 'filter="url(#vector-shadow)"' : ""}/></svg>`;
 }
 
 async function rasterize(node: UiNode): Promise<Uint8Array> {
@@ -151,15 +153,32 @@ function flatten(node: UiNode): UiNode[] {
 export async function downloadRobloxPackage(document: UiDocument, luau: string): Promise<void> {
   const vectorNodes = flatten(document.root).filter((node) => node.editorData?.vectorShape);
   const imageNodes = flatten(document.root).filter((node) => node.editorData?.uploadedImage && !node.editorData?.vectorShape);
+  const appearanceNodes = flatten(document.root).filter(node => node.editorData?.graphicAppearance && hasGraphicTexture(node.editorData.graphicAppearance));
   const entries: ZipEntry[] = [
     { name: "roforge-ui.lua", data: new TextEncoder().encode(luau) },
     { name: "roforge-ui.json", data: new TextEncoder().encode(JSON.stringify(document, null, 2)) }
   ];
-  const assets: Array<{ nodeId: string; nodeName: string; file: string; robloxClass: "ImageLabel" | "ImageButton"; property: "Image"; kind: "vector" | "image" }> = [];
+  const assets: Array<{ nodeId: string; nodeName: string; file: string; robloxClass: "ImageLabel" | "ImageButton"; property: "Image"; kind: "vector" | "image" | "effect"; targetChild?: string }> = [];
   for (const node of vectorNodes) {
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}.png`;
     entries.push({ name: file, data: await rasterize(node) });
     assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel", property: "Image", kind: "vector" });
+  }
+  const generatedEffectTextures = new Map<string, string>();
+  for (const node of appearanceNodes) {
+    const file = `assets/${safeName(node.name)}-${safeName(node.id)}-effect.png`;
+    const color = node.properties.BackgroundColor3;
+    const baseColor = color && typeof color === "object" && color.type === "Color3" ?
+      "#" + [color.r,color.g,color.b].map(v => Math.round(v * 255).toString(16).padStart(2,"0")).join("") : undefined;
+    const signature = appearanceSignature(node.editorData!.graphicAppearance!, baseColor);
+    const reused = generatedEffectTextures.get(signature);
+    const actualFile = reused ?? file;
+    if (!reused) {
+      entries.push({ name: file, data: await appearancePng(node.editorData!.graphicAppearance!, 512, baseColor) });
+      generatedEffectTextures.set(signature, file);
+    }
+    assets.push({ nodeId: node.id, nodeName: node.name, file: actualFile, robloxClass: "ImageLabel",
+      property: "Image", kind: "effect", targetChild: "__RoforgeAppearanceImage" });
   }
   for (const node of imageNodes) {
     const image = node.editorData!.uploadedImage!;
@@ -191,9 +210,11 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
       "1. Abra o Roblox Studio e importe os arquivos PNG/JPG da pasta assets pelo Importer ou Asset Manager.",
       "2. O Studio cria um asset e disponibiliza o ID automaticamente para cada arquivo.",
       "3. Consulte assets-manifest.json para localizar a instância de destino e sua classe (ImageLabel ou ImageButton).",
+      "3a. Para arquivos -effect.png, configure a Image do filho __RoforgeAppearanceImage do elemento identificado pelo nodeId.",
       "4. Defina a propriedade Image com o asset URI gerado pelo Studio (rbxassetid://...).",
       "5. O arquivo Luau inclui comentários nos pontos que dependem desses assets.",
       "6. Em formas vetoriais, UICorner e UIShadow já estão incorporados ao PNG; não os adicione ao contêiner retangular.",
+      "7. Mantenha botões e textos nativos; aplique apenas o PNG de efeitos à camada decorativa.",
       "",
       "Os arquivos enviados mantêm o conteúdo PNG/JPEG original; as formas vetoriais são rasterizadas em PNG transparente."
     ].join("\n"))

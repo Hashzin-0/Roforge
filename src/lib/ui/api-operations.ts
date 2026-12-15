@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { GraphicAppearanceSchema } from "./graphic-appearance";
+import { booleanVectorOperation } from "./vector-boolean-operation";
 import { createDefaultDocument, createNodeForClass } from "./editor-document";
 import { DEFAULT_GAMEPLAY_CAMERA, DEFAULT_SPATIAL3D } from "./editor3d";
 import { RobloxPropertyValueSchema } from "./roblox-values";
 import { createPresetAction } from "./motion-presets";
 import {
-  UiDocumentSchema, UiNodeSchema, UiMotionActionSchema, VectorShapeSchema, VectorPointSchema, UiResponsiveRuleSchema,
+  UiDocumentSchema, UiNodeSchema, UiMotionActionSchema, VectorShapeSchema, VectorPointSchema, GraphicStrokeSchema, UiResponsiveRuleSchema,
   UiInteractionActionSchema, UiSpatial3DSchema, UiSpatialPartSchema, UiGameplayCameraSchema,
   UiDesignTokenSchema, UiComponentDefinitionSchema,
   type UiDocument, type UiNode
@@ -29,6 +31,12 @@ export const UiApiOperationSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("setVectorShape"), nodeId: id, vectorShape: VectorShapeSchema, ...scope }).strict(),
   z.object({ op: z.literal("setVectorPoint"), nodeId: id, index: z.number().int().min(0).max(511), point: VectorPointSchema, ...scope }).strict(),
   z.object({ op: z.literal("removeVectorShape"), nodeId: id, ...scope }).strict(),
+  z.object({ op: z.literal("setGraphicStroke"), nodeId: id, stroke: GraphicStrokeSchema, ...scope }).strict(),
+  z.object({ op: z.literal("removeGraphicStroke"), nodeId: id, ...scope }).strict(),
+  z.object({ op: z.literal("setGraphicAppearance"), nodeId: id, appearance: GraphicAppearanceSchema, ...scope }).strict(),
+  z.object({ op: z.literal("removeGraphicAppearance"), nodeId: id, ...scope }).strict(),
+  z.object({ op: z.literal("booleanVector"), nodeId: id, sourceId: id, resultId: id,
+    mode: z.enum(["union", "intersection", "subtract", "exclude"]), ...scope }).strict(),
   z.object({ op: z.literal("addMotionPreset"), nodeId: id, presetId: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/) }).strict(),
   z.object({ op: z.literal("moveNode"), nodeId: id, targetParentId: id.optional(),
     sourcePartId: partId.optional(), targetPartId: partId.optional(), index }).strict(),
@@ -154,6 +162,9 @@ function applyOne(document: UiDocument, operation: UiApiOperation, dimension: En
     case "setInteractions": return { ...document, interactions: operation.actions };
     case "setTokens": return { ...document, tokens: operation.tokens };
     case "setComponents": return { ...document, componentDefinitions: operation.definitions };
+    case "booleanVector":
+      if (dimension === "2d" && operation.partId) throw new Error("Parts exigem Engine 3D.");
+      return booleanVectorOperation(document, operation.nodeId, operation.sourceId, operation.resultId, operation.mode, operation.partId);
     case "setSpatial3d":
       if (dimension !== "3d") throw new Error("Operação exclusiva da Engine 3D.");
       return { ...document, spatial3d: operation.config };
@@ -209,7 +220,11 @@ function applyOne(document: UiDocument, operation: UiApiOperation, dimension: En
     case "removeProperty":
     case "setVectorShape":
     case "setVectorPoint":
-    case "removeVectorShape": {
+    case "removeVectorShape":
+    case "setGraphicStroke":
+    case "removeGraphicStroke":
+    case "setGraphicAppearance":
+    case "removeGraphicAppearance": {
       if (dimension === "2d" && operation.partId) throw new Error("Parts exigem Engine 3D.");
       const roots = nodesIn(document, operation.partId);
       const target = find(roots, operation.nodeId);
@@ -222,6 +237,24 @@ function applyOne(document: UiDocument, operation: UiApiOperation, dimension: En
         throw new Error("A raiz precisa permanecer ScreenGui.");
       }
       return withNodes(document, operation.partId, mapNodes(roots, operation.nodeId, current => {
+        if (operation.op === "setGraphicAppearance") {
+          if (!current.properties.Position || !current.properties.Size || current.editorData?.vectorShape) throw new Error("Composição exige um GuiObject não vetorial.");
+          return { ...current, editorData: { ...current.editorData, graphicAppearance: operation.appearance } };
+        }
+        if (operation.op === "removeGraphicAppearance") {
+          const data = { ...current.editorData }; delete data.graphicAppearance;
+          return { ...current, editorData: Object.keys(data).length ? data : undefined };
+        }
+        if (operation.op === "setGraphicStroke") {
+          if (!current.properties.Position || !current.properties.Size) throw new Error("Estilo gráfico exige um GuiObject.");
+          if (current.editorData?.vectorShape) throw new Error("Vetores utilizam vectorShape.strokeStyle e não graphicStroke.");
+          return { ...current, editorData: { ...current.editorData, graphicStroke: operation.stroke } };
+        }
+        if (operation.op === "removeGraphicStroke") {
+          const data = { ...current.editorData };
+          delete data.graphicStroke;
+          return { ...current, editorData: Object.keys(data).length ? data : undefined };
+        }
         if (operation.op === "setVectorShape") {
           if (!["ImageLabel", "ImageButton"].includes(current.className)) throw new Error("Vetores exigem ImageLabel ou ImageButton.");
           return { ...current, editorData: { ...current.editorData, vectorShape: operation.vectorShape } };

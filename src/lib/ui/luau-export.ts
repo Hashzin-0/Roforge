@@ -1,6 +1,8 @@
 import type { UiDocument, UiNode } from "./schema";
 import type { RobloxPropertyValue } from "./roblox-values";
 import { studioProperties } from "./roblox-appearance";
+import { strokeColor3 } from "./graphic-strokes";
+import { nativeGraphicDecorations, bakedGraphicDecoration } from "./graphic-appearance-compiler";
 
 const reservedWords = new Set([
   "and", "break", "do", "else", "elseif", "end", "false", "for", "function",
@@ -96,6 +98,38 @@ function serializeNode(node: UiNode, variables: Map<string, string>, parent?: st
   }
   for (const child of children) {
     lines.push(...serializeNode(child, variables, variable));
+  }
+  const effectImage = bakedGraphicDecoration(node);
+  if (effectImage) {
+    const imageVar = variable + "_graphicImage";
+    lines.push(`-- Publish the associated -effect.png asset in Roblox Studio, then set ${imageVar}.Image.`,
+      `local ${imageVar} = Instance.new("ImageLabel")`,
+      `${imageVar}.Name = "${effectImage.name}"`);
+    for (const [key, value] of Object.entries(effectImage.properties)) {
+      lines.push(`${imageVar}.${key} = ${serializeValue(value as RobloxPropertyValue)}`);
+    }
+    lines.push(`${imageVar}.Parent = ${variable}`);
+  }
+  for (const decoration of nativeGraphicDecorations(node)) {
+    const childVariable = variable + "_graphicGradient";
+    lines.push(`local ${childVariable} = Instance.new("${decoration.className}")`,
+      `${childVariable}.Name = "${decoration.name}"`);
+    for (const [key, value] of Object.entries(decoration.properties)) {
+      lines.push(`${childVariable}.${key} = ${serializeValue(value as RobloxPropertyValue)}`);
+    }
+    lines.push(`${childVariable}.Parent = ${variable}`);
+  }
+  const graphicStroke = node.editorData?.graphicStroke;
+  if (graphicStroke && graphicStroke.width > 0 && graphicStroke.style === "solid" &&
+    !node.editorData?.vectorShape && !children.some(child => child.className === "UIStroke" && child.properties.Enabled !== false)) {
+    const nativeStroke = variable + "_graphicStroke";
+    lines.push(`local ${nativeStroke} = Instance.new("UIStroke")`,
+      `${nativeStroke}.Name = "__RoforgeGraphicStroke"`,
+      `${nativeStroke}.Color = ${serializeValue(strokeColor3(graphicStroke.color))}`,
+      `${nativeStroke}.Thickness = ${graphicStroke.width}`,
+      `${nativeStroke}.ApplyStrokeMode = Enum.ApplyStrokeMode.Border`,
+      `${nativeStroke}.BorderStrokePosition = Enum.BorderStrokePosition.Inner`,
+      `${nativeStroke}.Parent = ${variable}`);
   }
   return lines;
 }

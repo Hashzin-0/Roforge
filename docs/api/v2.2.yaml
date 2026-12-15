@@ -427,7 +427,7 @@ components:
       properties:
         op:
           type: string
-          enum: [addNode, removeNode, replaceNode, renameNode, setProperty, removeProperty, setVectorShape, setVectorPoint, removeVectorShape, addMotionPreset, moveNode, setName, setMotion, setResponsive, setInteractions, setTokens, setComponents, setSpatial3d, addPart, replacePart, removePart, setCamera]
+          enum: [addNode, removeNode, replaceNode, renameNode, setProperty, removeProperty, setVectorShape, setVectorPoint, removeVectorShape, setGraphicStroke, removeGraphicStroke, setGraphicAppearance, removeGraphicAppearance, booleanVector, addMotionPreset, moveNode, setName, setMotion, setResponsive, setInteractions, setTokens, setComponents, setSpatial3d, addPart, replacePart, removePart, setCamera]
     EngineBatch:
       type: object
       additionalProperties: false
