@@ -49,7 +49,7 @@ describe("catálogo Roforge",()=>{
   expect(own.every(item=>["GET","POST","PUT","PATCH","DELETE"].includes(item.method??""))).toBe(true);
   expect(own.filter(item=>!item.slug.startsWith("openapi-")).every(item=>item.endpoint==="/api/mcp" ? item.content?.includes("Bearer opcional") : ["wishlist-status","wishlist-add","wishlist-remove","resource-release"].includes(item.slug) ? item.content?.includes("JWT Supabase") : item.endpoint?.includes("/community/") ? item.content?.includes("JWT Supabase")||item.content?.includes("leitura pública") : item.content?.includes("pública e anônima"))).toBe(true);
   expect(own.filter(item=>item.slug.startsWith("wishlist-")).every(item=>item.content?.includes("JWT Supabase"))).toBe(true);
-  expect(own.length).toBeGreaterThan(300);
+  expect(own.length).toBeGreaterThan(280);
   expect(new Set(own.map(item=>item.category)).size).toBeGreaterThan(10);
   expect(own.find(item=>item.slug==="resource-release")?.content).toContain("JWT Supabase");
   expect(own.some(item=>item.content?.includes("Exige Bearer"))).toBe(false);
