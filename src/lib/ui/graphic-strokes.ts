@@ -1,4 +1,5 @@
 import type { GraphicStroke, UiNode } from "./schema";
+import { planGraphicCompilation } from "./graphic-capabilities";
 
 export type StrokeStyle = GraphicStroke["style"];
 
@@ -12,11 +13,9 @@ export function compiledGraphicStrokes(root: UiNode): Array<{ nodeId: string; st
   const strokes: Array<{ nodeId: string; stroke: GraphicStroke }> = [];
   const visit = (node: UiNode) => {
     const stroke = node.editorData?.graphicStroke;
-    if (stroke && stroke.width > 0 && node.properties.Position && node.properties.Size && !node.editorData?.vectorShape) {
-      // Existing native UIStroke takes precedence over a redundant authoring stroke.
-      if (!node.children.some(child => child.className === "UIStroke" && child.name !== "__RoforgeGlowStroke" && child.properties.Enabled !== false)) {
-        strokes.push({ nodeId: node.id, stroke });
-      }
+    if (stroke && planGraphicCompilation(node).some(decision =>
+      decision.feature === "stroke" && decision.strategy === "procedural")) {
+      strokes.push({ nodeId: node.id, stroke });
     }
     node.children.forEach(visit);
   };
