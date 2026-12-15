@@ -170,6 +170,40 @@ export function GraphicAppearanceStudio({ document, selected, commit }: {
           <option value="none">Nenhuma</option><option value="shape">Formato do objeto</option><option value="alpha">Canal alfa</option>
         </select>
       </label>
+      {appearance.mask === "shape" ? <div className="space-y-2">
+        <p className="roforge-inspector-description">Máscara vetorial: recorte preciso por contornos, editável e com furos.</p>
+        <button type="button" onClick={() => apply({ ...appearance,
+          maskPath: { points: [
+            { x: 0.1, y: 0.1 }, { x: 0.9, y: 0.1 }, { x: 0.9, y: 0.9 }, { x: 0.1, y: 0.9 }
+          ], contours: [] }
+        })}>Criar máscara retangular</button>
+        {appearance.maskPath ? <>
+          <button type="button" onClick={() => apply({ ...appearance, maskPath: undefined })}>Limpar contornos da máscara</button>
+          {appearance.maskPath.points.map((point, index) => <div key={index} className="flex items-center gap-1 text-xs">
+            <span>P{index+1}</span>
+            <input aria-label={"Máscara X " + (index+1)} type="number" min="0" max="1" step=".01"
+              className="w-16" value={point.x} onChange={event => apply({ ...appearance, maskPath: {
+                ...appearance.maskPath!, points: appearance.maskPath!.points.map((p,i) => i === index
+                  ? { ...p, x: Math.min(1,Math.max(0,Number(event.target.value)||0)) } : p) } })} />
+            <input aria-label={"Máscara Y " + (index+1)} type="number" min="0" max="1" step=".01"
+              className="w-16" value={point.y} onChange={event => apply({ ...appearance, maskPath: {
+                ...appearance.maskPath!, points: appearance.maskPath!.points.map((p,i) => i === index
+                  ? { ...p, y: Math.min(1,Math.max(0,Number(event.target.value)||0)) } : p) } })} />
+          </div>)}
+          <button type="button" onClick={() => {
+            const path = appearance.maskPath!;
+            const inner = [
+              { x: .35, y: .35 }, { x: .65, y: .35 }, { x: .65, y: .65 }, { x: .35, y: .65 }
+            ];
+            apply({ ...appearance, maskPath: { ...path, contours: [...path.contours, inner].slice(0,32) } });
+          }} disabled={appearance.maskPath.contours.length >= 32}>Adicionar furo interno</button>
+          {appearance.maskPath.contours.map((loop,i) => <button key={i} type="button"
+            onClick={() => apply({ ...appearance, maskPath: { ...appearance.maskPath!,
+              contours: appearance.maskPath!.contours.filter((_,j)=>i!==j) } })}>
+            Remover contorno {i+1} ({loop.length} pontos)
+          </button>)}
+        </> : null}
+      </div> : null}
       <label className="flex items-center justify-between gap-2 text-xs">Recortar conteúdo
         <input type="checkbox" checked={appearance.clipChildren}
           onChange={event => apply({ ...appearance, clipChildren: event.target.checked })} />
