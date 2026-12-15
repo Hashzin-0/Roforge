@@ -877,3 +877,5 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .site-hero--detail>.catalog-info-panel{width:100%;align-self:start;margin:0;min-width:0}
 .site-hero--detail>.catalog-info-panel .catalog-info-cell:nth-child(3n+2){border-radius:21px 8px 21px 21px}
 @media(max-width:760px){.site-hero--detail>.catalog-info-panel{margin-top:0}}
+
+.catalog-info-note{grid-column:1/-1;color:#a9bd9d;font-size:12px;line-height:1.6}
