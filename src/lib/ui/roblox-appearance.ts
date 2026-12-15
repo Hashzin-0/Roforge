@@ -103,6 +103,16 @@ export function studioProperties(node: UiNode): Record<string, RobloxPropertyVal
       !node.children.some(child => child.className === "UIStroke" && child.name !== "__RoforgeGlowStroke" && child.properties.Enabled !== false)) {
     properties.BorderSizePixel = 0; // Avoid a duplicate legacy Roblox border.
   }
+  const appearance = node.editorData?.graphicAppearance;
+  if (appearance && !node.editorData?.vectorShape) {
+    if (appearance.clipChildren) properties.ClipsDescendants = true;
+    if (appearance.fills.length === 1 && appearance.fills[0].kind === "solid") {
+      const fill = appearance.fills[0];
+      const rgb = (i: number) => parseInt(fill.color.slice(i, i + 2), 16) / 255;
+      properties.BackgroundColor3 = { type: "Color3", r: rgb(1), g: rgb(3), b: rgb(5) };
+      properties.BackgroundTransparency = 1 - fill.opacity * appearance.opacity;
+    }
+  }
   if (node.className !== "UICorner") return properties;
   const shorthand = properties.CornerRadius;
   if (shorthand && typeof shorthand === "object" && shorthand.type === "UDim") {
