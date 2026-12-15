@@ -1,3 +1,4 @@
+export const dynamic="force-static";
 import {CommunityShowcaseGallery} from "@/components/community/community-showcase-ui";
 import {CommunityNavigation} from "@/components/community/community-social-ui";
 type Props={params:Promise<{id:string}>,searchParams:Promise<{namespace?:string}>};

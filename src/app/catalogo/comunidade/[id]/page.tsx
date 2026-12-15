@@ -1,3 +1,4 @@
+export const dynamic="force-static";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {CommunityDetail} from "@/components/community/community-ui";
 type Props={params:Promise<{id:string}>,searchParams:Promise<{namespace?:string}>};

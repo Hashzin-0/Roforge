@@ -39,8 +39,9 @@ describe("catálogo Roforge",()=>{
 
  it("cobre todas as rotas HTTP efetivamente implementadas no catálogo de APIs",async()=>{
   const own=(await getCatalogIndex("api")).filter(item=>item.origin==="own");
-  const versions = ["/api/v0", "/api/v0.5", "/api/v1", "/api/v1.5", "/api/v2", "/api/v2.2", "/api/v2.5", "/api/v2.7", "/api/v3", "/api/v3.5", "/api/mcp"];
+  const versions = ["/api/v0", "/api/v0.5", "/api/v1", "/api/v2", "/api/v2.2", "/api/v2.5", "/api/v2.7", "/api/v3", "/api/v3.5", "/api/mcp"];
   expect(own.every(item=>versions.some(version=>item.endpoint?.startsWith(version)))).toBe(true);
+  expect(own.some(item=>item.endpoint?.startsWith("/api/v1.5")||item.endpoint?.startsWith("/api/catalog/"))).toBe(false);
   expect(new Set(own.map(item=>item.method+" "+item.endpoint)).size).toBe(own.length);
   for(const required of ["/api/v0/health","/api/v0.5/docs","/api/v1/community/profiles/me","/api/v2/ui/create","/api/v2/ui/operations","/api/v2.2/ui/create","/api/v2.2/ui/operations","/api/v2.5/game-editor","/api/v2.7/generate-3d","/api/v3/vaults","/api/v3.5/assets"]){
     expect(own.some(item=>item.endpoint===required)).toBe(true);
@@ -48,7 +49,7 @@ describe("catálogo Roforge",()=>{
   expect(own.every(item=>["GET","POST","PUT","PATCH","DELETE"].includes(item.method??""))).toBe(true);
   expect(own.filter(item=>!item.slug.startsWith("openapi-")).every(item=>item.endpoint==="/api/mcp" ? item.content?.includes("Bearer opcional") : ["wishlist-status","wishlist-add","wishlist-remove","resource-release"].includes(item.slug) ? item.content?.includes("JWT Supabase") : item.endpoint?.includes("/community/") ? item.content?.includes("JWT Supabase")||item.content?.includes("leitura pública") : item.content?.includes("pública e anônima"))).toBe(true);
   expect(own.filter(item=>item.slug.startsWith("wishlist-")).every(item=>item.content?.includes("JWT Supabase"))).toBe(true);
-  expect(own.length).toBeGreaterThan(300);
+  expect(own.length).toBeGreaterThan(280);
   expect(new Set(own.map(item=>item.category)).size).toBeGreaterThan(10);
   expect(own.find(item=>item.slug==="resource-release")?.content).toContain("JWT Supabase");
   expect(own.some(item=>item.content?.includes("Exige Bearer"))).toBe(false);

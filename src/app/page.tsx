@@ -20,20 +20,19 @@ import {
   Users,
 } from "lucide-react";
 import {AnnouncementCarousel} from "@/components/home/announcement-carousel";
-import {getHomeAnnouncements} from "@/lib/server/team-news";
 import {getCatalogIndex} from "@/lib/catalog";
 import {getDirectiveIndex} from "@/lib/directives";
 import {getJailbreakIndex} from "@/lib/jailbreaks";
 import {getAssetIndex, getVaultIndex} from "@/lib/resource-catalog";
 import {availabilityLabel, enginePreviews} from "@/lib/resource-lifecycle";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 const featureCardClass =
   "group flex min-w-0 flex-col gap-3 rounded-lg border border-[#333d2c] bg-[#171b15] p-5 text-[#e6ebde] no-underline transition-colors hover:border-[#718d56] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8cf7e] sm:p-6";
 
 export default async function HomePage() {
-  const [skills, agents, mcps, apis, directives, vaults, assets, announcements] =
+  const [skills, agents, mcps, apis, directives, vaults, assets] =
     await Promise.all([
       getCatalogIndex("skill"),
       getCatalogIndex("agent"),
@@ -42,7 +41,6 @@ export default async function HomePage() {
       getDirectiveIndex(),
       getVaultIndex(),
       getAssetIndex(),
-      getHomeAnnouncements(),
     ]);
   const jailbreaks = getJailbreakIndex();
   const categories = [
@@ -82,7 +80,7 @@ export default async function HomePage() {
           <div className="home-hero-footnote">
             <span />Editor visual · Recursos comunitários · Código aberto
           </div>
-          <AnnouncementCarousel announcements={announcements} />
+          <AnnouncementCarousel announcements={[{id:"news-default",title:"Novidades do Roforge",body:"Explore o editor e o catálogo comunitário de ferramentas para Roblox.",href:"/catalogo",priority:0}]} />
         </div>
 
         {/* Manter a arte original "ROFORGE / UI CANVAS" da página inicial. */}

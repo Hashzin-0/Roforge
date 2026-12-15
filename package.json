@@ -4,17 +4,19 @@
   "private": true,
   "description": "Open-source Roblox UI editor, component registry and Skills library",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "npm run api:generate && next dev",
+    "build": "npm run api:generate && next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm run api:generate && tsc --noEmit",
     "test": "vitest run",
     "validate:skills": "node scripts/skills/validate.mjs",
     "evaluate:skills": "node scripts/skills/evaluate.mjs",
     "validate:kardec": "node skills/kardec-installer/scripts/validate.mjs",
     "evaluate:kardec": "node skills/kardec-installer/scripts/evaluate.mjs",
-    "security:provision-sandbox": "node scripts/security/provision-sandbox.mjs"
+    "security:provision-sandbox": "node scripts/security/provision-sandbox.mjs",
+    "api:generate": "node scripts/api/generate-routes.mjs",
+    "api:check": "node scripts/api/generate-routes.mjs --check"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

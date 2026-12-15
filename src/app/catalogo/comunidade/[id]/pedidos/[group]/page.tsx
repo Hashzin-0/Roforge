@@ -1,3 +1,4 @@
+export const dynamic="force-static";
 import {notFound} from "next/navigation";
 import {CommunityThreads} from "@/components/community/community-social-ui";
 type Props={params:Promise<{id:string;group:string}>,searchParams:Promise<{namespace?:string}>};

@@ -1,3 +1,4 @@
+export const dynamic="force-static";
 import {ResourceConnections} from "@/components/community/resource-connections";
 import {CommunityNavigation} from "@/components/community/community-social-ui";
 type Props={params:Promise<{id:string}>,searchParams:Promise<{namespace?:string}>};

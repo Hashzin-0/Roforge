@@ -18,13 +18,17 @@ const nextConfig: NextConfig = {
       "./docs/api/*.yaml",
       "./docs/mcp-serverless.md",
     ],
-    "/api/v3/vaults/doom/kenney": [
+    "/api/[...path]": [
       "./vaults/doom/archives/kenney-cc0/index.json",
     ],
   },
   // Habilita a View Transitions API nativa para a navegação do App Router.
   experimental: {
     viewTransition: true,
+  },
+  // Public OAuth discovery URLs are protocol-defined, not legacy redirects.
+  async rewrites() {
+    return [{ source: "/.well-known/:path*", destination: "/api/well-known/:path*" }];
   },
   async headers() {
     return [{

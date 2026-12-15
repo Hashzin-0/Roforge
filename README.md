@@ -36,7 +36,7 @@ O catálogo de Vaults usa `vaults/catalog.json`. O Vanta V2.5 contém **3.285 ar
 
 O usuário declarou possuir autorização específica de compartilhamento gratuito, sem que isso altere automaticamente a licença original de uso pessoal. Downloads ZIP são divididos em pacotes de até 200 arquivos ou aproximadamente 16 MB (excepcionalmente um arquivo maior por pacote). As páginas de arquivos são dinâmicas para evitar geração estática de milhares de páginas. O nome Vanta V2.5 é a identificação fornecida pelo usuário e não representa uma versão comercial oficialmente confirmada.
 
-Os endpoints `GET /api/catalog/vault/:slug/file?path=...` e `GET /api/catalog/vault/:slug/archive` servem, respectivamente, arquivos permitidos e ZIP do acervo completo em partes, com limites de tamanho e rate limits. A árvore de arquivos do Vault é somente leitura e impede acesso fora da pasta de origem.
+Os endpoints `GET /api/v3/vaults/:slug/file?path=...` e `GET /api/v3/vaults/:slug/archive` servem, respectivamente, arquivos permitidos e ZIP do acervo completo em partes, com limites de tamanho e rate limits. A árvore de arquivos do Vault é somente leitura e impede acesso fora da pasta de origem.
 
 O catálogo de Assets usa `assets/catalog.json`, validado com Zod, e somente aceita entradas com licença, fonte HTTPS, metadados e caminhos locais seguros para recursos autorizados em `public/assets/files/`. A coleção inicial contém oito imagens de referência do Vanta V2.5, cujos blobs já eram hospedados no GitHub; são **imagens WebP**, não meshes nem ScreenGuis editáveis. Imagens, vídeos e áudios têm prévias nativas quando cadastrados. Arquivos GLB aprovados contam com viewer WebGL interativo carregado sob demanda (Google model-viewer 4.4.0); imagens, vídeos e áudios utilizam controles nativos. Não catalogar assets do Vanta sem permissão.
 
@@ -44,7 +44,7 @@ O catálogo de Assets usa `assets/catalog.json`, validado com Zod, e somente ace
 
 O catálogo de diretrizes usa arquivos versionados em `directives/`, com metadados de autoria, perfil, licença, origem e fonte. Os filtros de origem distinguem próprias, externas e parceiros; categorias Geral (menos de 5.000 caracteres) e Projeto (menos de 8.000). Apenas diretrizes efetivamente cadastradas são exibidas, sem criar referências fictícias.
 
-A API pública, sem autenticação, oferece `GET /api/v3/directives` (metadados, filtros `origin`, `scope`, `q`) e `GET /api/v3/directives/{slug}` (texto completo e metadados). O download público de arquivos versionados usa `/api/v3/catalog/diretriz/{slug}/file`. Consulte `docs/openapi.yaml`.
+A API pública, sem autenticação, oferece `GET /api/v3/directives` (metadados, filtros `origin`, `scope`, `q`) e `GET /api/v3/directives/{slug}` (texto completo e metadados). O download público de arquivos versionados usa `/api/v3/catalog/diretriz/{slug}/file`. Consulte `docs/api/v3.yaml`.
 
 ## Biblioteca de Skills
 
@@ -97,9 +97,8 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 | Namespace | Responsabilidade |
 | --- | --- |
 | `/api/v0` | Sistema, capacidades, registro de componentes, diretrizes e exportação de UI |
-| `/api/v0.5` | Documentação legada e especificações OpenAPI |
+| `/api/v0.5` | Documentação canônica, OpenAPI e exemplos de requisições |
 | `/api/v1` | Identidade, perfis, comunidade e operações de conta |
-| `/api/v1.5` | Documentação, exemplos, guias para agentes e contratos OpenAPI |
 | `/api/v2` | Engine 2D stateless: criar, editar, testar, validar e exportar documentos UI |
 | `/api/v2.2` | Engine 3D stateless: conversões, Parts, SurfaceGui e câmera |
 | `/api/v2.5` | EditorJogo reservado; status de desenvolvimento, sem execução |
@@ -113,9 +112,9 @@ Next.js App Router, React, TypeScript, Zod, Tailwind CSS e Vitest.
 - `POST /api/v2/ui/operations` / `POST /api/v2.5/ui/operations`: editam hierarquia, propriedades, motion, interações, responsividade e, em 3D, Parts e câmera.
 - `POST /api/v2/ui/validate` / `POST /api/v2.5/ui/validate`: validam schema e consistência.
 - `POST /api/v2/ui/export` / `POST /api/v2.5/ui/export`: exportam documento e pacote Roblox.
-- `GET /api/v1.5/docs` oferece contratos, guias e instruções para agentes.
+- `GET /api/v0.5/docs` oferece contratos, guias e instruções para agentes.
 
-As rotas antigas de `/api/v1` e `/api/catalog` continuam operantes como aliases de compatibilidade. Assets e comunidade para assets usam `/api/v3.5` como versão canônica. A API permanece stateless e não executa Luau. A rota render produz representação estruturada, não pixels, e a rota test faz validação estática, não testes em Roblox Studio.
+As rotas canônicas seguem os namespaces oficiais; aliases legados foram excluídos sem redirecionamentos. Assets usam `/api/v3.5` e arquivos de Vault usam `/api/v3/vaults`. A API permanece stateless e não executa Luau. A rota render produz representação estruturada, não pixels, e a rota test faz validação estática, não testes em Roblox Studio.
 
 Os contratos OpenAPI versionados ficam em `docs/api/v*.yaml` e são servidos pela documentação da API. O card **Roforge API** reúne os namespaces próprios; a navegação lateral organiza operações por domínio e cada detalhe mostra parâmetros, corpo, autenticação e respostas que o handler declara. A API permanece stateless onde indicado e não executa Luau.
 
