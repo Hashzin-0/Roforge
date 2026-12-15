@@ -775,3 +775,38 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 @media(max-width:760px){.catalog-filter-bento{grid-template-columns:minmax(0,1fr);gap:10px}.catalog-info-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.site-hero--resource{gap:12px}.site-hero--resource .catalog-info-panel{margin:14px 0 0}.skill-package-aside{padding:0}.skill-download-option{flex:1 1 190px}}
 @media(max-width:440px){.catalog-info-bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.catalog-info-cell:last-child:nth-child(odd){grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.skill-download-option{transition:none}.filter-carousel-track{scroll-behavior:auto}}
+
+/* Real-resource horizontal shelves. Navigation controls are not inside additional cards. */
+.catalog-resource-shelves,.home-resource-shelves{display:flex;flex-direction:column;gap:4px;margin:12px auto 35px;max-width:1440px}
+.resource-carousel{min-width:0;margin:0 0 20px;padding:20px 0 24px;border-top:1px solid #354631}
+.resource-carousel-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 17px}
+.resource-carousel-heading h2{font-size:clamp(20px,2.4vw,28px);margin:0;color:#e6efde;letter-spacing:-.035em}
+.resource-carousel-heading p{color:#9aa990;font-size:12px;line-height:1.5;margin:6px 0 0}
+.resource-carousel-controls{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.resource-carousel-controls a{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;color:#c2dcae;text-decoration:none;font-size:12px;white-space:nowrap}
+.resource-carousel-controls button{width:34px;height:34px;display:grid;place-items:center;border:1px solid #475d3d;border-radius:13px 13px 6px 13px;background:#25321f;color:#d7e9c8}
+.resource-carousel-controls button:hover{background:#344a2c}
+.resource-carousel-track{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 0 10px}
+.resource-carousel-track::-webkit-scrollbar{display:none}
+.resource-carousel-item{position:relative;scroll-snap-align:start;flex:0 0 clamp(205px,26vw,305px);min-height:190px;display:flex;flex-direction:column;gap:9px;padding:18px;border:1px solid #43563a;border-radius:27px 27px 10px 27px;background:#1d2a1a;color:#e4ecdc;text-decoration:none;transition:transform .16s,border-color .16s}
+.resource-carousel-item-1{border-radius:10px 26px 26px 26px;background:#253523}
+.resource-carousel-item-2{border-radius:26px 10px 26px 26px;background:#1b251a}
+.resource-carousel-item-3{border-radius:26px 26px 26px 10px;background:#2b3b27}
+.resource-carousel-item-4{background:#1c291c}
+.resource-carousel-item:hover{transform:translateY(-3px);border-color:#9dc27e}
+.resource-carousel-category{font-size:10px;color:#afd19b;overflow-wrap:anywhere}.resource-carousel-category small{color:#a0b497}
+.resource-carousel-item h3{font-size:16px;line-height:1.25;margin:5px 0 0;overflow-wrap:anywhere}
+.resource-carousel-item p{font-size:11px;line-height:1.55;color:#a5b59c;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.resource-carousel-open{display:inline-flex;align-items:center;gap:7px;margin-top:auto;color:#cbe5b5;font-size:11px}
+.resource-carousel-controls a:focus-visible,.resource-carousel-controls button:focus-visible,.resource-carousel-item:focus-visible{outline:2px solid #aed28e;outline-offset:3px}
+.catalog-coming-soon{display:flex;align-items:center;gap:14px;width:fit-content;padding:12px 0;color:#c2d9ad;text-decoration:none}
+.catalog-coming-soon span{display:flex;flex-direction:column;gap:4px}.catalog-coming-soon small{color:#94a587;font-size:11px}
+.catalog-origin-explainer{background:transparent;border:0;border-top:1px solid #344630;border-radius:0;padding:16px 0}
+.home-featured{padding-top:42px}
+@media(max-width:700px){
+ .resource-carousel-heading{align-items:start;gap:8px}.resource-carousel-heading h2{font-size:23px}.resource-carousel-heading p{font-size:11px}
+ .resource-carousel-controls{gap:3px}.resource-carousel-controls button{width:30px;height:30px}
+ .resource-carousel-controls a{font-size:10px;padding:5px 4px}
+ .resource-carousel-item{flex-basis:min(77vw,265px);min-height:175px}
+}
+@media(prefers-reduced-motion:reduce){.resource-carousel-item{transition:none}}
