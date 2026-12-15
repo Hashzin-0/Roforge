@@ -107,6 +107,7 @@ function serializeNode(node: UiNode, variables: Map<string, string>, parent?: st
       `${nativeStroke}.Color = ${serializeValue(strokeColor3(graphicStroke.color))}`,
       `${nativeStroke}.Thickness = ${graphicStroke.width}`,
       `${nativeStroke}.ApplyStrokeMode = Enum.ApplyStrokeMode.Border`,
+      `${nativeStroke}.BorderStrokePosition = Enum.BorderStrokePosition.Inner`,
       `${nativeStroke}.Parent = ${variable}`);
   }
   return lines;
