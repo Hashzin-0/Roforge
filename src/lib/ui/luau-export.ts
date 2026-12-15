@@ -119,6 +119,10 @@ function serializeNode(node: UiNode, variables: Map<string, string>, parent?: st
       lines.push(`${textVar}.${key} = ${serializeValue(value as RobloxPropertyValue)}`);
     }
     lines.push(`${textVar}.Parent = ${variable}`);
+    for (const property of ["Text", "TextColor3", "TextSize", "TextScaled", "TextWrapped", "RichText",
+      "TextXAlignment", "TextYAlignment", "TextStrokeColor3"]) {
+      lines.push(`${variable}:GetPropertyChangedSignal("${property}"):Connect(function() if ${textVar}.Parent then ${textVar}.${property} = ${variable}.${property} end end)`);
+    }
   }
   for (const decoration of nativeGraphicDecorations(node)) {
     const childVariable = variable + "_graphicGradient";
