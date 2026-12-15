@@ -96,3 +96,6 @@ Migrações `20261213220000_roforge_security_reputation_privacy.sql`, `202612132
 ## Domínios exclusivos dos motores
 
 V2 = Editor2D (`/api/v2`); V2.2 = Editor3D (`/api/v2.2`); V2.5 = EditorJogo (`/api/v2.5`, EM DESENVOLVIMENTO); V2.7 = Geração3D (`/api/v2.7`, EM BREVE). O MCP permite `discover(domain:"v2"|"v2.2"|"v2.5"|"v2.7")` para descobrir o segmento correspondente; `game_editor` e `generate_3d` não executam operações. `wishlist` consulta desejos próprios, enquanto `wishlist_add` e `wishlist_remove` gerenciam a lista. Administração de lançamento é V1, com cargo de equipe, não ferramenta comum de usuário.
+
+
+**Autor gráfico 2D:** o MCP mantém os recursos existentes `ui.edit.2d` e `ui.edit.3d`, sem ferramentas redundantes. Passe pelo contrato `operations` as operações `setGraphicAppearance`, `removeGraphicAppearance` e `booleanVector` além de `setGraphicStroke`; as schemas JSON são publicadas por `ui.schema.2d`/`ui.schema.3d`. Renderizações no Studio dependem dos assets importados e da disponibilidade das classes nativas no runtime.
