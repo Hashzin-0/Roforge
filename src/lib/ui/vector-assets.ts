@@ -146,6 +146,24 @@ function createZip(entries: ZipEntry[]): Uint8Array {
   return concat([...local, centralBytes, end]);
 }
 
+function parentSize(node: UiNode, parent: { width: number; height: number }): { width: number; height: number } {
+  const size = node.properties.Size;
+  if (!size || typeof size !== "object" || size.type !== "UDim2") return parent;
+  return {
+    width: Math.max(1, size.x.scale * parent.width + size.x.offset),
+    height: Math.max(1, size.y.scale * parent.height + size.y.offset)
+  };
+}
+function collectNodes(root: UiNode, dimensions = { width: 960, height: 540 }):
+  Array<{ node: UiNode; size: { width: number; height: number } }> {
+  const size = root.className === "ScreenGui" || root.className === "SurfaceGui" ? dimensions : parentSize(root, dimensions);
+  return [{ node: root, size }, ...root.children.flatMap(child => collectNodes(child,size))];
+}
+function renderSize(size: { width: number; height: number }): { width: number; height: number } {
+  const factor = Math.min(1, 1024 / Math.max(size.width,size.height));
+  return { width: Math.max(64,Math.round(size.width*factor)), height: Math.max(64,Math.round(size.height*factor)) };
+}
+
 function flatten(node: UiNode): UiNode[] {
   return [node, ...node.children.flatMap(flatten)];
 }
@@ -153,7 +171,7 @@ function flatten(node: UiNode): UiNode[] {
 export async function downloadRobloxPackage(document: UiDocument, luau: string): Promise<void> {
   const vectorNodes = flatten(document.root).filter((node) => node.editorData?.vectorShape);
   const imageNodes = flatten(document.root).filter((node) => node.editorData?.uploadedImage && !node.editorData?.vectorShape);
-  const appearanceNodes = flatten(document.root).filter(node => node.editorData?.graphicAppearance && hasGraphicTexture(node.editorData.graphicAppearance));
+  const appearanceNodes = collectNodes(document.root).filter(({node}) => node.editorData?.graphicAppearance && hasGraphicTexture(node.editorData.graphicAppearance));
   const entries: ZipEntry[] = [
     { name: "roforge-ui.lua", data: new TextEncoder().encode(luau) },
     { name: "roforge-ui.json", data: new TextEncoder().encode(JSON.stringify(document, null, 2)) }
@@ -165,16 +183,17 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
     assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel", property: "Image", kind: "vector" });
   }
   const generatedEffectTextures = new Map<string, string>();
-  for (const node of appearanceNodes) {
+  for (const { node, size } of appearanceNodes) {
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}-effect.png`;
     const color = node.properties.BackgroundColor3;
     const baseColor = color && typeof color === "object" && color.type === "Color3" ?
       "#" + [color.r,color.g,color.b].map(v => Math.round(v * 255).toString(16).padStart(2,"0")).join("") : undefined;
-    const signature = appearanceSignature(node.editorData!.graphicAppearance!, baseColor);
+    const pixels = renderSize(size);
+    const signature = appearanceSignature(node.editorData!.graphicAppearance!, baseColor, pixels.width, pixels.height);
     const reused = generatedEffectTextures.get(signature);
     const actualFile = reused ?? file;
     if (!reused) {
-      entries.push({ name: file, data: await appearancePng(node.editorData!.graphicAppearance!, 512, baseColor) });
+      entries.push({ name: file, data: await appearancePng(node.editorData!.graphicAppearance!, pixels.width, baseColor, pixels.height) });
       generatedEffectTextures.set(signature, file);
     }
     assets.push({ nodeId: node.id, nodeName: node.name, file: actualFile, robloxClass: "ImageLabel",
