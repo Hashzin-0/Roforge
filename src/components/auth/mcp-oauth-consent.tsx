@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties,type KeyboardEvent,type PointerEvent} from "react";
 import {useSearchParams} from "next/navigation";
 import {ArrowRight,Check,ChevronRight,Code2,ExternalLink,LockKeyhole,LogIn,RefreshCw,ShieldCheck,UserRound,X} from "lucide-react";
@@ -10,6 +11,25 @@ type AuthorizationDetails={
  client_name?:string;scopes?:string[];scope?:string;redirect_uri?:string;
 };
 type Phase="ready"|"authorizing"|"redirecting";
+type AuthorizationLookup={data:unknown;error:string|null};
+const pendingAuthorizationLookups=new Map<string,Promise<AuthorizationLookup>>();
+function lookupAuthorization(authorizationId:string,userId:string,force=false):Promise<AuthorizationLookup>{
+ const key=userId+":"+authorizationId;
+ if(force)pendingAuthorizationLookups.delete(key);
+ const existing=pendingAuthorizationLookups.get(key);
+ if(existing)return existing;
+ const promise=supabaseBrowser().auth.oauth.getAuthorizationDetails(authorizationId)
+  .then(({data,error})=>({data,error:error?.message??null}))
+  .catch(()=>({data:null,error:"Falha ao consultar a autorização. Verifique sua conexão."}))
+  .then(result=>{
+   // Only successful one-shot lookups are cached, including automatic approval redirects.
+   if(result.error)pendingAuthorizationLookups.delete(key);
+   return result;
+  });
+ pendingAuthorizationLookups.set(key,promise);
+ if(pendingAuthorizationLookups.size>16)pendingAuthorizationLookups.delete(pendingAuthorizationLookups.keys().next().value!);
+ return promise;
+}
 const CLIENTS=[
  {match:/chatgpt|openai/i,name:"ChatGPT",mark:"✳"},
  {match:/cursor/i,name:"Cursor",mark:"◇"},
@@ -60,21 +80,33 @@ export function McpOAuthConsent(){
  const clientImage=trustedImage(details?.client?.logo_uri);
  const scopes=useMemo(()=>Array.isArray(details?.scopes)?details.scopes:
    typeof details?.scope==="string"?details.scope.split(/\s+/).filter(Boolean):[],[details]);
- const authError=/authorization not found|not found|expired|invalid authorization/i.test(error||"");
+ const authError=/authorization not found|not found|expired|invalid authorization|cannot be processed|no longer pending/i.test(error||"");
  useEffect(()=>{
   const id=++requestRef.current;
   setDetails(null);setError(null);setProgress(0);setPhase("ready");triggered.current=false;
-  if(!authorizationId||!user||loading){setFetching(false);return;}
+  if(!authorizationId||!user?.id||loading){setFetching(false);return;}
   setFetching(true);
-  void supabaseBrowser().auth.oauth.getAuthorizationDetails(authorizationId).then(({data,error:failure})=>{
+  // Supabase can consume an authorization on lookup when prior consent exists.
+  // Reuse the same lookup across React rerenders / StrictMode remounts.
+  void lookupAuthorization(authorizationId,user.id,retry>0).then(({data,error:failure})=>{
    if(requestRef.current!==id)return;
-   if(failure)setError(failure.message);
-   else if(!data)setError("Solicitação de autorização não encontrada.");
-   else setDetails(data as AuthorizationDetails);
-  }).catch(()=>{if(requestRef.current===id)setError("Falha ao consultar a autorização. Verifique sua conexão.");})
-    .finally(()=>{if(requestRef.current===id)setFetching(false);});
+   if(failure){setError(failure);return;}
+   if(!data){setError("Solicitação de autorização não encontrada.");return;}
+   const value=data as AuthorizationDetails&{redirect_url?:string;authorization_id?:string};
+   if(typeof value.redirect_url==="string"&&value.redirect_url){
+    if(!validRedirect(value.redirect_url)){setError("Redirecionamento OAuth inválido.");return;}
+    setRedirectUrl(value.redirect_url);
+    setPhase("redirecting");
+    window.location.assign(value.redirect_url);
+    return;
+   }
+   if(!value.authorization_id&&!value.client&&!value.redirect_uri){
+    setError("Resposta OAuth inesperada. Inicie uma nova conexão.");return;
+   }
+   setDetails(value);
+  }).finally(()=>{if(requestRef.current===id)setFetching(false);});
   return()=>{if(requestRef.current===id)requestRef.current=id+1;};
- },[authorizationId,user,loading,retry]);
+ },[authorizationId,user?.id,loading,retry]);
  useEffect(()=>()=>{if(redirectRef.current!==null)window.clearTimeout(redirectRef.current);},[]);
  const reset=useCallback(()=>{setPhase("ready");setProgress(0);setBusy(false);triggered.current=false;dragging.current=null;},[]);
  async function signIn(){
@@ -151,13 +183,13 @@ export function McpOAuthConsent(){
   <div className="mcp-consent-stars" aria-hidden="true"/>
   <section className="mcp-consent-shell" aria-labelledby="mcp-consent-title">
    <header className="mcp-consent-top mcp-exit">
-    <span className="mcp-consent-brand"><span className="mcp-brand-mark">R</span> ROFORGE <em>/ MCP</em></span>
+    <span className="mcp-consent-brand"><span className="mcp-brand-mark"><Image src="/icon.svg" width={25} height={25} alt="" unoptimized/></span> ROFORGE <em>/ MCP</em></span>
     <span className="mcp-consent-security"><ShieldCheck size={15}/> CONEXÃO SEGURA</span>
    </header>
    <div className="mcp-consent-stage mcp-exit">
     <div className="mcp-connect-node"><span className="mcp-client-logo" aria-label={client.name}>{clientImage?<span className="mcp-client-photo" style={{backgroundImage:"url("+JSON.stringify(clientImage)+")"}}/>:client.mark}</span><span>{client.name}</span></div>
     <div className="mcp-link-bridge" aria-hidden="true"><span/><div className="mcp-link-center"><Code2 size={21}/></div><span/></div>
-    <div className="mcp-connect-node"><span className="mcp-roforge-logo">R</span><span>Roforge</span></div>
+    <div className="mcp-connect-node"><span className="mcp-roforge-logo"><Image src="/icon.svg" width={74} height={74} alt="Ícone Roforge" unoptimized/></span><span>Roforge</span></div>
    </div>
    <div className="mcp-consent-copy mcp-exit">
     <span className="mcp-consent-eyebrow">AUTORIZAÇÃO DE ACESSO</span>
@@ -184,7 +216,7 @@ export function McpOAuthConsent(){
    <footer className="mcp-consent-bottom mcp-exit"><ShieldCheck size={15}/> OAuth · Permissões verificadas antes da conexão <ExternalLink size={13}/></footer>
   </section>
   {phase==="redirecting"&&<div className="mcp-redirect-scene" role="status" aria-live="polite">
-    <div className="mcp-redirect-orbit"><div className="mcp-redirect-rings"/><OAuthAvatar src={avatar} name={displayName} className="mcp-redirect-avatar"/><div className="mcp-redirect-emblem"><Code2 size={31}/></div></div>
+    <div className="mcp-redirect-orbit"><div className="mcp-redirect-rings"/><OAuthAvatar src={avatar} name={displayName} className="mcp-redirect-avatar"/><div className="mcp-redirect-emblem"><Image src="/icon.svg" width={49} height={49} alt="Roforge" unoptimized/></div></div>
     <h2 className="mcp-redirect-beam">Redirecionando...</h2>
     <p>Retornando ao seu ambiente de trabalho</p>
     {redirectUrl&&<a href={redirectUrl}>Continuar para o aplicativo <ArrowRight size={14}/></a>}

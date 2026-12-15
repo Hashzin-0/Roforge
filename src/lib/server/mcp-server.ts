@@ -367,11 +367,23 @@ export async function handleMcpPost(request: NextRequest): Promise<Response> {
     response = rpcError(null, -32603, "Não foi possível concluir a operação.", 500);
   }
   let responseBytes = 0;
-  try { responseBytes = Buffer.byteLength(await response.clone().text(), "utf8"); } catch { /* keep safe size default */ }
-  const errorClass = response.status >= 500 ? "server_error" : response.status >= 400 ? "request_error" : "none";
+  let jsonRpcErrorCode: number | null = null;
+  try {
+    const responseBody = await response.clone().text();
+    responseBytes = Buffer.byteLength(responseBody, "utf8");
+    if (response.status >= 400 && response.headers.get("content-type")?.includes("json")) {
+      const payload = JSON.parse(responseBody) as {error?: {code?: unknown}};
+      if (typeof payload?.error?.code === "number" && Number.isInteger(payload.error.code))
+        jsonRpcErrorCode = payload.error.code;
+    }
+  } catch { /* never log response content or credentials */ }
+  const errorClass = response.status >= 500 ? "server_error" : response.status >= 400 ?
+    jsonRpcErrorCode === -32600 ? "invalid_request" :
+    jsonRpcErrorCode === -32601 ? "method_not_found" :
+    jsonRpcErrorCode === -32602 ? "invalid_params" : "request_error" : "none";
   logMcp(response.status >= 500 ? "error" : response.status >= 400 ? "warn" : "info", "mcp.response", {
     requestId, status: response.status, outcome: response.status < 400 ? "success" : "error",
-    errorClass, durationMs: Math.round(performance.now() - startedAt), responseBytes
+    errorClass, jsonRpcErrorCode, durationMs: Math.round(performance.now() - startedAt), responseBytes
   });
   response.headers.set("x-request-id", requestId);
   return response;
