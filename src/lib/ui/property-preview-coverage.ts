@@ -18,6 +18,7 @@ const classAppearance = new Map<string, Set<string>>([
   ["UICorner", new Set(["CornerRadius", "TopLeftRadius", "TopRightRadius", "BottomRightRadius", "BottomLeftRadius"])],
   ["UIStroke", new Set(["ApplyStrokeMode", "BorderOffset", "BorderStrokePosition", "Color", "Enabled", "LineJoinMode", "StrokeSizingMode", "Thickness", "Transparency", "ZIndex"])],
   ["UIGradient", new Set(["Color", "Enabled", "Offset", "Rotation", "Scale", "TileMode", "Transparency", "Type"])],
+  ["UIBlur", new Set(["Enabled", "Strength"])],
   ["UIShadow", new Set(["Color", "BlurRadius", "Offset", "Spread", "Inset", "Enabled", "Transparency"])],
   ["UIScale", new Set(["Scale"])],
   ["UIPadding", new Set(["PaddingTop", "PaddingRight", "PaddingBottom", "PaddingLeft"])],
