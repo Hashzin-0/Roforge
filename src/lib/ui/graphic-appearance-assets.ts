@@ -102,7 +102,7 @@ function applyFilter(input: HTMLCanvasElement, effect: GraphicFilter): HTMLCanva
 }
 /** Draws the effect-only pixels. Text, controls and hitboxes remain native Roblox UI. */
 export async function appearancePng(
-  input: GraphicAppearance, width = 512, baseColor?: string, height = width
+  input: GraphicAppearance, width = 512, baseColor?: string, height = width, alphaMaskDataUrl?: string
 ): Promise<Uint8Array> {
   const appearance = GraphicAppearanceSchema.parse(input);
   const w = Math.max(64, Math.min(2048, Math.round(width)));
@@ -127,8 +127,23 @@ export async function appearancePng(
     else { target.rect(0,0,w,h); target.clip(); }
     target.drawImage(canvas,0,0); canvas=masked;
   }
-  // Alpha is already present in the composed effect; never erase it by flattening
-  // the user's original interactive control.
+  if (appearance.mask === "alpha") {
+    if (!alphaMaskDataUrl?.startsWith("data:image/png;base64,")) {
+      throw new Error("Máscara alfa exige uma imagem PNG transparente importada no elemento.");
+    }
+    const image = await new Promise<HTMLImageElement>((resolve,reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error("Falha ao carregar a máscara PNG."));
+      element.src = alphaMaskDataUrl;
+    });
+    const masked = transparentCanvas(w,h), target = ctx2d(masked);
+    target.drawImage(canvas,0,0);
+    target.globalCompositeOperation = "destination-in";
+    target.drawImage(image,0,0,w,h);
+    target.globalCompositeOperation = "source-over";
+    canvas = masked;
+  }
   if (appearance.opacity !== 1) {
     const dimmed = transparentCanvas(w,h), target = ctx2d(dimmed);
     target.globalAlpha = appearance.opacity; target.drawImage(canvas,0,0);
