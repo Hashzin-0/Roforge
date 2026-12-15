@@ -1,0 +1,78 @@
+{
+  "part": "stylized-tree-part-01.zip",
+  "group": 1,
+  "chunks": [
+    {
+      "start_line": 1,
+      "end_line": 64,
+      "bytes": 786432,
+      "sha": "c84a2dbca4079043cdaac932d9d5c4f045164107"
+    },
+    {
+      "start_line": 65,
+      "end_line": 256,
+      "bytes": 2359296,
+      "sha": "3d295b46ad5e240ec6643283ddb32cadfa61374e"
+    },
+    {
+      "start_line": 257,
+      "end_line": 448,
+      "bytes": 2359296,
+      "sha": "f060811e17d0e9a69629226fa984eeb6f8149658"
+    },
+    {
+      "start_line": 449,
+      "end_line": 640,
+      "bytes": 2359296,
+      "sha": "a4647aa98c6bc2cffe8bf6af09e8c73167bceb1b"
+    },
+    {
+      "start_line": 641,
+      "end_line": 832,
+      "bytes": 2359296,
+      "sha": "d90705e893431cb8e7b550e1d5518f958d67e396"
+    },
+    {
+      "start_line": 833,
+      "end_line": 1024,
+      "bytes": 2359296,
+      "sha": "28839a354769ca4f66d187386a0609e395033fa7"
+    },
+    {
+      "start_line": 1025,
+      "end_line": 1216,
+      "bytes": 2359296,
+      "sha": "c1a49be02d0f5885067de2a7caa69c8f5836acc1"
+    },
+    {
+      "start_line": 1217,
+      "end_line": 1408,
+      "bytes": 2359296,
+      "sha": "72308ebab17cec0e1b8c8bbf1f255c5f4fd445cb"
+    },
+    {
+      "start_line": 1409,
+      "end_line": 1600,
+      "bytes": 2359296,
+      "sha": "e8b905530288b40e0abe54bfb7f04e7c03e4d796"
+    },
+    {
+      "start_line": 1601,
+      "end_line": 1792,
+      "bytes": 2359296,
+      "sha": "1add010e6f705434e9fd68f41bd4a6140331a335"
+    },
+    {
+      "start_line": 1793,
+      "end_line": 1984,
+      "bytes": 2359296,
+      "sha": "c5a0cea3cfc87dbe07eff4a7201ef54c39bd4608"
+    },
+    {
+      "start_line": 1985,
+      "end_line": 2176,
+      "bytes": 2359296,
+      "sha": "c6efcb4486d742a991b39c3d480b09b734d523a6"
+    }
+  ]
+}
