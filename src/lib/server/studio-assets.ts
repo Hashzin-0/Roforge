@@ -84,7 +84,7 @@ export async function createRobloxAuthorizeUrl(db:DB,ownerId:string){
   url.searchParams.set("response_type","code");
   url.searchParams.set("scope","openid profile asset:read asset:write");
   url.searchParams.set("state",state);
-  url.searchParams.set("prompt","consent");
+  // Let Roblox choose the required account-selection/login/consent screens; forcing prompt caused an authorization error.
   url.searchParams.set("code_challenge",createHash("sha256").update(codeVerifier).digest("base64url"));
   url.searchParams.set("code_challenge_method","S256");
   return url.toString();
