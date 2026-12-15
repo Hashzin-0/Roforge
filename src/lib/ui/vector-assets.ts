@@ -1,7 +1,7 @@
 import type { UiDocument, UiNode } from "./schema";
 import { buildRoundedVectorPath } from "./vector-geometry";
 import { strokeDashArray } from "./graphic-strokes";
-import { appearancePng, hasGraphicTexture } from "./graphic-appearance-assets";
+import { appearancePng, hasGraphicTexture, appearanceSignature } from "./graphic-appearance-assets";
 
 type ZipEntry = { name: string; data: Uint8Array };
 
@@ -164,13 +164,20 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
     entries.push({ name: file, data: await rasterize(node) });
     assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel", property: "Image", kind: "vector" });
   }
+  const generatedEffectTextures = new Map<string, string>();
   for (const node of appearanceNodes) {
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}-effect.png`;
     const color = node.properties.BackgroundColor3;
     const baseColor = color && typeof color === "object" && color.type === "Color3" ?
       "#" + [color.r,color.g,color.b].map(v => Math.round(v * 255).toString(16).padStart(2,"0")).join("") : undefined;
-    entries.push({ name: file, data: await appearancePng(node.editorData!.graphicAppearance!, 512, baseColor) });
-    assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel",
+    const signature = appearanceSignature(node.editorData!.graphicAppearance!, baseColor);
+    const reused = generatedEffectTextures.get(signature);
+    const actualFile = reused ?? file;
+    if (!reused) {
+      entries.push({ name: file, data: await appearancePng(node.editorData!.graphicAppearance!, 512, baseColor) });
+      generatedEffectTextures.set(signature, file);
+    }
+    assets.push({ nodeId: node.id, nodeName: node.name, file: actualFile, robloxClass: "ImageLabel",
       property: "Image", kind: "effect", targetChild: "__RoforgeAppearanceImage" });
   }
   for (const node of imageNodes) {
