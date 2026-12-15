@@ -158,7 +158,7 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
     { name: "roforge-ui.lua", data: new TextEncoder().encode(luau) },
     { name: "roforge-ui.json", data: new TextEncoder().encode(JSON.stringify(document, null, 2)) }
   ];
-  const assets: Array<{ nodeId: string; nodeName: string; file: string; robloxClass: "ImageLabel" | "ImageButton"; property: "Image"; kind: "vector" | "image" }> = [];
+  const assets: Array<{ nodeId: string; nodeName: string; file: string; robloxClass: "ImageLabel" | "ImageButton"; property: "Image"; kind: "vector" | "image" | "effect"; targetChild?: string }> = [];
   for (const node of vectorNodes) {
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}.png`;
     entries.push({ name: file, data: await rasterize(node) });
@@ -171,7 +171,7 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
       "#" + [color.r,color.g,color.b].map(v => Math.round(v * 255).toString(16).padStart(2,"0")).join("") : undefined;
     entries.push({ name: file, data: await appearancePng(node.editorData!.graphicAppearance!, 512, baseColor) });
     assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel",
-      property: "Image", kind: "image" });
+      property: "Image", kind: "effect", targetChild: "__RoforgeAppearanceImage" });
   }
   for (const node of imageNodes) {
     const image = node.editorData!.uploadedImage!;
@@ -203,9 +203,11 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
       "1. Abra o Roblox Studio e importe os arquivos PNG/JPG da pasta assets pelo Importer ou Asset Manager.",
       "2. O Studio cria um asset e disponibiliza o ID automaticamente para cada arquivo.",
       "3. Consulte assets-manifest.json para localizar a instância de destino e sua classe (ImageLabel ou ImageButton).",
+      "3a. Para arquivos -effect.png, configure a Image do filho __RoforgeAppearanceImage do elemento identificado pelo nodeId.",
       "4. Defina a propriedade Image com o asset URI gerado pelo Studio (rbxassetid://...).",
       "5. O arquivo Luau inclui comentários nos pontos que dependem desses assets.",
       "6. Em formas vetoriais, UICorner e UIShadow já estão incorporados ao PNG; não os adicione ao contêiner retangular.",
+      "7. Mantenha botões e textos nativos; aplique apenas o PNG de efeitos à camada decorativa.",
       "",
       "Os arquivos enviados mantêm o conteúdo PNG/JPEG original; as formas vetoriais são rasterizadas em PNG transparente."
     ].join("\n"))
