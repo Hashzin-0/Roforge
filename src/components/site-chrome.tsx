@@ -1,6 +1,7 @@
 "use client";
 import {usePathname} from "next/navigation";
 import {SiteHeader} from "@/components/site-header";
+import {RoforgeVoiceAgent} from "@/components/voice/roforge-voice-agent";
 import type {ReactNode} from "react";
 
 /**
@@ -15,5 +16,6 @@ export function SiteChrome({children}:{children:ReactNode}) {
  return <>
   {!isolated && <div className="site-shell site-layout-header"><SiteHeader/></div>}
   {children}
+  {!["/admin","/auth","/oauth"].some(base=>pathname===base||pathname.startsWith(base+"/")) && <RoforgeVoiceAgent/>}
  </>;
 }

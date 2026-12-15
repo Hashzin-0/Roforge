@@ -1,4 +1,4 @@
-export const LEGAL_VERSION="2026-12-13";
+export const LEGAL_VERSION="2026-12-15";
 export type LegalSection={heading:string;paragraphs:string[]};
 export type LegalPolicy={slug:string;title:string;summary:string;sections:LegalSection[]};
 export const POLICIES:LegalPolicy[]=[
@@ -35,6 +35,7 @@ export const POLICIES:LegalPolicy[]=[
   ]},
   {heading:"Destinatários e operadores",paragraphs:[
    "Os serviços podem envolver Supabase (autenticação, banco de dados e armazenamento), Google (OAuth quando utilizado), infraestrutura de hospedagem, bibliotecas de segurança e serviços técnicos necessários à operação. Dados compartilhados publicamente podem ser acessados e copiados por terceiros.",
+   "O assistente de voz Gemini Live é opcional. Ao ativá-lo clicando no robô, o navegador solicita permissão de microfone e transmite áudio diretamente ao serviço Google Gemini por WebSocket autenticado com token efêmero; o Roforge não recebe nem armazena uma transcrição desse áudio. A Google processa esse conteúdo para gerar as respostas. O usuário pode silenciar ou encerrar a sessão a qualquer momento. O uso pode envolver transferência internacional e está sujeito às condições aplicáveis do provedor.",
    "Evidências enviadas para avaliações podem ser analisadas pelo serviço Google Gemini, quando configurado, exclusivamente para triagem técnica consultiva; essa análise não comprova execução ou eficácia nem dispensa revisão humana. Remova dados pessoais, segredos e informações de terceiros antes de enviar arquivos. O Roforge não comercializa dados pessoais com anunciantes. Transferências internacionais e condições de processamento dos operadores devem ser avaliadas pelo controlador antes da operação pública."
   ]},
   {heading:"Retenção, segurança e incidentes",paragraphs:[

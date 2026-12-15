@@ -1,0 +1,25 @@
+/* Audio-only assistant. A single floating robot, without chat, transcript or text input. */
+.roforge-voice-agent{position:fixed;right:clamp(12px,2vw,28px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:100;display:flex;align-items:center;gap:7px;filter:drop-shadow(0 6px 18px #0009)}
+.roforge-voice-trigger{position:relative;width:76px;height:84px;border:0;background:none;padding:0;cursor:pointer;color:inherit;transition:transform .25s ease,filter .25s ease;touch-action:manipulation}
+.roforge-voice-trigger:hover,.roforge-voice-trigger:focus-visible{transform:translateY(-4px) scale(1.045);filter:brightness(1.1)}
+.roforge-voice-trigger:focus-visible,.roforge-voice-mute:focus-visible{outline:2px solid #a4f28c;outline-offset:3px}
+.roforge-robot-svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:center 70%;animation:roforge-robot-float 4.4s ease-in-out infinite}
+.roforge-voice-trigger[data-state="listening"] .roforge-robot-svg{animation:roforge-robot-breathe 2.1s ease-in-out infinite}
+.roforge-voice-trigger[data-state="thinking"] .roforge-robot-svg{animation:roforge-robot-think 1.4s ease-in-out infinite}
+.roforge-voice-trigger[data-state="speaking"] .roforge-robot-svg{animation:roforge-robot-talk .46s ease-in-out infinite}
+.roforge-voice-trigger[data-state="connecting"] .roforge-robot-antenna{animation:roforge-robot-pulse .6s ease-in-out infinite alternate}
+.roforge-voice-trigger[data-state="error"] .roforge-robot-svg{animation:roforge-robot-error .25s ease-in-out 3}
+.roforge-robot-mouth-speak rect:nth-child(2){transform-origin:center;animation:roforge-robot-pulse .3s ease-in-out infinite alternate}
+.roforge-voice-trigger[data-state="speaking"]::after,.roforge-voice-trigger[data-state="listening"]::after{content:"";position:absolute;z-index:-1;inset:16px 5px 10px;border:1px solid #7ecb78aa;border-radius:50%;animation:roforge-robot-ring 1.65s ease-out infinite}
+.roforge-voice-mute{width:33px;height:33px;display:grid;place-items:center;background:#17271d;color:#bfe9bc;border:1px solid #64885b;border-radius:50%;cursor:pointer;box-shadow:0 2px 8px #0008}
+.roforge-voice-mute[aria-pressed="true"]{color:#ffb0a5;border-color:#a25b54;background:#38201f}
+.roforge-voice-agent[data-status="error"] .roforge-voice-trigger{filter:drop-shadow(0 0 7px #e95d50)}
+@keyframes roforge-robot-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+@keyframes roforge-robot-breathe{50%{transform:scale(1.065) translateY(-3px)}}
+@keyframes roforge-robot-think{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes roforge-robot-talk{50%{transform:scale(1.03,1.08)}}
+@keyframes roforge-robot-pulse{to{transform:scaleY(.55);opacity:.6}}
+@keyframes roforge-robot-ring{from{transform:scale(.85);opacity:1}to{transform:scale(1.4);opacity:0}}
+@keyframes roforge-robot-error{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media(max-width:640px){.roforge-voice-agent{right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}.roforge-voice-trigger{width:64px;height:72px}}
+@media(prefers-reduced-motion:reduce){.roforge-voice-trigger,.roforge-robot-svg,.roforge-robot-mouth-speak rect,.roforge-voice-trigger::after,.roforge-robot-antenna{animation:none!important;transition:none!important}}

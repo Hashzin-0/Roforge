@@ -33,6 +33,58 @@ export function useMcpEditorBridge({
   useEffect(()=>{presenceRef.current={projectId,selectedIds,dimension};},[projectId,selectedIds,dimension]);
   const syncedRef=useRef({document:editorDocument,applyDocument,undoDocument,saveProject});
   useEffect(()=>{syncedRef.current={document:editorDocument,applyDocument,undoDocument,saveProject};},[editorDocument,applyDocument,undoDocument,saveProject]);
+  // Share the existing validated engine operations with the speech-only agent.
+  // The local event bridge does not expose database credentials or arbitrary JavaScript.
+  useEffect(()=>{
+    type VoiceRequest = {action:"inspect"|"apply"|"undo"|"save";operations?:unknown;respond:(result:unknown)=>void};
+    const onVoiceRequest=(event:Event)=>{
+      const detail=(event as CustomEvent<VoiceRequest>).detail;
+      if(!detail||typeof detail.respond!=="function")return;
+      void (async():Promise<unknown>=>{
+        try{
+          const current=syncedRef.current;
+          const dimension=presenceRef.current.dimension;
+          if(detail.action==="inspect"){
+            const nodes=(node:UiDocument["root"],limit=30):Array<{id:string;className:string;name:string}>=>{
+              const result:Array<{id:string;className:string;name:string}>=[];
+              const visit=(item:UiDocument["root"])=>{
+                if(result.length>=limit)return;
+                result.push({id:item.id,className:item.className,name:item.name});
+                for(const child of item.children)visit(child);
+              };
+              visit(node);
+              return result;
+            };
+            return {ok:true,document_name:current.document.name,root_id:current.document.root.id,
+              dimension,selected_ids:presenceRef.current.selectedIds,
+              nodes:nodes(current.document.root),node_list_truncated:countNodes(current.document.root)>30,
+              motion_presets:(current.document.motion??[]).length};
+          }
+          if(detail.action==="apply"){
+            const parsed=z.array(UiApiOperationSchema).min(1).max(12).parse(detail.operations);
+            // No voice-triggered deletion, substitution or arbitrary code injection.
+            const approved=new Set(["addNode","setProperty","renameNode","addMotionPreset","setName","setVectorPoint"]);
+            if(parsed.some(operation=>!approved.has(operation.op)))throw new Error("Operação não autorizada por voz.");
+            if(dimension==="2d"&&(current.document.spatial3d||current.document.spatialParts?.length))throw new Error("Este documento exige o motor 3D.");
+            const next=UiDocumentSchema.parse(applyApiOperations(current.document,parsed,dimension));
+            if(JSON.stringify(next).length>2000000)throw new Error("O documento excedeu o limite do agente.");
+            current.applyDocument(next);
+            syncedRef.current={...current,document:next};
+            return {ok:true,operations_applied:parsed.length,document_name:next.name};
+          }
+          if(detail.action==="undo")return {ok:current.undoDocument()};
+          if(detail.action==="save"){
+            if(!user||!presenceRef.current.projectId)return {error:"Faça login e salve o projeto uma vez antes de salvar por voz."};
+            return {ok:await current.saveProject(current.document)};
+          }
+          return {error:"Ação de voz não reconhecida."};
+        }catch(error){return {error:error instanceof Error?error.message:"Falha na operação do editor."};}
+      })().then(detail.respond);
+    };
+    window.addEventListener("roforge:voice-editor",onVoiceRequest);
+    return ()=>window.removeEventListener("roforge:voice-editor",onVoiceRequest);
+  },[user]);
+
   useEffect(()=>{
     if(!user){setStatus("offline");setSessionId(null);return;}
     const client=supabaseBrowser();
