@@ -229,7 +229,7 @@
     "origin": "external",
     "author": "Shuriken Studio",
     "authorUrl": "https://shuriken.studio",
-    "license": "Licença gratuita Shuriken: uso em projetos permitido; redistribuição dos arquivos como biblioteca ou pacote independente proibida. https://shuriken.studio/legal/models",
+    "license": "Uso em projetos permitido. A licença Shuriken proíbe redistribuir os modelos isolados ou como biblioteca/pacote, mesmo com atribuição: https://shuriken.studio/legal/models",
     "sourceUrl": "https://shuriken.studio/kits/meadow-sky-islands",
     "tags": [
       "shurikenstudio",
@@ -241,7 +241,6 @@
       "licença restrita"
     ],
     "format": "GLB / ZIP",
-    "sizeBytes": 1963368,
     "previewKind": "none",
     "socialLinks": [
       {
@@ -265,7 +264,7 @@
     "origin": "external",
     "author": "Shuriken Studio",
     "authorUrl": "https://shuriken.studio",
-    "license": "Licença gratuita Shuriken: uso em projetos permitido; redistribuição dos arquivos como biblioteca ou pacote independente proibida. https://shuriken.studio/legal/models",
+    "license": "Uso em projetos permitido. A licença Shuriken proíbe redistribuir os modelos isolados ou como biblioteca/pacote, mesmo com atribuição: https://shuriken.studio/legal/models",
     "sourceUrl": "https://shuriken.studio/kits/jungle-sky-islands",
     "tags": [
       "shurikenstudio",
@@ -277,7 +276,6 @@
       "licença restrita"
     ],
     "format": "GLB / ZIP",
-    "sizeBytes": 2206802,
     "previewKind": "none",
     "socialLinks": [
       {
@@ -301,7 +299,7 @@
     "origin": "external",
     "author": "Shuriken Studio",
     "authorUrl": "https://shuriken.studio",
-    "license": "Licença gratuita Shuriken: uso em projetos permitido; redistribuição dos arquivos como biblioteca ou pacote independente proibida. https://shuriken.studio/legal/models",
+    "license": "Uso em projetos permitido. A licença Shuriken proíbe redistribuir os modelos isolados ou como biblioteca/pacote, mesmo com atribuição: https://shuriken.studio/legal/models",
     "sourceUrl": "https://shuriken.studio/kits/fire-sky-islands",
     "tags": [
       "shurikenstudio",
@@ -313,7 +311,6 @@
       "licença restrita"
     ],
     "format": "GLB / ZIP",
-    "sizeBytes": 1769357,
     "previewKind": "none",
     "socialLinks": [
       {
@@ -337,7 +334,7 @@
     "origin": "external",
     "author": "Shuriken Studio",
     "authorUrl": "https://shuriken.studio",
-    "license": "Licença gratuita Shuriken: uso em projetos permitido; redistribuição dos arquivos como biblioteca ou pacote independente proibida. https://shuriken.studio/legal/models",
+    "license": "Uso em projetos permitido. A licença Shuriken proíbe redistribuir os modelos isolados ou como biblioteca/pacote, mesmo com atribuição: https://shuriken.studio/legal/models",
     "sourceUrl": "https://shuriken.studio/kits/frost-sky-islands",
     "tags": [
       "shurikenstudio",
@@ -349,7 +346,6 @@
       "licença restrita"
     ],
     "format": "GLB / ZIP",
-    "sizeBytes": 1534627,
     "previewKind": "none",
     "socialLinks": [
       {
@@ -373,7 +369,7 @@
     "origin": "external",
     "author": "Shuriken Studio",
     "authorUrl": "https://shuriken.studio",
-    "license": "Licença gratuita Shuriken: uso em projetos permitido; redistribuição dos arquivos como biblioteca ou pacote independente proibida. https://shuriken.studio/legal/models",
+    "license": "Uso em projetos permitido. A licença Shuriken proíbe redistribuir os modelos isolados ou como biblioteca/pacote, mesmo com atribuição: https://shuriken.studio/legal/models",
     "sourceUrl": "https://shuriken.studio/kits/candy-sky-islands",
     "tags": [
       "shurikenstudio",
@@ -385,7 +381,6 @@
       "licença restrita"
     ],
     "format": "GLB / ZIP",
-    "sizeBytes": 1755052,
     "previewKind": "none",
     "socialLinks": [
       {
@@ -409,7 +404,7 @@
     "origin": "external",
     "author": "Shuriken Studio",
     "authorUrl": "https://shuriken.studio",
-    "license": "Licença gratuita Shuriken: uso em projetos permitido; redistribuição dos arquivos como biblioteca ou pacote independente proibida. https://shuriken.studio/legal/models",
+    "license": "Uso em projetos permitido. A licença Shuriken proíbe redistribuir os modelos isolados ou como biblioteca/pacote, mesmo com atribuição: https://shuriken.studio/legal/models",
     "sourceUrl": "https://shuriken.studio/kits/crystal-sky-islands",
     "tags": [
       "shurikenstudio",
@@ -421,7 +416,6 @@
       "licença restrita"
     ],
     "format": "GLB / ZIP",
-    "sizeBytes": 1688395,
     "previewKind": "none",
     "socialLinks": [
       {
@@ -458,7 +452,6 @@
       "licença do autor"
     ],
     "format": "PNG / ZIP",
-    "sizeBytes": 6372630,
     "previewKind": "none",
     "socialLinks": [
       {
@@ -502,7 +495,6 @@
       "gvesster"
     ],
     "format": "PNG / ZIP",
-    "sizeBytes": 473966,
     "previewKind": "none",
     "socialLinks": [
       {
@@ -534,7 +526,7 @@
     "origin": "external",
     "author": "gfxcomet",
     "authorUrl": "https://gfxcomet.com",
-    "license": "Licença individual da gfxcomet: uso em projetos permitido; redistribuição ou compartilhamento do arquivo não autorizado. https://gfxcomet.com/policy",
+    "license": "Uso pessoal/comercial em projetos, sem permissão para compartilhar ou redistribuir o arquivo original: https://gfxcomet.com/policy",
     "sourceUrl": "https://gfxcomet.com/product/stats2",
     "tags": [
       "Blade Ball",
@@ -546,7 +538,6 @@
       "FLUX"
     ],
     "format": "RBXM / ZIP",
-    "sizeBytes": 51317,
     "previewKind": "none",
     "socialLinks": [
       {
