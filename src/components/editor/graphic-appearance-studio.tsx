@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { GraphicAppearance, GraphicFill, GraphicFilter } from "@/lib/ui/graphic-appearance";
 import { defaultGraphicAppearance } from "@/lib/ui/graphic-appearance";
-import { previewGraphicAppearance } from "@/lib/ui/graphic-appearance-preview";
+import { previewGraphicAppearance, nativeGraphicBackground } from "@/lib/ui/graphic-appearance-preview";
 import type { UiDocument, UiNode } from "@/lib/ui/schema";
 import { updateNode } from "@/lib/ui/editor-document";
 
@@ -137,7 +137,7 @@ export function GraphicAppearanceStudio({ document, selected, commit }: {
     </div>
     {expanded ? <>
       <div aria-hidden="true" className="h-10 w-full rounded-sm"
-        style={previewGraphicAppearance(appearance, selected.editorData?.uploadedImage?.dataUrl)} />
+        style={previewGraphicAppearance(appearance, selected.editorData?.uploadedImage?.dataUrl, nativeGraphicBackground(selected))} />
       <p className="roforge-inspector-description">Camadas não destrutivas; o compilador escolhe propriedades Roblox ou uma textura apenas para o efeito.</p>
       <div className="flex items-center justify-between gap-2">
         <strong className="text-xs">Preenchimentos ({appearance.fills.length}/8)</strong>
