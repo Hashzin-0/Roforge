@@ -132,6 +132,10 @@ export async function appearancePng(input: GraphicAppearance, pixels = 512, base
     out ? resolve(out) : reject(new Error("PNG não gerado.")), "image/png"));
   return new Uint8Array(await blob.arrayBuffer());
 }
+export function appearanceSignature(input: GraphicAppearance, baseColor?: string): string {
+  return JSON.stringify({ appearance: GraphicAppearanceSchema.parse(input), baseColor: baseColor ?? null });
+}
+
 export function hasGraphicTexture(appearance?: GraphicAppearance): boolean {
   return requiresBakedAppearance(appearance) && Boolean(appearance?.fills.length || appearance?.filters.length);
 }
