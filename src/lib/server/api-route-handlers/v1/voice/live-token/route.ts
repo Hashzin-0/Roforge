@@ -3,12 +3,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "@/lib/supabase/config";
 import { LIVE_MODEL, LIVE_VOICE, LIVE_WS_ENDPOINT } from "@/lib/voice/live-config";
+import { checkRateLimit } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Defense in depth; this single-instance throttle is NOT a distributed quota.
-const lastIssued = new Map<string, number>();
 const issued = z.object({ name: z.string().min(10).max(4096) });
 
 function sameOrigin(request: NextRequest): boolean {
@@ -41,11 +40,11 @@ export async function POST(request: NextRequest) {
   if (!apiKey) return fail("VOICE_NOT_CONFIGURED", 503);
 
   const now = Date.now();
-  if ((lastIssued.get(user.id) ?? 0) > now - 5000) return fail("RATE_LIMITED", 429);
-  if (lastIssued.size > 2000) {
-    for (const [key, date] of lastIssued) if (date < now - 60000) lastIssued.delete(key);
-  }
-  lastIssued.set(user.id, now);
+  // Reuse the application's existing bounded, per-instance limiter.
+  const limit = checkRateLimit("voice-token:" + user.id, 5, 60_000);
+  if (!limit.allowed) return NextResponse.json({error:"RATE_LIMITED"}, {
+    status:429,headers:{...noStore,"Retry-After":String(Math.ceil((limit.resetAt - now)/1000))}
+  });
   try {
     const expiresAt = new Date(now + 30 * 60000).toISOString();
     const result = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
