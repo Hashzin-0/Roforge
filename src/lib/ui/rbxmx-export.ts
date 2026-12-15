@@ -234,7 +234,9 @@ function addIdAttributes(node: Item, source: UiNode): void {
   if (source.editorData?.graphicStroke) {
     node.children.push({ className: "StringValue", name: "__RoforgeGraphicStrokeStyle", properties: { Value: JSON.stringify(source.editorData.graphicStroke) } });
   }
-  let index = 0;
+  // Synthetic appearance imagery precedes user children in the exported XML.
+  // Skip it to avoid attaching user IDs to generated decoration instances.
+  let index = bakedGraphicDecoration(source) ? 1 : 0;
   for (const child of source.children) {
     if (source.editorData?.vectorShape && ["UICorner", "UIShadow"].includes(child.className)) continue;
     addIdAttributes(node.children[index], child);
