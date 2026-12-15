@@ -1,11 +1,11 @@
-import type { GraphicAppearance, GraphicFill, GraphicFilter } from "./graphic-appearance";
+import type { GraphicAppearance, GraphicFill } from "./graphic-appearance";
 import type { UiNode } from "./schema";
 
 function rgba(hex: string, alpha = 1): string {
   const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   return `rgba(${rgb.join(",")},${alpha})`;
 }
-function stops(fill: Extract<GraphicFill, { stops: unknown }>): string {
+function stops(fill: Extract<GraphicFill, { kind: "linear" | "radial" | "conic" }>): string {
   return fill.stops.map(stop => `${rgba(stop.color, stop.opacity)} ${Math.round(stop.at * 10000) / 100}%`).join(", ");
 }
 export function fillCss(fill: GraphicFill): string {
