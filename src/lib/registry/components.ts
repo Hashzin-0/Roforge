@@ -244,7 +244,7 @@ export const components: RobloxComponent[] = [
     properties: [
       { name: "Color", type: "Color3", description: "Matiz aplicada ao fundo desfocado." },
       { name: "Enabled", type: "boolean", description: "Ativa o efeito.", defaultValue: true },
-      { name: "Strength", type: "Enum.UIBlurStrength", description: "Intensidade do desfoque de fundo." },
+      { name: "Strength", type: "Enum.UIBlurStrength", description: "Intensidade do desfoque de fundo (beta Studio).", defaultValue: "Heavy" },
       { name: "Transparency", type: "number", description: "Transparência da matiz." }
     ],
     events: [],
