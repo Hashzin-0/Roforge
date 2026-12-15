@@ -52,12 +52,12 @@ local function bindNode(target, stroke)
         local count = math.max(1, math.floor((total + gap) / (length + gap)))
         local spacing = count > 1 and (total - length) / (count - 1) or 0
         for index = 0, count - 1 do
-            local start = math.min(total - length, math.max(0, index * spacing))
+            local start = math.max(0, math.min(total - length, math.max(0, index * spacing)))
             local run = math.min(length, total - start)
             if horizontal then
                 segment(start, far and target.AbsoluteSize.Y - thickness or 0, run, thickness, stroke.style == "dotted")
             else
-                segment(far and target.AbsoluteSize.X - thickness or 0, start, thickness, run, stroke.style == "dotted")
+                segment(far and target.AbsoluteSize.X - thickness or 0, start + thickness, thickness, run, stroke.style == "dotted")
             end
         end
     end
@@ -71,11 +71,6 @@ local function bindNode(target, stroke)
         -- Do not double-draw the corners of adjacent horizontal edges.
         edge(math.max(0, size.Y - thickness * 2), false, false)
         edge(math.max(0, size.Y - thickness * 2), false, true)
-        for _, child in ipairs(layer:GetChildren()) do
-            if child:IsA("Frame") and child.Position.X.Offset == 0 and child.Size.Y.Offset ~= thickness then
-                child.Position = child.Position + UDim2.fromOffset(0, thickness)
-            end
-        end
     end
     local connection = target:GetPropertyChangedSignal("AbsoluteSize"):Connect(redraw)
     redraw()
