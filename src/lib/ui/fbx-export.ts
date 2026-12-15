@@ -67,7 +67,7 @@ function encodeNode(node: Node, start: number): Uint8Array {
 }
 function props70(properties: Node[]): Node { return n("Properties70", [], properties); }
 function p(name: string, type: string, category: string, ...values: number[]): Node {
-  return n("P", [s(name), s(type), s(category), s("A"), ...values.map(d)]);
+  return n("P", [s(name), s(type), s(category), s("A"), ...values.map(value => type === "int" ? i(value) : d(value))]);
 }
 function rgb(hex: string): [number, number, number] {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) return [0.41, 0.53, 0.36];
