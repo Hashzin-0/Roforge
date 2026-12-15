@@ -7,6 +7,6 @@ export function LegalTabs({policies,version}:{policies:LegalPolicy[];version:str
  return <section className="community-section legal-page"><h1>Políticas, privacidade e regras</h1><p>Versão: {version}. Documentos institucionais do Roforge.</p>
  <nav className="legal-tab-navigation" aria-label="Documentos legais">{policies.map(x=><Link key={x.slug} href={"/legal?tab="+x.slug} aria-current={selected.slug===x.slug?"page":undefined} className={selected.slug===x.slug?"selected":""}>{x.title}</Link>)}</nav>
  <article className="legal-document" key={selected.slug}><h2>{selected.title}</h2><p>{selected.summary}</p>{selected.sections.map(s=><section key={s.heading} className="legal-section"><h3>{s.heading}</h3>{s.paragraphs.map((p,i)=><p key={i}>{p}</p>)}</section>)}
- <section className="legal-section"><h3>Fundamentos normativos</h3><p>Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018), Marco Civil da Internet (Lei nº 12.965/2014), Código de Defesa do Consumidor (Lei nº 8.078/1990) e orientações da Autoridade Nacional de Proteção de Dados, conforme aplicáveis.</p><p><a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noreferrer">LGPD</a> · <a href="https://www.gov.br/anpd/pt-br/" target="_blank" rel="noreferrer">ANPD</a></p></section></article>
+</article>
  <p>Gerencie seus dados e preferências em <Link href="/perfil?tab=privacidade">Privacidade e dados</Link>.</p></section>;
 }
