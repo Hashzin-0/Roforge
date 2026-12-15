@@ -166,7 +166,8 @@ export function RoforgeVoiceAgent() {
         const query=typeof args.query==="string"?args.query.trim().slice(0,100):"";
         if(!["skill","agent","mcp","api","vault","assets","diretriz"].includes(kind)||!query)return {error:"Categoria ou consulta inválida."};
         const endpoint=kind==="vault"?"/api/v3/vaults":kind==="assets"?"/api/v3.5/assets":kind==="diretriz"?"/api/v3/directives":"/api/v3/catalog/"+encodeURIComponent(kind);
-        const result=await fetch(endpoint+"?q="+encodeURIComponent(query.slice(0,80))+"&limit=8",{cache:"no-store"});
+        const suffix=kind==="diretriz"?"":"&limit=8";
+        const result=await fetch(endpoint+"?q="+encodeURIComponent(query.slice(0,80))+suffix,{cache:"no-store"});
         if(!result.ok)return {error:"Catálogo indisponível.",status:result.status};
         const payload:unknown=await result.json();
         return {ok:true,results:JSON.stringify(payload).slice(0,5000)};
@@ -215,6 +216,7 @@ export function RoforgeVoiceAgent() {
     const generation=++generationRef.current;
     setStatus("connecting");setMessage("");
     retryRef.current=0;resumeHandleRef.current=undefined;
+    mutedRef.current=false;setMuted(false);
     try {
       const output=new AudioContext({sampleRate:24000});
       outputContextRef.current=output;
