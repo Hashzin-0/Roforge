@@ -1,69 +1,124 @@
-import { GraphicAppearanceSchema, type GraphicAppearance } from "./graphic-appearance";
-import { fillCss } from "./graphic-appearance-preview";
+import { GraphicAppearanceSchema, type GraphicAppearance, type GraphicFill, type GraphicFilter } from "./graphic-appearance";
 import { requiresBakedAppearance } from "./graphic-appearance-preview";
 
-export function appearanceSvg(appearance: GraphicAppearance, width = 512, height = 512): string {
-  const valid = GraphicAppearanceSchema.parse(appearance);
-  const definitions: string[] = [];
-  const layers: string[] = [];
-  const solid = (hex: string, opacity: number) => `fill="${hex}" opacity="${opacity}"`;
-  valid.fills.forEach((fill, index) => {
-    if (fill.kind === "solid") {
-      layers.push(`<rect width="${width}" height="${height}" ${solid(fill.color, fill.opacity)}/>`);
-    } else if (fill.kind === "pattern") {
-      const size = Math.max(2, fill.spacing);
-      const pattern = fill.pattern === "dots" || fill.pattern === "noise"
-        ? `<circle cx="${size / 2}" cy="${size / 2}" r="${fill.pattern === "noise" ? 0.5 : 1.5}" fill="${fill.color}"/>`
-        : fill.pattern === "checker"
-          ? `<rect width="${size}" height="${size}" fill="${fill.color}"/>`
-          : `<path d="M 0 0 H ${size} M 0 0 V ${size}" fill="none" stroke="${fill.color}" stroke-width="1"/>`;
-      definitions.push(`<pattern id="p${index}" width="${size * (fill.pattern === "checker" ? 2 : 1)}" height="${size * (fill.pattern === "checker" ? 2 : 1)}" patternUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="${fill.background}"/>${pattern}</pattern>`);
-      layers.push(`<rect width="${width}" height="${height}" fill="url(#p${index})" opacity="${fill.opacity}"/>`);
-    } else {
-      const gradientTag = fill.kind === "linear" ? "linearGradient" : "radialGradient";
-      const offset = fill.kind === "linear" ? ` gradientTransform="rotate(${fill.angle} .5 .5)"` : ` cx="${fill.centerX}" cy="${fill.centerY}" r="0.75"`;
-      const stops = fill.stops.map(stop => `<stop offset="${stop.at * 100}%" stop-color="${stop.color}" stop-opacity="${stop.opacity}"/>`).join("");
-      definitions.push(`<${gradientTag} id="g${index}" ${fill.kind === "linear" ? 'x1="0" y1="0" x2="1" y2="0"' : ""}${offset}>${stops}</${gradientTag}>`);
-      layers.push(`<rect width="${width}" height="${height}" fill="url(#g${index})" opacity="${fill.opacity}"/>`);
+function transparentCanvas(size: number): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = size; canvas.height = size;
+  return canvas;
+}
+function ctx2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("Canvas2D indisponível.");
+  return ctx;
+}
+function fillStyle(context: CanvasRenderingContext2D, fill: Exclude<GraphicFill, {kind:"solid"|"pattern"}>, size: number): CanvasGradient {
+  let gradient: CanvasGradient;
+  if (fill.kind === "linear") {
+    const theta = (fill.angle - 90) * Math.PI / 180, rx = Math.cos(theta) * size / 2, ry = Math.sin(theta) * size / 2;
+    gradient = context.createLinearGradient(size / 2 - rx, size / 2 - ry, size / 2 + rx, size / 2 + ry);
+  } else if (fill.kind === "radial") {
+    const x = fill.centerX * size, y = fill.centerY * size;
+    gradient = context.createRadialGradient(x, y, 0, x, y, size * 0.75);
+  } else {
+    gradient = context.createConicGradient((fill.angle - 90) * Math.PI / 180, size / 2, size / 2);
+  }
+  for (const stop of fill.stops) {
+    const r = parseInt(stop.color.slice(1,3),16),g = parseInt(stop.color.slice(3,5),16),b = parseInt(stop.color.slice(5,7),16);
+    gradient.addColorStop(stop.at, `rgba(${r},${g},${b},${stop.opacity})`);
+  }
+  return gradient;
+}
+function drawPattern(ctx: CanvasRenderingContext2D, fill: Extract<GraphicFill, {kind:"pattern"}>, size: number): void {
+  const spacing = Math.max(2, Math.round(fill.spacing));
+  const tile = transparentCanvas(spacing * (fill.pattern === "checker" ? 2 : 1));
+  const c = ctx2d(tile);
+  c.fillStyle = fill.background; c.fillRect(0, 0, tile.width, tile.height);
+  c.fillStyle = fill.color; c.strokeStyle = fill.color;
+  if (fill.pattern === "dots") {
+    c.beginPath(); c.arc(spacing/2,spacing/2,Math.max(0.5,spacing/9),0,Math.PI*2); c.fill();
+  } else if (fill.pattern === "lines") {
+    c.fillRect(0,0,Math.max(1,spacing/10),tile.height);
+  } else if (fill.pattern === "grid") {
+    c.fillRect(0,0,1,spacing); c.fillRect(0,0,spacing,1);
+  } else if (fill.pattern === "checker") {
+    c.fillRect(0,0,spacing,spacing); c.fillRect(spacing,spacing,spacing,spacing);
+  } else {
+    for (let y=0;y<spacing;y++) for (let x=0;x<spacing;x++) {
+      const hash = ((x * 73856093) ^ (y * 19349663)) >>> 0;
+      if (hash % 11 === 0) c.fillRect(x,y,1,1);
     }
-  });
-  const filterNodes: string[] = [];
-  for (const effect of valid.filters) {
-    if (effect.kind === "blur") filterNodes.push(`<feGaussianBlur stdDeviation="${effect.radius}"/>`);
-    if (effect.kind === "glow") filterNodes.push(`<feDropShadow dx="0" dy="0" stdDeviation="${effect.radius / 2}" flood-color="${effect.color}" flood-opacity="${effect.strength}"/>`);
-    if (effect.kind === "bevel") filterNodes.push(`<feDropShadow dx="${effect.depth}" dy="${effect.depth}" stdDeviation="1" flood-color="${effect.shadow}"/>`);
   }
-  if (filterNodes.length) definitions.push(`<filter id="fx" x="-30%" y="-30%" width="160%" height="160%">${filterNodes.join("")}</filter>`);
-  const filter = filterNodes.length ? ' filter="url(#fx)"' : "";
-  const content = layers.length ? layers.join("") : `<rect width="${width}" height="${height}" fill="transparent"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${definitions.join("")}</defs><g opacity="${valid.opacity}"${filter}>${content}</g></svg>`;
+  const pattern = ctx.createPattern(tile, "repeat");
+  if (pattern) { ctx.fillStyle = pattern; ctx.fillRect(0,0,size,size); }
 }
-
-/** The PNG is generated locally in the browser from trusted, Zod-validated SVG only. */
-export async function appearancePng(appearance: GraphicAppearance, pixels = 512): Promise<Uint8Array> {
-  const svg = appearanceSvg(appearance, pixels, pixels);
-  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
-  try {
-    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const element = new Image();
-      element.onload = () => resolve(element);
-      element.onerror = () => reject(new Error("Falha ao rasterizar o efeito gráfico."));
-      element.src = url;
-    });
-    const canvas = document.createElement("canvas");
-    canvas.width = pixels; canvas.height = pixels;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Canvas2D indisponível.");
-    ctx.clearRect(0, 0, pixels, pixels);
-    ctx.drawImage(image, 0, 0);
-    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result =>
-      result ? resolve(result) : reject(new Error("PNG não gerado.")), "image/png"));
-    return new Uint8Array(await blob.arrayBuffer());
-  } finally {
-    URL.revokeObjectURL(url);
+function paintFill(ctx: CanvasRenderingContext2D, fill: GraphicFill, size: number): void {
+  ctx.save();
+  ctx.globalAlpha = fill.opacity;
+  if (fill.kind === "solid") {
+    ctx.fillStyle = fill.color; ctx.fillRect(0,0,size,size);
+  } else if (fill.kind === "pattern") {
+    drawPattern(ctx,fill,size);
+  } else {
+    ctx.fillStyle = fillStyle(ctx,fill,size); ctx.fillRect(0,0,size,size);
   }
+  ctx.restore();
 }
-
+function applyFilter(input: HTMLCanvasElement, effect: GraphicFilter): HTMLCanvasElement {
+  const size = input.width, output = transparentCanvas(size), ctx = ctx2d(output);
+  if (effect.kind === "blur") {
+    ctx.filter = `blur(${effect.radius}px)`;
+    ctx.drawImage(input,0,0);
+  } else if (effect.kind === "glow") {
+    ctx.shadowColor = effect.color;
+    ctx.shadowBlur = effect.radius * effect.strength;
+    ctx.drawImage(input,0,0);
+    ctx.shadowBlur = 0;
+    ctx.drawImage(input,0,0);
+  } else if (effect.kind === "bevel") {
+    const offset = Math.max(0.5,effect.depth/3), radians = effect.angle * Math.PI/180;
+    ctx.shadowColor = effect.shadow; ctx.shadowBlur = Math.max(1,effect.depth/2);
+    ctx.shadowOffsetX = Math.cos(radians)*offset; ctx.shadowOffsetY = Math.sin(radians)*offset;
+    ctx.drawImage(input,0,0);
+    ctx.shadowColor = effect.highlight;
+    ctx.shadowOffsetX = -Math.cos(radians)*offset; ctx.shadowOffsetY = -Math.sin(radians)*offset;
+    ctx.drawImage(input,0,0);
+  } else {
+    ctx.drawImage(input,0,0);
+    const data=ctx.getImageData(0,0,size,size);
+    const step = Math.max(1,Math.floor(effect.scale));
+    for(let y=0;y<size;y+=step) for(let x=0;x<size;x+=step){
+      const hash=((x*73856093)^(y*19349663))>>>0;
+      const noise=((hash%256)-128)*effect.amount*0.25;
+      for(let yy=y;yy<Math.min(size,y+step);yy++)for(let xx=x;xx<Math.min(size,x+step);xx++){
+        const index=(yy*size+xx)*4;
+        if(data.data[index+3] === 0)continue;
+        for(let channel=0;channel<3;channel++) data.data[index+channel]=Math.max(0,Math.min(255,data.data[index+channel]+noise));
+      }
+    }
+    ctx.putImageData(data,0,0);
+  }
+  return output;
+}
+/** Renders only the appearance layer; the source GuiObject, text and button remain native. */
+export async function appearancePng(input: GraphicAppearance, pixels = 512): Promise<Uint8Array> {
+  const appearance = GraphicAppearanceSchema.parse(input);
+  const size = Math.max(64,Math.min(1024,Math.round(pixels)));
+  let canvas = transparentCanvas(size);
+  const ctx = ctx2d(canvas);
+  const mode = appearance.blendMode === "normal" ? "source-over" : appearance.blendMode;
+  ctx.globalCompositeOperation = mode;
+  // Bottom-most fill is rendered first; overlay blends apply only to authored fills.
+  for (const fill of [...appearance.fills].reverse()) paintFill(ctx,fill,size);
+  for (const effect of appearance.filters) canvas = applyFilter(canvas,effect);
+  if (appearance.opacity !== 1) {
+    const dimmed = transparentCanvas(size), target = ctx2d(dimmed);
+    target.globalAlpha = appearance.opacity; target.drawImage(canvas,0,0);
+    canvas = dimmed;
+  }
+  const blob = await new Promise<Blob>((resolve,reject)=>canvas.toBlob(out=>
+    out ? resolve(out) : reject(new Error("PNG não gerado.")), "image/png"));
+  return new Uint8Array(await blob.arrayBuffer());
+}
 export function hasGraphicTexture(appearance?: GraphicAppearance): boolean {
   return requiresBakedAppearance(appearance) && Boolean(appearance?.fills.length || appearance?.filters.length);
 }
