@@ -4,7 +4,7 @@ Roforge é um projeto open source para criar interfaces Roblox, com editor visua
 
 ## Editor visual
 
-O motor visual oferece canvas 960 × 540, catálogo inicial de classes Roblox, árvore de camadas, inspector, movimentação e redimensionamento, pan/zoom, seleção múltipla, transformação de grupos, guias inteligentes, snapping configurável, clipboard transitório, desfazer/refazer, ferramentas vetoriais e exportação JSON/Luau/pacote ZIP com assets PNG transparentes.
+O motor visual oferece canvas 960 × 540, catálogo inicial de classes Roblox, árvore de camadas, inspector, movimentação e redimensionamento, pan/zoom, seleção múltipla, transformação de grupos, guias inteligentes, snapping configurável, clipboard transitório, desfazer/refazer, ferramentas vetoriais e exportação Roblox RBXMX, RBXM binário e FBX geométrico pelo diálogo do editor, além de JSON/Luau e pacote ZIP com assets PNG transparentes nas ferramentas correspondentes. A integração direta com Roblox Studio aparece como em breve.
 
 O documento editado usa o mesmo schema versionado consumido pela validação e exportação da API. O preview é uma representação web aproximada, não uma emulação do Roblox Engine nem garantia de paridade visual pixel a pixel.
 
@@ -71,7 +71,7 @@ Consulte o [índice da biblioteca](skills/README.md).
 
 ## Estado e limitações
 
-O catálogo é parcial. Usuários autenticados podem salvar projetos UI no Supabase; edição simultânea por várias pessoas não está disponível. A exportação deve ser revisada e testada no Roblox Studio.
+O catálogo é parcial. Usuários autenticados podem salvar projetos UI no Supabase; edição simultânea por várias pessoas não está disponível. As exportações RBXM/RBXMX exigem revisão de compatibilidade e testes no Roblox Studio; o FBX transporta somente geometria, não componentes UI nem scripts. Consulte [o guia de exportação](docs/rbxmx-export.md).
 
 O preview web não emula SurfaceGui/BillboardGui no mundo, ViewportFrame, profundidade, iluminação, física, câmera ou hit-testing do Roblox Engine. Consulte [arquitetura do editor](docs/visual-editor.md) e [arquitetura geral](docs/architecture.md).
 
