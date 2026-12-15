@@ -1,6 +1,6 @@
 # Auditoria de recebimento — assets de 2026-12-15
 
-Esta auditoria documenta **arquivos recebidos na conversa** e os 12 arquivos originais agora incorporados à branch da PR #51, com hashes SHA-256 conferidos na importação. Outros três permanecem somente como arquivos recebidos. A validação ZIP incluiu CRC de todas as entradas e inspeção de caminhos; não foi detectado `../` ou caminho absoluto nos ZIPs inspecionados. Isso **não comprova ausência de malware**. Nenhum script `.rbxm` foi executado.
+Esta auditoria documenta **arquivos recebidos na conversa** e os 15 pacotes agora incorporados à branch da PR #51: 12 arquivos originais binários, dois RBXM preservados dentro de ZIPs e um ZIP grande separado em dois ZIPs autossuficientes. Os hashes SHA-256 foram conferidos na importação. A validação ZIP incluiu CRC de todas as entradas e inspeção de caminhos; não foi detectado `../` ou caminho absoluto nos ZIPs inspecionados. Isso **não comprova ausência de malware**. Nenhum script `.rbxm` foi executado.
 
 | Arquivo recebido | Bytes | SHA-256 | Inspeção |
 |---|---:|---|---|
@@ -22,7 +22,7 @@ Esta auditoria documenta **arquivos recebidos na conversa** e os 12 arquivos ori
 
 ## Pacote grande
 
-`stylized-tree.zip` foi separado localmente sem modificação do conteúdo dos arquivos em `stylized-tree-part-01.zip` (69.388.171 bytes; SHA-256 `fc025d6b03dd1810755e41af0c5708db9d79e0d464a5e406e01b142c3d68d4b1`) e `stylized-tree-part-02.zip` (59.939.069 bytes; SHA-256 `944498f5f409f7c4d374db3ad7c0c041b0f563b7264206d9e324b45b523dbc12`). Ambas passaram na checagem de CRC, mas **ainda não foram enviadas ao GitHub**. O formato do pacote original ZIP de 129.327.218 bytes não cabe em um único blob GitHub abaixo de 100 MB; as duas partes menores preservam a organização dos arquivos.
+`stylized-tree.zip` foi separado localmente sem modificação do conteúdo dos arquivos em `stylized-tree-part-01.zip` (69.388.171 bytes; SHA-256 `fc025d6b03dd1810755e41af0c5708db9d79e0d464a5e406e01b142c3d68d4b1`) e `stylized-tree-part-02.zip` (59.939.069 bytes; SHA-256 `944498f5f409f7c4d374db3ad7c0c041b0f563b7264206d9e324b45b523dbc12`). Ambas passaram na checagem de CRC e foram reconstruídas e verificadas no GitHub Actions a partir de 108 blocos binários com hash individual, removidos da árvore final do commit. O formato do pacote original ZIP de 129.327.218 bytes não cabe em um único blob GitHub abaixo de 100 MB; as duas partes menores preservam a organização dos arquivos.
 
 ## Proveniência, autorização declarada e publicação
 
@@ -32,10 +32,19 @@ Em 2026-12-15, o responsável pelo Roforge **declarou expressamente ter recebido
 - **gvesster (2 ZIPs):** licenças internas permitem uso em projetos, mas vedam recriar/revender packs (https://gvesster.itch.io/free-icon-pack e https://gvesster.itch.io/events-icon-pack). As cópias foram disponibilizadas sob a declaração específica.
 - **gfxcomet (1 ZIP):** termos gerais restringem compartilhamento (https://gfxcomet.com/policy). A declaração de autorização específica para esta remessa foi registrada separadamente.
 - **3 pacotes com autoria não identificada importados:** `halloween-market-stall-stylized-low-poly.zip`, `free-lowpoly-steppe-cliffs-asset-pack.zip` e `Tree_Pack.rar`. Permanecem com autoria não identificada, sem atribuição fabricada.
-- **3 pacotes ainda não importados:** `Rewards.rbxm`, `R15 Movement System.rbxm` e `stylized-tree.zip` (129 MB, subdividido em duas partes localmente). Permanecem no catálogo como `soon`; nenhum URL de download é declarado sem arquivo efetivamente hospedado.
+- **3 pacotes finais:** `Rewards.rbxm` foi encapsulado em `rewards-roblox-system.zip` (5.502 bytes), `R15 Movement System.rbxm` em `r15-movement-system-upload.zip` (243.637 bytes), preservando os originais sem executar scripts. O arquivo `stylized-tree.zip` foi dividido em duas partes ZIP independentes com hashes especificados acima. O download está disponível por arquivo no catálogo.
 
-Os **12 arquivos importados** ficam em `public/assets/files/community/`, com nomes normalizados e conteúdo binário original preservado. Cada URL de transporte foi limitada ao SHA-256 e tamanho exatos do inventário acima em `assets/import-sources-2026-12-15.json`, verificados por `scripts/import-authorized-assets.py` no GitHub Actions, antes da criação do commit `d095fc34220c571c893bcd1007db1b8b15a080f1`. Não foram executados os scripts do Roblox que possam existir dentro de RBXM.
+Os **15 pacotes importados**, apresentados como **16 arquivos ZIP/RAR físicos** (o Stylized Tree ocupa duas partes), ficam em `public/assets/files/community/`. Os 12 primeiros são bytes originais. Rewards e R15 preservam o RBXM original em um ZIP; o Stylized Tree foi particionado sem alterar os arquivos internos. Cada URL de transporte foi limitada ao SHA-256 e tamanho exatos do inventário acima em `assets/import-sources-2026-12-15.json`, verificados por `scripts/import-authorized-assets.py` no GitHub Actions, antes da criação do commit `d095fc34220c571c893bcd1007db1b8b15a080f1`. Não foram executados os scripts do Roblox que possam existir dentro de RBXM.
 
 ## Limites da análise
 
 RAR: listado por parser sem extração/executáveis. Não foi realizado sandbox de execução, varredura antivírus completa de conteúdo binário RBXM, validação de modelos GLB/FBX dentro do Roblox Studio nem aprovação de direitos autorais. Não divulgar auditoria de arquivos compactados como garantia de integridade sem ameaças.
+
+## Integridade dos arquivos derivados
+
+- Rewards encapsulado: SHA-256 `74290b1479a554f5d7517395da0d93dea29bb6ba52b925d43fcbb5982379b934`; RBXM interno permanece com o SHA-256 original registrado acima.
+- R15 Movement System encapsulado: SHA-256 `01a1f566f50f2e44d68ce75dd47a18250fbd2cdd0f6dc70e8f431cf433269252`; RBXM interno permanece com o SHA-256 original registrado acima.
+- Stylized Tree: `stylized-tree-part-01.zip` SHA-256 `fc025d6b03dd1810755e41af0c5708db9d79e0d464a5e406e01b142c3d68d4b1`, `stylized-tree-part-02.zip` SHA-256 `944498f5f409f7c4d374db3ad7c0c041b0f563b7264206d9e324b45b523dbc12`. As duas partes são ZIPs independentes: primeira contém `source/big tree.zip`, segunda inclui as texturas.
+- Manifesto de proveniência e de integridade dos 108 blocos de transferência em `assets/stylized-tree-transfer.json`. Reconstrução executada por `scripts/import-stylized-tree.py`.
+
+A inspeção de integridade dos contêineres não constitui antivírus completo nem certificação de segurança de scripts Luau. Nenhum script recebido foi executado.

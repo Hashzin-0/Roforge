@@ -574,14 +574,14 @@
   {
     "slug": "rewards-roblox-system",
     "title": "Rewards — sistema Roblox",
-    "description": "Arquivo RBXM de sistema de recompensas enviado pelo usuário. Scripts incorporados não foram executados. Origem e licença ainda não identificadas.",
+    "description": "Sistema de recompensas Roblox recebido em RBXM e preservado sem executar scripts. Arquivo original dentro de ZIP. Autoria não identificada; distribuição baseada na autorização específica declarada pelo responsável da plataforma.",
     "categories": [
       "ui",
       "ux"
     ],
     "origin": "external",
     "author": "Autor não identificado",
-    "license": "Licença não fornecida; arquivo pendente de verificação de direitos de redistribuição.",
+    "license": "Autoria e licença original não identificadas. O responsável pelo Roforge declarou autorização específica para hospedar e redistribuir este arquivo; a declaração não substitui documentação do titular.",
     "sourceUrl": "https://github.com/Hashzin-0/Roforge",
     "tags": [
       "rewards",
@@ -590,22 +590,22 @@
       "recompensas",
       "licença pendente"
     ],
-    "format": "RBXM",
-    "sizeBytes": 15513,
+    "format": "RBXM / ZIP",
+    "sizeBytes": 5502,
     "previewKind": "none",
-    "availability": "soon"
+    "downloadUrl": "/assets/files/community/rewards-roblox-system.zip"
   },
   {
     "slug": "r15-movement-system-upload",
     "title": "R15 Movement System — movimento Roblox",
-    "description": "Sistema de movimentação de personagens R15, recebido em RBXM. A presença e a segurança de scripts devem ser auditadas antes de disponibilizar downloads.",
+    "description": "Sistema de movimento Roblox R15 em RBXM, preservado sem executar scripts. O arquivo original está dentro do ZIP. Autoria não identificada; distribuição baseada na autorização específica declarada.",
     "categories": [
       "r15",
       "animations"
     ],
     "origin": "external",
     "author": "Autor não identificado",
-    "license": "Licença não fornecida; arquivo pendente de verificação de direitos de redistribuição.",
+    "license": "Autoria e licença original não identificadas. O responsável pelo Roforge declarou autorização específica para hospedar e redistribuir este arquivo; scripts não foram executados nem submetidos a antivírus completo.",
     "sourceUrl": "https://github.com/Hashzin-0/Roforge",
     "tags": [
       "R15",
@@ -615,10 +615,10 @@
       "rbxm",
       "auditoria pendente"
     ],
-    "format": "RBXM",
-    "sizeBytes": 296919,
+    "format": "RBXM / ZIP",
+    "sizeBytes": 243637,
     "previewKind": "none",
-    "availability": "soon"
+    "downloadUrl": "/assets/files/community/r15-movement-system-upload.zip"
   },
   {
     "slug": "halloween-market-stall-stylized-low-poly",
@@ -648,14 +648,14 @@
   {
     "slug": "stylized-tree-upload",
     "title": "Stylized Tree — árvore com texturas",
-    "description": "Pacote ZIP de árvore estilizada com malhas e mapas de textura. Arquivo de 129 MB dividido localmente em duas partes menores que 100 MB, ainda não publicadas.",
+    "description": "Modelos e texturas de árvore estilizada recebidos em arquivo ZIP e distribuídos em dois ZIPs independentes menores que 100 MB. Baixe ambas as partes para obter todo o conteúdo. Autoria original não identificada.",
     "categories": [
       "3d",
       "materials"
     ],
     "origin": "external",
     "author": "Autor não identificado",
-    "license": "Licença não fornecida; download desabilitado até identificação da origem e termos.",
+    "license": "Autoria e licença original não identificadas. O responsável pelo Roforge declarou autorização específica para hospedar e redistribuir este arquivo; a declaração não representa validação independente dos direitos.",
     "sourceUrl": "https://github.com/Hashzin-0/Roforge",
     "tags": [
       "stylized",
@@ -664,10 +664,22 @@
       "3d",
       "texturas"
     ],
-    "format": "ZIP",
+    "format": "ZIP (2 partes)",
     "sizeBytes": 129327218,
     "previewKind": "none",
-    "availability": "soon"
+    "downloadUrl": "/assets/files/community/stylized-tree-part-01.zip",
+    "downloadParts": [
+      {
+        "label": "Parte 1 de 2 — modelo",
+        "url": "/assets/files/community/stylized-tree-part-01.zip",
+        "sizeBytes": 69388171
+      },
+      {
+        "label": "Parte 2 de 2 — texturas",
+        "url": "/assets/files/community/stylized-tree-part-02.zip",
+        "sizeBytes": 59939069
+      }
+    ]
   },
   {
     "slug": "lowpoly-steppe-cliffs-asset-pack",

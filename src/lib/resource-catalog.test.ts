@@ -15,13 +15,13 @@ describe("Vaults e Assets do catálogo",()=>{
   expect(Buffer.byteLength(JSON.stringify(encoded),"utf8")).toBeLessThan(2_000_000);
  });
  it("tem slugs únicos e as subcategorias obrigatórias",()=>{expect(new Set(assetCategories.map(item=>item.slug)).size).toBe(assetCategories.length);for(const slug of ["3d","2d","r6","r15","vfx","ui","ux","sfx"])expect(assetCategories.some(item=>item.slug===slug)).toBe(true);});
- it("cadastra 24 assets e 12 downloads originais com declaração específica de autorização",async()=>{
+ it("cadastra 24 assets com downloads e autorização específica declarada",async()=>{
   const assets=await getAssetIndex();
   expect(assets).toHaveLength(24);
   expect(assets.every(item=>item.sourceUrl.startsWith("https://")&&item.license&&item.format)).toBe(true);
   expect((await getAssetIndex("ui")).length).toBe(6);
   expect((await getAssetIndex("maps")).length).toBe(12);
-  expect(assets.filter(item=>item.availability==="soon"&&item.author==="Autor não identificado")).toHaveLength(3);
+  expect(assets.filter(item=>item.availability==="soon"&&item.author==="Autor não identificado")).toHaveLength(0);
   expect(assets.filter(item=>item.author==="Shuriken Studio")).toHaveLength(6);
   expect(assets.filter(item=>item.author==="gvesster")).toHaveLength(2);
   expect(assets.filter(item=>item.slug.startsWith("shuriken-")).every(item=>item.downloadUrl&&item.license.includes("proíbe redistribuir")&&item.license.includes("autorização específica"))).toBe(true);
@@ -40,6 +40,19 @@ describe("Vaults e Assets do catálogo",()=>{
   }
  });
 
+ it("publica Rewards, R15 e dois ZIPs independentes do Stylized Tree",async()=>{
+  const assets=await getAssetIndex();
+  for(const [slug,size] of [["rewards-roblox-system",5502],["r15-movement-system-upload",243637]] as const){
+   const asset=assets.find(item=>item.slug===slug);
+   expect(asset?.availability).toBe("available");
+   expect(asset?.downloadUrl).toMatch(/\.zip$/);
+   expect(readFileSync(join(process.cwd(),"public",asset!.downloadUrl!.slice(1))).length).toBe(size);
+  }
+  const trees=assets.find(item=>item.slug==="stylized-tree-upload");
+  expect(trees?.availability).toBe("available");
+  expect(trees?.downloadParts?.map(item=>item.sizeBytes)).toEqual([69388171,59939069]);
+  expect(trees?.downloadParts?.map(item=>readFileSync(join(process.cwd(),"public",item.url.slice(1))).length)).toEqual([69388171,59939069]);
+ });
  it("publica o primeiro asset de animação R15 sem alterar a sequência original",async()=>{
   const items=await getAssetIndex("animations");
   const r15=await getAssetIndex("r15");

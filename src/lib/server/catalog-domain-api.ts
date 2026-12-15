@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readFile, lstat } from "node:fs/promises";
+import { lstat } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { Readable } from "node:stream";
 import { join, sep, extname, basename } from "node:path";
 import { getCatalogIndex, getCatalogEntry, type CatalogKind } from "@/lib/catalog";
 import { getAssetIndex, getAssetEntry, getVaultIndex, getVaultEntry } from "@/lib/resource-catalog";
@@ -98,7 +100,8 @@ export async function assetList(request: NextRequest) {
     (!origin || item.origin === origin) && (!f.q ||
       [item.title, item.description, item.author, ...item.tags].join(" ").toLocaleLowerCase("pt-BR").includes(f.q)));
   return NextResponse.json(paged(entries.map(item => ({
-    ...item, apiDownloadUrl: item.availability==="available" && item.downloadUrl ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined
+    ...item, apiDownloadUrl: item.availability==="available" && item.downloadUrl ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined,
+    apiDownloadParts: item.availability==="available" ? item.downloadParts?.map((part,index)=>({label:part.label,sizeBytes:part.sizeBytes,url:"/api/v3.5/assets/"+encodeURIComponent(item.slug)+"/download?part="+(index+1)})) : undefined
   })), f.page, f.limit), { headers });
 }
 export async function assetDetail(request: NextRequest, entrySlug: string) {
@@ -107,7 +110,8 @@ export async function assetDetail(request: NextRequest, entrySlug: string) {
   if (!slug.test(entrySlug)) return fail(404, "NOT_FOUND", "Asset inexistente.");
   const item = await getAssetEntry(entrySlug);
   return item ? NextResponse.json({ data: { ...item,
-    apiDownloadUrl: item.downloadUrl ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined
+    apiDownloadUrl: item.availability==="available" && item.downloadUrl ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined,
+    apiDownloadParts: item.availability==="available" ? item.downloadParts?.map((part,index)=>({label:part.label,sizeBytes:part.sizeBytes,url:"/api/v3.5/assets/"+encodeURIComponent(item.slug)+"/download?part="+(index+1)})) : undefined
   } }, { headers }) : fail(404, "NOT_FOUND", "Asset inexistente.");
 }
 export function assetCategoryList(request: NextRequest) {
@@ -120,30 +124,44 @@ export async function assetDownload(request: NextRequest, entrySlug: string) {
   if (denied) return denied;
   if (!slug.test(entrySlug)) return fail(404, "NOT_FOUND", "Asset inexistente.");
   const item = await getAssetEntry(entrySlug);
-  if (item && item.availability!=="available") return fail(423, "NOT_RELEASED", "Recurso ainda não lançado.");
-  if (!item?.downloadUrl) return fail(404, "NOT_FOUND", "Arquivo indisponível para download.");
+  if (item && item.availability !== "available") return fail(423, "NOT_RELEASED", "Recurso ainda não lançado.");
+  const params = request.nextUrl.searchParams;
+  if ([...params.keys()].some(key => key !== "part") || params.getAll("part").length > 1)
+    return fail(400, "INVALID_PART", "Parâmetros de download inválidos.");
+  let downloadUrl = item?.downloadUrl;
+  const part = params.get("part");
+  if (part !== null) {
+    if (!item?.downloadParts || !/^[1-9][0-9]*$/.test(part))
+      return fail(400, "INVALID_PART", "Parte inexistente.");
+    const index = Number(part) - 1;
+    if (!Number.isSafeInteger(index) || index < 0 || index >= item.downloadParts.length)
+      return fail(400, "INVALID_PART", "Parte inexistente.");
+    downloadUrl = item.downloadParts[index].url;
+  }
+  if (!downloadUrl) return fail(404, "NOT_FOUND", "Arquivo indisponível para download.");
   const base = join(process.cwd(), "public", "assets", "files");
-  const relative = item.downloadUrl.replace(/^\/assets\/files\//, "");
-  if (!/^[A-Za-z0-9/_-]+\.[A-Za-z0-9]+$/.test(relative)) return fail(404, "NOT_FOUND", "Caminho não permitido.");
+  const relative = downloadUrl.replace(/^\/assets\/files\//, "");
+  if (!/^[A-Za-z0-9/_-]+\.[A-Za-z0-9]+$/.test(relative))
+    return fail(404, "NOT_FOUND", "Caminho não permitido.");
   const filepath = join(base, relative);
   if (!filepath.startsWith(base + sep)) return fail(404, "NOT_FOUND", "Caminho não permitido.");
   try {
     const stats = await lstat(filepath);
     if (!stats.isFile() || stats.isSymbolicLink()) return fail(404, "NOT_FOUND", "Arquivo não permitido.");
-    if (stats.size > 32_000_000) return fail(413, "ASSET_TOO_LARGE", "Arquivo acima do limite.");
-    const buffer = await readFile(filepath);
+    if (stats.size > 99_000_000) return fail(413, "ASSET_TOO_LARGE", "Arquivo acima do limite.");
     const media: Record<string, string> = {
       ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
       ".webp": "image/webp", ".gif": "image/gif", ".mp4": "video/mp4",
       ".webm": "video/webm", ".mp3": "audio/mpeg", ".wav": "audio/wav",
       ".ogg": "audio/ogg", ".glb": "model/gltf-binary", ".rbxmx": "application/octet-stream",
-      ".rbxm": "application/octet-stream"
+      ".rbxm": "application/octet-stream", ".zip": "application/zip", ".rar": "application/vnd.rar"
     };
-    return new NextResponse(new Uint8Array(buffer), {
+    const stream = Readable.toWeb(createReadStream(filepath)) as unknown as ReadableStream<Uint8Array>;
+    return new NextResponse(stream, {
       headers: { "Content-Type": media[extname(filepath).toLowerCase()] ?? "application/octet-stream",
         "Content-Disposition": 'attachment; filename="' + basename(filepath).replace(/[^a-zA-Z0-9._-]/g, "_") + '"',
         "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": "sandbox", "Content-Length": String(buffer.byteLength) }
+        "Content-Security-Policy": "sandbox", "Content-Length": String(stats.size) }
     });
   } catch { return fail(404, "NOT_FOUND", "Arquivo indisponível."); }
 }

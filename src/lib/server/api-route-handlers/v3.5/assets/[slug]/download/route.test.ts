@@ -25,6 +25,37 @@ describe("v3.5 download de assets autorizados", () => {
       expect((await response.arrayBuffer()).byteLength).toBe(size);
     }
   });
+  it("disponibiliza RBXMs encapsulados e ambos os ZIPs grandes por streaming",async()=>{
+    for(const [slug,part,size,name] of [
+      ["rewards-roblox-system","",5502,"rewards-roblox-system.zip"],
+      ["r15-movement-system-upload","",243637,"r15-movement-system-upload.zip"],
+      ["stylized-tree-upload","?part=1",69388171,"stylized-tree-part-01.zip"],
+      ["stylized-tree-upload","?part=2",59939069,"stylized-tree-part-02.zip"]
+    ] as const){
+      const url="http://localhost/api/v3.5/assets/"+slug+"/download"+part;
+      const response=await GET(new NextRequest(url),{params:Promise.resolve({slug})});
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-disposition")).toContain(name);
+      expect(response.headers.get("content-length")).toBe(String(size));
+      expect(response.headers.get("content-type")).toBe("application/zip");
+      if(size>32_000_000){
+        const reader=response.body!.getReader();
+        const first=await reader.read();
+        expect(first.done).toBe(false);
+        expect(first.value!.byteLength).toBeGreaterThan(0);
+        await reader.cancel();
+      }else{
+        expect((await response.arrayBuffer()).byteLength).toBe(size);
+      }
+    }
+  });
+  it("rejeita parâmetros de parte inválidos",async()=>{
+    for(const query of ["?part=0","?part=3","?part=../x","?part=1&part=2","?unknown=1"]){
+      const slug="stylized-tree-upload";
+      const response=await GET(new NextRequest("http://localhost/api/v3.5/assets/"+slug+"/download"+query),{params:Promise.resolve({slug})});
+      expect(response.status).toBe(400);
+    }
+  });
   it("não permite downloads de slugs desconhecidos", async () => {
     const response = await GET(new NextRequest("http://localhost/api/v3.5/assets/unknown/download"),
       { params: Promise.resolve({ slug: "unknown" }) });
