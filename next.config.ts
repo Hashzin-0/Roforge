@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
       "./docs/api/*.yaml",
       "./docs/mcp-serverless.md",
     ],
-    "/api/v3/vaults/doom/kenney": [
+    "/api/[...path]": [
       "./vaults/doom/archives/kenney-cc0/index.json",
     ],
   },
@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
   experimental: {
     viewTransition: true,
   },
-  async headers() {
+  // Public OAuth discovery URLs are protocol-defined, not legacy redirects.\n  async rewrites() {\n    return [{ source: "/.well-known/:path*", destination: "/api/well-known/:path*" }];\n  },\n  async headers() {
     return [{
       source: "/api/v1/:path*",
       headers: [

@@ -1,16 +1,16 @@
 import {describe,it,expect} from "vitest";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
-import {GET as system} from "@/app/api/v0/route";
-import {GET as users} from "@/app/api/v1/route";
-import {GET as assets} from "@/app/api/v3.5/assets/route";
+import {GET as system} from "@/lib/server/api-route-handlers/v0/route";
+import {GET as users} from "@/lib/server/api-route-handlers/v1/route";
+import {GET as assets} from "@/lib/server/api-route-handlers/v3.5/assets/route";
 import {NextRequest} from "next/server";
-import {GET as editor2d} from "@/app/api/v2/route";
-import {GET as editor3d} from "@/app/api/v2.2/route";
-import {GET as gameEditor} from "@/app/api/v2.5/route";
-import {GET as generate3d} from "@/app/api/v2.7/route";
-import {POST as gameExecution} from "@/app/api/v2.5/game-editor/route";
-import {POST as modelExecution} from "@/app/api/v2.7/generate-3d/route";
+import {GET as editor2d} from "@/lib/server/api-route-handlers/v2/route";
+import {GET as editor3d} from "@/lib/server/api-route-handlers/v2.2/route";
+import {GET as gameEditor} from "@/lib/server/api-route-handlers/v2.5/route";
+import {GET as generate3d} from "@/lib/server/api-route-handlers/v2.7/route";
+import {POST as gameExecution} from "@/lib/server/api-route-handlers/v2.5/game-editor/route";
+import {POST as modelExecution} from "@/lib/server/api-route-handlers/v2.7/generate-3d/route";
 
 describe("API domains and migration",()=>{
  it("separates system from user root",async()=>{

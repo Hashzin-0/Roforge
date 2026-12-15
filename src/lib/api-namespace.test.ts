@@ -1,8 +1,8 @@
 import { describe,expect,it } from "vitest";
 import { NextRequest } from "next/server";
-import { GET as system } from "@/app/api/v0/route";
-import { GET as config } from "@/app/api/v0/config/route";
-import { GET as users } from "@/app/api/v1/route";
+import { GET as system } from "@/lib/server/api-route-handlers/v0/route";
+import { GET as config } from "@/lib/server/api-route-handlers/v0/config/route";
+import { GET as users } from "@/lib/server/api-route-handlers/v1/route";
 import { docsHome,docsOpenapiIndex } from "@/lib/server/documentation-api";
 
 describe("Roforge API domains",()=>{

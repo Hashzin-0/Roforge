@@ -17,7 +17,7 @@ Aplicação web full-stack com editor visual de documentos UI, catálogo de clas
 - ui: schema versionado de documentos, valores Roblox serializáveis, validação, operações imutáveis de árvore e exportadores.
 - components/editor: apresentação do editor, canvas, árvore de camadas, inspector e interações de ponteiro.
 - server: controles de tráfego e utilitários exclusivos do servidor.
-- app/api/v1: core, status e configuração pública.\n- app/api/v0.5: documentação e contratos.\n- app/api/v2: Editor2D; app/api/v2.2: Editor3D; app/api/v2.5: EditorJogo (desenvolvimento); app/api/v2.7: Geração3D (em breve).\n- app/api/v3: catálogo de capacidades, diretrizes e Vaults.\n- app/api/v3.5: catálogo de assets Roblox.
+- api-route-handlers/v1: usuários e comunidade.\n- app/api/v0.5: documentação e contratos.\n- app/api/v2: Editor2D; app/api/v2.2: Editor3D; app/api/v2.5: EditorJogo (desenvolvimento); app/api/v2.7: Geração3D (em breve).\n- app/api/v3: catálogo de capacidades, diretrizes e Vaults.\n- app/api/v3.5: catálogo de assets Roblox.
 - app: rotas e composição da interface.
 - skills: pacotes de instruções especializadas versionadas. Skills são conteúdo documental; scripts são validadores/evaluators determinísticos, nunca executores de código de usuário.
 
