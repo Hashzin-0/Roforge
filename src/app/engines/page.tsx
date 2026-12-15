@@ -11,5 +11,5 @@ export default async function EnginePage({searchParams}:Props){
  const {tab}=await searchParams;
  const selected:EngineTab=tab==="editor"||tab==="geracao"?tab:"interfaces";
  if(selected==="interfaces")return <div className="editor-route"><EngineModeTabs active={selected}/><VisualEditor/></div>;
- return <div className="engine-mode-route"><SiteHeader/><main className="site-shell engine-mode-page"><EngineModeTabs active={selected}/><Suspense fallback={<p>Carregando modo…</p>}><EngineModePreview slug={map[selected]}/></Suspense></main></div>;
+ return <div className="engine-mode-route"><main className="site-shell engine-mode-page"><EngineModeTabs active={selected}/><Suspense fallback={<p>Carregando modo…</p>}><EngineModePreview slug={map[selected]}/></Suspense></main></div>;
 }
