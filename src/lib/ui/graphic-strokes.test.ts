@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { UiDocumentSchema } from "./schema";
 import { addChild, createDefaultDocument, createNodeForClass } from "./editor-document";
 import { compiledGraphicStrokes, strokeDashArray } from "./graphic-strokes";
+import { planGraphicCompilation } from "./graphic-capabilities";
 import { exportRbxmx } from "./rbxmx-export";
 import { exportLuau } from "./luau-export";
 import { UiApiOperationSchema, applyApiOperations } from "./api-operations";
@@ -23,6 +24,9 @@ describe("Editor2D native-first graphics compiler", () => {
     expect(frame.editorData?.graphicStroke?.style).toBe("dashed");
     expect(frame.properties).not.toHaveProperty("dash");
     expect(compiledGraphicStrokes(parsed.root)).toHaveLength(1);
+    expect(planGraphicCompilation(frame)).toEqual([{
+      feature: "stroke", strategy: "procedural", target: "Frame + Luau responsivo"
+    }]);
     expect(UiDocumentSchema.safeParse({
       ...parsed,
       root: { ...parsed.root, children: [{ ...frame, editorData: {
