@@ -7,6 +7,7 @@ import { createPresetAction } from "@/lib/ui/motion-presets";
 import { strokeColor3 } from "@/lib/ui/graphic-strokes";
 import { planGraphicCompilation } from "@/lib/ui/graphic-capabilities";
 import { GraphicAppearanceStudio } from "./graphic-appearance-studio";
+import { applyApiOperations } from "@/lib/ui/api-operations";
 
 type NativeModifier = "UIShadow" | "UIBlur";
 
@@ -44,8 +45,9 @@ const number = (value: RobloxPropertyValue | undefined, fallback: number): numbe
 const offset = (value: RobloxPropertyValue | undefined, axis: "x" | "y"): number =>
   typeof value === "object" && value.type === "UDim2" ? value[axis].offset : 0;
 
-export function GraphicEffectsStudio({ selected, document, commit }: {
+export function GraphicEffectsStudio({ selected, document, commit, selectedIds, onSelect }: {
   selected: UiNode; document: UiDocument; commit: (next: UiDocument) => void;
+  selectedIds?: string[]; onSelect?: (id: string) => void;
 }) {
   if (!selected.properties.Position || !selected.properties.Size) return null;
   const shadow = selected.children.find(child => child.className === "UIShadow");
@@ -175,6 +177,29 @@ export function GraphicEffectsStudio({ selected, document, commit }: {
       })}
     </div>
     <p className="roforge-inspector-description">Ajuste velocidade, direção, easing e áudio na aba Motion. Os efeitos usam o controlador Luau já existente.</p>
+    {selected.editorData?.vectorShape && selectedIds?.length === 2 ? <div className="space-y-2">
+      <div className="roforge-section-title">Operações vetoriais · duas formas</div>
+      <p className="roforge-inspector-description">União, interseção, subtração e exclusão preservam as duas formas originais, ocultando-as. O resultado continua editável.</p>
+      <div className="flex flex-wrap gap-2">
+        {(["union", "intersection", "subtract", "exclude"] as const).map(mode => <button key={mode}
+          type="button" onClick={() => {
+            const sourceId = selectedIds.find(id => id !== selected.id);
+            if (!sourceId) return;
+            const resultId = "graphic-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36));
+            try {
+              const result = applyApiOperations(document, [{
+                op: "booleanVector", nodeId: selected.id, sourceId, resultId, mode
+              }], "2d");
+              commit(result); onSelect?.(resultId); effectFeedback(true);
+            } catch (error) {
+              // The preview remains non-destructive when shapes have incompatible parents.
+              console.warn(error instanceof Error ? error.message : "Operação vetorial inválida.");
+              effectFeedback(false);
+            }
+          }}>{mode === "union" ? "Unir" : mode === "intersection" ? "Interseção" :
+            mode === "subtract" ? "Subtrair" : "Excluir"}</button>)}
+      </div>
+    </div> : null}
     <details>
       <summary>Como o Roblox vai reproduzir?</summary>
       {planGraphicCompilation(selected).map(decision =>
