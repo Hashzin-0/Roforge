@@ -22,13 +22,6 @@ export function maskPathSvg(shape: GraphicMaskPath, width: number, height: numbe
   };
   return [loop(shape.points), ...shape.contours.map(loop)].join(" ");
 }
-export function maskPathCss(shape: GraphicMaskPath): string {
-  // SVG path is generated only from validated numerical coordinates, never arbitrary input markup.
-  // clip-path path() does not support element-relative units, therefore a CSS mask is used in preview.
-  const width = 1000, height = 1000;
-  return `path("${maskPathSvg(shape,width,height)}")`;
-}
-
 export function clipGraphicMask(context: CanvasRenderingContext2D, mask: GraphicMaskPath, width: number, height: number): void {
   const path = new Path2D(maskPathSvg(mask,width,height));
   context.clip(path, "evenodd");
