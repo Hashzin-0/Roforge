@@ -1,3 +1,4 @@
+/* global AudioWorkletProcessor, registerProcessor, sampleRate */
 /* Converts browser microphone float frames to Gemini Live mono PCM16/16kHz.
  * Audio never leaves the page except over the authenticated Live WebSocket. */
 class RoforgeCapture extends AudioWorkletProcessor {
