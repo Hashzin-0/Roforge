@@ -64,7 +64,6 @@ export function ExportDialog({ document, onClose }: Props) {
     setMounted(true);
     const previous = documentGlobalOverflow();
     window.document.body.style.overflow = "hidden";
-    titleRef.current?.focus();
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeRef.current();
     };
@@ -75,6 +74,21 @@ export function ExportDialog({ document, onClose }: Props) {
     };
   }, []);
   function documentGlobalOverflow(): string { return window.window.document.body.style.overflow; }
+  useEffect(() => {
+    if (!mounted) return;
+    titleRef.current?.focus();
+    const trapFocus = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const modal = window.document.querySelector<HTMLElement>(".roforge-export-sheet");
+      const controls = Array.from(modal?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])') ?? []);
+      if (!controls.length) return;
+      const first = controls[0], last = controls[controls.length - 1];
+      if (event.shiftKey && window.document.activeElement === first) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && window.document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    window.addEventListener("keydown", trapFocus);
+    return () => window.removeEventListener("keydown", trapFocus);
+  }, [mounted]);
   const run = async (copy = false) => {
     if (format === "studio" || busy) return;
     setError(""); setStatus("Preparando arquivo…"); setWarnings([]); setBusy(true);
