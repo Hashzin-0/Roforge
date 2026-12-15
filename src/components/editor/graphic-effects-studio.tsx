@@ -6,6 +6,7 @@ import { addChild, createNodeForClass, removeNode, updateNodeProperty } from "@/
 import { createPresetAction } from "@/lib/ui/motion-presets";
 import { strokeColor3 } from "@/lib/ui/graphic-strokes";
 import { planGraphicCompilation } from "@/lib/ui/graphic-capabilities";
+import { GraphicAppearanceStudio } from "./graphic-appearance-studio";
 
 type NativeModifier = "UIShadow" | "UIBlur";
 
@@ -111,7 +112,7 @@ export function GraphicEffectsStudio({ selected, document, commit }: {
   const blurRadius = typeof shadowBlur === "object" && shadowBlur.type === "UDim" ? shadowBlur.offset : 0;
   const blurStrength = blur?.properties.Strength;
   const blurValue = typeof blurStrength === "object" && blurStrength.type === "EnumItem" ? blurStrength.value : "Heavy";
-  return <section className="roforge-inspector-section">
+  return <><GraphicAppearanceStudio document={document} selected={selected} commit={commit} /><section className="roforge-inspector-section">
     <div className="roforge-section-title">Efeitos gráficos</div>
     <p className="roforge-inspector-description">Edite o visual; o motor cria e controla automaticamente as instâncias nativas e os scripts.</p>
     <div className="flex flex-wrap gap-2">
@@ -183,5 +184,5 @@ export function GraphicEffectsStudio({ selected, document, commit }: {
           {decision.caveat ? " " + decision.caveat : ""}
         </p>)}
     </details>
-  </section>;
+  </section></>;
 }
