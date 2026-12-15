@@ -1,7 +1,8 @@
 import type { UiDocument, UiNode, UiSpatial3D, UiSpatialPart } from "./schema";
 import { buildRoundedVectorPath } from "./vector-geometry";
 import { strokeDashArray } from "./graphic-strokes";
-import { appearancePng, hasGraphicTexture, appearanceSignature } from "./graphic-appearance-assets";
+import { appearancePng, appearanceSignature } from "./graphic-appearance-assets";
+import { canBakeGraphicAppearance } from "./graphic-appearance-compiler";
 
 type ZipEntry = { name: string; data: Uint8Array };
 
@@ -179,7 +180,7 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
   const allNodes = collectAssetNodes(document);
   const vectorNodes = allNodes.filter(({node}) => node.editorData?.vectorShape);
   const imageNodes = allNodes.filter(({node}) => node.editorData?.uploadedImage && !node.editorData?.vectorShape);
-  const appearanceNodes = allNodes.filter(({node}) => node.editorData?.graphicAppearance && hasGraphicTexture(node.editorData.graphicAppearance));
+  const appearanceNodes = allNodes.filter(({node}) => canBakeGraphicAppearance(node));
   const entries: ZipEntry[] = [
     { name: "roforge-ui.lua", data: new TextEncoder().encode(luau) },
     { name: "roforge-ui.json", data: new TextEncoder().encode(JSON.stringify(document, null, 2)) }
