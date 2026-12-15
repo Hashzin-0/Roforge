@@ -218,7 +218,7 @@ export function RoforgeVoiceAgent() {
     retryRef.current=0;resumeHandleRef.current=undefined;
     mutedRef.current=false;setMuted(false);
     try {
-      const output=new AudioContext({sampleRate:24000});
+      const output=new AudioContext();
       outputContextRef.current=output;
       await output.resume();
       tokenRef.current=await requestToken();
