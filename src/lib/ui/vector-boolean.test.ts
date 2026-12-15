@@ -29,7 +29,10 @@ describe("non-destructive graphic boolean vector editing",()=>{
     const result=combineVectorShapes(square(.1,.1,.8,.8),square(.3,.3,.4,.4),"subtract");
     expect(result.contours?.length).toBeGreaterThan(0);
     expect(buildVectorPath(result).match(/ M /g)?.length).toBeGreaterThan(0);
-    expect(UiDocumentSchema.safeParse({...nodes(),root:{...nodes().root,children:[{...nodes().root.children[0],editorData:{vectorShape:result}}]}}).success).toBe(true);
+    const doc = nodes();
+    expect(UiDocumentSchema.safeParse({...doc,root:{...doc.root,children:[{
+      ...doc.root.children[0],editorData:{vectorShape:result}
+    }]}}).success).toBe(true);
   });
   it("keeps separated islands instead of dropping regions",()=>{
     const result=combineVectorShapes(square(.1,.1,.2,.2),square(.7,.7,.2,.2),"union");
