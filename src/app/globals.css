@@ -691,3 +691,87 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .site-hero--resource .catalog-info-panel{margin-left:auto}
 
 .skill-package-aside ul{max-height:270px;overflow-y:auto;scrollbar-width:thin;padding-right:5px}
+
+
+/* Roforge 2026: compact, flat, organic visual language. Avoid card-in-card decoration. */
+.site-header{width:100%;max-width:1440px;height:64px;min-height:64px;display:flex;align-items:center;flex-wrap:nowrap;gap:clamp(8px,2.6vw,32px);margin:0 auto;padding:0;border-bottom:1px solid #35452e}
+.site-brand{gap:9px;min-width:0}.site-brand strong{display:block;font-size:13px;letter-spacing:.12em}.site-brand-mark{flex:0 0 36px;width:36px;height:36px;border-radius:13px 13px 7px 13px}
+.site-nav{order:initial;width:auto;min-width:0;height:auto;display:flex;justify-content:center;gap:3px;border:0;padding:0;margin:auto}
+.site-nav a{white-space:nowrap;border-radius:15px 15px 7px 15px;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;font-size:12px}
+.site-nav a.active{box-shadow:inset 0 -2px #9dc87f}
+.site-header-actions{order:initial;display:flex;gap:10px;align-items:center;justify-content:flex-end;width:auto;flex:0 0 auto;min-width:0}
+.site-header-actions .community-notifications-link{flex:0 0 auto}
+.roforge-account{flex:0 0 auto}.roforge-account>button{border-radius:15px 15px 7px 15px}
+.roforge-profile-menu{position:relative;min-width:0}.roforge-profile-menu>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:3px 7px 3px 3px;border-radius:19px 19px 9px 19px;color:#e0edd2;border:1px solid #4a623e;background:#202d1d;max-width:200px}
+.roforge-profile-menu>summary::-webkit-details-marker{display:none}.roforge-account-avatar{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;background-color:#344a2c;border-radius:50%;color:#d9ebc8}
+.roforge-profile-name{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.roforge-profile-chevron{flex-shrink:0}
+.roforge-profile-popover{position:absolute;right:0;top:calc(100% + 9px);width:min(300px,calc(100vw - 26px));z-index:110;display:flex;flex-direction:column;gap:2px;padding:10px;background:#1b2518;border:1px solid #506647;box-shadow:0 20px 65px #000a;border-radius:17px}
+.roforge-profile-identity{display:flex;flex-direction:column;gap:4px;padding:10px 9px 13px;margin-bottom:5px;border-bottom:1px solid #3a4c33}.roforge-profile-identity strong{font-size:13px}.roforge-profile-identity small{color:#9dad92;overflow-wrap:anywhere;font-size:11px}
+.roforge-profile-popover a,.roforge-profile-popover button{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;border:0;border-radius:9px;color:#d2e2c5;padding:12px 10px;text-decoration:none;font-size:12px}
+.roforge-profile-popover a:hover,.roforge-profile-popover button:hover{background:#2b3b27}.roforge-profile-popover a:focus-visible,.roforge-profile-popover button:focus-visible,.roforge-profile-menu summary:focus-visible{outline:2px solid #a8cf7e;outline-offset:3px}
+@media(max-width:700px){
+ .site-header{height:56px;min-height:56px;flex-wrap:nowrap;gap:5px;padding:0;justify-content:space-between}
+ .site-brand{gap:4px;flex:0 0 auto}.site-brand-mark{width:30px;height:30px;flex-basis:30px;border-radius:11px 11px 5px 11px}.site-brand strong{font-size:10px;letter-spacing:.04em}
+ .site-nav{order:initial;flex:1 1 auto;width:auto;min-width:0;height:100%;gap:0;justify-content:space-evenly;border:0;padding:0}
+ .site-nav a{font-size:10px;padding:8px 5px;gap:4px;border-radius:9px 9px 4px 9px}
+ .site-nav a svg{width:15px;height:15px}
+ .site-header-actions{order:initial;flex:0 0 auto;width:auto;gap:6px;justify-content:flex-end}
+ .roforge-profile-name,.roforge-profile-chevron,.roforge-login-text{display:none}
+ .roforge-profile-menu>summary{padding:2px;border-radius:50%}.roforge-account-avatar{width:29px;height:29px;flex-basis:29px}
+ .roforge-account>button{width:36px;height:36px;padding:0;justify-content:center}
+ .site-header-actions .community-notifications-link{padding:4px}
+ .editor-route .roforge-editor{height:calc(100dvh - 56px);min-height:0}
+}
+@media(max-width:375px){.site-brand strong{display:none}.site-nav a{gap:2px;font-size:9px}}
+.editor-route .roforge-editor{height:calc(100dvh - 64px)}
+.catalog-nav{max-width:1440px;margin:8px auto 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;padding:0}
+.catalog-nav-root{display:inline-flex;align-items:center;gap:8px;color:#b7ceaa;font-size:12px;text-decoration:none}
+.catalog-nav-menu{position:relative;min-width:0}.catalog-nav-menu>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 15px;border-radius:18px 18px 8px 18px;border:1px solid #506743;background:#253321;color:#dce9d1;font-size:12px}
+.catalog-nav-menu>summary::-webkit-details-marker{display:none}
+.catalog-nav-options{position:absolute;top:calc(100% + 7px);right:0;z-index:100;width:min(480px,calc(100vw - 38px));padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;border:1px solid #465b3d;border-radius:17px;background:#1b2519;box-shadow:0 18px 55px #000b}
+.catalog-nav-options a{padding:12px 10px;border:0;border-radius:10px;font-size:12px}.catalog-nav-options a.active{background:#3a4d31;box-shadow:none}
+.catalog-nav-root:focus-visible,.catalog-nav-menu summary:focus-visible,.catalog-nav-options a:focus-visible{outline:2px solid #abd58d;outline-offset:3px}
+.catalog-controls{border:0;padding:10px 0 16px}.catalog-search{width:100%;min-width:0;border-radius:14px;background:#151c13}
+.catalog-filter-bento{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-width:0;margin:4px 0 26px}
+.filter-carousel{min-width:0;border-top:1px solid #3d5035;padding:10px 0 5px}
+.filter-carousel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 11px}
+.filter-carousel-head strong{font-size:12px;color:#c5d8b7}
+.carousel-arrows{display:inline-flex;gap:5px}
+.carousel-arrows button{width:30px;height:30px;border:1px solid #43553a;border-radius:11px;background:transparent;color:#c5d9b4;display:grid;place-items:center}
+.carousel-arrows button:hover{background:#2e3d27}
+.filter-carousel-track{display:flex;gap:8px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:1px 2px 6px}
+.filter-carousel-track::-webkit-scrollbar{display:none}
+.filter-carousel-item{flex:0 0 auto;scroll-snap-align:start;min-width:100px;max-width:190px;min-height:62px;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:6px;text-align:left;padding:10px 14px;border:1px solid #43533b;border-radius:18px 18px 8px 18px;background:#1c2719;color:#abbfa0;font-size:12px}
+.filter-carousel-item span{white-space:normal;line-height:1.25}.filter-carousel-item small{font-size:10px;color:#8da781}
+.filter-carousel-item.selected{background:#34492c;border-color:#a3c48b;color:#eef5e6}
+.filter-carousel-item:focus-visible,.carousel-arrows button:focus-visible{outline:2px solid #abd58d;outline-offset:2px}
+.catalog-results{width:100%}
+.catalog-card{border-radius:24px 24px 9px 24px;min-height:175px;background:#182118}
+.catalog-card:nth-child(6n+2){border-radius:9px 24px 24px 24px;background:#1d271a}
+.catalog-card:nth-child(6n+3){border-radius:24px 9px 24px 24px}
+.catalog-card-footer{background:none;border-top:1px solid #33442e}
+.catalog-info-panel{margin-top:20px;width:100%;max-width:760px}
+.catalog-info-bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:none;margin:0;padding:0;border:0;background:none;box-shadow:none}
+.catalog-info-cell{padding:14px 15px;border-radius:21px 21px 8px 21px;background:#263824;border:1px solid #5f784e;min-width:0}
+.catalog-info-cell:nth-child(3n+2){border-radius:21px 8px 21px 21px;background:#20301e}
+.catalog-info-cell dt,.catalog-info-cell small{color:#b6caa8;font-size:11px;font-weight:400}
+.catalog-info-cell dd,.catalog-info-cell strong{color:#e0eed3;font-size:13px;font-weight:600;margin:0;overflow-wrap:anywhere}
+.catalog-info-bento>p{grid-column:1/-1;margin:8px 0;color:#9aa88f}
+.site-hero--resource .catalog-info-panel{margin-left:0}
+.skill-package-aside{padding:12px 0;border:0;background:none;border-radius:0}
+.skill-package-aside h2{color:#d6e5c6}
+.skill-package-aside ul{padding:0}
+.skill-download-actions{display:flex;flex-wrap:wrap;gap:7px}
+.skill-download-option{display:inline-flex;flex-direction:row;justify-content:space-between;align-items:center;gap:18px;min-height:52px;padding:12px 14px;border:2px solid #688751;border-radius:24px 24px 8px 24px;background:#263923;color:#ebf4e6;transition:background .15s,transform .15s}
+.skill-download-option:hover{background:#3b5132;transform:translateY(-2px)}
+.skill-download-option:nth-child(2){border-radius:8px 24px 24px 24px}
+.skill-download-complete{background:#33492b}
+.skill-download-format{padding:0;border:0;background:transparent;color:#b9d7a5;font-size:14px;letter-spacing:.02em}
+.skill-download-complete .skill-download-format{border:0}
+.skill-download-option:focus-visible{outline:2px solid #a9ce8c;outline-offset:3px}
+.skill-tabs-nav{gap:8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.skill-tabs-nav button{scroll-snap-align:start;border-radius:20px 20px 8px 20px}
+.catalog-resource-extras>.filter-carousel{margin:16px 0 24px}
+@media(max-width:760px){.catalog-filter-bento{grid-template-columns:minmax(0,1fr);gap:10px}.catalog-info-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.site-hero--resource{gap:12px}.site-hero--resource .catalog-info-panel{margin:14px 0 0}.skill-package-aside{padding:0}.skill-download-option{flex:1 1 190px}}
+@media(max-width:440px){.catalog-info-bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.catalog-info-cell:last-child:nth-child(odd){grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.skill-download-option{transition:none}.filter-carousel-track{scroll-behavior:auto}}

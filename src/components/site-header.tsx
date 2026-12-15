@@ -1,31 +1,23 @@
 "use client";
-import {GoogleAuthControl} from "@/components/auth/google-auth-control";
-import {AdminHeaderLink} from "@/components/admin/admin-header-link";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {CommunityNotificationBell} from "@/components/community/community-social-ui";
-import {Blocks,BookOpen,Home,Shapes,ShieldCheck,Settings} from "lucide-react";
+import {GoogleAuthControl} from "@/components/auth/google-auth-control";
+import {Blocks,BookOpen,Home,Shapes} from "lucide-react";
 
-const navigation = [
+const navigation=[
  {href:"/",title:"Início",Icon:Home},
  {href:"/editor",title:"Editor",Icon:Blocks},
- {href:"/engines",title:"Engines",Icon:null},
- {href:"/desejos",title:"Desejos",Icon:null},
- {href:"/catalogo",title:"Catálogo",Icon:BookOpen},
- {href:"/seguranca",title:"Segurança",Icon:ShieldCheck},
- {href:"/configuracoes/privacidade",title:"Privacidade",Icon:Settings},
+ {href:"/catalogo",title:"Catálogo",Icon:BookOpen}
 ] as const;
 
-export function SiteHeader() {
- const path = usePathname();
- const active = path.startsWith("/catalogo") ? "/catalogo"
-  : navigation.find(item => item.href !== "/" && (path === item.href || path.startsWith(item.href + "/")))?.href ?? "/";
+/** One single navigation row on mobile and desktop. No second level header. */
+export function SiteHeader(){
+ const pathname=usePathname()??"/";
+ const active=pathname.startsWith("/catalogo")?"/catalogo":pathname.startsWith("/editor")?"/editor":"/";
  return <header className="site-header">
-  <Link href="/" className="site-brand" aria-label="Roforge — início"><span className="site-brand-mark"><Shapes size={19}/></span><span><strong>ROFORGE</strong><small>Roblox UI Forge</small></span></Link>
-  <nav className="site-nav" aria-label="Navegação principal">
-   {navigation.map(({href,title,Icon})=><Link key={href} href={href} className={active===href?"active":""} aria-current={active===href?"page":undefined}>{Icon&&<Icon size={15}/>}{title}</Link>)}
-   <AdminHeaderLink/>
-  </nav>
-  <div className="site-header-actions"><CommunityNotificationBell/><Link href="/catalogo/skill" className="site-header-cta">Explorar Skills <span aria-hidden="true">↗</span></Link><GoogleAuthControl/></div>
+  <Link href="/" className="site-brand" aria-label="Roforge — início"><span className="site-brand-mark"><Shapes size={19}/></span><strong>ROFORGE</strong></Link>
+  <nav className="site-nav" aria-label="Navegação principal">{navigation.map(({href,title,Icon})=><Link href={href} key={href} className={active===href?"active":""} aria-current={active===href?"page":undefined} title={title}><Icon size={16}/><span>{title}</span></Link>)}</nav>
+  <div className="site-header-actions"><CommunityNotificationBell/><GoogleAuthControl/></div>
  </header>;
 }
