@@ -909,3 +909,33 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 @media(max-width:700px){.engine-mode-tabs{padding:4px 5px;gap:3px;min-height:40px}.engine-mode-tabs a{padding:7px 9px;font-size:11px;gap:5px}.engine-mode-tabs a svg{width:14px}.editor-route .roforge-editor{height:calc(100dvh - 96px);min-height:0}}
 
 .engine-mode-page{max-width:1440px;margin:0 auto}.engine-mode-preview{width:100%}.engine-mode-page>.engine-mode-tabs{margin:0 0 22px}
+
+/* Roblox OAuth account connection */
+.roblox-oauth{max-width:1440px;margin:24px auto 0;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:16px;padding:17px 19px;border:1px solid #35422e;border-radius:6px;background:linear-gradient(110deg,#192017,#151912 68%);animation:roblox-oauth-enter .45s ease-out both}
+.roblox-oauth-mark{width:40px;height:40px;display:grid;place-items:center;border:1px solid #405237;border-radius:12px 5px 12px 5px;background:#24311e;color:#b7d990;transform:rotate(-3deg)}
+.roblox-oauth-copy{min-width:0}
+.roblox-oauth-heading{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.roblox-oauth-heading h2{margin:0;color:#e1ead8;font-size:14px;font-weight:650}
+.roblox-oauth-state{display:inline-flex;align-items:center;gap:6px;color:#9da78f;font-size:9px;letter-spacing:.04em;text-transform:uppercase}
+.roblox-oauth-state-dot{width:7px;height:7px;border-radius:50%;background:#78826c;box-shadow:0 0 0 3px #252d21;animation:roblox-oauth-pulse 2.4s ease-in-out infinite}
+.roblox-oauth-state.is-connected{color:#b8d99a}
+.roblox-oauth-state.is-connected .roblox-oauth-state-dot{background:#a6d37e;box-shadow:0 0 0 3px #2b3b23}
+.roblox-oauth-copy>p{max-width:800px;margin:7px 0 0;color:#929c88;font-size:10px;line-height:1.65}
+.roblox-oauth-copy .roblox-oauth-hint{color:#cbbd8e}
+.roblox-oauth-copy .roblox-oauth-message{color:#b8d99a}
+.roblox-oauth-copy .roblox-oauth-message.is-error{color:#e2a38e}
+.roblox-oauth-profile{display:inline-flex;align-items:center;gap:5px;margin-top:8px;color:#c4d7b3;font-size:10px;text-decoration:none}
+.roblox-oauth-profile:hover{color:#e4f3d5;text-decoration:underline}
+.roblox-oauth-actions{display:flex;align-items:center;justify-content:flex-end}
+.roblox-oauth-button{min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;border:1px solid #9abc70;border-radius:4px;background:#a7cf78;color:#192014;font-size:10px;font-weight:700;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.roblox-oauth-button:hover:not(:disabled){transform:translateY(-1px);background:#b8dc8c;box-shadow:0 5px 18px #a7cf7828}
+.roblox-oauth-button:focus-visible{outline:2px solid #d2e7b7;outline-offset:3px}
+.roblox-oauth-button.is-secondary{border-color:#48533f;background:#20271d;color:#c5d0b9}
+.roblox-oauth-button.is-secondary:hover:not(:disabled){border-color:#bc8170;background:#30221e;color:#f0b9a6;box-shadow:0 5px 18px #d18a7220}
+.roblox-oauth-button:disabled{opacity:.55;cursor:wait}
+.roblox-oauth-button .is-spinning{animation:roblox-oauth-spin .9s linear infinite}
+@keyframes roblox-oauth-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes roblox-oauth-pulse{50%{box-shadow:0 0 0 5px #293324;opacity:.7}}
+@keyframes roblox-oauth-spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.roblox-oauth{grid-template-columns:38px minmax(0,1fr);gap:12px;padding:14px}.roblox-oauth-mark{width:36px;height:36px}.roblox-oauth-actions{grid-column:1/-1;justify-content:stretch}.roblox-oauth-button{width:100%}}
+@media(prefers-reduced-motion:reduce){.roblox-oauth,.roblox-oauth-state-dot,.roblox-oauth-button,.roblox-oauth-button .is-spinning{animation:none;transition:none}}
