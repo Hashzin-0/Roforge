@@ -113,6 +113,12 @@ export async function appearancePng(input: GraphicAppearance, pixels = 512): Pro
   }
   ctx.globalCompositeOperation = "source-over";
   for (const effect of appearance.filters) canvas = applyFilter(canvas,effect);
+  if (appearance.mask === "shape") {
+    // Bounds shape masking: clip the already-rasterized effect, never the control.
+    const masked = transparentCanvas(size), target = ctx2d(masked);
+    target.beginPath(); target.roundRect(0,0,size,size,Math.max(0,size*0.075)); target.clip();
+    target.drawImage(canvas,0,0); canvas=masked;
+  }
   if (appearance.opacity !== 1) {
     const dimmed = transparentCanvas(size), target = ctx2d(dimmed);
     target.globalAlpha = appearance.opacity; target.drawImage(canvas,0,0);
