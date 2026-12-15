@@ -239,13 +239,15 @@ function addIdAttributes(node: Item, source: UiNode): void {
   if (source.editorData?.graphicAppearance) {
     node.children.push({ className: "StringValue", name: "__RoforgeGraphicAppearance", properties: { Value: JSON.stringify(source.editorData.graphicAppearance) } });
   }
-  // Synthetic appearance imagery precedes user children in the exported XML.
-  // Skip it to avoid attaching user IDs to generated decoration instances.
-  let index = bakedGraphicDecoration(source) ? 1 : 0;
-  for (const child of source.children) {
-    if (source.editorData?.vectorShape && ["UICorner", "UIShadow"].includes(child.className)) continue;
-    addIdAttributes(node.children[index], child);
-    index += 1;
+  // Synthetic image is prepended; only the actual source descendants receive user IDs.
+  const nativeChildren = source.editorData?.vectorShape
+    ? source.children.filter(child => !["UICorner","UIShadow"].includes(child.className))
+    : source.children;
+  const firstUserChild = bakedGraphicDecoration(source) ? 1 : 0;
+  for (const [index,child] of nativeChildren.entries()) {
+    const exported = node.children[firstUserChild + index];
+    if (!exported) throw new Error("Inconsistência na hierarquia de exportação para " + source.id);
+    addIdAttributes(exported, child);
   }
 }
 const runtimeSupport = String.raw`local Support = {}
