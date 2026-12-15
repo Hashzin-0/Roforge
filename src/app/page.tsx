@@ -71,7 +71,7 @@ export default async function HomePage() {
             integrações e ferramentas de desenvolvimento em um único lugar.
           </p>
           <div className="home-hero-actions">
-            <Link href="/engine?tab=interfaces" className="button-primary">
+            <Link href="/engines?tab=interfaces" className="button-primary">
               <Blocks size={17} />Abrir editor<ArrowRight size={16} />
             </Link>
             <Link href="/catalogo" className="button-secondary">
@@ -160,8 +160,8 @@ export default async function HomePage() {
         </div>
         <div className="home-resource-shelves">
           <ResourceCarousel title="Skills" description="Ferramentas especializadas disponíveis na biblioteca." viewAllHref="/catalogo/skill" items={skills.map(item=>({href:"/catalogo/skill/"+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
-          <ResourceCarousel title="Agents" description="Agentes e fluxos organizados por especialidade." viewAllHref="/catalogo/agent" items={agents.map(item=>({href:"/catalogo/agent/"+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
-          <ResourceCarousel title="MCPs" description="Servidores e integrações." viewAllHref="/catalogo/mcp" items={mcps.map(item=>({href:"/catalogo/mcp/"+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
+          <ResourceCarousel title="Agents" description="Agentes e fluxos organizados por especialidade." viewAllHref="/catalogo/agent" items={agents.map(item=>({href:"/catalogo/agent?item="+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
+          <ResourceCarousel title="MCPs" description="Servidores e integrações." viewAllHref="/catalogo/mcp" items={mcps.map(item=>({href:"/catalogo/mcp?item="+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
           <ResourceCarousel title="APIs" description="Contratos para criar e integrar." viewAllHref="/catalogo/api" items={apis.map(item=>({href:"/catalogo/api/"+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
         </div>
         <p className="home-partner-note">
@@ -178,7 +178,7 @@ export default async function HomePage() {
           <p>Acompanhe módulos em desenvolvimento, lançamentos e contribuições da comunidade.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          <Link href="/engine?tab=editor" className={featureCardClass}>
+          <Link href="/engines?tab=editor" className={featureCardClass}>
             <Cuboid className="text-[#b9d99a]" size={24} aria-hidden="true" />
             <h3 className="text-lg font-semibold">Próximos motores</h3>
             <div className="space-y-2 text-xs leading-6 text-[#a9b59e]">
