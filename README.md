@@ -215,3 +215,6 @@ O inspetor gráfico permite aplicar contornos sólidos, tracejados e pontilhados
 
 
 O pipeline gráfico foi ampliado para múltiplos preenchimentos e filtros, gradientes lineares nativos, texturas de efeitos não nativos sem rasterização dos botões, máscaras e formas vetoriais compostas. As operações `setGraphicAppearance`, `removeGraphicAppearance` e `booleanVector` aproveitam a API v2/v2.2 e o MCP existentes; não exigem rotas adicionais. Alguns modos de mesclagem e máscaras demandam importação da textura auxiliar e validação no Roblox Studio.
+
+
+O editor também inclui máscaras vetoriais editáveis (âncoras arrastáveis, coordenadas por teclado e contornos internos) e máscaras baseadas no canal alfa de PNGs importados. O renderizador de efeitos preserva a proporção e a transparência do objeto e disponibiliza o `assets-manifest.json` para associação no Studio. Esses recortes são da camada de efeito, não uma máscara universal dos descendentes Roblox. A API v2/v2.2 e o MCP mantêm exatamente as operações existentes; detalhes em [motor visual](docs/visual-editor.md).
