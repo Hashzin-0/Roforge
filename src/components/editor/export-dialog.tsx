@@ -73,7 +73,7 @@ export function ExportDialog({ document, onClose }: Props) {
       window.removeEventListener("keydown", escape);
     };
   }, []);
-  function documentGlobalOverflow(): string { return window.window.document.body.style.overflow; }
+  function documentGlobalOverflow(): string { return window.document.body.style.overflow; }
   useEffect(() => {
     if (!mounted) return;
     titleRef.current?.focus();
