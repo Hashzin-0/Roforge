@@ -25,7 +25,7 @@ describe("Vaults e Assets do catálogo",()=>{
   expect(assets.filter(item=>item.author==="Shuriken Studio")).toHaveLength(6);
   expect(assets.filter(item=>item.author==="gvesster")).toHaveLength(2);
   expect(assets.filter(item=>item.slug.startsWith("shuriken-")).every(item=>item.downloadUrl&&item.license.includes("proíbe redistribuir")&&item.license.includes("autorização específica"))).toBe(true);
-  expect(assets.find(item=>item.slug==="gfxcomet-blade-ball-stats-2")?.downloadUrl).toMatch(/\\.zip$/);
+  expect(assets.find(item=>item.slug==="gfxcomet-blade-ball-stats-2")?.downloadUrl).toMatch(/\.zip$/);
  });
  it("verifica que os 12 pacotes publicados são os bytes originais SHA-256 da remessa",async()=>{
   const manifest=JSON.parse(readFileSync(join(process.cwd(),"assets/import-sources-2026-12-15.json"),"utf8")) as {entries:{slug:string;bytes:number;sha256:string;destination:string}[]};
