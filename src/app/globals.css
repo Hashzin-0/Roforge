@@ -851,3 +851,20 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .asset-browser .resource-card{border-radius:23px 23px 8px 23px}
 .asset-browser .resource-card:nth-child(even),.catalog-browser .resource-card:nth-child(even){border-radius:8px 23px 23px 23px}
 .catalog-resource-extras .community-tabs{display:none}
+
+/* Multipart organic zip action: four exposed surfaces compose one accessible link. */
+.skill-download-actions{display:flex;flex-direction:column;align-items:flex-start;gap:13px}
+.organic-download-button{display:grid;grid-template-columns:minmax(83px,.35fr) minmax(130px,1fr);grid-template-rows:64px 73px;gap:5px;width:min(100%,335px);color:#dceacf;text-decoration:none;align-self:flex-start}
+.organic-download-button>span{display:flex;align-items:center;justify-content:center;min-width:0;border:2px solid #718f5b;background:#293f26;transition:background .14s,border-color .14s}
+.organic-download-word{border-radius:28px 28px 12px 28px;font-size:22px;letter-spacing:-.04em;font-weight:800}
+.organic-download-ext{border-radius:28px 28px 28px 12px;background:#141c14!important;font-family:ui-monospace,monospace;font-size:30px;letter-spacing:.02em}
+.organic-download-icon{border-radius:28px;justify-content:center}
+.organic-download-label{border-radius:12px 28px 28px 28px;font-size:26px;letter-spacing:-.05em;font-weight:780}
+.organic-download-button:hover>span{background:#3c5634;border-color:#a1c887}
+.organic-download-button:focus-visible{outline:2px solid #b5dc98;outline-offset:5px;border-radius:25px}
+.skill-download-actions .skill-download-option{min-height:40px;display:inline-flex;align-items:center;flex-direction:row;flex:0 0 auto;gap:9px;padding:8px 13px;border:1px solid #526946;border-radius:15px 15px 6px 15px;background:transparent;color:#d2e7c3;font-size:12px;font-weight:600}
+.skill-download-actions .skill-download-option:hover{background:#293b25}
+.site-layout-header{position:relative;z-index:140;overflow:visible}
+.editor-route{position:relative;z-index:140}
+@media(max-width:480px){.organic-download-button{grid-template-columns:minmax(74px,.35fr) minmax(114px,1fr);grid-template-rows:56px 65px;width:min(100%,300px)}.organic-download-word{font-size:20px}.organic-download-ext{font-size:27px}.organic-download-label{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.organic-download-button>span{transition:none}}
