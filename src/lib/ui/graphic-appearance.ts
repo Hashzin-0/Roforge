@@ -7,15 +7,16 @@ import { z } from "zod";
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const positive = z.number().finite().min(0).max(128);
 const stop = z.object({ at: z.number().finite().min(0).max(1), color, opacity: z.number().finite().min(0).max(1).default(1) }).strict();
+const gradientStops = z.array(stop).min(2).max(12).superRefine((stops, ctx) => { for (let i = 1; i < stops.length; i++) if (stops[i].at <= stops[i - 1].at) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [i, "at"], message: "Stops devem estar ordenados e não repetidos." }); });
 
 export const GraphicFillSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("solid"), color, opacity: z.number().finite().min(0).max(1).default(1) }).strict(),
   z.object({ kind: z.literal("linear"), angle: z.number().finite().min(-360).max(360).default(0),
-    stops: z.array(stop).min(2).max(12), opacity: z.number().finite().min(0).max(1).default(1) }).strict(),
+    stops: gradientStops, opacity: z.number().finite().min(0).max(1).default(1) }).strict(),
   z.object({ kind: z.literal("radial"), centerX: z.number().finite().min(0).max(1).default(0.5), centerY: z.number().finite().min(0).max(1).default(0.5),
-    stops: z.array(stop).min(2).max(12), opacity: z.number().finite().min(0).max(1).default(1) }).strict(),
+    stops: gradientStops, opacity: z.number().finite().min(0).max(1).default(1) }).strict(),
   z.object({ kind: z.literal("conic"), angle: z.number().finite().min(-360).max(360).default(0),
-    stops: z.array(stop).min(2).max(12), opacity: z.number().finite().min(0).max(1).default(1) }).strict(),
+    stops: gradientStops, opacity: z.number().finite().min(0).max(1).default(1) }).strict(),
   z.object({ kind: z.literal("pattern"), pattern: z.enum(["dots", "lines", "grid", "checker", "noise"]),
     color, background: color, spacing: positive.min(2).max(64).default(12),
     opacity: z.number().finite().min(0).max(1).default(1) }).strict()
