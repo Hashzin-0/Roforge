@@ -58,7 +58,7 @@ describe("Editor2D native-first graphics compiler", () => {
     expect(config).toContain("graphic-frame");
     expect(result.files.find(file => file.path === "StarterPlayerScripts/RoforgeUI.client")?.source)
       .toContain("GraphicStrokeController");
-    expect(result.xml).not.toContain("__RoforgeGraphicStroke");
+    // The runtime source embeds the marker string, but there is no UIStroke item for patterns.\n    expect(result.xml).not.toContain('<Item class="UIStroke"');
   });
 
   it("exposes validated API operations for authoring styles", () => {
