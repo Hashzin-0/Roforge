@@ -161,7 +161,7 @@ function collectNodes(root: UiNode, dimensions = { width: 960, height: 540 }):
 }
 function renderSize(size: { width: number; height: number }): { width: number; height: number } {
   const factor = Math.min(1, 1024 / Math.max(size.width,size.height));
-  return { width: Math.max(64,Math.round(size.width*factor)), height: Math.max(64,Math.round(size.height*factor)) };
+  return { width: Math.max(1,Math.round(size.width*factor)), height: Math.max(1,Math.round(size.height*factor)) };
 }
 
 function flatten(node: UiNode): UiNode[] {
@@ -191,12 +191,13 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
     const pixels = renderSize(size);
     const appearance = node.editorData!.graphicAppearance!;
     const alphaImage = appearance.mask === "alpha" ? node.editorData?.uploadedImage : undefined;
-    const signature = appearanceSignature(appearance, baseColor, pixels.width, pixels.height);
+    const baseOpacity = typeof node.properties.BackgroundTransparency === "number" ? 1 - node.properties.BackgroundTransparency : 1;
+    const signature = appearanceSignature(appearance, baseColor, pixels.width, pixels.height, baseOpacity);
     // Distinct source PNGs cannot safely share effect textures.
     const reused = alphaImage ? undefined : generatedEffectTextures.get(signature);
     const actualFile = reused ?? file;
     if (!reused) {
-      entries.push({ name: file, data: await appearancePng(appearance, pixels.width, baseColor, pixels.height, alphaImage?.dataUrl) });
+      entries.push({ name: file, data: await appearancePng(appearance, pixels.width, baseColor, pixels.height, alphaImage?.dataUrl, baseOpacity) });
       if (!alphaImage) generatedEffectTextures.set(signature, file);
     }
     assets.push({ nodeId: node.id, nodeName: node.name, file: actualFile, robloxClass: "ImageLabel",
