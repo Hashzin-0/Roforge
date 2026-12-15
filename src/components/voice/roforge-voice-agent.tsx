@@ -164,7 +164,7 @@ export function RoforgeVoiceAgent() {
       case "search_resources":{
         const kind=typeof args.kind==="string"?args.kind:"";
         const query=typeof args.query==="string"?args.query.trim().slice(0,100):"";
-        if(!["skill","agent","mcp","vault","api","plugin","diretriz"].includes(kind)||!query)return {error:"Categoria ou consulta inválida."};
+        if(!["skill","agent","mcp","api","vault","assets","diretriz"].includes(kind)||!query)return {error:"Categoria ou consulta inválida."};
         const endpoint=kind==="vault"?"/api/v3/vaults":kind==="assets"?"/api/v3.5/assets":kind==="diretriz"?"/api/v3/directives":"/api/v3/catalog/"+encodeURIComponent(kind);
         const result=await fetch(endpoint+"?q="+encodeURIComponent(query.slice(0,80))+"&limit=8",{cache:"no-store"});
         if(!result.ok)return {error:"Catálogo indisponível.",status:result.status};
