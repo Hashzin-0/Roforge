@@ -207,3 +207,8 @@ O cabeçalho global usa uma única linha inclusive no mobile: **ROFORGE | Iníci
 A biblioteca apresenta carrosséis horizontais com **conteúdo real** de Skills, Agents, MCPs, APIs, diretrizes, Vaults, assets e pesquisas de segurança. Cada item é clicável; controles anteriores/próximos, rolagem por toque, teclado e scroll snap permitem percorrer os resultados. Filtros por origem e categoria também são carrosséis selecionáveis com contadores. Páginas de recursos adotam metadados Bento como células autônomas, e botões de download orgânicos (.md/.zip) sem cards adicionais ao redor. A linguagem visual evita sobreposição de elementos e ornamentação redundante.
 
 Os recortes orgânicos utilizam `border-shape: polygon(round …)` como aprimoramento progressivo no Chromium, com `border-radius` como fallback. Referências técnicas: [MDN — border-shape](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-shape) e [Chrome — non-rectangular shapes](https://developer.chrome.com/docs/modern-web-guidance/guides/visual-design/element-shape).
+
+
+### Edição gráfica nativa-primeiro (Editor2D)
+
+O inspetor gráfico permite aplicar contornos sólidos, tracejados e pontilhados sem editar a hierarquia Roblox. O compilador converte sólidos em `UIStroke`, padrões em segmentos responsivos de `Frame` com Luau e estilos vetoriais em PNG apenas onde já é necessária rasterização. `UIShadow` e `UIBlur` são modificadores nativos acessíveis pelo editor; `UIBlur` depende do beta do Roblox Studio (dezembro/2026). A API v2 oferece `setGraphicStroke`/`removeGraphicStroke`. Consulte [o contrato visual e as limitações de cantos arredondados](docs/visual-editor.md).
