@@ -100,11 +100,15 @@ function applyFilter(input: HTMLCanvasElement, effect: GraphicFilter): HTMLCanva
   return output;
 }
 /** Renders only the appearance layer; the source GuiObject, text and button remain native. */
-export async function appearancePng(input: GraphicAppearance, pixels = 512): Promise<Uint8Array> {
+export async function appearancePng(input: GraphicAppearance, pixels = 512, baseColor?: string): Promise<Uint8Array> {
   const appearance = GraphicAppearanceSchema.parse(input);
   const size = Math.max(64,Math.min(1024,Math.round(pixels)));
   let canvas = transparentCanvas(size);
   const ctx = ctx2d(canvas);
+  if (!appearance.fills.length && baseColor && /^#[0-9a-fA-F]{6}$/.test(baseColor)) {
+    ctx.fillStyle = baseColor;
+    ctx.fillRect(0, 0, size, size);
+  }
   // The bottom-most layer is rendered normally. Blending only affects higher fills,
   // never a user's button label or other Roblox siblings.
   for (const [index, fill] of [...appearance.fills].reverse().entries()) {
