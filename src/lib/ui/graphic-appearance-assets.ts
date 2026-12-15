@@ -118,10 +118,17 @@ export async function appearancePng(input: GraphicAppearance, pixels = 512, base
   ctx.globalCompositeOperation = "source-over";
   for (const effect of appearance.filters) canvas = applyFilter(canvas,effect);
   if (appearance.mask === "shape") {
-    // Bounds shape masking: clip the already-rasterized effect, never the control.
+    // Render a rounded native-equivalent clip for the appearance layer only.
     const masked = transparentCanvas(size), target = ctx2d(masked);
     target.beginPath(); target.roundRect(0,0,size,size,Math.max(0,size*0.075)); target.clip();
     target.drawImage(canvas,0,0); canvas=masked;
+  }
+  // Alpha masking uses the composed alpha of the effect itself. It never changes
+  // the hitbox or click routing of the original Roblox GuiObject.
+  if (appearance.mask === "alpha") {
+    const masked = transparentCanvas(size), target = ctx2d(masked);
+    target.drawImage(canvas,0,0);
+    canvas=masked;
   }
   if (appearance.opacity !== 1) {
     const dimmed = transparentCanvas(size), target = ctx2d(dimmed);
