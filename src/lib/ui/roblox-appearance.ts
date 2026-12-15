@@ -110,7 +110,7 @@ export function studioProperties(node: UiNode): Record<string, RobloxPropertyVal
     if (canBakeGraphicAppearance(node)) {
       // Only the effect is rasterized; keep the input/button as a real GuiObject.
       properties.BackgroundTransparency = 1;
-      if (bakedGraphicTextOverlay(node)) properties.TextTransparency = 1;
+      if (bakedGraphicTextOverlay(node)) { properties.TextTransparency = 1; properties.TextStrokeTransparency = 1; }
     } else if (appearance.fills.length === 1) {
       const fill = appearance.fills[0];
       if (fill.kind === "solid") {
