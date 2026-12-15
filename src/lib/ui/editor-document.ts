@@ -23,7 +23,7 @@ const enumDefaults: Record<string, string> = {
   SafeAreaCompatibility: "FullscreenExtension", ScreenInsets: "CoreUISafeInsets",
   ZIndexBehavior: "Sibling", RollOffMode: "Inverse", ApplyStrokeMode: "Contextual",
   BorderStrokePosition: "Outer", LineJoinMode: "Round", StrokeSizingMode: "FixedSize",
-  UIFlexMode: "None", UIFlexAlignment: "None", ItemLineAlignment: "Automatic", TableMajorAxis: "RowMajor"
+  UIBlurStrength: "Heavy", UIFlexMode: "None", UIFlexAlignment: "None", ItemLineAlignment: "Automatic", TableMajorAxis: "RowMajor"
 };
 
 export function getRobloxPropertyDefault(
