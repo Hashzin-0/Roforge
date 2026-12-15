@@ -549,5 +549,150 @@
         "url": "https://www.youtube.com/@gfxcomet"
       }
     ]
+  },
+  {
+    "slug": "rewards-roblox-system",
+    "title": "Rewards — sistema Roblox",
+    "description": "Arquivo RBXM de sistema de recompensas enviado pelo usuário. Scripts incorporados não foram executados. Origem e licença ainda não identificadas.",
+    "categories": [
+      "ui",
+      "ux"
+    ],
+    "origin": "external",
+    "author": "Autor não identificado",
+    "license": "Licença não fornecida; arquivo pendente de verificação de direitos de redistribuição.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge",
+    "tags": [
+      "rewards",
+      "roblox",
+      "rbxm",
+      "recompensas",
+      "licença pendente"
+    ],
+    "format": "RBXM",
+    "sizeBytes": 15513,
+    "previewKind": "none",
+    "availability": "unavailable"
+  },
+  {
+    "slug": "r15-movement-system-upload",
+    "title": "R15 Movement System — movimento Roblox",
+    "description": "Sistema de movimentação de personagens R15, recebido em RBXM. A presença e a segurança de scripts devem ser auditadas antes de disponibilizar downloads.",
+    "categories": [
+      "r15",
+      "animations"
+    ],
+    "origin": "external",
+    "author": "Autor não identificado",
+    "license": "Licença não fornecida; arquivo pendente de verificação de direitos de redistribuição.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge",
+    "tags": [
+      "R15",
+      "movement",
+      "sistema",
+      "roblox",
+      "rbxm",
+      "auditoria pendente"
+    ],
+    "format": "RBXM",
+    "sizeBytes": 296919,
+    "previewKind": "none",
+    "availability": "unavailable"
+  },
+  {
+    "slug": "halloween-market-stall-stylized-low-poly",
+    "title": "Halloween Market Stall — construção estilizada",
+    "description": "Pacote de barraca de mercado de Halloween com origem de malha compactada e texturas PNG. Autoria e condições de distribuição não fornecidas.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Autor não identificado",
+    "license": "Licença não fornecida; download desabilitado até identificação da origem e termos.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge",
+    "tags": [
+      "halloween",
+      "stall",
+      "low-poly",
+      "3d",
+      "texturas"
+    ],
+    "format": "ZIP",
+    "sizeBytes": 3001478,
+    "previewKind": "none",
+    "availability": "unavailable"
+  },
+  {
+    "slug": "stylized-tree-upload",
+    "title": "Stylized Tree — árvore com texturas",
+    "description": "Pacote ZIP de árvore estilizada com malhas e mapas de textura. Arquivo de 129 MB dividido localmente em duas partes menores que 100 MB, ainda não publicadas.",
+    "categories": [
+      "3d",
+      "materials"
+    ],
+    "origin": "external",
+    "author": "Autor não identificado",
+    "license": "Licença não fornecida; download desabilitado até identificação da origem e termos.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge",
+    "tags": [
+      "stylized",
+      "tree",
+      "vegetação",
+      "3d",
+      "texturas"
+    ],
+    "format": "ZIP",
+    "sizeBytes": 129327218,
+    "previewKind": "none",
+    "availability": "unavailable"
+  },
+  {
+    "slug": "lowpoly-steppe-cliffs-asset-pack",
+    "title": "Lowpoly Steppe Cliffs — terrenos e rochedos",
+    "description": "Pacote de rochedos low-poly com FBX e textura, recebido para o catálogo. Autoria e licença precisam ser identificadas.",
+    "categories": [
+      "3d",
+      "maps",
+      "materials"
+    ],
+    "origin": "external",
+    "author": "Autor não identificado",
+    "license": "Licença não fornecida; download desabilitado até identificação da origem e termos.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge",
+    "tags": [
+      "lowpoly",
+      "steppe",
+      "cliffs",
+      "FBX",
+      "terrain"
+    ],
+    "format": "FBX / ZIP",
+    "sizeBytes": 1168599,
+    "previewKind": "none",
+    "availability": "unavailable"
+  },
+  {
+    "slug": "tree-pack-upload",
+    "title": "Tree Pack — vegetação 3D",
+    "description": "Pacote de árvores em RAR; inspeção da composição e licença pendente. Origem não indicada.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Autor não identificado",
+    "license": "Licença não fornecida; download desabilitado até identificação da origem e termos.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge",
+    "tags": [
+      "trees",
+      "vegetação",
+      "RAR",
+      "3d"
+    ],
+    "format": "RAR",
+    "sizeBytes": 7553570,
+    "previewKind": "none",
+    "availability": "unavailable"
   }
 ]
