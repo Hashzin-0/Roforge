@@ -1,3 +1,4 @@
+import {ResourceCarousel} from "@/components/catalog/resource-carousel";
 import Link from "next/link";
 import {
   Archive,
@@ -70,7 +71,7 @@ export default async function HomePage() {
             integrações e ferramentas de desenvolvimento em um único lugar.
           </p>
           <div className="home-hero-actions">
-            <Link href="/editor" className="button-primary">
+            <Link href="/engine?tab=interfaces" className="button-primary">
               <Blocks size={17} />Abrir editor<ArrowRight size={16} />
             </Link>
             <Link href="/catalogo" className="button-secondary">
@@ -121,7 +122,7 @@ export default async function HomePage() {
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <article className="rounded-lg border border-[#333d2c] bg-[#171b15] p-5 sm:p-6">
-            <div className="mb-4 inline-flex rounded-md border border-[#46583a] bg-[#2a3722] p-3 text-[#b9d99a]">
+            <div className="mb-4 inline-flex text-[#b9d99a]">
               <Layers3 size={22} aria-hidden="true" />
             </div>
             <h3 className="mb-2 text-xl font-semibold">Edição visual 2D e 3D</h3>
@@ -153,23 +154,15 @@ export default async function HomePage() {
         <div className="section-heading">
           <div>
             <span className="eyebrow">BIBLIOTECA ATUALIZADA</span>
-            <h2 id="home-library-heading">Nove áreas de conhecimento</h2>
+            <h2 id="home-library-heading">Explore os recursos diretamente</h2>
           </div>
           <p>{availableCount} recursos catalogados nas áreas com contagem disponível. Plugins estão em preparação.</p>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {categories.map(({name, count, Icon}) => (
-            <div
-              key={name}
-              className="min-w-0 rounded-lg border border-[#333d2c] bg-[#171b15] px-4 py-5"
-            >
-              <Icon size={19} className="mb-3 text-[#a8cf7e]" aria-hidden="true" />
-              <strong className="block text-sm text-[#e3e9da]">{name}</strong>
-              <span className="mt-1 block text-xs text-[#919f86]">
-                {count === null ? "Em breve" : `${count} recursos`}
-              </span>
-            </div>
-          ))}
+        <div className="home-resource-shelves">
+          <ResourceCarousel title="Skills" description="Ferramentas especializadas disponíveis na biblioteca." viewAllHref="/catalogo/skill" items={skills.map(item=>({href:"/catalogo/skill/"+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
+          <ResourceCarousel title="Agents" description="Agentes e fluxos organizados por especialidade." viewAllHref="/catalogo/agent" items={agents.map(item=>({href:"/catalogo/agent/"+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
+          <ResourceCarousel title="MCPs" description="Servidores e integrações." viewAllHref="/catalogo/mcp" items={mcps.map(item=>({href:"/catalogo/mcp/"+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
+          <ResourceCarousel title="APIs" description="Contratos para criar e integrar." viewAllHref="/catalogo/api" items={apis.map(item=>({href:"/catalogo/api/"+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
         </div>
         <p className="home-partner-note">
           Recursos próprios, externos e de parceiros são identificados por origem e autoria na biblioteca.
@@ -185,7 +178,7 @@ export default async function HomePage() {
           <p>Acompanhe módulos em desenvolvimento, lançamentos e contribuições da comunidade.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          <Link href="/engines" className={featureCardClass}>
+          <Link href="/engine?tab=editor" className={featureCardClass}>
             <Cuboid className="text-[#b9d99a]" size={24} aria-hidden="true" />
             <h3 className="text-lg font-semibold">Próximos motores</h3>
             <div className="space-y-2 text-xs leading-6 text-[#a9b59e]">
@@ -213,7 +206,7 @@ export default async function HomePage() {
               Explorar catálogo <ArrowRight size={15} />
             </span>
           </Link>
-          <Link href="/desejos" className={featureCardClass}>
+          <Link href="/perfil?tab=desejos" className={featureCardClass}>
             <Heart className="text-[#b9d99a]" size={24} aria-hidden="true" />
             <h3 className="text-lg font-semibold">Lista de desejos</h3>
             <p className="text-sm leading-7 text-[#9aa392]">

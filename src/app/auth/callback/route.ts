@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const cookieStore = await cookies();
   const next = request.nextUrl.searchParams.get("next");
   const safeNext = next==="/equipe"?"/equipe":next?.startsWith("/oauth/consent?authorization_id=") &&
-    !next.includes("//") ? next : "/editor";
+    !next.includes("//") ? next : "/engine?tab=interfaces";
   const response = NextResponse.redirect(new URL(safeNext, request.url));
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     cookies: {

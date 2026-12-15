@@ -1,5 +1,5 @@
 import {SiteHero} from "@/components/site-hero";
-import {Info} from "lucide-react";
+import {CatalogInfoPanel} from "@/components/catalog/catalog-info-panel";
 import {CatalogResourceExtras} from "@/components/community/catalog-resource-extras";
 import {AvailabilityNotice} from "@/components/catalog/wishlist-ui";
 import {availabilityLabel} from "@/lib/resource-lifecycle";
@@ -23,7 +23,7 @@ export default async function VaultDetail({params}:Props){
  const available=files.length;const archiveParts=item.availability==="available"?await getVantaArchiveParts(slug):[];
  const individualFiles=item.availability==="available"?await getVantaArchiveOmissions(slug):[];
  return <main className="site-shell"><div className="detail-back"><Link href="/catalogo/vault"><ArrowLeft size={15}/>Voltar aos Vaults</Link><span>Vault / {item.version}</span></div><CatalogNav active="vault"/>
- <SiteHero variant="detail" eyebrow={<><Archive size={14}/>BIBLIOTECA DE CONHECIMENTO</>} title={<>{item.title}</>} description={<>{item.description}</>} aside={<details className="detail-meta catalog-info-details"><summary><Info size={18}/> Informações</summary><div className="catalog-info-bento"><div><small>Autor</small><strong>{item.authorUrl?<a href={item.authorUrl} target="_blank" rel="noreferrer">{item.author}</a>:item.author}</strong></div><div><small>Versão</small><strong>{item.version}</strong></div><div><small>Licença original e exceção</small><strong>{item.license}</strong></div><div><small>Arquivos incorporados</small><strong>{available} de {item.itemCount??"—"}</strong></div></div></details>}><div className="detail-tags">{item.tags.map(tag=><span key={tag}>{tag}</span>)}</div><div className="resource-actions">
+ <SiteHero variant="detail" eyebrow={<><Archive size={14}/>BIBLIOTECA DE CONHECIMENTO</>} title={<>{item.title}</>} description={<>{item.description}</>} aside={<CatalogInfoPanel entries={[{label:"Autor",value:item.authorUrl?<a href={item.authorUrl} target="_blank" rel="noreferrer">{item.author}</a>:item.author},{label:"Versão",value:item.version},{label:"Licença original",value:item.license},{label:"Arquivos incorporados",value:available+" de "+(item.itemCount??"—")}]}/>}><div className="detail-tags">{item.tags.map(tag=><span key={tag}>{tag}</span>)}</div><div className="resource-actions">
  {available>0&&item.availability==="available"&&<><Link className="button-secondary" href={vaultFileUrl(slug,"00 Start Here/Home.md")}><FolderOpen size={15}/>Começar pela Home</Link></>}
  </div><AvailabilityNotice availability={item.availability} resourceKey={"catalog:vault:"+slug}/></SiteHero>
  <section className="resource-section"><div className="resource-section-header"><h2>Disponibilidade e direitos da coleção</h2></div><p>{item.notice}</p>{available<(item.itemCount??0)&&<p>O pacote original enviado contém {item.itemCount} entradas; por enquanto, o repositório disponibiliza {available} arquivos coincidentes com esse pacote. O ZIP deste catálogo contém somente a parte já incorporada, não a coleção completa.</p>}</section>

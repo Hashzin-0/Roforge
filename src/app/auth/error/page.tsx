@@ -6,6 +6,6 @@ export default function AuthenticationErrorPage() {
   return <main className="roforge-auth-error">
     <h1>Não foi possível concluir o login.</h1>
     <p>Verifique se o provedor Google e a URL de retorno estão autorizados no Supabase e tente novamente.</p>
-    <Link href="/editor">Voltar ao editor</Link>
+    <Link href="/engine?tab=interfaces">Voltar ao editor</Link>
   </main>;
 }

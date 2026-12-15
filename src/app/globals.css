@@ -691,3 +691,233 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .site-hero--resource .catalog-info-panel{margin-left:auto}
 
 .skill-package-aside ul{max-height:270px;overflow-y:auto;scrollbar-width:thin;padding-right:5px}
+
+
+/* Roforge 2026: compact, flat, organic visual language. Avoid card-in-card decoration. */
+.site-header{width:100%;max-width:1440px;height:64px;min-height:64px;display:flex;align-items:center;flex-wrap:nowrap;gap:clamp(8px,2.6vw,32px);margin:0 auto;padding:0;border-bottom:1px solid #35452e}
+.site-brand{gap:9px;min-width:0}.site-brand strong{display:block;font-size:13px;letter-spacing:.12em}.site-brand-mark{flex:0 0 36px;width:36px;height:36px;border-radius:13px 13px 7px 13px}
+.site-nav{order:initial;width:auto;min-width:0;height:auto;display:flex;justify-content:center;gap:3px;border:0;padding:0;margin:auto}
+.site-nav a{white-space:nowrap;border-radius:15px 15px 7px 15px;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;font-size:12px}
+.site-nav a.active{box-shadow:inset 0 -2px #9dc87f}
+.site-header-actions{order:initial;display:flex;gap:10px;align-items:center;justify-content:flex-end;width:auto;flex:0 0 auto;min-width:0}
+.site-header-actions .community-notifications-link{flex:0 0 auto}
+.roforge-account{flex:0 0 auto}.roforge-account>button{border-radius:15px 15px 7px 15px}
+.roforge-profile-menu{position:relative;min-width:0}.roforge-profile-menu>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:3px 7px 3px 3px;border-radius:19px 19px 9px 19px;color:#e0edd2;border:1px solid #4a623e;background:#202d1d;max-width:200px}
+.roforge-profile-menu>summary::-webkit-details-marker{display:none}.roforge-account-avatar{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;background-color:#344a2c;border-radius:50%;color:#d9ebc8}
+.roforge-profile-name{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.roforge-profile-chevron{flex-shrink:0}
+.roforge-profile-popover{position:absolute;right:0;top:calc(100% + 9px);width:min(300px,calc(100vw - 26px));z-index:110;display:flex;flex-direction:column;gap:2px;padding:10px;background:#1b2518;border:1px solid #506647;box-shadow:0 20px 65px #000a;border-radius:17px}
+.roforge-profile-identity{display:flex;flex-direction:column;gap:4px;padding:10px 9px 13px;margin-bottom:5px;border-bottom:1px solid #3a4c33}.roforge-profile-identity strong{font-size:13px}.roforge-profile-identity small{color:#9dad92;overflow-wrap:anywhere;font-size:11px}
+.roforge-profile-popover a,.roforge-profile-popover button{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;border:0;border-radius:9px;color:#d2e2c5;padding:12px 10px;text-decoration:none;font-size:12px}
+.roforge-profile-popover a:hover,.roforge-profile-popover button:hover{background:#2b3b27}.roforge-profile-popover a:focus-visible,.roforge-profile-popover button:focus-visible,.roforge-profile-menu summary:focus-visible{outline:2px solid #a8cf7e;outline-offset:3px}
+@media(max-width:700px){
+ .site-header{height:56px;min-height:56px;flex-wrap:nowrap;gap:5px;padding:0;justify-content:space-between}
+ .site-brand{gap:4px;flex:0 0 auto}.site-brand-mark{width:30px;height:30px;flex-basis:30px;border-radius:11px 11px 5px 11px}.site-brand strong{font-size:10px;letter-spacing:.04em}
+ .site-nav{order:initial;flex:1 1 auto;width:auto;min-width:0;height:100%;gap:0;justify-content:space-evenly;border:0;padding:0}
+ .site-nav a{font-size:10px;padding:8px 5px;gap:4px;border-radius:9px 9px 4px 9px}
+ .site-nav a svg{width:15px;height:15px}
+ .site-header-actions{order:initial;flex:0 0 auto;width:auto;gap:6px;justify-content:flex-end}
+ .roforge-profile-name,.roforge-profile-chevron,.roforge-login-text{display:none}
+ .roforge-profile-menu>summary{padding:2px;border-radius:50%}.roforge-account-avatar{width:29px;height:29px;flex-basis:29px}
+ .roforge-account>button{width:36px;height:36px;padding:0;justify-content:center}
+ .site-header-actions .community-notifications-link{padding:4px}
+ .editor-route .roforge-editor{height:calc(100dvh - 56px);min-height:0}
+}
+@media(max-width:375px){.site-brand strong{display:none}.site-nav a{gap:2px;font-size:9px}}
+.editor-route .roforge-editor{height:calc(100dvh - 64px)}
+.catalog-nav{max-width:1440px;margin:8px auto 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;padding:0}
+.catalog-nav-root{display:inline-flex;align-items:center;gap:8px;color:#b7ceaa;font-size:12px;text-decoration:none}
+.catalog-nav-menu{position:relative;min-width:0}.catalog-nav-menu>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 15px;border-radius:18px 18px 8px 18px;border:1px solid #506743;background:#253321;color:#dce9d1;font-size:12px}
+.catalog-nav-menu>summary::-webkit-details-marker{display:none}
+.catalog-nav-options{position:absolute;top:calc(100% + 7px);right:0;z-index:100;width:min(480px,calc(100vw - 38px));padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;border:1px solid #465b3d;border-radius:17px;background:#1b2519;box-shadow:0 18px 55px #000b}
+.catalog-nav-options a{padding:12px 10px;border:0;border-radius:10px;font-size:12px}.catalog-nav-options a.active{background:#3a4d31;box-shadow:none}
+.catalog-nav-root:focus-visible,.catalog-nav-menu summary:focus-visible,.catalog-nav-options a:focus-visible{outline:2px solid #abd58d;outline-offset:3px}
+.catalog-controls{border:0;padding:10px 0 16px}.catalog-search{width:100%;min-width:0;border-radius:14px;background:#151c13}
+.catalog-filter-bento{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-width:0;margin:4px 0 26px}
+.filter-carousel{min-width:0;border-top:1px solid #3d5035;padding:10px 0 5px}
+.filter-carousel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 11px}
+.filter-carousel-head strong{font-size:12px;color:#c5d8b7}
+.carousel-arrows{display:inline-flex;gap:5px}
+.carousel-arrows button{width:30px;height:30px;border:1px solid #43553a;border-radius:11px;background:transparent;color:#c5d9b4;display:grid;place-items:center}
+.carousel-arrows button:hover{background:#2e3d27}
+.filter-carousel-track{display:flex;gap:8px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:1px 2px 6px}
+.filter-carousel-track::-webkit-scrollbar{display:none}
+.filter-carousel-item{flex:0 0 auto;scroll-snap-align:start;min-width:100px;max-width:190px;min-height:62px;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:6px;text-align:left;padding:10px 14px;border:1px solid #43533b;border-radius:18px 18px 8px 18px;background:#1c2719;color:#abbfa0;font-size:12px}
+.filter-carousel-item span{white-space:normal;line-height:1.25}.filter-carousel-item small{font-size:10px;color:#8da781}
+.filter-carousel-item.selected{background:#34492c;border-color:#a3c48b;color:#eef5e6}
+.filter-carousel-item:focus-visible,.carousel-arrows button:focus-visible{outline:2px solid #abd58d;outline-offset:2px}
+.catalog-results{width:100%}
+.catalog-card{border-radius:24px 24px 9px 24px;min-height:175px;background:#182118}
+.catalog-card:nth-child(6n+2){border-radius:9px 24px 24px 24px;background:#1d271a}
+.catalog-card:nth-child(6n+3){border-radius:24px 9px 24px 24px}
+.catalog-card-footer{background:none;border-top:1px solid #33442e}
+.catalog-info-panel{margin-top:20px;width:100%;max-width:760px}
+.catalog-info-bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:none;margin:0;padding:0;border:0;background:none;box-shadow:none}
+.catalog-info-cell{padding:14px 15px;border-radius:21px 21px 8px 21px;background:#263824;border:1px solid #5f784e;min-width:0}
+.catalog-info-cell:nth-child(3n+2){border-radius:21px 8px 21px 21px;background:#20301e}
+.catalog-info-cell dt,.catalog-info-cell small{color:#b6caa8;font-size:11px;font-weight:400}
+.catalog-info-cell dd,.catalog-info-cell strong{color:#e0eed3;font-size:13px;font-weight:600;margin:0;overflow-wrap:anywhere}
+.catalog-info-bento>p{grid-column:1/-1;margin:8px 0;color:#9aa88f}
+.site-hero--resource .catalog-info-panel{margin-left:0}
+.skill-package-aside{padding:12px 0;border:0;background:none;border-radius:0}
+.skill-package-aside h2{color:#d6e5c6}
+.skill-package-aside ul{padding:0}
+.skill-download-actions{display:flex;flex-wrap:wrap;gap:7px}
+.skill-download-option{display:inline-flex;flex-direction:row;justify-content:space-between;align-items:center;gap:18px;min-height:52px;padding:12px 14px;border:2px solid #688751;border-radius:24px 24px 8px 24px;background:#263923;color:#ebf4e6;transition:background .15s,transform .15s}
+.skill-download-option:hover{background:#3b5132;transform:translateY(-2px)}
+.skill-download-option:nth-child(2){border-radius:8px 24px 24px 24px}
+.skill-download-complete{background:#33492b}
+.skill-download-format{padding:0;border:0;background:transparent;color:#b9d7a5;font-size:14px;letter-spacing:.02em}
+.skill-download-complete .skill-download-format{border:0}
+.skill-download-option:focus-visible{outline:2px solid #a9ce8c;outline-offset:3px}
+.skill-tabs-nav{gap:8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.skill-tabs-nav button{scroll-snap-align:start;border-radius:20px 20px 8px 20px}
+.catalog-resource-extras>.filter-carousel{margin:16px 0 24px}
+@media(max-width:760px){.catalog-filter-bento{grid-template-columns:minmax(0,1fr);gap:10px}.catalog-info-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.site-hero--resource{gap:12px}.site-hero--resource .catalog-info-panel{margin:14px 0 0}.skill-package-aside{padding:0}.skill-download-option{flex:1 1 190px}}
+@media(max-width:440px){.catalog-info-bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.catalog-info-cell:last-child:nth-child(odd){grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.skill-download-option{transition:none}.filter-carousel-track{scroll-behavior:auto}}
+
+/* Real-resource horizontal shelves. Navigation controls are not inside additional cards. */
+.catalog-resource-shelves,.home-resource-shelves{display:flex;flex-direction:column;gap:4px;margin:12px auto 35px;max-width:1440px}
+.resource-carousel{min-width:0;margin:0 0 20px;padding:20px 0 24px;border-top:1px solid #354631}
+.resource-carousel-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 17px}
+.resource-carousel-heading h2{font-size:clamp(20px,2.4vw,28px);margin:0;color:#e6efde;letter-spacing:-.035em}
+.resource-carousel-heading p{color:#9aa990;font-size:12px;line-height:1.5;margin:6px 0 0}
+.resource-carousel-controls{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.resource-carousel-controls a{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;color:#c2dcae;text-decoration:none;font-size:12px;white-space:nowrap}
+.resource-carousel-controls button{width:34px;height:34px;display:grid;place-items:center;border:1px solid #475d3d;border-radius:13px 13px 6px 13px;background:#25321f;color:#d7e9c8}
+.resource-carousel-controls button:hover{background:#344a2c}
+.resource-carousel-track{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 0 10px}
+.resource-carousel-track::-webkit-scrollbar{display:none}
+.resource-carousel-item{position:relative;scroll-snap-align:start;flex:0 0 clamp(205px,26vw,305px);min-height:190px;display:flex;flex-direction:column;gap:9px;padding:18px;border:1px solid #43563a;border-radius:27px 27px 10px 27px;background:#1d2a1a;color:#e4ecdc;text-decoration:none;transition:transform .16s,border-color .16s}
+.resource-carousel-item-1{border-radius:10px 26px 26px 26px;background:#253523}
+.resource-carousel-item-2{border-radius:26px 10px 26px 26px;background:#1b251a}
+.resource-carousel-item-3{border-radius:26px 26px 26px 10px;background:#2b3b27}
+.resource-carousel-item-4{background:#1c291c}
+.resource-carousel-item:hover{transform:translateY(-3px);border-color:#9dc27e}
+.resource-carousel-category{font-size:10px;color:#afd19b;overflow-wrap:anywhere}.resource-carousel-category small{color:#a0b497}
+.resource-carousel-item h3{font-size:16px;line-height:1.25;margin:5px 0 0;overflow-wrap:anywhere}
+.resource-carousel-item p{font-size:11px;line-height:1.55;color:#a5b59c;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.resource-carousel-open{display:inline-flex;align-items:center;gap:7px;margin-top:auto;color:#cbe5b5;font-size:11px}
+.resource-carousel-controls a:focus-visible,.resource-carousel-controls button:focus-visible,.resource-carousel-item:focus-visible{outline:2px solid #aed28e;outline-offset:3px}
+.catalog-coming-soon{display:flex;align-items:center;gap:14px;width:fit-content;padding:12px 0;color:#c2d9ad;text-decoration:none}
+.catalog-coming-soon span{display:flex;flex-direction:column;gap:4px}.catalog-coming-soon small{color:#94a587;font-size:11px}
+.catalog-origin-explainer{background:transparent;border:0;border-top:1px solid #344630;border-radius:0;padding:16px 0}
+.home-featured{padding-top:42px}
+@media(max-width:700px){
+ .resource-carousel-heading{align-items:start;gap:8px}.resource-carousel-heading h2{font-size:23px}.resource-carousel-heading p{font-size:11px}
+ .resource-carousel-controls{gap:3px}.resource-carousel-controls button{width:30px;height:30px}
+ .resource-carousel-controls a{font-size:10px;padding:5px 4px}
+ .resource-carousel-item{flex-basis:min(77vw,265px);min-height:175px}
+}
+@media(prefers-reduced-motion:reduce){.resource-carousel-item{transition:none}}
+
+/* Editor tools menu remains within the same physical header row. */
+.site-nav-editor{position:relative;display:inline-flex;align-items:center;min-width:0}
+.site-nav-editor>a{padding-right:3px}
+.site-editor-modes{position:relative}
+.site-editor-modes>summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:23px;height:33px;border-radius:8px;color:#b4c9a8}
+.site-editor-modes>summary::-webkit-details-marker{display:none}
+.site-editor-modes>summary:hover{background:#314128}
+.site-editor-modes-popover{position:absolute;top:calc(100% + 7px);left:-95px;width:235px;display:flex;flex-direction:column;padding:9px;gap:2px;z-index:110;border:1px solid #526945;border-radius:16px;background:#1c291a;box-shadow:0 18px 45px #0009}
+.site-editor-modes-popover a{width:100%;padding:11px 10px;justify-content:flex-start;font-size:12px;background:none;box-shadow:none;border-radius:9px}
+.site-editor-modes-popover a:hover{background:#32462c}
+.site-editor-modes>summary:focus-visible{outline:2px solid #b3d99b}
+.account-hub{max-width:1440px;margin:auto;padding:32px 0 45px}
+.account-hub-heading h1{font-size:clamp(30px,4vw,46px);margin:12px 0;color:#eaf2e2}
+.account-hub-heading p,.account-hub-identity{font-size:13px;color:#a1b19a;line-height:1.6}
+.account-hub-layout{display:grid;grid-template-columns:minmax(210px,290px) minmax(0,1fr);gap:clamp(18px,3vw,45px);margin:24px 0}
+.account-hub-sections{display:grid;grid-template-columns:1fr;align-content:start;gap:9px}
+.account-section-option{display:grid;grid-template-columns:25px minmax(0,1fr);gap:5px 12px;align-items:center;text-align:left;padding:17px;border:1px solid #44563a;border-radius:22px 22px 8px 22px;background:#192419;color:#c6d7ba}
+.account-section-option:nth-child(even){border-radius:8px 22px 22px 22px}
+.account-section-option strong{font-size:14px}.account-section-option small{grid-column:2;font-size:10px;color:#98ab8e;line-height:1.4}
+.account-section-option.selected{border-color:#a3c889;background:#33482b;color:#eef4e7}
+.account-section-option:focus-visible{outline:2px solid #b4dc97;outline-offset:3px}
+.account-hub-content{min-width:0}.account-hub-content .community-section{margin-top:0}
+.account-hub-content h2{font-size:22px}
+@media(max-width:700px){
+ .site-nav-editor>a{padding-right:2px}
+ .site-editor-modes>summary{width:15px}
+ .site-editor-modes-popover{left:-70px}
+ .account-hub{padding:22px 0}.account-hub-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+ .account-hub-sections{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .account-section-option{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:12px;min-height:88px}
+ .account-section-option small{display:none}
+}
+/* The editor retains the same single header row, including viewport heights. */
+@media(max-width:700px){.editor-route .roforge-editor{height:calc(100dvh - 56px);min-height:0}}
+
+/* Uniform category filtering: no redundant horizontal chip bars. */
+.asset-browser .catalog-filter-bento{margin:12px 0 22px}
+.asset-browser .resource-card{border-radius:23px 23px 8px 23px}
+.asset-browser .resource-card:nth-child(even),.catalog-browser .resource-card:nth-child(even){border-radius:8px 23px 23px 23px}
+.catalog-resource-extras .community-tabs{display:none}
+
+/* Multipart organic zip action: four exposed surfaces compose one accessible link. */
+.skill-download-actions{display:flex;flex-direction:column;align-items:flex-start;gap:13px}
+.organic-download-button{display:grid;grid-template-columns:minmax(83px,.35fr) minmax(130px,1fr);grid-template-rows:64px 73px;gap:5px;width:min(100%,335px);color:#dceacf;text-decoration:none;align-self:flex-start}
+.organic-download-button>span{display:flex;align-items:center;justify-content:center;min-width:0;border:2px solid #718f5b;background:#293f26;transition:background .14s,border-color .14s}
+.organic-download-word{border-radius:28px 28px 12px 28px;font-size:22px;letter-spacing:-.04em;font-weight:800}
+.organic-download-ext{border-radius:28px 28px 28px 12px;background:#141c14!important;font-family:ui-monospace,monospace;font-size:30px;letter-spacing:.02em}
+.organic-download-icon{border-radius:28px;justify-content:center}
+.organic-download-label{border-radius:12px 28px 28px 28px;font-size:26px;letter-spacing:-.05em;font-weight:780}
+.organic-download-button:hover>span{background:#3c5634;border-color:#a1c887}
+.organic-download-button:focus-visible{outline:2px solid #b5dc98;outline-offset:5px;border-radius:25px}
+.skill-download-actions .skill-download-option{min-height:40px;display:inline-flex;align-items:center;flex-direction:row;flex:0 0 auto;gap:9px;padding:8px 13px;border:1px solid #526946;border-radius:15px 15px 6px 15px;background:transparent;color:#d2e7c3;font-size:12px;font-weight:600}
+.skill-download-actions .skill-download-option:hover{background:#293b25}
+.site-layout-header{position:relative;z-index:140;overflow:visible}
+.editor-route{position:relative;z-index:140}
+@media(max-width:480px){.organic-download-button{grid-template-columns:minmax(74px,.35fr) minmax(114px,1fr);grid-template-rows:56px 65px;width:min(100%,300px)}.organic-download-word{font-size:20px}.organic-download-ext{font-size:27px}.organic-download-label{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.organic-download-button>span{transition:none}}
+
+/* Metadata is a row of independent Bento cells rather than a popover inside a card. */
+@media(min-width:761px){
+ .site-hero--detail:has(> .catalog-info-panel){grid-template-columns:minmax(0,1fr) minmax(320px,440px);gap:23px}
+ .site-hero--detail>.catalog-info-panel .catalog-info-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.site-hero--detail>.catalog-info-panel{width:100%;align-self:start;margin:0;min-width:0}
+.site-hero--detail>.catalog-info-panel .catalog-info-cell:nth-child(3n+2){border-radius:21px 8px 21px 21px}
+@media(max-width:760px){.site-hero--detail>.catalog-info-panel{margin-top:0}}
+
+.catalog-info-note{grid-column:1/-1;color:#a9bd9d;font-size:12px;line-height:1.6}
+
+/* Optional modern concave geometry. The rounded-rectangle rules above remain the fallback.
+   CSS border-shape is available in current Chromium; other engines keep border-radius. */
+@supports (border-shape: polygon(round 12px, 0 0, 100% 0, 100% 100%, 0 100%)){
+ .organic-download-word{
+  border-shape:polygon(round 12px,
+   0 0,100% 0,100% 67%,83% 67%,83% 100%,0 100%);
+ }
+ .organic-download-label{
+  border-shape:polygon(round 14px,
+   0 19%,14% 19%,14% 0,100% 0,100% 100%,0 100%);
+ }
+ .organic-download-ext{
+  border-shape:polygon(round 14px,
+   0 0,100% 0,100% 100%,0 100%,0 79%,12% 79%,12% 20%,0 20%);
+ }
+ .catalog-info-cell:nth-child(3n+2){
+  border-shape:polygon(round 9px,
+   0 0,100% 0,100% 100%,13% 100%,13% 83%,0 83%);
+ }
+}
+
+/* Community section navigation is one dropdown, not nine stacked horizontal tabs. */
+.community-section-switcher{margin:14px 0 24px;max-width:780px}
+.community-section-switcher details{position:relative;width:fit-content;max-width:100%}
+.community-section-switcher summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:25px;padding:11px 17px;border:1px solid #5c734f;border-radius:18px 18px 8px 18px;background:#293b24;color:#e0edd2;font-size:13px;cursor:pointer}
+.community-section-switcher summary::-webkit-details-marker{display:none}
+.community-section-options{position:absolute;z-index:50;top:calc(100% + 6px);left:0;width:min(500px,calc(100vw - 40px));padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;border:1px solid #495f40;border-radius:18px;background:#1a2618;box-shadow:0 18px 50px #0009}
+.community-section-options a{min-height:43px;display:flex;align-items:center;padding:9px 12px;border-radius:12px 12px 5px 12px;color:#bdceb2;text-decoration:none;font-size:12px}
+.community-section-options a:hover,.community-section-options a.selected{background:#344c2c;color:#ecf6e5}
+.community-section-switcher summary:focus-visible,.community-section-options a:focus-visible{outline:2px solid #a3ca87;outline-offset:2px}
+@media(max-width:480px){.community-section-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Engine modes remain in a single row and keep the visual editor viewport usable. */
+.engine-mode-tabs{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 15px;min-height:44px;border-bottom:1px solid #384d33;background:#141d14}
+.engine-mode-tabs a{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:13px 13px 5px 13px;color:#bfd4b3;font-size:12px;text-decoration:none}
+.engine-mode-tabs a.selected{background:#344d2c;color:#f0f6e9}
+.engine-mode-tabs a:focus-visible{outline:2px solid #b6dd9a;outline-offset:2px}
+.editor-route .roforge-editor{height:calc(100dvh - 108px);min-height:0}
+@media(max-width:700px){.engine-mode-tabs{padding:4px 5px;gap:3px;min-height:40px}.engine-mode-tabs a{padding:7px 9px;font-size:11px;gap:5px}.engine-mode-tabs a svg{width:14px}.editor-route .roforge-editor{height:calc(100dvh - 96px);min-height:0}}
+
+.engine-mode-page{max-width:1440px;margin:0 auto}.engine-mode-preview{width:100%}.engine-mode-page>.engine-mode-tabs{margin:0 0 22px}

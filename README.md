@@ -12,7 +12,7 @@ O documento editado usa o mesmo schema versionado consumido pela validação e e
 
 O site possui rotas independentes para cada área:
 - `/` — página inicial.
-- `/editor` — editor visual Roblox.
+- `/engine?tab=interfaces` — editor visual Roblox e acesso integrado aos modos.\n- `/engine?tab=editor` e `/engine?tab=editor/:slug` — modos adicionais, estados de disponibilidade e roadmap do Editor.\n- `/perfil` — perfil pessoal, desejos, segurança e privacidade no mesmo espaço.
 - `/catalogo` — visão geral da biblioteca.
 - `/catalogo/skill` e `/catalogo/skill/:slug` — Skills e documentação.
 - `/catalogo/agent` e `/catalogo/agent/:slug` — agentes catalogados.
@@ -24,7 +24,7 @@ O site possui rotas independentes para cada área:
 - `/catalogo/vault`, `/catalogo/vault/:slug` e `/catalogo/vault/:slug/arquivo/:path*` — Vaults, visualização de arquivos, busca, download de materiais disponíveis e licença de uso explícita.
 - `/catalogo/assets`, `/catalogo/assets/:category`, `/catalogo/assets/:category/:slug` — biblioteca de assets e categorias extensíveis (3D, 2D, R6, R15, VFX, UI, UX, SFX, música, animações, materiais, mapas, shaders).
 
-O catálogo e a comunidade usam a mesma navegação. Além das abas **Próprias**, **Externas** e **Parceiros**, a aba **Comunidade** reúne as publicações comunitárias. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. O Roforge Mini MCP é stateless; sua disponibilidade remota depende de deploy autorizado.
+O catálogo e a comunidade usam navegação integrada. A página inicial e o catálogo apresentam carrosséis de recursos por coleção; dentro de categorias, os próprios filtros são carrosséis de cartões selecionáveis, sem barras redundantes de chips. As origens **Próprias**, **Externas**, **Parceiros** e **Comunidade** permanecem disponíveis. A coleção de Luks é classificada como parceiro; referências de terceiros sem integração/redistribuição ficam como externas. O Roforge Mini MCP é stateless; sua disponibilidade remota depende de deploy autorizado.
 
 ## Jailbreaks de LLMs
 
@@ -182,7 +182,7 @@ As notas de arte e animação do **fwjelaa vault** estão sob [CC BY 4.0](https:
 
 ### Catálogo, perfis e comunidade
 
-O catálogo é uma área única com as abas **Próprias**, **Externas**, **Parceiros** e **Comunidade**. A autoria nos cards abre o perfil correspondente; o avatar e o nome da conta no cabeçalho abrem `/perfil/me`. A rota canônica é `/perfil/{nome}`, que exibe o perfil e todos os recursos do autor. Não há uma segunda página de autores nem redirecionamento para `/autores`.
+O catálogo é uma área única com as abas **Próprias**, **Externas**, **Parceiros** e **Comunidade**. A autoria nos cards abre o perfil correspondente; o avatar e o nome da conta no cabeçalho abrem `/perfil`. A rota canônica é `/perfil/{nome}`, que exibe o perfil e todos os recursos do autor. Não há uma segunda página de autores nem redirecionamento para `/autores`.
 
 Os perfis dos autores externos e parceiros ficam inicialmente vinculados ao owner Supabase confirmado `aymatsu00@gmail.com`. O owner pode designar um admin para cuidar de cada perfil separadamente. Admins sem essa designação não podem editar esses perfis. O Roforge é administrado somente pelos owners e não aceita transferência.
 
@@ -199,3 +199,11 @@ Para habilitar perfis institucionais no ambiente Supabase, aplique `supabase/mig
 ### Importação integral Shinju e Lih
 
 Foram incorporados 21.163 arquivos do diretório Shinju, incluindo a biblioteca Lih. O índice lista 23.196 itens do Doom Vault no total. O manifesto ingest/shinju.json registra SHA-256 por arquivo. Autoria e avisos de licença dos pacotes estão incluídos junto ao conteúdo; o acervo não é apresentado como autoral do Roforge. Dois modelos Blender acima do limite de 100 MB do GitHub usam Git LFS.
+
+## Interface e navegação
+
+O cabeçalho global usa uma única linha inclusive no mobile: **ROFORGE | Início · Editor · Catálogo | notificações · perfil**. O Editor concentra os modos 2D/3D, EditorJogo e Geração3D (este último em breve); o menu de perfil concentra desejos, segurança, privacidade e edição de dados. As páginas antigas de Engines e configurações separadas foram removidas após migração dos componentes.
+
+A biblioteca apresenta carrosséis horizontais com **conteúdo real** de Skills, Agents, MCPs, APIs, diretrizes, Vaults, assets e pesquisas de segurança. Cada item é clicável; controles anteriores/próximos, rolagem por toque, teclado e scroll snap permitem percorrer os resultados. Filtros por origem e categoria também são carrosséis selecionáveis com contadores. Páginas de recursos adotam metadados Bento como células autônomas, e botões de download orgânicos (.md/.zip) sem cards adicionais ao redor. A linguagem visual evita sobreposição de elementos e ornamentação redundante.
+
+Os recortes orgânicos utilizam `border-shape: polygon(round …)` como aprimoramento progressivo no Chromium, com `border-radius` como fallback. Referências técnicas: [MDN — border-shape](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-shape) e [Chrome — non-rectangular shapes](https://developer.chrome.com/docs/modern-web-guidance/guides/visual-design/element-shape).
