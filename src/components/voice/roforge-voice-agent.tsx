@@ -95,14 +95,12 @@ export function RoforgeVoiceAgent() {
   const mutedRef=useRef(false);
   const runningRef=useRef(false);
   const generationRef=useRef(0);
-  const pathRef=useRef(pathname);
   const retryRef=useRef(0);
   const retryTimerRef=useRef<number|null>(null);
   const tokenRef=useRef<LiveCredentials|null>(null);
   const resumeHandleRef=useRef<string|undefined>(undefined);
 
   useEffect(()=>{
-    pathRef.current=pathname;
     const socket=wsRef.current;
     if(runningRef.current&&socket?.readyState===WebSocket.OPEN){
       socket.send(JSON.stringify({contextUpdate:{systemInstruction:{parts:[{text:voiceInstruction(window.location.pathname+window.location.search)}]}}}));
