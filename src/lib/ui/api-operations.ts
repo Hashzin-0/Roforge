@@ -228,6 +228,7 @@ function applyOne(document: UiDocument, operation: UiApiOperation, dimension: En
       return withNodes(document, operation.partId, mapNodes(roots, operation.nodeId, current => {
         if (operation.op === "setGraphicStroke") {
           if (!current.properties.Position || !current.properties.Size) throw new Error("Estilo gráfico exige um GuiObject.");
+          if (current.editorData?.vectorShape) throw new Error("Vetores utilizam vectorShape.strokeStyle e não graphicStroke.");
           return { ...current, editorData: { ...current.editorData, graphicStroke: operation.stroke } };
         }
         if (operation.op === "removeGraphicStroke") {
