@@ -48,7 +48,7 @@ def verify_archive(path: Path) -> str:
     if path.suffix == ".zip":
         return "ZIP CRC checked; " + str(validate_zip(path)) + " entries"
     if path.suffix == ".rar":
-        if not path.read_bytes()[:8].startswith(b"Rar!\\x1a\\x07"):
+        if not path.read_bytes()[:8].startswith(bytes.fromhex("526172211a07")):
             raise ValueError("Invalid RAR magic")
         return "RAR magic checked; inner contents not executed"
     raise ValueError("Unexpected extension")
