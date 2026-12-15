@@ -117,21 +117,9 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .roforge-undefined-property small { color: #65705d; font-size: 9px; }
 .roforge-doc-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; color: #a7cf78; font-size: 10px; }
 .roforge-empty { padding: 20px 12px; color: #78836f; font-size: 10px; line-height: 1.5; }
-.roforge-modal-backdrop { position: fixed; z-index: 20000; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.72); }
-.roforge-export-modal { width: min(780px, 100%); max-height: min(80vh, 760px); display: flex; flex-direction: column; border: 1px solid #3b4633; border-radius: 10px; background: #191e16; box-shadow: 0 30px 100px rgba(0,0,0,.6); }
-.roforge-export-modal header, .roforge-export-modal footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; }
-.roforge-export-modal header { border-bottom: 1px solid #30392b; }
-.roforge-export-modal header strong, .roforge-export-modal header span { display: block; }
-.roforge-export-modal header strong { color: #e3eadb; font-size: 12px; }
-.roforge-export-modal header span { margin-top: 4px; color: #7f8c72; font-size: 10px; }
-.roforge-export-modal header button { color: #aab49f; }
 .roforge-export-tabs { display: flex; gap: 6px; padding: 10px 14px; }
 .roforge-export-tabs button { display: flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 5px; color: #8b9680; font-size: 10px; }
 .roforge-export-tabs button.active { color: #d9e8cb; background: #2c3b23; }
-.roforge-export-modal pre { min-height: 180px; overflow: auto; margin: 0 14px; padding: 13px; border: 1px solid #30392b; border-radius: 6px; background: #0e110d; color: #c7d8b7; font-size: 10px; line-height: 1.6; white-space: pre; }
-.roforge-export-modal footer { justify-content: flex-end; }
-.roforge-export-modal footer button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid #3b4633; border-radius: 5px; color: #c2cdb7; font-size: 10px; }
-.roforge-export-modal footer button.primary { border-color: #a7cf78; background: #a7cf78; color: #172012; font-weight: 700; }
 
 @media (max-width: 1050px) {
   .roforge-workspace { grid-template-columns: 210px minmax(250px, 1fr) 250px; }
