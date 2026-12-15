@@ -12,7 +12,7 @@ export function nativeGraphicDecorations(node: UiNode): NativeDecoration[] {
   const appearance: GraphicAppearance | undefined = node.editorData?.graphicAppearance;
   if (!appearance || appearance.fills.length !== 1 || requiresBakedAppearance(appearance)) return [];
   const fill = appearance.fills[0];
-  if (fill.kind !== "linear") return [];
+  if (fill.kind !== "linear" || fill.stops.some((stop, index) => index > 0 && stop.at <= fill.stops[index - 1].at)) return [];
   if (node.children.some(child => child.className === "UIGradient" && child.properties.Enabled !== false)) return [];
   const gradient = {
     className: "UIGradient", name: "__RoforgeGraphicGradient",
