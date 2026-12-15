@@ -315,3 +315,13 @@ Migrações `20261213220000_roforge_security_reputation_privacy.sql`, `202612132
 ## Consolidação física dos endpoints para o limite Hobby
 
 As rotas de Studio, conversão de UI e interações de catálogo compartilham o ponto de entrada dinâmico `src/app/api/[...path]/route.ts`. As implementações ficam em `src/lib/server/api-route-handlers/`, com validação, autenticação e limites mantidos nos handlers. Os endereços públicos das APIs não mudaram. Isso evita criar uma função Vercel por arquivo para esses endpoints e reduz a quantidade de entrypoints no deployment, respeitando o máximo de 12 funções do plano Hobby. A contagem final deve ser verificada pelo empacotamento Vercel; o build Next.js isolado não comprova a cota.
+
+
+## Cache dos Vaults (Next.js 15)
+
+- `/catalogo/vault/[slug]` e `/catalogo/vault/[slug]/arquivo/[...path]` usam `force-static`, `dynamicParams=true` e `revalidate=false`, sem `generateStaticParams`. Os Vaults e seus arquivos são gerados no primeiro acesso, não durante `next build`.
+- O índice versionado de arquivos é comprimido em Deflate antes de entrar no `unstable_cache`, respeitando o limite de 2 MB por item mesmo para o Doom; é descomprimido e validado na leitura. O cache não tem expiração temporal e usa tags `catalogo` e `catalogo:vault-files`. Como o Data Cache do Next.js pode persistir entre deploys, a chave inclui `VERCEL_GIT_COMMIT_SHA` (fallback `GITHUB_SHA` no CI) para impedir reaproveitamento de índices de commits anteriores; atualização de runtime também pode invalidar a tag.
+- Alterações de disponibilidade em `resource_launches` invalidam a lista, o detalhe e o padrão de páginas de arquivo com `revalidatePath`, além do índice com `revalidateTag("catalogo")`.
+- Publicação, edição e moderação da Comunidade invalidam páginas relevantes. Perfis públicos são obtidos pelo cliente com `cache: "no-store"`, e sua rota é invalidada após edição; informações personalizadas não são persistidas na CDN.
+- URLs de download de mídia e ZIP seguem seus próprios handlers, sem promessa de cache permanente. O cache de HTML não elimina necessariamente todas as chamadas dessas APIs.
+- A invalidação ocorre quando um conteúdo é novamente acessado; não atualiza instantaneamente todas as abas já abertas.

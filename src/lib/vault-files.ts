@@ -1,5 +1,7 @@
 import {Buffer} from "node:buffer";
+import {deflateSync,inflateSync} from "node:zlib";
 import {cache} from "react";
+import {unstable_cache} from "next/cache";
 import {lstat,readFile} from "node:fs/promises";
 import {z} from "zod";
 import {basename,extname,join} from "node:path";
@@ -15,10 +17,22 @@ const mediaTypes:Record<string,string>={".png":"image/png",".jpg":"image/jpeg","
 export function vaultMediaType(path:string){return mediaTypes[extname(path).toLowerCase()]??"application/octet-stream";}
 const FILE_INDEXES:Record<string,string>={"vanta-v2-5":join(process.cwd(),"vaults","vanta-v2-5","index.json"),doom:join(process.cwd(),"vaults","doom","index.json")};
 const fileSchema=z.object({path:z.string().min(1).max(600),size:z.number().int().nonnegative().max(500_000_000),kind:z.enum(["image","text","other"])}).strict();
-export const getVantaFiles=cache(async(slug:string):Promise<VaultFileInfo[]>=>{
- if(!FILE_INDEXES[slug]||(await getVaultEntry(slug))?.redistribution!=="permitted")return [];
+// Next.js Data Cache can survive redeploys; namespace each manifest by the deployed
+// Git commit to avoid serving stale files after a new deploy. Runtime release events
+// still invalidate by tag, without any timer.
+const vaultDeploymentVersion=process.env.VERCEL_GIT_COMMIT_SHA??process.env.GITHUB_SHA??"local";
+// Compress the Doom manifest (~3.6 MB source) below the 2 MB Data Cache entry cap.
+const cachedVaultManifest=unstable_cache(async(slug:string):Promise<string|null>=>{
+ if(!FILE_INDEXES[slug]||(await getVaultEntry(slug))?.redistribution!=="permitted")return null;
  const raw=JSON.parse(await readFile(FILE_INDEXES[slug],"utf8")) as unknown;
- const list=z.array(fileSchema).parse(raw);if(slug==="vanta-v2-5"&&list.length!==3285)throw new Error("Vanta index mismatch");return list;
+ const list=z.array(fileSchema).parse(raw);if(slug==="vanta-v2-5"&&list.length!==3285)throw new Error("Vanta index mismatch");
+ return deflateSync(Buffer.from(JSON.stringify(list))).toString("base64");
+},["vault-manifest-v2-compressed",vaultDeploymentVersion],{revalidate:false,tags:["catalogo","catalogo:vault-files"]});
+export const getVantaFiles=cache(async(slug:string):Promise<VaultFileInfo[]>=>{
+ const compressed=await cachedVaultManifest(slug);
+ if(!compressed)return [];
+ const decoded=JSON.parse(inflateSync(Buffer.from(compressed,"base64")).toString("utf8")) as unknown;
+ return z.array(fileSchema).parse(decoded);
 });
 export function vaultFileUrl(slug:string,path:string){
  return "/catalogo/vault/"+encodeURIComponent(slug)+"/arquivo/"+path.split("/").map(encodeURIComponent).join("/");

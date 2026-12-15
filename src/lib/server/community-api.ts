@@ -6,6 +6,7 @@ import {restrictWrite,flagSuspiciousInteraction,pseudonymousDigest} from "./secu
 import {assessEvidencePair,analyzeEvidenceWithGemini} from "@/lib/community/evidence-engine";
 import {NextRequest,NextResponse} from "next/server";
 import {createClient,type SupabaseClient} from "@supabase/supabase-js";
+import {invalidateCommunityCatalog,invalidatePublicProfile} from "@/lib/server/catalog-cache-invalidation";
 import {z} from "zod";
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "@/lib/supabase/config";
 import {auditCapabilityWithAntivirus} from "@/lib/capabilities/antivirus";
@@ -150,6 +151,7 @@ async function uploadSubmission(req:NextRequest,version:ApiVersion){
   await db.from("security_cases").insert({submission_id:id,accused_id:user.id,reason:"Arquivo bloqueado pela auditoria: revisão necessária antes de aplicar penalidade.",previous_status:"blocked"});
   try{await db.from("security_behavior_events").insert({actor_id:user.id,resource_id:id,event_type:"upload_blocked",token_digest:pseudonymousDigest(req),suspicious:false});}catch{/* Antifraude não bloqueia quarentena. */}
  }
+ if(status==="approved")invalidateCommunityCatalog();
  return ok({id,slug,status,audit_status:audit.status,antivirus:audit.antivirus,findings:audit.findings,public:status==="approved"},201);
 }
 async function reviewSubmit(req:NextRequest,version:ApiVersion){
@@ -219,6 +221,7 @@ async function moderation(req:NextRequest){
    if(err)return fail("MODERATION_FAILED",503);
   }
  }
+ if(entity==="submission"||entity==="version")invalidateCommunityCatalog();
  return ok({id,decision});
 }
 async function fileLink(db:Db,entry:Record<string,unknown>,path:string){
@@ -341,7 +344,10 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    const result=await body(req);if("response" in result)return result.response!;
    const parsed=ProfileInput.safeParse(result.value);if(!parsed.success)return fail("INVALID_PROFILE");
    const {error:err}=await db.from("profiles").update(parsed.data).eq("id",user.id);
-   return err?fail(err.code==="23505"?"USERNAME_TAKEN":"PROFILE_UPDATE_FAILED",err.code==="23505"?409:503):ok({updated:true});
+   if(err)return fail(err.code==="23505"?"USERNAME_TAKEN":"PROFILE_UPDATE_FAILED",err.code==="23505"?409:503);
+   const {data:updatedProfile}=await db.from("profiles").select("username").eq("id",user.id).maybeSingle();
+   if(updatedProfile?.username)invalidatePublicProfile(updatedProfile.username);
+   return ok({updated:true});
   }
   if(area==="moderation"&&method==="POST")return moderation(req);
   if(version==="v1")return fail("NOT_FOUND",404);
@@ -354,7 +360,9 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
     const paths=(versions??[]).flatMap(v=>(v.file_manifest as Array<{path:string}>).map(f=>user.id+"/"+id+"/"+v.storage_prefix+"/"+f.path));
     if(paths.length)await db.storage.from(BUCKET).remove(paths);
     const {error:err}=await db.from("community_submissions").delete().eq("id",id).eq("owner_id",user.id);
-    return err?fail("DELETE_FAILED",503):ok({deleted:true});
+    if(err)return fail("DELETE_FAILED",503);
+    if(entry.status==="approved")invalidateCommunityCatalog();
+    return ok({deleted:true});
    }
    const result=await body(req);if("response" in result)return result.response!;
    const parsed=UpdateSubmissionInput.safeParse(result.value);if(!parsed.success)return fail("INVALID_UPDATE");
@@ -363,7 +371,9 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    if(parsed.data.availability==="available"&&entry.availability!=="available"&&(entry.status!=="approved"||entry.audit_status!=="no-static-indicators"||entry.audit_summary?.antivirus?.status!=="clean"))return fail("RELEASE_AUDIT_REQUIRED",422);
    if(entry.availability==="available"&&parsed.data.availability&&parsed.data.availability!=="available")return fail("ALREADY_RELEASED",409);
    const {error:err}=await db.from("community_submissions").update({...parsed.data,roforge_verified:parsed.data.availability===undefined?false:entry.roforge_verified}).eq("id",id).eq("owner_id",user.id);
-   return err?fail("UPDATE_FAILED",503):ok({updated:true,status:entry.status});
+   if(err)return fail("UPDATE_FAILED",503);
+   if(entry.status==="approved")invalidateCommunityCatalog();
+   return ok({updated:true,status:entry.status});
   }
   if(area==="reactions"&&(method==="PUT"||method==="DELETE")){
    const result=await body(req);if("response" in result)return result.response!;

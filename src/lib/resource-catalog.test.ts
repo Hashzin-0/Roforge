@@ -1,10 +1,19 @@
-import {describe,it,expect} from "vitest";
+import {describe,it,expect,vi} from "vitest";
+// Test the real Vault index reader outside Next.js request context; only bypass
+// the Data Cache wrapper, which requires incrementalCache in a running server.
+vi.mock("next/cache",()=>({unstable_cache:(callback: (...args: unknown[])=>unknown)=>callback}));
 import {existsSync,readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
+import {deflateSync} from "node:zlib";
 import {join} from "node:path";
 import {assetCategories,getAssetIndex,getVaultEntry,getVaultIndex} from "./resource-catalog";
 import {getVantaFiles,getVantaArchiveParts,getVantaArchiveOmissions,MAX_VAULT_ZIP_BYTES,readVantaFile,archiveVantaFiles,resolveVaultWikilinks,vaultFileUrl,vaultRawFileUrl} from "./vault-files";
 describe("Vaults e Assets do catálogo",()=>{
+ it("compacta o índice grande do Doom abaixo do limite por item do Data Cache",()=>{
+  const raw=JSON.parse(readFileSync(join(process.cwd(),"vaults/doom/index.json"),"utf8")) as unknown;
+  const encoded=deflateSync(Buffer.from(JSON.stringify(raw))).toString("base64");
+  expect(Buffer.byteLength(JSON.stringify(encoded),"utf8")).toBeLessThan(2_000_000);
+ });
  it("tem slugs únicos e as subcategorias obrigatórias",()=>{expect(new Set(assetCategories.map(item=>item.slug)).size).toBe(assetCategories.length);for(const slug of ["3d","2d","r6","r15","vfx","ui","ux","sfx"])expect(assetCategories.some(item=>item.slug===slug)).toBe(true);});
  it("publica somente assets com fonte, formato e licença identificados",async()=>{const assets=await getAssetIndex();expect(assets).toHaveLength(9);expect(assets.every(item=>item.sourceUrl.startsWith("https://")&&item.license&&["WEBP","RBXMX"].includes(item.format))).toBe(true);expect((await getAssetIndex("ui")).length).toBe(2);expect((await getAssetIndex("maps")).length).toBe(3);});
  it("publica o primeiro asset de animação R15 sem alterar a sequência original",async()=>{
