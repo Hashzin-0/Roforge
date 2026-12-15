@@ -42,3 +42,18 @@ O registry ainda é um subconjunto curado das classes Roblox. Render responde um
 - `addMotionPreset`: `nodeId` e `presetId` de GET /api/v2/motion/presets. Acrescenta a animação correspondente à coleção do documento.
 
 Todos os efeitos persistem no documento serializável e são interpretados pelo pipeline existente; formas vetoriais ainda podem exigir publicação de assets para equivalência nativa no Studio.
+
+
+### Contornos gráficos de alto nível
+
+`POST /api/v2/ui/operations` suporta operações `setGraphicStroke` e `removeGraphicStroke`. A propriedade é mantida no metadado visual, não nas propriedades nativas Roblox.
+
+```json
+{
+  "op": "setGraphicStroke",
+  "nodeId": "id-do-botao",
+  "stroke": { "style": "dashed", "color": "#E0FFA0", "width": 3, "dash": 12, "gap": 6 }
+}
+```
+
+`style` aceita `solid`, `dashed` e `dotted`; `width` entre 0–32, `dash` e `gap` entre 1–128. `removeGraphicStroke` recebe somente `op` e `nodeId` (ou `partId` no Engine 3D). `solid` compila para UIStroke; padrões são gerados pelo runtime de Frames com ajuste ao tamanho. Também é possível editar `vectorShape.strokeStyle`, `dashLength` e `dashGap` em caminhos vetoriais, rasterizados no asset vetorial.
