@@ -879,3 +879,24 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 @media(max-width:760px){.site-hero--detail>.catalog-info-panel{margin-top:0}}
 
 .catalog-info-note{grid-column:1/-1;color:#a9bd9d;font-size:12px;line-height:1.6}
+
+/* Optional modern concave geometry. The rounded-rectangle rules above remain the fallback.
+   CSS border-shape is available in current Chromium; other engines keep border-radius. */
+@supports (border-shape: polygon(round 12px, 0 0, 100% 0, 100% 100%, 0 100%)){
+ .organic-download-word{
+  border-shape:polygon(round 12px,
+   0 0,100% 0,100% 67%,83% 67%,83% 100%,0 100%);
+ }
+ .organic-download-label{
+  border-shape:polygon(round 14px,
+   0 19%,14% 19%,14% 0,100% 0,100% 100%,0 100%);
+ }
+ .organic-download-ext{
+  border-shape:polygon(round 14px,
+   0 0,100% 0,100% 100%,0 100%,0 79%,12% 79%,12% 20%,0 20%);
+ }
+ .catalog-info-cell:nth-child(3n+2){
+  border-shape:polygon(round 9px,
+   0 0,100% 0,100% 100%,13% 100%,13% 83%,0 83%);
+ }
+}
