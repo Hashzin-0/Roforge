@@ -14,6 +14,7 @@ import { studioProperties } from "./roblox-appearance";
 import { compiledGraphicStrokes, strokeColor3 } from "./graphic-strokes";
 import { graphicStrokeControllerSource } from "./graphic-stroke-controller-source";
 import { planGraphicCompilation } from "./graphic-capabilities";
+import { nativeGraphicDecorations } from "./graphic-appearance-compiler";
 import { studioParityConfig, studioParityPluginSource } from "./studio-parity-source";
 import { components } from "@/lib/registry/components";
 import { UiDocumentSchema } from "./schema";
@@ -105,7 +106,7 @@ function uiItem(node: UiNode): Item {
     node.children.filter((child) => child.className !== "UICorner" && child.className !== "UIShadow") : node.children;
   const properties = studioProperties(node);
   if ((node.editorData?.vectorShape || node.editorData?.uploadedImage) && !hasPublishedImage(node)) delete properties.Image;
-  const items = children.map(uiItem);
+  const items = [...children.map(uiItem), ...nativeGraphicDecorations(node) as Item[]];
   const graphics = node.editorData?.graphicStroke;
   if (graphics && planGraphicCompilation(node).some(decision =>
       decision.feature === "stroke" && decision.strategy === "native")) {
