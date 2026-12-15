@@ -16,6 +16,7 @@ export const VectorPointSchema = VectorCoordinateSchema.extend({
 export const VectorShapeSchema = z.object({
   kind: z.enum(["polygon", "freeform", "path"]),
   points: z.array(VectorPointSchema).min(2).max(512),
+  contours: z.array(z.array(VectorPointSchema).min(3).max(512)).max(32).optional(),
   fill: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   stroke: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   strokeWidth: z.number().finite().min(0).max(32),
@@ -24,6 +25,9 @@ export const VectorShapeSchema = z.object({
   dashGap: z.number().finite().min(1).max(128).optional(),
   closed: z.boolean().optional()
 }).strict().superRefine((shape, context) => {
+  if (shape.contours?.length && shape.closed === false) context.addIssue({
+    code: z.ZodIssueCode.custom, path: ["contours"], message: "Contours adicionais exigem um caminho fechado."
+  });
   if (shape.closed !== false && shape.points.length < 3) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["points"], message: "Uma forma fechada precisa de pelo menos três vértices." });
   }
