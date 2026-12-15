@@ -102,16 +102,18 @@ function applyFilter(input: HTMLCanvasElement, effect: GraphicFilter): HTMLCanva
 }
 /** Draws the effect-only pixels. Text, controls and hitboxes remain native Roblox UI. */
 export async function appearancePng(
-  input: GraphicAppearance, width = 512, baseColor?: string, height = width, alphaMaskDataUrl?: string
+  input: GraphicAppearance, width = 512, baseColor?: string, height = width, alphaMaskDataUrl?: string, baseOpacity = 1
 ): Promise<Uint8Array> {
   const appearance = GraphicAppearanceSchema.parse(input);
-  const w = Math.max(64, Math.min(2048, Math.round(width)));
-  const h = Math.max(64, Math.min(2048, Math.round(height)));
+  const w = Math.max(1, Math.min(2048, Math.round(width)));
+  const h = Math.max(1, Math.min(2048, Math.round(height)));
   let canvas = transparentCanvas(w,h);
   const ctx = ctx2d(canvas);
   if (!appearance.fills.length && baseColor && /^#[0-9a-fA-F]{6}$/.test(baseColor)) {
+    ctx.globalAlpha = Math.max(0,Math.min(1,baseOpacity));
     ctx.fillStyle = baseColor;
     ctx.fillRect(0,0,w,h);
+    ctx.globalAlpha = 1;
   }
   for (const [index, fill] of [...appearance.fills].reverse().entries()) {
     ctx.globalCompositeOperation = index > 0 && appearance.blendMode !== "normal" ? appearance.blendMode : "source-over";
@@ -153,9 +155,9 @@ export async function appearancePng(
     out ? resolve(out) : reject(new Error("PNG não gerado.")), "image/png"));
   return new Uint8Array(await blob.arrayBuffer());
 }
-export function appearanceSignature(input: GraphicAppearance, baseColor?: string, width?: number, height?: number): string {
+export function appearanceSignature(input: GraphicAppearance, baseColor?: string, width?: number, height?: number, baseOpacity = 1): string {
   return JSON.stringify({ appearance: GraphicAppearanceSchema.parse(input), baseColor: baseColor ?? null,
-    width: width ?? null, height: height ?? null });
+    width: width ?? null, height: height ?? null, baseOpacity });
 }
 export function hasGraphicTexture(appearance?: GraphicAppearance): boolean {
   return requiresBakedAppearance(appearance) && Boolean(appearance?.fills.length || appearance?.filters.length);
