@@ -242,7 +242,17 @@
     ],
     "format": "GLB / ZIP",
     "sizeBytes": 1963368,
-    "previewKind": "none"
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://shuriken.studio"
+      },
+      {
+        "label": "Coleção Sky Islands",
+        "url": "https://shuriken.studio/collections/sky-islands"
+      }
+    ]
   },
   {
     "slug": "shuriken-jungle-sky-islands",
@@ -268,7 +278,17 @@
     ],
     "format": "GLB / ZIP",
     "sizeBytes": 2206802,
-    "previewKind": "none"
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://shuriken.studio"
+      },
+      {
+        "label": "Coleção Sky Islands",
+        "url": "https://shuriken.studio/collections/sky-islands"
+      }
+    ]
   },
   {
     "slug": "shuriken-fire-sky-islands",
@@ -294,7 +314,17 @@
     ],
     "format": "GLB / ZIP",
     "sizeBytes": 1769357,
-    "previewKind": "none"
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://shuriken.studio"
+      },
+      {
+        "label": "Coleção Sky Islands",
+        "url": "https://shuriken.studio/collections/sky-islands"
+      }
+    ]
   },
   {
     "slug": "shuriken-frost-sky-islands",
@@ -320,7 +350,17 @@
     ],
     "format": "GLB / ZIP",
     "sizeBytes": 1534627,
-    "previewKind": "none"
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://shuriken.studio"
+      },
+      {
+        "label": "Coleção Sky Islands",
+        "url": "https://shuriken.studio/collections/sky-islands"
+      }
+    ]
   },
   {
     "slug": "shuriken-candy-sky-islands",
@@ -346,7 +386,17 @@
     ],
     "format": "GLB / ZIP",
     "sizeBytes": 1755052,
-    "previewKind": "none"
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://shuriken.studio"
+      },
+      {
+        "label": "Coleção Sky Islands",
+        "url": "https://shuriken.studio/collections/sky-islands"
+      }
+    ]
   },
   {
     "slug": "shuriken-crystal-sky-islands",
@@ -372,7 +422,17 @@
     ],
     "format": "GLB / ZIP",
     "sizeBytes": 1688395,
-    "previewKind": "none"
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://shuriken.studio"
+      },
+      {
+        "label": "Coleção Sky Islands",
+        "url": "https://shuriken.studio/collections/sky-islands"
+      }
+    ]
   },
   {
     "slug": "gvesster-free-icon-pack-v3-1-basic",
@@ -399,7 +459,25 @@
     ],
     "format": "PNG / ZIP",
     "sizeBytes": 6372630,
-    "previewKind": "none"
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Itch.io",
+        "url": "https://gvesster.itch.io/"
+      },
+      {
+        "label": "Discord",
+        "url": "https://discord.com/invite/4KyMSaGe9r"
+      },
+      {
+        "label": "Discord — perfil",
+        "url": "https://discord.com/users/734491546216431627"
+      },
+      {
+        "label": "X",
+        "url": "https://x.com/gvesster"
+      }
+    ]
   },
   {
     "slug": "gvesster-events-icon-pack-v3-basic",
@@ -425,7 +503,25 @@
     ],
     "format": "PNG / ZIP",
     "sizeBytes": 473966,
-    "previewKind": "none"
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Itch.io",
+        "url": "https://gvesster.itch.io/"
+      },
+      {
+        "label": "Discord",
+        "url": "https://discord.com/invite/4KyMSaGe9r"
+      },
+      {
+        "label": "Discord — perfil",
+        "url": "https://discord.com/users/734491546216431627"
+      },
+      {
+        "label": "X",
+        "url": "https://x.com/gvesster"
+      }
+    ]
   },
   {
     "slug": "gfxcomet-blade-ball-stats-2",
@@ -451,6 +547,16 @@
     ],
     "format": "RBXM / ZIP",
     "sizeBytes": 51317,
-    "previewKind": "none"
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://gfxcomet.com"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/@gfxcomet"
+      }
+    ]
   }
 ]
