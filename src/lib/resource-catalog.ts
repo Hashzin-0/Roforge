@@ -19,6 +19,7 @@ const assetSchema=z.object({
  origin,
  author:z.string().min(1),
  authorUrl:url.optional(),
+ socialLinks:z.array(z.object({label:z.string().min(1).max(60),url}).strict()).max(8).optional(),
  license:z.string().min(1),
  sourceUrl:url,
  tags:z.array(z.string()),
