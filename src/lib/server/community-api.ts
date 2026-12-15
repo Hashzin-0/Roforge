@@ -345,7 +345,7 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
    const parsed=ProfileInput.safeParse(result.value);if(!parsed.success)return fail("INVALID_PROFILE");
    const {error:err}=await db.from("profiles").update(parsed.data).eq("id",user.id);
    if(err)return fail(err.code==="23505"?"USERNAME_TAKEN":"PROFILE_UPDATE_FAILED",err.code==="23505"?409:503);
-   invalidatePublicProfile(parsed.data.username);
+   if(parsed.data.username)invalidatePublicProfile(parsed.data.username);
    return ok({updated:true});
   }
   if(area==="moderation"&&method==="POST")return moderation(req);
