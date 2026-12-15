@@ -166,7 +166,10 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
   }
   for (const node of appearanceNodes) {
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}-effect.png`;
-    entries.push({ name: file, data: await appearancePng(node.editorData!.graphicAppearance!) });
+    const color = node.properties.BackgroundColor3;
+    const baseColor = color && typeof color === "object" && color.type === "Color3" ?
+      "#" + [color.r,color.g,color.b].map(v => Math.round(v * 255).toString(16).padStart(2,"0")).join("") : undefined;
+    entries.push({ name: file, data: await appearancePng(node.editorData!.graphicAppearance!, 512, baseColor) });
     assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel",
       property: "Image", kind: "image" });
   }
