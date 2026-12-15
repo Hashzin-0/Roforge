@@ -61,17 +61,27 @@ export function combineVectorShapes(a: VectorShape, b: VectorShape, mode: Boolea
     links.set(p, [...(links.get(p) ?? []), edge.b]);
   }
   const loops: Point[][] = [];
-  const taken = new Set<string>();
-  for (const start of links.keys()) {
-    if (taken.has(start)) continue;
+  // Consume directed edges rather than vertices: diagonal contacts may share a point.
+  const usedEdges = new Set<string>();
+  for (const edge of edges.values()) {
+    const start = key(edge.a);
+    const startEdge = start + "|" + key(edge.b);
+    if (usedEdges.has(startEdge)) continue;
     const points: Point[] = [];
-    let position = start;
-    while (links.has(position) && !taken.has(position)) {
-      taken.add(position);
-      const [x, y] = position.split(":").map(Number);
+    let from = start, to = edge.b;
+    while (true) {
+      const edgeId = from + "|" + key(to);
+      if (usedEdges.has(edgeId)) break;
+      usedEdges.add(edgeId);
+      const [x, y] = from.split(":").map(Number);
       points.push({ x, y });
-      position = key(links.get(position)![0]);
-      if (position === start) break;
+      const nextPosition = key(to);
+      if (nextPosition === start) break;
+      const options = links.get(nextPosition) ?? [];
+      const successor = options.find(point => !usedEdges.has(nextPosition + "|" + key(point)));
+      if (!successor || points.length > edges.size) break;
+      from = nextPosition;
+      to = successor;
     }
     if (points.length >= 3) loops.push(points);
   }
