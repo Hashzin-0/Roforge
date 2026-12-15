@@ -178,7 +178,7 @@ export function exportFbx(document: UiDocument): FbxExportResult {
   const warnings = [
     ...(primary && (primary.rotation.x || primary.rotation.y || primary.rotation.z) && document.spatialParts?.length
       ? ["Rotações compostas das Parts secundárias são aproximações em Euler; confira a orientação no software 3D."] : []),
-    "FBX exporta apenas geometria. GuiObjects, imagens, fontes, scripts, animações Motion e eventos não são transportados.",
+    "FBX exporta apenas geometria. GuiObjects, imagens, fontes, scripts Luau, animações Motion e eventos não são transportados.",
     ...(primary ? [] : ["A interface 2D foi representada como um plano simples, sem textura."])
   ];
   const nodes: Node[] = [
