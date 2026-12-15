@@ -14,6 +14,17 @@ export function buildVectorPath(shape: VectorShape): string {
     appendSegment(points[points.length - 1], points[0]);
     path += " Z";
   }
+  for (const contour of shape.contours ?? []) {
+    path += " M " + coord(contour[0]);
+    for (let i = 1; i < contour.length; i++) {
+      const from = contour[i - 1], to = contour[i];
+      if (from.outHandle || to.inHandle) path += " C " + coord(from.outHandle ?? from) + " " + coord(to.inHandle ?? to) + " " + coord(to);
+      else path += " L " + coord(to);
+    }
+    const from = contour[contour.length - 1], to = contour[0];
+    if (from.outHandle || to.inHandle) path += " C " + coord(from.outHandle ?? from) + " " + coord(to.inHandle ?? to) + " " + coord(to);
+    path += " Z";
+  }
   return path;
 }
 
@@ -33,7 +44,7 @@ export type VectorCornerRadii = {
  * Paths with Bézier handles retain their authored geometry.
  */
 export function buildRoundedVectorPath(shape: VectorShape, radii: VectorCornerRadii): string {
-  if (shape.closed === false || shape.points.length < 3 ||
+  if ((shape.contours?.length ?? 0) > 0 || shape.closed === false || shape.points.length < 3 ||
       shape.points.some((point) => point.inHandle || point.outHandle)) return buildVectorPath(shape);
   const points = shape.points;
   const centerX = points.reduce((sum, point) => sum + point.x, 0) / points.length;
