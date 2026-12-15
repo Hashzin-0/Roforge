@@ -32,10 +32,17 @@ export function nativeGraphicDecorations(node: UiNode): NativeDecoration[] {
 }
 
 export const GRAPHIC_IMAGE_NAME = "__RoforgeAppearanceImage";
+export const GRAPHIC_TEXT_NAME = "__RoforgeTextOverlay";
+
+/** TextBoxes need their native cursor and selection; do not cover them with a baked image. */
+export function canBakeGraphicAppearance(node: UiNode): boolean {
+  return node.className !== "TextBox" && hasGraphicTexture(node.editorData?.graphicAppearance);
+}
+
 
 export function bakedGraphicDecoration(node: UiNode): NativeDecoration | undefined {
   const appearance = node.editorData?.graphicAppearance;
-  if (!hasGraphicTexture(appearance)) return undefined;
+  if (!appearance || !canBakeGraphicAppearance(node)) return undefined;
   const z = typeof node.properties.ZIndex === "number" ? node.properties.ZIndex : 1;
   return {
     className: "ImageLabel", name: GRAPHIC_IMAGE_NAME,
@@ -49,4 +56,27 @@ export function bakedGraphicDecoration(node: UiNode): NativeDecoration | undefin
       ScaleType: { type: "EnumItem", enumType: "ScaleType", value: "Stretch" }
     }
   };
+}
+
+/** In Sibling ZIndexBehavior the generated image child covers its parent's text.
+ * Recreate text natively as a higher-ZIndex TextLabel rather than rasterizing it. */
+export function bakedGraphicTextOverlay(node: UiNode): NativeDecoration | undefined {
+  if (!canBakeGraphicAppearance(node) || (node.className !== "TextButton" && node.className !== "TextLabel")) return undefined;
+  const props: Record<string,unknown> = {
+    Size: { type: "UDim2", x: {scale:1,offset:0}, y: {scale:1,offset:0} },
+    Position: { type: "UDim2", x: {scale:0,offset:0}, y: {scale:0,offset:0} },
+    AnchorPoint: { type: "Vector2", x:0, y:0 },
+    BackgroundTransparency:1, BorderSizePixel:0, Active:false, Selectable:false,
+    ZIndex: (typeof node.properties.ZIndex === "number" ? node.properties.ZIndex : 1) + 1,
+    Text: typeof node.properties.Text === "string" ? node.properties.Text : ""
+  };
+  for (const key of [
+    "Font","FontFace","TextColor3","TextTransparency","TextSize","TextScaled",
+    "TextWrapped","RichText","TextXAlignment","TextYAlignment","TextTruncate",
+    "TextDirection","LineHeight","MaxVisibleGraphemes","TextStrokeTransparency","TextStrokeColor3"
+  ]) {
+    const value = node.properties[key];
+    if (value !== undefined) props[key] = value;
+  }
+  return { className: "TextLabel", name: GRAPHIC_TEXT_NAME, properties: props };
 }
