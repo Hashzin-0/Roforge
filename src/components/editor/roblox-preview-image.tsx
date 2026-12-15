@@ -75,6 +75,8 @@ export function RobloxPreviewImage({ source, width, height, scaleType, rectOffse
       borderImageWidth: "1", borderImageRepeat: "stretch",
       imageRendering: resampleMode === "Pixelated" ? "pixelated" : "auto"
     }} /> : null}
+    {/* The native image provides exact intrinsic size and sprite sampling for the Roblox preview. */}
+    {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={source} alt="" draggable={false} onLoad={(event) => {
       const image = event.currentTarget;
       setNatural((current) => current.width === image.naturalWidth && current.height === image.naturalHeight ? current :

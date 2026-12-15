@@ -8,7 +8,7 @@ type Case={id:string;submission_id:string|null;accused_id:string|null;reason:str
 type Penalty={id:string;kind:string;warning_number:number;status:string;reason:string;starts_at:string;ends_at:string|null};
 type Appeal={id:string;case_id:string|null;penalty_id:string|null;explanation:string;status:string;response:string|null;created_at:string};
 type Rights={id:string;user_id:string|null;kind:string;message:string;status:string;created_at:string;reply?:string|null};
-export function SecurityCenterPage({focusAppeal=false}:{focusAppeal?:boolean}){
+export function SecurityCenterPage(){
  const {user,loading}=useAuthUser();
  const [state,setState]=useState<State|null>(null),[penalties,setPenalties]=useState<Penalty[]>([]),[appeals,setAppeals]=useState<Appeal[]>([]);
  const [cases,setCases]=useState<Case[]>([]),[allAppeals,setAllAppeals]=useState<Appeal[]>([]),[rights,setRights]=useState<Rights[]>([]);

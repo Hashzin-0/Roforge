@@ -16,7 +16,7 @@ export function groupRoadmap(rows:Row[]){
  return Object.fromEntries(PublicStatus.map(status=>[status,rows.filter(row=>row.status===status)]));
 }
 export async function handleCommunityRoadmap(req:NextRequest,ns:Namespace,path:string[]):Promise<NextResponse|null>{
- const [area,id,extra]=path;
+ const [area,id]=path;
  if(area!=="roadmap")return null;
  if(ns==="v1")return denied("NOT_FOUND",404);
  const throttle=guard(req);if(throttle)return throttle;

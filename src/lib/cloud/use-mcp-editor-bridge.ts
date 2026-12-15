@@ -79,7 +79,7 @@ export function useMcpEditorBridge({
         const current=syncedRef.current;
         if(task.kind==="edit"){
           const parsed=operations.parse(task.payload.operations);
-          const dim=task.payload.dimension==="3d"?"3d":task.payload.dimension==="2d"?"2d":dimension;
+          const dim=task.payload.dimension==="3d"?"3d":task.payload.dimension==="2d"?"2d":presenceRef.current.dimension;
           if(dim==="2d"&&(current.document.spatial3d||current.document.spatialParts?.length))throw new Error("Documento contém recursos 3D; use dimension=3d.");
           const next=applyApiOperations(current.document,parsed,dim);
           if(JSON.stringify(next).length>14000000)throw new Error("Documento alterado excede limite do editor.");

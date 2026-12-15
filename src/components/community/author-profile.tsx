@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState,type FormEvent} from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {supabaseBrowser} from "@/lib/supabase/client";
 import {useAuthUser} from "@/lib/supabase/use-auth";
 import {CommunityFollow} from "@/components/community/community-social-ui";
@@ -43,8 +44,8 @@ export function AuthorProfile({username}:{username:string}){
  return <section className="community-section">
   {error&&<p className="community-error" role="alert">{error}</p>}
   {!payload?<p>Carregando perfil...</p>:<>
-   <div className="community-profile-banner">{payload.profile.banner_url&&<img alt="" src={payload.profile.banner_url}/>}</div>
-   <div className="community-profile-heading">{payload.profile.avatar_url&&<img className="community-profile-avatar" src={payload.profile.avatar_url} alt={"Avatar de "+title}/>}<div><h1>{title}</h1><p>@{payload.profile.username}</p>{payload.profile.institutional&&<small>Perfil institucional · moderação Roforge</small>}</div></div>
+   <div className="community-profile-banner">{payload.profile.banner_url&&<Image unoptimized width={480} height={270} alt="" src={payload.profile.banner_url}/>}</div>
+   <div className="community-profile-heading">{payload.profile.avatar_url&&<Image unoptimized width={96} height={96} className="community-profile-avatar" src={payload.profile.avatar_url} alt={"Avatar de "+title}/>}<div><h1>{title}</h1><p>@{payload.profile.username}</p>{payload.profile.institutional&&<small>Perfil institucional · moderação Roforge</small>}</div></div>
    {payload.profile.id&&<><CommunityFollow authorId={payload.profile.id}/><ReputationCard userId={payload.profile.id}/></>}
    <p>{payload.profile.bio||"Este perfil ainda não adicionou uma apresentação."}</p>
    <div className="community-actions">{payload.profile.links.filter(link=>link.url.startsWith("https://")).map(link=><a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</div>

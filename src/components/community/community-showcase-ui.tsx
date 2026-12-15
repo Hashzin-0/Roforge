@@ -1,13 +1,14 @@
 "use client";
 import {useCallback,useEffect,useState,type FormEvent} from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {useAuthUser} from "@/lib/supabase/use-auth";
 import {communityRequest,enc,encodeMedia,errorText,nsForKey,type Resource} from "./phase4-client";
 import {ResourcePicker} from "./resource-connections";
 type Media={name:string;mediaType:string;bytes:number;url:string|null};
 type Showcase={id:string;owner_id:string;primary_resource_key:string;title:string;description:string;demo_url:string|null;status:string;created_at:string;resource:Resource;media:Media[]};
 const card=(s:Showcase)=><article className="phase4-card" key={s.id}>
- {s.media[0]?.url&&(s.media[0].mediaType.startsWith("image/")?<img className="phase4-cover" alt={s.title} loading="lazy" src={s.media[0].url}/>:<video className="phase4-cover" controls preload="metadata" src={s.media[0].url}/>)}
+ {s.media[0]?.url&&(s.media[0].mediaType.startsWith("image/")?<Image unoptimized width={480} height={270} className="phase4-cover" alt={s.title} loading="lazy" src={s.media[0].url}/>:<video className="phase4-cover" controls preload="metadata" src={s.media[0].url}/>)}
  <h3><Link href={"/catalogo/showcase/"+s.id}>{s.title}</Link></h3><p>{s.description}</p><small>{s.status==="approved"?"Publicado":s.status==="pending"?"Aguardando moderação":"Recusado"} · {s.resource?.kind??"recurso"}</small>
  </article>;
 export function CommunityShowcaseGallery({resourceKey,namespace}:{resourceKey?:string;namespace?:"v3"|"v3.5"}){
@@ -88,7 +89,7 @@ export function CommunityShowcaseDetail({id}:{id:string}){
  <p>Estado: {item.status==="approved"?"Publicado":item.status==="pending"?"Aguardando aprovação":"Recusado"}</p>
  {item.demo_url&&<p><a href={item.demo_url} target="_blank" rel="noopener noreferrer">Abrir demonstração externa</a></p>}
  <div className="phase4-gallery">{item.media.map((m,index)=>m.url?<figure key={index}>
- {m.mediaType.startsWith("image/")?<img src={m.url} alt={m.name}/>:<video src={m.url} controls playsInline preload="metadata"/>}
+ {m.mediaType.startsWith("image/")?<Image unoptimized width={480} height={270} src={m.url} alt={m.name}/>:<video src={m.url} controls playsInline preload="metadata"/>}
  <figcaption>{m.name}</figcaption></figure>:null)}</div>
  <h2>Recursos utilizados</h2><ul className="phase4-linked">{related.map(r=><li key={r.key}><Link href={r.url}>{r.title}</Link> · {r.kind}</li>)}</ul>
  <p>Esta galeria demonstra um projeto; não certifica que o resultado foi causado exclusivamente pelas ferramentas mencionadas.</p>

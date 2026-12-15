@@ -1,4 +1,4 @@
-import {readFileSync,existsSync,statSync} from "node:fs";
+import {readFileSync,existsSync} from "node:fs";
 import {join,dirname} from "node:path";
 import {strict as assert} from "node:assert";
 const root=process.cwd();

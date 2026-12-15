@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createDefaultDocument, createNodeForClass } from "./editor-document";
+import { createDefaultDocument } from "./editor-document";
 import { DEFAULT_GAMEPLAY_CAMERA, DEFAULT_SPATIAL3D, createSpatialPart } from "./editor3d";
 import { applyApiOperations, createApiDocument, UiApiOperationError, UiApiBatchSchema } from "./api-operations";
 import { UiDocumentSchema } from "./schema";

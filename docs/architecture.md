@@ -311,3 +311,7 @@ Dados de autenticação e segurança não são tratados como inexistentes: e-mai
 - Páginas legais: `/legal`, `/legal/{termos|privacidade|cookies|comunidade|moderacao|seguranca|penalidades|direitos-autorais|dados|transparencia}`. Estes modelos devem ser revisados por assessoria jurídica qualificada antes de publicação em produção e identificar o controlador de dados e canal formal de contato.
 
 Migrações `20261213220000_roforge_security_reputation_privacy.sql`, `20261213221500_roforge_account_erasure_published_anonymization.sql`, `20261213223000_roforge_usage_counts.sql`, `20261213224500_roforge_false_reports_security_alerts.sql`, `20261213230000_roforge_privacy_rights_requests.sql`. As tabelas de segurança têm RLS e nenhuma permissão de escrita client-side, com funções privilegiadas exclusivas de service_role.
+
+## Consolidação física dos endpoints para o limite Hobby
+
+As rotas de Studio, conversão de UI e interações de catálogo compartilham o ponto de entrada dinâmico `src/app/api/[...path]/route.ts`. As implementações ficam em `src/lib/server/api-route-handlers/`, com validação, autenticação e limites mantidos nos handlers. Os endereços públicos das APIs não mudaram. Isso evita criar uma função Vercel por arquivo para esses endpoints e reduz a quantidade de entrypoints no deployment, respeitando o máximo de 12 funções do plano Hobby. A contagem final deve ser verificada pelo empacotamento Vercel; o build Next.js isolado não comprova a cota.

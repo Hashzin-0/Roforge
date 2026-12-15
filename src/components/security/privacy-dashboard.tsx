@@ -19,7 +19,7 @@ export function PrivacyDashboard(){
    communityRequest("/api/v1/community/privacy/choices"),
    communityRequest("/api/v1/community/privacy/rights")
   ]);
-  setChoices((prefs.choices??choices) as PrivacyChoices);
+  setChoices(current => (prefs.choices ?? current) as PrivacyChoices);
   setRights((requests.results??[]) as RightsRequest[]);
  },[user]);
  useEffect(()=>{void load().catch(e=>setError(errorText(e)));},[load]);

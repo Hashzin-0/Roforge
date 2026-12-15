@@ -7,7 +7,7 @@ import {
   UiDocumentSchema, UiNodeSchema, UiMotionActionSchema, VectorShapeSchema, VectorPointSchema, UiResponsiveRuleSchema,
   UiInteractionActionSchema, UiSpatial3DSchema, UiSpatialPartSchema, UiGameplayCameraSchema,
   UiDesignTokenSchema, UiComponentDefinitionSchema,
-  type UiDocument, type UiNode, type UiSpatialPart
+  type UiDocument, type UiNode
 } from "./schema";
 
 const id = z.string().min(1).max(100);
