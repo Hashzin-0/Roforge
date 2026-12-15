@@ -1,5 +1,6 @@
 import type { UiDocument, UiNode } from "./schema";
 import { buildRoundedVectorPath } from "./vector-geometry";
+import { strokeDashArray } from "./graphic-strokes";
 
 type ZipEntry = { name: string; data: Uint8Array };
 
@@ -56,8 +57,8 @@ function shapeSvg(node: UiNode): string {
     ? `<filter id="vector-shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="${blurRadius}" result="blur"/><feOffset in="blur" dx="${dx}" dy="${dy}" result="offsetBlur"/><feComposite in="SourceAlpha" in2="offsetBlur" operator="out" result="shadowAlpha"/><feFlood flood-color="${rgb}" flood-opacity="${shadowAlpha}" result="shadowColor"/><feComposite in="shadowColor" in2="shadowAlpha" operator="in" result="shadow"/><feComposite in="SourceGraphic" in2="shadow" operator="over"/></filter>`
     : `<filter id="vector-shadow" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${spreadRadius}" result="spread"/><feGaussianBlur in="spread" stdDeviation="${blurRadius}" result="blur"/><feOffset in="blur" dx="${dx}" dy="${dy}" result="offsetBlur"/><feFlood flood-color="${rgb}" flood-opacity="${shadowAlpha}" result="color"/><feComposite in="color" in2="offsetBlur" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`) : "";
   const fill = shape.closed === false ? "none" : shape.fill;
-  const stroke = shape.strokeWidth > 0 ? `stroke="${shape.stroke}" stroke-width="${shape.strokeWidth * 10}"` : 'stroke="none"';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000"><defs>${shadowMarkup}</defs><path d="${d}" fill="${fill}" ${stroke} stroke-linecap="round" stroke-linejoin="round" ${shadow ? 'filter="url(#vector-shadow)"' : ""}/></svg>`;
+  const stroke = shape.strokeWidth > 0 ? `stroke="${shape.stroke}" stroke-width="${shape.strokeWidth * 10}"${strokeDashArray(shape.strokeStyle, shape.strokeWidth * 10, (shape.dashLength ?? 12) * 10, (shape.dashGap ?? 6) * 10) ? ` stroke-dasharray="${strokeDashArray(shape.strokeStyle, shape.strokeWidth * 10, (shape.dashLength ?? 12) * 10, (shape.dashGap ?? 6) * 10)}"` : ""}` : 'stroke="none"';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000"><defs>${shadowMarkup}</defs><path d="${d}" fill="${fill}" ${stroke} stroke-linecap="${shape.strokeStyle === "dotted" ? "round" : shape.strokeStyle === "dashed" ? "butt" : "round"}" stroke-linejoin="round" ${shadow ? 'filter="url(#vector-shadow)"' : ""}/></svg>`;
 }
 
 async function rasterize(node: UiNode): Promise<Uint8Array> {
