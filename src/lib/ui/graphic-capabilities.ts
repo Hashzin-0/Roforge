@@ -1,5 +1,6 @@
 import type { UiNode } from "./schema";
 import { appearanceBakingReasons, requiresBakedAppearance } from "./graphic-appearance-preview";
+import { canBakeGraphicAppearance } from "./graphic-appearance-compiler";
 
 export type GraphicCompilationStrategy = "native" | "procedural" | "rasterized";
 export type GraphicFeature = "stroke" | "vector" | "shadow" | "backdrop-blur" | "fill" | "compositing" | "mask" | "filter";
@@ -21,8 +22,13 @@ export function planGraphicCompilation(node: UiNode): GraphicCompilationDecision
   const appearance = node.editorData?.graphicAppearance;
   if (appearance) {
     if (requiresBakedAppearance(appearance)) {
-      decisions.push({ feature: "compositing", strategy: "rasterized", target: "PNG do efeito com elemento Roblox preservado",
-        caveat: appearanceBakingReasons(appearance).join(", ") });
+      if (canBakeGraphicAppearance(node)) {
+        decisions.push({ feature: "compositing", strategy: "rasterized", target: "PNG do efeito com elemento Roblox preservado",
+          caveat: appearanceBakingReasons(appearance).join(", ") });
+      } else {
+        decisions.push({ feature: "compositing", strategy: "native", target: "TextBox nativo sem camada extra",
+          caveat: "Efeitos rasterizados indisponíveis para caixas de texto editáveis, preservando cursor e seleção." });
+      }
     } else if (appearance.fills.length) {
       decisions.push({ feature: "fill", strategy: "native", target: appearance.fills[0].kind === "linear" ? "UIGradient" : "BackgroundColor3" });
     }

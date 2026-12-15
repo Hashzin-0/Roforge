@@ -1,6 +1,6 @@
 import type { UiNode } from "./schema";
 import type { RobloxPropertyValue } from "./roblox-values";
-import { requiresBakedAppearance } from "./graphic-appearance-preview";
+import { canBakeGraphicAppearance, bakedGraphicTextOverlay } from "./graphic-appearance-compiler";
 
 /**
  * Browser geometry for documented Roblox UIStroke / UICorner properties.
@@ -107,9 +107,10 @@ export function studioProperties(node: UiNode): Record<string, RobloxPropertyVal
   const appearance = node.editorData?.graphicAppearance;
   if (appearance && !node.editorData?.vectorShape) {
     if (appearance.clipChildren) properties.ClipsDescendants = true;
-    if (requiresBakedAppearance(appearance) && (appearance.fills.length > 0 || appearance.filters.length > 0)) {
-      // The image holds the effect; the original GuiObject remains interactive.
+    if (canBakeGraphicAppearance(node)) {
+      // Only the effect is rasterized; keep the input/button as a real GuiObject.
       properties.BackgroundTransparency = 1;
+      if (bakedGraphicTextOverlay(node)) { properties.TextTransparency = 1; properties.TextStrokeTransparency = 1; }
     } else if (appearance.fills.length === 1) {
       const fill = appearance.fills[0];
       if (fill.kind === "solid") {

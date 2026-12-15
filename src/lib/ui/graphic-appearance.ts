@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GraphicMaskPathSchema } from "./graphic-mask-path";
 
 /**
  * Independent visual authoring data. These are not Roblox instance properties.
@@ -37,6 +38,7 @@ export const GraphicAppearanceSchema = z.object({
   blendMode: z.enum(["normal", "multiply", "screen", "overlay", "darken", "lighten"]).default("normal"),
   opacity: z.number().finite().min(0).max(1).default(1),
   mask: z.enum(["none", "shape", "alpha"]).default("none"),
+  maskPath: GraphicMaskPathSchema.optional(),
   clipChildren: z.boolean().default(false)
 }).strict();
 export type GraphicAppearance = z.infer<typeof GraphicAppearanceSchema>;

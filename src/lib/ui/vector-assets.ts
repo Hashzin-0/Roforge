@@ -1,7 +1,8 @@
-import type { UiDocument, UiNode } from "./schema";
+import type { UiDocument, UiNode, UiSpatial3D, UiSpatialPart } from "./schema";
 import { buildRoundedVectorPath } from "./vector-geometry";
 import { strokeDashArray } from "./graphic-strokes";
-import { appearancePng, hasGraphicTexture, appearanceSignature } from "./graphic-appearance-assets";
+import { appearancePng, appearanceSignature } from "./graphic-appearance-assets";
+import { canBakeGraphicAppearance } from "./graphic-appearance-compiler";
 
 type ZipEntry = { name: string; data: Uint8Array };
 
@@ -146,41 +147,72 @@ function createZip(entries: ZipEntry[]): Uint8Array {
   return concat([...local, centralBytes, end]);
 }
 
-function flatten(node: UiNode): UiNode[] {
-  return [node, ...node.children.flatMap(flatten)];
+function parentSize(node: UiNode, parent: { width: number; height: number }): { width: number; height: number } {
+  const size = node.properties.Size;
+  if (!size || typeof size !== "object" || size.type !== "UDim2") return parent;
+  return {
+    width: Math.max(1, size.x.scale * parent.width + size.x.offset),
+    height: Math.max(1, size.y.scale * parent.height + size.y.offset)
+  };
+}
+function collectNodes(root: UiNode, dimensions = { width: 960, height: 540 }):
+  Array<{ node: UiNode; size: { width: number; height: number } }> {
+  const size = root.className === "ScreenGui" || root.className === "SurfaceGui" ? dimensions : parentSize(root, dimensions);
+  return [{ node: root, size }, ...root.children.flatMap(child => collectNodes(child,size))];
+}
+function renderSize(size: { width: number; height: number }): { width: number; height: number } {
+  const factor = Math.min(1, 1024 / Math.max(size.width,size.height));
+  return { width: Math.max(1,Math.round(size.width*factor)), height: Math.max(1,Math.round(size.height*factor)) };
+}
+
+function surfaceSize(surface: UiSpatial3D | UiSpatialPart): {width: number; height: number} {
+  const horizontal = surface.face === "Left" || surface.face === "Right" ? surface.size.z : surface.size.x;
+  const vertical = surface.face === "Top" || surface.face === "Bottom" ? surface.size.z : surface.size.y;
+  return { width: horizontal * surface.pixelsPerStud, height: vertical * surface.pixelsPerStud };
+}
+function collectAssetNodes(document: UiDocument) {
+  const rootSize = document.spatial3d ? surfaceSize(document.spatial3d) : {width:960,height:540};
+  return [...collectNodes(document.root,rootSize), ...(document.spatialParts ?? []).flatMap(part =>
+    part.nodes.flatMap(root => collectNodes(root,surfaceSize(part))))];
 }
 
 export async function downloadRobloxPackage(document: UiDocument, luau: string): Promise<void> {
-  const vectorNodes = flatten(document.root).filter((node) => node.editorData?.vectorShape);
-  const imageNodes = flatten(document.root).filter((node) => node.editorData?.uploadedImage && !node.editorData?.vectorShape);
-  const appearanceNodes = flatten(document.root).filter(node => node.editorData?.graphicAppearance && hasGraphicTexture(node.editorData.graphicAppearance));
+  const allNodes = collectAssetNodes(document);
+  const vectorNodes = allNodes.filter(({node}) => node.editorData?.vectorShape);
+  const imageNodes = allNodes.filter(({node}) => node.editorData?.uploadedImage && !node.editorData?.vectorShape);
+  const appearanceNodes = allNodes.filter(({node}) => canBakeGraphicAppearance(node));
   const entries: ZipEntry[] = [
     { name: "roforge-ui.lua", data: new TextEncoder().encode(luau) },
     { name: "roforge-ui.json", data: new TextEncoder().encode(JSON.stringify(document, null, 2)) }
   ];
-  const assets: Array<{ nodeId: string; nodeName: string; file: string; robloxClass: "ImageLabel" | "ImageButton"; property: "Image"; kind: "vector" | "image" | "effect"; targetChild?: string }> = [];
-  for (const node of vectorNodes) {
+  const assets: Array<{ nodeId: string; nodeName: string; file: string; robloxClass: "ImageLabel" | "ImageButton"; property: "Image"; kind: "vector" | "image" | "effect"; targetChild?: string; textureWidth?: number; textureHeight?: number }> = [];
+  for (const { node } of vectorNodes) {
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}.png`;
     entries.push({ name: file, data: await rasterize(node) });
     assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel", property: "Image", kind: "vector" });
   }
   const generatedEffectTextures = new Map<string, string>();
-  for (const node of appearanceNodes) {
+  for (const { node, size } of appearanceNodes) {
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}-effect.png`;
     const color = node.properties.BackgroundColor3;
     const baseColor = color && typeof color === "object" && color.type === "Color3" ?
       "#" + [color.r,color.g,color.b].map(v => Math.round(v * 255).toString(16).padStart(2,"0")).join("") : undefined;
-    const signature = appearanceSignature(node.editorData!.graphicAppearance!, baseColor);
-    const reused = generatedEffectTextures.get(signature);
+    const pixels = renderSize(size);
+    const appearance = node.editorData!.graphicAppearance!;
+    const alphaImage = appearance.mask === "alpha" ? node.editorData?.uploadedImage : undefined;
+    const baseOpacity = typeof node.properties.BackgroundTransparency === "number" ? 1 - node.properties.BackgroundTransparency : 1;
+    const signature = appearanceSignature(appearance, baseColor, pixels.width, pixels.height, baseOpacity);
+    // Distinct source PNGs cannot safely share effect textures.
+    const reused = alphaImage ? undefined : generatedEffectTextures.get(signature);
     const actualFile = reused ?? file;
     if (!reused) {
-      entries.push({ name: file, data: await appearancePng(node.editorData!.graphicAppearance!, 512, baseColor) });
-      generatedEffectTextures.set(signature, file);
+      entries.push({ name: file, data: await appearancePng(appearance, pixels.width, baseColor, pixels.height, alphaImage?.dataUrl, baseOpacity) });
+      if (!alphaImage) generatedEffectTextures.set(signature, file);
     }
     assets.push({ nodeId: node.id, nodeName: node.name, file: actualFile, robloxClass: "ImageLabel",
-      property: "Image", kind: "effect", targetChild: "__RoforgeAppearanceImage" });
+      property: "Image", kind: "effect", targetChild: "__RoforgeAppearanceImage", textureWidth: pixels.width, textureHeight: pixels.height });
   }
-  for (const node of imageNodes) {
+  for (const { node } of imageNodes) {
     const image = node.editorData!.uploadedImage!;
     const extension = image.mimeType === "image/jpeg" ? "jpg" : "png";
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}.${extension}`;

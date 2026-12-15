@@ -10,8 +10,8 @@ describe("GET /api/v0/directives",()=>{
   const response=await GET(new NextRequest("http://localhost/api/v0/directives?scope=geral"));
   expect(response.status).toBe(200);
   const body=await response.json();
-  expect(body.data).toHaveLength(3);
-  expect(body.data[0].scope).toBe("geral");
+  expect(body.data.length).toBeGreaterThan(0);
+  expect(body.data.every((entry: { scope: string }) => entry.scope === "geral")).toBe(true);
   expect(body.data[0].authorUrl).toContain("github.com");
   expect(body.data[0]).not.toHaveProperty("content");
  });

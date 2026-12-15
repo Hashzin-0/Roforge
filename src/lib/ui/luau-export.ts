@@ -2,7 +2,7 @@ import type { UiDocument, UiNode } from "./schema";
 import type { RobloxPropertyValue } from "./roblox-values";
 import { studioProperties } from "./roblox-appearance";
 import { strokeColor3 } from "./graphic-strokes";
-import { nativeGraphicDecorations, bakedGraphicDecoration } from "./graphic-appearance-compiler";
+import { nativeGraphicDecorations, bakedGraphicDecoration, bakedGraphicTextOverlay } from "./graphic-appearance-compiler";
 
 const reservedWords = new Set([
   "and", "break", "do", "else", "elseif", "end", "false", "for", "function",
@@ -109,6 +109,20 @@ function serializeNode(node: UiNode, variables: Map<string, string>, parent?: st
       lines.push(`${imageVar}.${key} = ${serializeValue(value as RobloxPropertyValue)}`);
     }
     lines.push(`${imageVar}.Parent = ${variable}`);
+  }
+  const textOverlay = bakedGraphicTextOverlay(node);
+  if (textOverlay) {
+    const textVar = variable + "_graphicText";
+    lines.push(`local ${textVar} = Instance.new("TextLabel")`,
+      `${textVar}.Name = "${textOverlay.name}"`);
+    for (const [key, value] of Object.entries(textOverlay.properties)) {
+      lines.push(`${textVar}.${key} = ${serializeValue(value as RobloxPropertyValue)}`);
+    }
+    lines.push(`${textVar}.Parent = ${variable}`);
+    for (const property of ["Text", "TextColor3", "TextSize", "TextScaled", "TextWrapped", "RichText",
+      "TextXAlignment", "TextYAlignment", "TextStrokeColor3"]) {
+      lines.push(`${variable}:GetPropertyChangedSignal("${property}"):Connect(function() if ${textVar}.Parent then ${textVar}.${property} = ${variable}.${property} end end)`);
+    }
   }
   for (const decoration of nativeGraphicDecorations(node)) {
     const childVariable = variable + "_graphicGradient";

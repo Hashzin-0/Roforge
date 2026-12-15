@@ -15,7 +15,7 @@ import { hasGraphicTexture } from "./graphic-appearance-assets";
 import { compiledGraphicStrokes, strokeColor3 } from "./graphic-strokes";
 import { graphicStrokeControllerSource } from "./graphic-stroke-controller-source";
 import { planGraphicCompilation } from "./graphic-capabilities";
-import { nativeGraphicDecorations, bakedGraphicDecoration, GRAPHIC_IMAGE_NAME } from "./graphic-appearance-compiler";
+import { nativeGraphicDecorations, bakedGraphicDecoration, bakedGraphicTextOverlay, canBakeGraphicAppearance, GRAPHIC_IMAGE_NAME } from "./graphic-appearance-compiler";
 import { studioParityConfig, studioParityPluginSource } from "./studio-parity-source";
 import { components } from "@/lib/registry/components";
 import { UiDocumentSchema } from "./schema";
@@ -109,6 +109,8 @@ function uiItem(node: UiNode): Item {
   if ((node.editorData?.vectorShape || node.editorData?.uploadedImage) && !hasPublishedImage(node)) delete properties.Image;
   const image = bakedGraphicDecoration(node);
   const items = [...(image ? [image as Item] : []), ...children.map(uiItem), ...nativeGraphicDecorations(node) as Item[]];
+  const textOverlay = bakedGraphicTextOverlay(node);
+  if (textOverlay) items.push(textOverlay as Item);
   const graphics = node.editorData?.graphicStroke;
   if (graphics && planGraphicCompilation(node).some(decision =>
       decision.feature === "stroke" && decision.strategy === "native")) {
@@ -234,11 +236,18 @@ function addIdAttributes(node: Item, source: UiNode): void {
   if (source.editorData?.graphicStroke) {
     node.children.push({ className: "StringValue", name: "__RoforgeGraphicStrokeStyle", properties: { Value: JSON.stringify(source.editorData.graphicStroke) } });
   }
-  let index = 0;
-  for (const child of source.children) {
-    if (source.editorData?.vectorShape && ["UICorner", "UIShadow"].includes(child.className)) continue;
-    addIdAttributes(node.children[index], child);
-    index += 1;
+  if (source.editorData?.graphicAppearance) {
+    node.children.push({ className: "StringValue", name: "__RoforgeGraphicAppearance", properties: { Value: JSON.stringify(source.editorData.graphicAppearance) } });
+  }
+  // Synthetic image is prepended; only the actual source descendants receive user IDs.
+  const nativeChildren = source.editorData?.vectorShape
+    ? source.children.filter(child => !["UICorner","UIShadow"].includes(child.className))
+    : source.children;
+  const firstUserChild = bakedGraphicDecoration(source) ? 1 : 0;
+  for (const [index,child] of nativeChildren.entries()) {
+    const exported = node.children[firstUserChild + index];
+    if (!exported) throw new Error("Inconsistência na hierarquia de exportação para " + source.id);
+    addIdAttributes(exported, child);
   }
 }
 const runtimeSupport = String.raw`local Support = {}
@@ -248,6 +257,20 @@ function Support.attachIds(gui)
         if marker and marker:IsA("StringValue") then
             node:SetAttribute("RoforgeNodeId", marker.Value)
             marker:Destroy()
+        end
+        if node:IsA("TextButton") or node:IsA("TextLabel") then
+            local overlay = node:FindFirstChild("__RoforgeTextOverlay")
+            if overlay and overlay:IsA("TextLabel") then
+                local properties = {
+                    "Text", "TextColor3", "TextSize", "TextScaled", "TextWrapped",
+                    "RichText", "TextXAlignment", "TextYAlignment", "TextStrokeColor3"
+                }
+                for _, property in ipairs(properties) do
+                    node:GetPropertyChangedSignal(property):Connect(function()
+                        if overlay.Parent then overlay[property] = node[property] end
+                    end)
+                end
+            end
         end
         for _, child in ipairs(node:GetChildren()) do visit(child) end
     end
@@ -765,7 +788,10 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
   if(hud)warnings.push("HUD: as Parts são locais, relativas à câmera; RoforgeHudPose controla rotações individuais. ViewportFrame não renderiza GuiObjects de uma SurfaceGui.");
   if (all.some(node => node.className === "UIBlur")) warnings.push("UIBlur encontra-se em beta no Roblox Studio (dezembro de 2026): pode não estar disponível no cliente publicado.");
   for (const node of all) {
-    if (node.editorData?.graphicAppearance && hasGraphicTexture(node.editorData.graphicAppearance)) {
+    if (node.className === "TextBox" && node.editorData?.graphicAppearance && hasGraphicTexture(node.editorData.graphicAppearance)) {
+      warnings.push("TextBox " + node.name + ": efeitos rasterizados desativados para preservar cursor, seleção e entrada de texto.");
+    }
+    if (canBakeGraphicAppearance(node)) {
       warnings.push("Imagem gráfica pendente: " + node.name + " (" + node.id + ") — importe o PNG -effect.png e vincule no filho " + GRAPHIC_IMAGE_NAME + ".");
     }
     if (node.editorData?.graphicStroke?.width && node.editorData.graphicStroke.style !== "solid" &&
