@@ -15,7 +15,44 @@ describe("Vaults e Assets do catálogo",()=>{
   expect(Buffer.byteLength(JSON.stringify(encoded),"utf8")).toBeLessThan(2_000_000);
  });
  it("tem slugs únicos e as subcategorias obrigatórias",()=>{expect(new Set(assetCategories.map(item=>item.slug)).size).toBe(assetCategories.length);for(const slug of ["3d","2d","r6","r15","vfx","ui","ux","sfx"])expect(assetCategories.some(item=>item.slug===slug)).toBe(true);});
- it("publica somente assets com fonte, formato e licença identificados",async()=>{const assets=await getAssetIndex();expect(assets).toHaveLength(9);expect(assets.every(item=>item.sourceUrl.startsWith("https://")&&item.license&&["WEBP","RBXMX"].includes(item.format))).toBe(true);expect((await getAssetIndex("ui")).length).toBe(2);expect((await getAssetIndex("maps")).length).toBe(3);});
+ it("cadastra 24 assets com downloads e autorização específica declarada",async()=>{
+  const assets=await getAssetIndex();
+  expect(assets).toHaveLength(24);
+  expect(assets.every(item=>item.sourceUrl.startsWith("https://")&&item.license&&item.format)).toBe(true);
+  expect((await getAssetIndex("ui")).length).toBe(6);
+  expect((await getAssetIndex("maps")).length).toBe(12);
+  expect(assets.filter(item=>item.availability==="soon"&&item.author==="Autor não identificado")).toHaveLength(0);
+  expect(assets.filter(item=>item.author==="Shuriken Studio")).toHaveLength(6);
+  expect(assets.filter(item=>item.author==="gvesster")).toHaveLength(2);
+  expect(assets.filter(item=>item.slug.startsWith("shuriken-")).every(item=>item.downloadUrl&&item.license.includes("proíbe redistribuir")&&item.license.includes("autorização específica"))).toBe(true);
+  expect(assets.find(item=>item.slug==="gfxcomet-blade-ball-stats-2")?.downloadUrl).toMatch(/\.zip$/);
+ });
+ it("verifica que os 12 pacotes publicados são os bytes originais SHA-256 da remessa",async()=>{
+  const manifest=JSON.parse(readFileSync(join(process.cwd(),"assets/import-sources-2026-12-15.json"),"utf8")) as {entries:{slug:string;bytes:number;sha256:string;destination:string}[]};
+  expect(manifest.entries).toHaveLength(12);
+  const assets=await getAssetIndex();
+  for(const record of manifest.entries){
+   const entry=assets.find(item=>item.slug===record.slug);
+   expect(entry?.downloadUrl).toBe("/"+record.destination.replace("public/",""));
+   const bytes=readFileSync(join(process.cwd(),record.destination));
+   expect(bytes.length).toBe(record.bytes);
+   expect(createHash("sha256").update(bytes).digest("hex")).toBe(record.sha256);
+  }
+ });
+
+ it("publica Rewards, R15 e dois ZIPs independentes do Stylized Tree",async()=>{
+  const assets=await getAssetIndex();
+  for(const [slug,size] of [["rewards-roblox-system",5502],["r15-movement-system-upload",243637]] as const){
+   const asset=assets.find(item=>item.slug===slug);
+   expect(asset?.availability).toBe("available");
+   expect(asset?.downloadUrl).toMatch(/\.zip$/);
+   expect(readFileSync(join(process.cwd(),"public",asset!.downloadUrl!.slice(1))).length).toBe(size);
+  }
+  const trees=assets.find(item=>item.slug==="stylized-tree-upload");
+  expect(trees?.availability).toBe("available");
+  expect(trees?.downloadParts?.map(item=>item.sizeBytes)).toEqual([69388171,59939069]);
+  expect(trees?.downloadParts?.map(item=>readFileSync(join(process.cwd(),"public",item.url.slice(1))).length)).toEqual([69388171,59939069]);
+ });
  it("publica o primeiro asset de animação R15 sem alterar a sequência original",async()=>{
   const items=await getAssetIndex("animations");
   const r15=await getAssetIndex("r15");

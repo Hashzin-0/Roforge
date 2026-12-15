@@ -19,6 +19,7 @@ const assetSchema=z.object({
  origin,
  author:z.string().min(1),
  authorUrl:url.optional(),
+ socialLinks:z.array(z.object({label:z.string().min(1).max(60),url}).strict()).max(8).optional(),
  license:z.string().min(1),
  sourceUrl:url,
  tags:z.array(z.string()),
@@ -26,6 +27,7 @@ const assetSchema=z.object({
  sizeBytes:z.number().int().nonnegative().optional(),
  previewUrl:z.string().regex(/^\/assets\/files\/[A-Za-z0-9/_-]+\.(?:png|jpg|jpeg|webp|gif|mp4|webm|mp3|wav|ogg|glb)$/).optional(),
  downloadUrl:z.string().regex(/^\/assets\/files\/[A-Za-z0-9/_-]+\.[A-Za-z0-9]+$/).optional(),
+ downloadParts:z.array(z.object({label:z.string().min(1).max(100),url:z.string().regex(/^\/assets\/files\/[A-Za-z0-9/_-]+\.[A-Za-z0-9]+$/),sizeBytes:z.number().int().positive()}).strict()).min(2).max(20).optional(),
  availability:Availability.default("available"),
  previewKind:z.enum(["image","video","audio","model","none"])
 }).strict();

@@ -217,5 +217,518 @@
     "previewUrl": "/assets/files/vanta-v2-5/showcase-weapon-water-trident.webp",
     "downloadUrl": "/assets/files/vanta-v2-5/showcase-weapon-water-trident.webp",
     "previewKind": "image"
+  },
+  {
+    "slug": "shuriken-meadow-sky-islands",
+    "title": "Meadow Sky Islands — Shuriken Studio",
+    "description": "Ilhas flutuantes com vegetação, moinho, pomar e cenários de pradaria. Pacote GLB original de cinco modelos; o arquivo original está disponível para download pelo Roforge mediante autorização específica declarada.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Shuriken Studio",
+    "authorUrl": "https://shuriken.studio",
+    "license": "Uso em projetos permitido. A licença Shuriken proíbe redistribuir os modelos isolados ou como biblioteca/pacote, mesmo com atribuição: https://shuriken.studio/legal/models O responsável pela plataforma declarou ter recebido autorização específica e independente para disponibilizar esta cópia gratuitamente.",
+    "sourceUrl": "https://shuriken.studio/kits/meadow-sky-islands",
+    "tags": [
+      "shurikenstudio",
+      "sky-islands",
+      "low-poly",
+      "GLB",
+      "cinco modelos",
+      "licença restrita",
+      "download no Roforge"
+    ],
+    "format": "GLB / ZIP",
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://shuriken.studio"
+      },
+      {
+        "label": "Coleção Sky Islands",
+        "url": "https://shuriken.studio/collections/sky-islands"
+      }
+    ],
+    "downloadUrl": "/assets/files/community/shuriken-meadow-sky-islands.zip",
+    "sizeBytes": 1963368
+  },
+  {
+    "slug": "shuriken-jungle-sky-islands",
+    "title": "Jungle Sky Islands — Shuriken Studio",
+    "description": "Ilhas flutuantes de selva com cachoeira, vila e ruínas. Pacote GLB original de cinco modelos; o arquivo original está disponível para download pelo Roforge mediante autorização específica declarada.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Shuriken Studio",
+    "authorUrl": "https://shuriken.studio",
+    "license": "Uso em projetos permitido. A licença Shuriken proíbe redistribuir os modelos isolados ou como biblioteca/pacote, mesmo com atribuição: https://shuriken.studio/legal/models O responsável pela plataforma declarou ter recebido autorização específica e independente para disponibilizar esta cópia gratuitamente.",
+    "sourceUrl": "https://shuriken.studio/kits/jungle-sky-islands",
+    "tags": [
+      "shurikenstudio",
+      "sky-islands",
+      "low-poly",
+      "GLB",
+      "cinco modelos",
+      "licença restrita",
+      "download no Roforge"
+    ],
+    "format": "GLB / ZIP",
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://shuriken.studio"
+      },
+      {
+        "label": "Coleção Sky Islands",
+        "url": "https://shuriken.studio/collections/sky-islands"
+      }
+    ],
+    "downloadUrl": "/assets/files/community/shuriken-jungle-sky-islands.zip",
+    "sizeBytes": 2206802
+  },
+  {
+    "slug": "shuriken-fire-sky-islands",
+    "title": "Fire Sky Islands — Shuriken Studio",
+    "description": "Ilhas vulcânicas com lava, forja e cenários de fogo. Pacote GLB original de cinco modelos; o arquivo original está disponível para download pelo Roforge mediante autorização específica declarada.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Shuriken Studio",
+    "authorUrl": "https://shuriken.studio",
+    "license": "Uso em projetos permitido. A licença Shuriken proíbe redistribuir os modelos isolados ou como biblioteca/pacote, mesmo com atribuição: https://shuriken.studio/legal/models O responsável pela plataforma declarou ter recebido autorização específica e independente para disponibilizar esta cópia gratuitamente.",
+    "sourceUrl": "https://shuriken.studio/kits/fire-sky-islands",
+    "tags": [
+      "shurikenstudio",
+      "sky-islands",
+      "low-poly",
+      "GLB",
+      "cinco modelos",
+      "licença restrita",
+      "download no Roforge"
+    ],
+    "format": "GLB / ZIP",
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://shuriken.studio"
+      },
+      {
+        "label": "Coleção Sky Islands",
+        "url": "https://shuriken.studio/collections/sky-islands"
+      }
+    ],
+    "downloadUrl": "/assets/files/community/shuriken-fire-sky-islands.zip",
+    "sizeBytes": 1769357
+  },
+  {
+    "slug": "shuriken-frost-sky-islands",
+    "title": "Frost Sky Islands — Shuriken Studio",
+    "description": "Ilhas de gelo com fortaleza, cabana e lago congelado. Pacote GLB original de cinco modelos; o arquivo original está disponível para download pelo Roforge mediante autorização específica declarada.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Shuriken Studio",
+    "authorUrl": "https://shuriken.studio",
+    "license": "Uso em projetos permitido. A licença Shuriken proíbe redistribuir os modelos isolados ou como biblioteca/pacote, mesmo com atribuição: https://shuriken.studio/legal/models O responsável pela plataforma declarou ter recebido autorização específica e independente para disponibilizar esta cópia gratuitamente.",
+    "sourceUrl": "https://shuriken.studio/kits/frost-sky-islands",
+    "tags": [
+      "shurikenstudio",
+      "sky-islands",
+      "low-poly",
+      "GLB",
+      "cinco modelos",
+      "licença restrita",
+      "download no Roforge"
+    ],
+    "format": "GLB / ZIP",
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://shuriken.studio"
+      },
+      {
+        "label": "Coleção Sky Islands",
+        "url": "https://shuriken.studio/collections/sky-islands"
+      }
+    ],
+    "downloadUrl": "/assets/files/community/shuriken-frost-sky-islands.zip",
+    "sizeBytes": 1534627
+  },
+  {
+    "slug": "shuriken-candy-sky-islands",
+    "title": "Candy Sky Islands — Shuriken Studio",
+    "description": "Ilhas temáticas de doces, bolo e fábrica de guloseimas. Pacote GLB original de cinco modelos; o arquivo original está disponível para download pelo Roforge mediante autorização específica declarada.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Shuriken Studio",
+    "authorUrl": "https://shuriken.studio",
+    "license": "Uso em projetos permitido. A licença Shuriken proíbe redistribuir os modelos isolados ou como biblioteca/pacote, mesmo com atribuição: https://shuriken.studio/legal/models O responsável pela plataforma declarou ter recebido autorização específica e independente para disponibilizar esta cópia gratuitamente.",
+    "sourceUrl": "https://shuriken.studio/kits/candy-sky-islands",
+    "tags": [
+      "shurikenstudio",
+      "sky-islands",
+      "low-poly",
+      "GLB",
+      "cinco modelos",
+      "licença restrita",
+      "download no Roforge"
+    ],
+    "format": "GLB / ZIP",
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://shuriken.studio"
+      },
+      {
+        "label": "Coleção Sky Islands",
+        "url": "https://shuriken.studio/collections/sky-islands"
+      }
+    ],
+    "downloadUrl": "/assets/files/community/shuriken-candy-sky-islands.zip",
+    "sizeBytes": 1755052
+  },
+  {
+    "slug": "shuriken-crystal-sky-islands",
+    "title": "Crystal Sky Islands — Shuriken Studio",
+    "description": "Ilhas mágicas com cristais, palácio, mina e círculo rúnico. Pacote GLB original de cinco modelos; o arquivo original está disponível para download pelo Roforge mediante autorização específica declarada.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Shuriken Studio",
+    "authorUrl": "https://shuriken.studio",
+    "license": "Uso em projetos permitido. A licença Shuriken proíbe redistribuir os modelos isolados ou como biblioteca/pacote, mesmo com atribuição: https://shuriken.studio/legal/models O responsável pela plataforma declarou ter recebido autorização específica e independente para disponibilizar esta cópia gratuitamente.",
+    "sourceUrl": "https://shuriken.studio/kits/crystal-sky-islands",
+    "tags": [
+      "shurikenstudio",
+      "sky-islands",
+      "low-poly",
+      "GLB",
+      "cinco modelos",
+      "licença restrita",
+      "download no Roforge"
+    ],
+    "format": "GLB / ZIP",
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://shuriken.studio"
+      },
+      {
+        "label": "Coleção Sky Islands",
+        "url": "https://shuriken.studio/collections/sky-islands"
+      }
+    ],
+    "downloadUrl": "/assets/files/community/shuriken-crystal-sky-islands.zip",
+    "sizeBytes": 1688395
+  },
+  {
+    "slug": "gvesster-free-icon-pack-v3-1-basic",
+    "title": "Free Icon Pack v3.1 (Basic) — gvesster",
+    "description": "Pacote de ícones para Roblox, simuladores, tycoons e obbies, com imagens PNG 64 e 256 px. Redes: https://x.com/gvesster | https://discord.com/invite/4KyMSaGe9r | https://discord.com/users/734491546216431627. Download direto no itch.io do autor.",
+    "categories": [
+      "2d",
+      "ui"
+    ],
+    "origin": "external",
+    "author": "gvesster",
+    "authorUrl": "https://gvesster.itch.io/",
+    "license": "Gratuito para projetos pessoais/comerciais; não reivindicar autoria, revender ou transformar em outro pacote de ícones. Respeitar os termos publicados pelo autor. Distribuição desta cópia baseada em autorização específica declarada pelo responsável do Roforge; condições originais permanecem aplicáveis a outros usos.",
+    "sourceUrl": "https://gvesster.itch.io/free-icon-pack",
+    "tags": [
+      "ícones",
+      "PNG",
+      "64px",
+      "256px",
+      "roblox",
+      "gvesster",
+      "Basic",
+      "licença do autor",
+      "download no Roforge"
+    ],
+    "format": "PNG / ZIP",
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Itch.io",
+        "url": "https://gvesster.itch.io/"
+      },
+      {
+        "label": "Discord",
+        "url": "https://discord.com/invite/4KyMSaGe9r"
+      },
+      {
+        "label": "Discord — perfil",
+        "url": "https://discord.com/users/734491546216431627"
+      },
+      {
+        "label": "X",
+        "url": "https://x.com/gvesster"
+      }
+    ],
+    "downloadUrl": "/assets/files/community/gvesster-free-icon-pack-v3-1-basic.zip",
+    "sizeBytes": 6372630
+  },
+  {
+    "slug": "gvesster-events-icon-pack-v3-basic",
+    "title": "Events Icon Pack v3 (Basic) — gvesster",
+    "description": "Ícones sazonais para Halloween, Natal e Dia dos Namorados. Redes: https://x.com/gvesster | https://discord.com/invite/4KyMSaGe9r | https://discord.com/users/734491546216431627. Download direto no itch.io do autor.",
+    "categories": [
+      "2d",
+      "ui"
+    ],
+    "origin": "external",
+    "author": "gvesster",
+    "authorUrl": "https://gvesster.itch.io/",
+    "license": "Gratuito para projetos pessoais/comerciais; proibida revenda e criação de pacotes derivados de ícones para distribuição. Distribuição desta cópia baseada em autorização específica declarada pelo responsável do Roforge; condições originais permanecem aplicáveis a outros usos.",
+    "sourceUrl": "https://gvesster.itch.io/events-icon-pack",
+    "tags": [
+      "ícones",
+      "eventos",
+      "Natal",
+      "Halloween",
+      "Valentine",
+      "PNG",
+      "gvesster",
+      "download no Roforge"
+    ],
+    "format": "PNG / ZIP",
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Itch.io",
+        "url": "https://gvesster.itch.io/"
+      },
+      {
+        "label": "Discord",
+        "url": "https://discord.com/invite/4KyMSaGe9r"
+      },
+      {
+        "label": "Discord — perfil",
+        "url": "https://discord.com/users/734491546216431627"
+      },
+      {
+        "label": "X",
+        "url": "https://x.com/gvesster"
+      }
+    ],
+    "downloadUrl": "/assets/files/community/gvesster-events-icon-pack-v3-basic.zip",
+    "sizeBytes": 473966
+  },
+  {
+    "slug": "gfxcomet-blade-ball-stats-2",
+    "title": "Blade Ball Stats 2.0 — gfxcomet",
+    "description": "Interface de estatísticas Roblox animada e com scripts, inspirada em Blade Ball, distribuída gratuitamente pelo criador. Canal: https://www.youtube.com/@gfxcomet. Obtenha no site original.",
+    "categories": [
+      "ui",
+      "ux"
+    ],
+    "origin": "external",
+    "author": "gfxcomet",
+    "authorUrl": "https://gfxcomet.com",
+    "license": "Uso pessoal/comercial em projetos, sem permissão para compartilhar ou redistribuir o arquivo original: https://gfxcomet.com/policy Distribuição desta cópia baseada em autorização específica declarada pelo responsável do Roforge; condições originais permanecem aplicáveis a outros usos.",
+    "sourceUrl": "https://gfxcomet.com/product/stats2",
+    "tags": [
+      "Blade Ball",
+      "stats",
+      "interface",
+      "animação",
+      "RBXM",
+      "gfxcomet",
+      "FLUX",
+      "download no Roforge"
+    ],
+    "format": "RBXM / ZIP",
+    "previewKind": "none",
+    "socialLinks": [
+      {
+        "label": "Site do criador",
+        "url": "https://gfxcomet.com"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/@gfxcomet"
+      }
+    ],
+    "downloadUrl": "/assets/files/community/gfxcomet-blade-ball-stats-2.zip",
+    "sizeBytes": 51317
+  },
+  {
+    "slug": "rewards-roblox-system",
+    "title": "Rewards — sistema Roblox",
+    "description": "Sistema de recompensas Roblox recebido em RBXM e preservado sem executar scripts. Arquivo original dentro de ZIP. Autoria não identificada; distribuição baseada na autorização específica declarada pelo responsável da plataforma.",
+    "categories": [
+      "ui",
+      "ux"
+    ],
+    "origin": "external",
+    "author": "Autor não identificado",
+    "license": "Autoria e licença original não identificadas. O responsável pelo Roforge declarou autorização específica para hospedar e redistribuir este arquivo; a declaração não substitui documentação do titular.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge",
+    "tags": [
+      "rewards",
+      "roblox",
+      "rbxm",
+      "recompensas",
+      "licença pendente"
+    ],
+    "format": "RBXM / ZIP",
+    "sizeBytes": 5502,
+    "previewKind": "none",
+    "downloadUrl": "/assets/files/community/rewards-roblox-system.zip"
+  },
+  {
+    "slug": "r15-movement-system-upload",
+    "title": "R15 Movement System — movimento Roblox",
+    "description": "Sistema de movimento Roblox R15 em RBXM, preservado sem executar scripts. O arquivo original está dentro do ZIP. Autoria não identificada; distribuição baseada na autorização específica declarada.",
+    "categories": [
+      "r15",
+      "animations"
+    ],
+    "origin": "external",
+    "author": "Autor não identificado",
+    "license": "Autoria e licença original não identificadas. O responsável pelo Roforge declarou autorização específica para hospedar e redistribuir este arquivo; scripts não foram executados nem submetidos a antivírus completo.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge",
+    "tags": [
+      "R15",
+      "movement",
+      "sistema",
+      "roblox",
+      "rbxm",
+      "auditoria pendente"
+    ],
+    "format": "RBXM / ZIP",
+    "sizeBytes": 243637,
+    "previewKind": "none",
+    "downloadUrl": "/assets/files/community/r15-movement-system-upload.zip"
+  },
+  {
+    "slug": "halloween-market-stall-stylized-low-poly",
+    "title": "Halloween Market Stall — construção estilizada",
+    "description": "Pacote de barraca de mercado de Halloween com origem de malha compactada e texturas PNG. Autoria e condições de distribuição não fornecidas.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Autor não identificado",
+    "license": "Termos e autoria originais não identificados. O responsável pelo Roforge declarou autorização específica para hospedagem e download gratuito deste arquivo; a origem permanece em apuração.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge",
+    "tags": [
+      "halloween",
+      "stall",
+      "low-poly",
+      "3d",
+      "texturas",
+      "download no Roforge"
+    ],
+    "format": "ZIP",
+    "sizeBytes": 3001478,
+    "previewKind": "none",
+    "downloadUrl": "/assets/files/community/halloween-market-stall-stylized-low-poly.zip"
+  },
+  {
+    "slug": "stylized-tree-upload",
+    "title": "Stylized Tree — árvore com texturas",
+    "description": "Modelos e texturas de árvore estilizada recebidos em arquivo ZIP e distribuídos em dois ZIPs independentes menores que 100 MB. Baixe ambas as partes para obter todo o conteúdo. Autoria original não identificada.",
+    "categories": [
+      "3d",
+      "materials"
+    ],
+    "origin": "external",
+    "author": "Autor não identificado",
+    "license": "Autoria e licença original não identificadas. O responsável pelo Roforge declarou autorização específica para hospedar e redistribuir este arquivo; a declaração não representa validação independente dos direitos.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge",
+    "tags": [
+      "stylized",
+      "tree",
+      "vegetação",
+      "3d",
+      "texturas"
+    ],
+    "format": "ZIP (2 partes)",
+    "sizeBytes": 129327218,
+    "previewKind": "none",
+    "downloadUrl": "/assets/files/community/stylized-tree-part-01.zip",
+    "downloadParts": [
+      {
+        "label": "Parte 1 de 2 — modelo",
+        "url": "/assets/files/community/stylized-tree-part-01.zip",
+        "sizeBytes": 69388171
+      },
+      {
+        "label": "Parte 2 de 2 — texturas",
+        "url": "/assets/files/community/stylized-tree-part-02.zip",
+        "sizeBytes": 59939069
+      }
+    ]
+  },
+  {
+    "slug": "lowpoly-steppe-cliffs-asset-pack",
+    "title": "Lowpoly Steppe Cliffs — terrenos e rochedos",
+    "description": "Pacote de rochedos low-poly com FBX e textura, recebido para o catálogo. Autoria e licença precisam ser identificadas.",
+    "categories": [
+      "3d",
+      "maps",
+      "materials"
+    ],
+    "origin": "external",
+    "author": "Autor não identificado",
+    "license": "Termos e autoria originais não identificados. O responsável pelo Roforge declarou autorização específica para hospedagem e download gratuito deste arquivo; a origem permanece em apuração.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge",
+    "tags": [
+      "lowpoly",
+      "steppe",
+      "cliffs",
+      "FBX",
+      "terrain",
+      "download no Roforge"
+    ],
+    "format": "FBX / ZIP",
+    "sizeBytes": 1168599,
+    "previewKind": "none",
+    "downloadUrl": "/assets/files/community/lowpoly-steppe-cliffs-asset-pack.zip"
+  },
+  {
+    "slug": "tree-pack-upload",
+    "title": "Tree Pack — vegetação 3D",
+    "description": "Pacote de árvores em RAR; inspeção da composição e licença pendente. Origem não indicada.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Autor não identificado",
+    "license": "Termos e autoria originais não identificados. O responsável pelo Roforge declarou autorização específica para hospedagem e download gratuito deste arquivo; a origem permanece em apuração.",
+    "sourceUrl": "https://github.com/Hashzin-0/Roforge",
+    "tags": [
+      "trees",
+      "vegetação",
+      "RAR",
+      "3d",
+      "download no Roforge"
+    ],
+    "format": "RAR",
+    "sizeBytes": 7553570,
+    "previewKind": "none",
+    "downloadUrl": "/assets/files/community/tree-pack-upload.rar"
   }
 ]
