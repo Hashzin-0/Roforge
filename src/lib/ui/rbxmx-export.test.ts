@@ -26,6 +26,56 @@ function sampleDocument() {
   return doc;
 }
 describe("RBXMX export", () => {
+  it("keeps user IDs on original children when an effect image is injected before them", () => {
+    const doc = sampleDocument();
+    const frame = doc.root.children[0];
+    frame.editorData = { graphicAppearance: {
+      fills: [{kind:"solid",color:"#324b3e",opacity:1}],
+      filters:[{kind:"glow",color:"#aaffcc",radius:12,strength:.8}],
+      blendMode:"normal",opacity:1,mask:"none",clipChildren:false
+    }};
+    const generated = exportRbxmx(doc,"static");
+    const sourceXml = generated.files.find(file=>file.className==="ScreenGui")!.content!;
+    const decorationIndex = sourceXml.indexOf("__RoforgeAppearanceImage");
+    const buttonIndex = sourceXml.indexOf("Comprar &amp; voltar");
+    expect(decorationIndex).toBeGreaterThan(0);
+    expect(buttonIndex).toBeGreaterThan(decorationIndex);
+    expect(sourceXml.slice(decorationIndex,buttonIndex)).not.toContain("button-1");
+    expect(sourceXml).toContain("__RoforgeGraphicAppearance");
+  });
+  it("renders native text overlays above baked effects while retaining source button input", () => {
+    const doc = sampleDocument();
+    const button=doc.root.children[0].children[0];
+    button.editorData={graphicAppearance:{
+      fills:[{kind:"solid",color:"#264935",opacity:1}],
+      filters:[{kind:"blur",radius:3}],blendMode:"normal",opacity:1,mask:"none",clipChildren:false
+    }};
+    const staticOutput=exportRbxmx(doc,"static");
+    const gui=staticOutput.files.find(file=>file.className==="ScreenGui")?.content ?? "";
+    expect(gui).toContain("__RoforgeAppearanceImage");
+    expect(gui).toContain("__RoforgeTextOverlay");
+    expect(gui).toContain("button-1");
+    expect(staticOutput.xml).toContain("__RoforgeTextOverlay");
+    expect(staticOutput.xml).toContain("GetPropertyChangedSignal");
+    const scriptedOutput=exportRbxmx(doc,"scripted");
+    expect(scriptedOutput.xml).toContain("__RoforgeTextOverlay");
+    expect(scriptedOutput.xml).toContain('GetPropertyChangedSignal');
+  });
+  it("does not overlay interactive text boxes or promise unsupported rasterized effects", () => {
+    const doc=sampleDocument();
+    const textbox=createNodeForClass("TextBox","editable-box");
+    textbox.editorData={graphicAppearance:{
+      fills:[{kind:"solid",color:"#264935",opacity:1}],filters:[{kind:"glow",color:"#aaffcc",radius:8,strength:1}],
+      blendMode:"normal",opacity:1,mask:"none",clipChildren:false
+    }};
+    const result=exportRbxmx(addChild(doc,doc.root.id,textbox),"static");
+    expect(result.warnings.some(w=>w.includes("TextBox")&&w.includes("desativados"))).toBe(true);
+    const gui=result.files.find(file=>file.className==="ScreenGui")?.content ?? "";
+    const textboxIndex=gui.indexOf("editable-box");
+    expect(textboxIndex).toBeGreaterThan(0);
+    expect(gui).not.toContain("__RoforgeTextOverlay");
+  });
+
   it("serializes a native ScreenGui hierarchy, scripts and installation folders into a single XML model", () => {
     const doc = sampleDocument();
     const result = exportRbxmx(doc, "static");
