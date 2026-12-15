@@ -136,6 +136,20 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
     const unknown = await (await handleMcpPost(request("nonexistent"))).json();
     expect(unknown.error.code).toBe(-32601);
   });
+  it("classifica o HTTP 400 com código JSON-RPC sem registrar payload", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const result = await handleMcpPost(request("ping", {}, 1, { "mcp-protocol-version": "1900-01-01" }));
+      expect(result.status).toBe(400);
+      const records = warn.mock.calls.map(([line]) => JSON.parse(String(line)));
+      const logged = records.find(record => record.event === "mcp.response");
+      expect(logged?.errorClass).toBe("invalid_request");
+      expect(logged?.jsonRpcErrorCode).toBe(-32600);
+      expect(JSON.stringify(records)).not.toContain("1900-01-01");
+    } finally {
+      warn.mockRestore();
+    }
+  });
   it("restringe complexidade e respostas excessivas", async () => {
     const large = new NextRequest(url, { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping", padding: "x".repeat(2_000_001) }) });
