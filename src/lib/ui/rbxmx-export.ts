@@ -11,10 +11,11 @@ import type { RobloxPropertyValue } from "./roblox-values";
 import { exportLuau } from "./luau-export";
 import { robloxEnumToken } from "./roblox-enums";
 import { studioProperties } from "./roblox-appearance";
+import { hasGraphicTexture } from "./graphic-appearance-assets";
 import { compiledGraphicStrokes, strokeColor3 } from "./graphic-strokes";
 import { graphicStrokeControllerSource } from "./graphic-stroke-controller-source";
 import { planGraphicCompilation } from "./graphic-capabilities";
-import { nativeGraphicDecorations } from "./graphic-appearance-compiler";
+import { nativeGraphicDecorations, bakedGraphicDecoration, GRAPHIC_IMAGE_NAME } from "./graphic-appearance-compiler";
 import { studioParityConfig, studioParityPluginSource } from "./studio-parity-source";
 import { components } from "@/lib/registry/components";
 import { UiDocumentSchema } from "./schema";
@@ -106,7 +107,8 @@ function uiItem(node: UiNode): Item {
     node.children.filter((child) => child.className !== "UICorner" && child.className !== "UIShadow") : node.children;
   const properties = studioProperties(node);
   if ((node.editorData?.vectorShape || node.editorData?.uploadedImage) && !hasPublishedImage(node)) delete properties.Image;
-  const items = [...children.map(uiItem), ...nativeGraphicDecorations(node) as Item[]];
+  const image = bakedGraphicDecoration(node);
+  const items = [...(image ? [image as Item] : []), ...children.map(uiItem), ...nativeGraphicDecorations(node) as Item[]];
   const graphics = node.editorData?.graphicStroke;
   if (graphics && planGraphicCompilation(node).some(decision =>
       decision.feature === "stroke" && decision.strategy === "native")) {
@@ -763,6 +765,9 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
   if(hud)warnings.push("HUD: as Parts são locais, relativas à câmera; RoforgeHudPose controla rotações individuais. ViewportFrame não renderiza GuiObjects de uma SurfaceGui.");
   if (all.some(node => node.className === "UIBlur")) warnings.push("UIBlur encontra-se em beta no Roblox Studio (dezembro de 2026): pode não estar disponível no cliente publicado.");
   for (const node of all) {
+    if (node.editorData?.graphicAppearance && hasGraphicTexture(node.editorData.graphicAppearance)) {
+      warnings.push("Imagem gráfica pendente: " + node.name + " (" + node.id + ") — importe o PNG -effect.png e vincule no filho " + GRAPHIC_IMAGE_NAME + ".");
+    }
     if (node.editorData?.graphicStroke?.width && node.editorData.graphicStroke.style !== "solid" &&
         node.children.some(child => child.className === "UICorner")) {
       warnings.push("Contorno de " + node.name + ": cantos arredondados são aproximados por segmentos retos no runtime Luau.");
@@ -894,6 +899,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     warnings, nodes: all.map((node) => ({ id: node.id, name: node.name, className: node.className,
       ...(node.editorData?.vectorShape ? { vectorShape: node.editorData.vectorShape } : {}),
       ...(node.editorData?.graphicStroke ? { graphicStroke: node.editorData.graphicStroke } : {}),
+      ...(node.editorData?.graphicAppearance ? { graphicAppearance: node.editorData.graphicAppearance } : {}),
       ...(node.editorData?.uploadedImage ? { imageFileName: node.editorData.uploadedImage.fileName } : {}) }))
   });
   const packageRoot = folder("RoforgePackage", [
