@@ -100,7 +100,7 @@ export function legacyBorderOutward(mode: string, thickness: number): number {
 export function studioProperties(node: UiNode): Record<string, RobloxPropertyValue> {
   const properties = { ...node.properties };
   if (node.editorData?.graphicStroke?.width && !node.editorData.vectorShape &&
-      !node.children.some(child => child.className === "UIStroke" && child.properties.Enabled !== false)) {
+      !node.children.some(child => child.className === "UIStroke" && child.name !== "__RoforgeGlowStroke" && child.properties.Enabled !== false)) {
     properties.BorderSizePixel = 0; // Avoid a duplicate legacy Roblox border.
   }
   if (node.className !== "UICorner") return properties;
