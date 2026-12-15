@@ -26,11 +26,16 @@ function area(points: Point[]): number {
 export function combineVectorShapes(a: VectorShape, b: VectorShape, mode: BooleanMode, grid = 128): VectorShape {
   if (a.closed === false || b.closed === false) throw new Error("Booleanas exigem caminhos fechados.");
   const pa = sampleVectorContour(a, 12), pb = sampleVectorContour(b, 12);
+  const insideCompound = (outline: Point[], contours: VectorShape["contours"], point: Point) => {
+    let result = inside(outline, point);
+    for (const loop of contours ?? []) if (inside(loop, point)) result = !result;
+    return result;
+  };
   const resolution = Math.max(32, Math.min(256, Math.round(grid)));
   const cells = new Uint8Array(resolution * resolution);
   for (let y = 0; y < resolution; y++) for (let x = 0; x < resolution; x++) {
     const p = { x: (x + 0.5) / resolution, y: (y + 0.5) / resolution };
-    const left = inside(pa, p), right = inside(pb, p);
+    const left = insideCompound(pa, a.contours, p), right = insideCompound(pb, b.contours, p);
     cells[y * resolution + x] = Number(mode === "union" ? left || right : mode === "intersection" ?
       left && right : mode === "subtract" ? left && !right : left !== right);
   }
@@ -72,7 +77,20 @@ export function combineVectorShapes(a: VectorShape, b: VectorShape, mode: Boolea
   }
   if (!loops.length) throw new Error("Operação resultou em uma forma vazia.");
   loops.sort((l, r) => area(r) - area(l));
-  // Preserve the largest outer contour; holes and disconnected islands require compound paths.
-  const polygon = loops[0].filter((_, index) => index % Math.max(1, Math.ceil(loops[0].length / 480)) === 0);
-  return { ...a, kind: "polygon", closed: true, points: polygon.map(p => ({ x: p.x, y: p.y })) };
+  // Preserve all disjoint regions and holes using even-odd contours.
+  const simplify = (loop: Point[]) => {
+    const significant = loop.filter((point, index) => {
+      const prev = loop[(index - 1 + loop.length) % loop.length];
+      const next = loop[(index + 1) % loop.length];
+      const dx1 = point.x - prev.x, dy1 = point.y - prev.y;
+      const dx2 = next.x - point.x, dy2 = next.y - point.y;
+      return Math.abs(dx1 * dy2 - dy1 * dx2) > 1e-10;
+    });
+    const vertices = significant.length >= 3 ? significant : loop;
+    return vertices.filter((_, index) => index % Math.max(1, Math.ceil(vertices.length / 480)) === 0)
+      .map(p => ({ x: p.x, y: p.y }));
+  };
+  if (loops.length > 33) throw new Error("Muitas regiões desconectadas: reduza a complexidade dos caminhos.");
+  const [outer, ...inner] = loops.map(simplify);
+  return { ...a, kind: "polygon", closed: true, points: outer, ...(inner.length ? { contours: inner } : {}) };
 }
