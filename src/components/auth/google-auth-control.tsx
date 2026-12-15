@@ -30,10 +30,10 @@ export function GoogleAuthControl(){
     <summary aria-label="Abrir perfil e configurações" title={fullName||user.email||"Minha conta"}><span className="roforge-account-avatar" aria-hidden="true" style={avatar?{backgroundImage:"url("+JSON.stringify(avatar)+")"}:undefined}>{!avatar&&<UserRound size={18}/>}</span><span className="roforge-profile-name">{fullName||"Perfil"}</span><ChevronDown size={14} className="roforge-profile-chevron"/></summary>
     <div className="roforge-profile-popover">
      <div className="roforge-profile-identity"><strong>{fullName||"Minha conta"}</strong><small>{user.email}</small></div>
-     <Link href="/perfil/conta"><Settings size={17}/>Meu perfil e configurações</Link>
-     <Link href="/perfil/conta?secao=desejos"><Heart size={17}/>Lista de desejos</Link>
-     <Link href="/perfil/conta?secao=seguranca"><ShieldCheck size={17}/>Segurança</Link>
-     <Link href="/perfil/conta?secao=privacidade"><LockKeyhole size={17}/>Privacidade e dados</Link>
+     <Link href="/perfil"><Settings size={17}/>Meu perfil e configurações</Link>
+     <Link href="/perfil?tab=desejos"><Heart size={17}/>Lista de desejos</Link>
+     <Link href="/perfil?tab=seguranca"><ShieldCheck size={17}/>Segurança</Link>
+     <Link href="/perfil?tab=privacidade"><LockKeyhole size={17}/>Privacidade e dados</Link>
      <AdminHeaderLink/>
      <button type="button" disabled={busy} onClick={()=>void signOut()}><LogOut size={17}/>Sair</button>
     </div>

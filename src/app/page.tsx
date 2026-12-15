@@ -71,7 +71,7 @@ export default async function HomePage() {
             integrações e ferramentas de desenvolvimento em um único lugar.
           </p>
           <div className="home-hero-actions">
-            <Link href="/editor" className="button-primary">
+            <Link href="/engine?tab=interfaces" className="button-primary">
               <Blocks size={17} />Abrir editor<ArrowRight size={16} />
             </Link>
             <Link href="/catalogo" className="button-secondary">
@@ -178,7 +178,7 @@ export default async function HomePage() {
           <p>Acompanhe módulos em desenvolvimento, lançamentos e contribuições da comunidade.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          <Link href="/editor/modos" className={featureCardClass}>
+          <Link href="/engine?tab=editor" className={featureCardClass}>
             <Cuboid className="text-[#b9d99a]" size={24} aria-hidden="true" />
             <h3 className="text-lg font-semibold">Próximos motores</h3>
             <div className="space-y-2 text-xs leading-6 text-[#a9b59e]">
@@ -206,7 +206,7 @@ export default async function HomePage() {
               Explorar catálogo <ArrowRight size={15} />
             </span>
           </Link>
-          <Link href="/perfil/conta?secao=desejos" className={featureCardClass}>
+          <Link href="/perfil?tab=desejos" className={featureCardClass}>
             <Heart className="text-[#b9d99a]" size={24} aria-hidden="true" />
             <h3 className="text-lg font-semibold">Lista de desejos</h3>
             <p className="text-sm leading-7 text-[#9aa392]">

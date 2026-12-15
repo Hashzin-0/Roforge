@@ -911,3 +911,11 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .community-section-options a:hover,.community-section-options a.selected{background:#344c2c;color:#ecf6e5}
 .community-section-switcher summary:focus-visible,.community-section-options a:focus-visible{outline:2px solid #a3ca87;outline-offset:2px}
 @media(max-width:480px){.community-section-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Engine modes remain in a single row and keep the visual editor viewport usable. */
+.engine-mode-tabs{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 15px;min-height:44px;border-bottom:1px solid #384d33;background:#141d14}
+.engine-mode-tabs a{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:13px 13px 5px 13px;color:#bfd4b3;font-size:12px;text-decoration:none}
+.engine-mode-tabs a.selected{background:#344d2c;color:#f0f6e9}
+.engine-mode-tabs a:focus-visible{outline:2px solid #b6dd9a;outline-offset:2px}
+.editor-route .roforge-editor{height:calc(100dvh - 108px);min-height:0}
+@media(max-width:700px){.engine-mode-tabs{padding:4px 5px;gap:3px;min-height:40px}.engine-mode-tabs a{padding:7px 9px;font-size:11px;gap:5px}.engine-mode-tabs a svg{width:14px}.editor-route .roforge-editor{height:calc(100dvh - 96px);min-height:0}}

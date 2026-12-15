@@ -325,3 +325,12 @@ As rotas de Studio, conversão de UI e interações de catálogo compartilham o 
 - Publicação, edição e moderação da Comunidade invalidam páginas relevantes. Perfis públicos são obtidos pelo cliente com `cache: "no-store"`, e sua rota é invalidada após edição; informações personalizadas não são persistidas na CDN.
 - URLs de download de mídia e ZIP seguem seus próprios handlers, sem promessa de cache permanente. O cache de HTML não elimina necessariamente todas as chamadas dessas APIs.
 - A invalidação ocorre quando um conteúdo é novamente acessado; não atualiza instantaneamente todas as abas já abertas.
+
+## Rotas canônicas da Engine e do perfil
+
+- `/engine?tab=interfaces`: editor visual de interfaces 2D/3D.
+- `/engine?tab=editor`: editor de jogos, com roadmap e disponibilidade.
+- `/engine?tab=geracao`: geração 3D, com roadmap e disponibilidade.
+- `/perfil`: perfil do usuário autenticado; `?tab=desejos|seguranca|privacidade` seleciona as respectivas áreas.
+- `/perfil/[username]`: permanece reservado aos perfis públicos de autores.
+- As páginas antigas do editor/modos e perfil/conta não possuem redirects, aliases nem arquivos residuais.

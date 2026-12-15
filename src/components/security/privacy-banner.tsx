@@ -37,7 +37,7 @@ export function PrivacyConsentBanner(){
    <button type="button" disabled={busy} onClick={()=>void save(analytics,personalization)}>Salvar escolhas</button>
    <button type="button" disabled={busy} onClick={()=>void save(true,true)}>Aceitar todos</button>
   </div>
-  <small>Você poderá modificar ou revogar essas opções em <Link href="/perfil/conta?secao=privacidade">Privacidade e dados</Link>.</small>
+  <small>Você poderá modificar ou revogar essas opções em <Link href="/perfil?tab=privacidade">Privacidade e dados</Link>.</small>
  </aside>;
 }
 export function AccountRestrictionOverlay(){
@@ -54,7 +54,7 @@ export function AccountRestrictionOverlay(){
   const interval=setInterval(()=>{setNow(Date.now());void check();},60000);
   return()=>{cancelled=true;clearInterval(interval);};
  },[user]);
- if(!user||!state||pathname.startsWith("/perfil/conta")||pathname.startsWith("/legal"))return null;
+ if(!user||!state||pathname === "/perfil"||pathname.startsWith("/legal"))return null;
  const restricted=state.permanently_banned||!!state.frozen_case_id||!!state.banned_until&&Date.parse(state.banned_until)>now;
  if(!restricted)return null;
  return <div className="security-lock-overlay" role="alertdialog" aria-modal="true" aria-label="Conta com acesso restrito">
@@ -62,7 +62,7 @@ export function AccountRestrictionOverlay(){
    <p>Não é permitido realizar publicações, avaliações, Hypes, comentários, downloads privados ou alterações enquanto a restrição estiver ativa. Você pode consultar informações e recorrer.</p>
    {state.banned_until&&!state.permanently_banned&&<p><strong>Até:</strong> {new Date(state.banned_until).toLocaleString("pt-BR")}</p>}
    <p><strong>Avisos confirmados:</strong> {state.warnings}</p>
-   <div className="community-row"><Link href="/perfil/conta?secao=seguranca">Recorrer</Link><Link href="/perfil/conta?secao=privacidade">Meus dados e exclusão de conta</Link>
+   <div className="community-row"><Link href="/perfil?tab=seguranca">Recorrer</Link><Link href="/perfil?tab=privacidade">Meus dados e exclusão de conta</Link>
    <button type="button" onClick={()=>void supabaseBrowser().auth.signOut().then(()=>window.location.assign("/"))}>Sair da conta</button></div>
   </div>
  </div>;
@@ -73,8 +73,8 @@ export function SiteLegalFooter(){
  <Link href="/legal/termos">Termos de uso</Link>
  <Link href="/legal/privacidade">Privacidade</Link>
  <Link href="/legal/cookies">Cookies</Link>
- <Link href="/perfil/conta?secao=seguranca">Segurança</Link>
- <Link href="/perfil/conta?secao=privacidade">Excluir conta / meus dados</Link>
+ <Link href="/perfil?tab=seguranca">Segurança</Link>
+ <Link href="/perfil?tab=privacidade">Excluir conta / meus dados</Link>
  </footer>;
 }
 
@@ -94,7 +94,7 @@ export function TermsAcceptanceBanner(){
   try{await communityRequest("/api/v1/community/privacy/terms","POST",{accepted:true});setAccepted(true);}
   catch(e){setError(e instanceof Error?e.message:"Falha no aceite.");}finally{setBusy(false);}
  }
- if(!user||accepted!==false||pathname.startsWith("/legal")||pathname.startsWith("/perfil/conta"))return null;
+ if(!user||accepted!==false||pathname.startsWith("/legal")||pathname === "/perfil")return null;
  return <aside className="privacy-terms-banner" role="dialog" aria-modal="false" aria-label="Aceite de termos"><h2>Novas regras do Roforge</h2>
  <p>Antes de enviar contribuições ou interagir, leia os <Link href="/legal/termos">Termos de uso</Link> e a <Link href="/legal/privacidade">Política de privacidade</Link>. O aceite dos termos é independente de consentimentos opcionais.</p>
  <button type="button" disabled={busy} onClick={()=>void accept()}>Li e aceito os termos</button>{error&&<p role="alert">{error}</p>}</aside>;

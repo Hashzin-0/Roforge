@@ -12,7 +12,7 @@ O documento editado usa o mesmo schema versionado consumido pela validação e e
 
 O site possui rotas independentes para cada área:
 - `/` — página inicial.
-- `/editor` — editor visual Roblox e acesso integrado aos modos.\n- `/editor/modos` e `/editor/modos/:slug` — modos adicionais, estados de disponibilidade e roadmap do Editor.\n- `/perfil/conta` — perfil pessoal, desejos, segurança e privacidade no mesmo espaço.
+- `/engine?tab=interfaces` — editor visual Roblox e acesso integrado aos modos.\n- `/engine?tab=editor` e `/engine?tab=editor/:slug` — modos adicionais, estados de disponibilidade e roadmap do Editor.\n- `/perfil` — perfil pessoal, desejos, segurança e privacidade no mesmo espaço.
 - `/catalogo` — visão geral da biblioteca.
 - `/catalogo/skill` e `/catalogo/skill/:slug` — Skills e documentação.
 - `/catalogo/agent` e `/catalogo/agent/:slug` — agentes catalogados.
@@ -182,7 +182,7 @@ As notas de arte e animação do **fwjelaa vault** estão sob [CC BY 4.0](https:
 
 ### Catálogo, perfis e comunidade
 
-O catálogo é uma área única com as abas **Próprias**, **Externas**, **Parceiros** e **Comunidade**. A autoria nos cards abre o perfil correspondente; o avatar e o nome da conta no cabeçalho abrem `/perfil/me`. A rota canônica é `/perfil/{nome}`, que exibe o perfil e todos os recursos do autor. Não há uma segunda página de autores nem redirecionamento para `/autores`.
+O catálogo é uma área única com as abas **Próprias**, **Externas**, **Parceiros** e **Comunidade**. A autoria nos cards abre o perfil correspondente; o avatar e o nome da conta no cabeçalho abrem `/perfil`. A rota canônica é `/perfil/{nome}`, que exibe o perfil e todos os recursos do autor. Não há uma segunda página de autores nem redirecionamento para `/autores`.
 
 Os perfis dos autores externos e parceiros ficam inicialmente vinculados ao owner Supabase confirmado `aymatsu00@gmail.com`. O owner pode designar um admin para cuidar de cada perfil separadamente. Admins sem essa designação não podem editar esses perfis. O Roforge é administrado somente pelos owners e não aceita transferência.
 

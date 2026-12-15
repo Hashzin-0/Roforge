@@ -16,8 +16,8 @@ const sections=[
 ];
 export function AccountHub(){
  const router=useRouter(),params=useSearchParams(),{user,loading}=useAuthUser();
- const selected=sections.find(s=>s.id===params.get("secao"))?.id??"perfil";
- function select(id:SectionId){router.replace(id==="perfil"?"/perfil/conta":"/perfil/conta?secao="+id,{scroll:false});}
+ const selected=sections.find(s=>s.id===params.get("tab"))?.id??"perfil";
+ function select(id:SectionId){router.replace(id==="perfil"?"/perfil":"/perfil?tab="+id,{scroll:false});}
  return <section className="account-hub">
   <div className="account-hub-heading"><span className="eyebrow">ÁREA PESSOAL</span><h1>Meu perfil</h1><p>Seu espaço para publicações, interesses, segurança e controle de dados.</p></div>
   {loading?<p>Verificando sessão…</p>:!user?<div className="catalog-empty"><strong>Entre para acessar seu perfil</strong><p>Utilize o botão de acesso no cabeçalho.</p><Link href="/catalogo">Explorar catálogo</Link></div>:<>
