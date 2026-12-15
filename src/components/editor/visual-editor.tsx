@@ -408,7 +408,7 @@ function RenderNode({
   const textFont = isTyped(node.properties.Font, "EnumItem") ? node.properties.Font.value : "Legacy";
   const vectorShape = node.editorData?.vectorShape;
   const graphicAppearance = !vectorShape ? node.editorData?.graphicAppearance : undefined;
-  const appearancePreview = previewGraphicAppearance(graphicAppearance);
+  const appearancePreview = previewGraphicAppearance(graphicAppearance, node.editorData?.uploadedImage?.dataUrl);
   // GuiObject.BorderSizePixel and child UIStroke are separate native outlines.
   const legacyBorder = !vectorShape && legacyThickness > 0 && !(graphicStroke && graphicStroke.width > 0);
   const sortOrder = listLayout ?? gridLayout ?? pageLayout ?? tableLayout;
