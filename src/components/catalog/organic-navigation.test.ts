@@ -47,7 +47,8 @@ describe("Navegação orgânica do catálogo",()=>{
  });
  it("rotas pessoais e de modos foram efetivamente migradas",()=>{
   expect(existsSync("src/app/engine/page.tsx")).toBe(true);
-  expect(existsSync("src/app/perfil/page.tsx")).toBe(true);\n  expect(existsSync("src/app/engine/modos/page.tsx")).toBe(false);
+  expect(existsSync("src/app/perfil/page.tsx")).toBe(true);
+  expect(existsSync("src/app/engine/modos/page.tsx")).toBe(false);
   for(const path of ["src/app/editor/page.tsx","src/app/editor/modos/page.tsx","src/app/perfil/conta/page.tsx","src/app/engines/page.tsx","src/app/desejos/page.tsx","src/app/seguranca/page.tsx","src/app/configuracoes/privacidade/page.tsx"])
    expect(existsSync(path)).toBe(false);
  });
