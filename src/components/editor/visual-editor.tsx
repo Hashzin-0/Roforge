@@ -2382,6 +2382,8 @@ export default function VisualEditor() {
               <section className="roforge-inspector-section">
                 <div className="roforge-section-title">Contorno gráfico · conversão automática</div>
                 <p className="roforge-inspector-description">Sólido: UIStroke nativo. Tracejado e pontilhado: geometria responsiva criada em Luau, sem converter o botão em imagem.</p>
+                {selected.children.some(child => child.className === "UIStroke" && child.name !== "__RoforgeGlowStroke" && child.properties.Enabled !== false) ?
+                  <p className="roforge-inspector-description">Há um UIStroke manual neste elemento. Ele tem prioridade sobre o contorno gráfico até ser desativado.</p> : null}
                 <PropertyRow label="Contorno"><input type="checkbox" checked={Boolean(selected.editorData?.graphicStroke?.width)}
                   onChange={(event) => changeGraphicStroke({ width: event.target.checked ? 2 : 0 })} /></PropertyRow>
                 {selected.editorData?.graphicStroke && selected.editorData.graphicStroke.width > 0 ? <>
