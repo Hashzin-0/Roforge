@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import {useRouter,useSearchParams} from "next/navigation";
-import {ArrowLeft,ArrowUpRight,ChevronLeft,ChevronRight,ExternalLink,Plug,Search,X} from "lucide-react";
+import {ArrowLeft,ArrowUpRight,ExternalLink,Plug,Search,X} from "lucide-react";
 import {SiteHero} from "@/components/site-hero";
 import {CatalogInfoPanel} from "@/components/catalog/catalog-info-panel";
 import {MarkdownContent} from "@/components/catalog/markdown-content";
@@ -98,7 +98,7 @@ export function AdaptiveCatalog({kind,items,initialSlug}:{kind:AdaptiveKind;item
   {loading?<div className="adaptive-loading" role="status">Consultando publicações aprovadas…</div>:<>
   {error&&<p className="community-error" role="alert">{error} Os registros do Roforge continuam disponíveis.</p>}
   {initialSlug?<>{selected?<ResourceDetail item={selected} kind={kind}/>:<p className="catalog-empty">Recurso não encontrado ou não publicado.</p>}</>
-  :mode==="empty"?<section className="adaptive-empty"><Plug size={28}/><h2>Ainda não há {labels[kind].title.toLowerCase()} publicados.</h2><p>Publicações passam por auditoria de segurança antes de entrar no catálogo.</p>{kind==="plugin"&&<p>Roforge Studio permanece em desenvolvimento e ainda não está publicado na Creator Store.</p>}</section>
+  :mode==="empty"?<section className="adaptive-empty"><Plug size={28}/><h2>Ainda não há {labels[kind].title.toLowerCase()} publicados.</h2><p>Publicações passam por auditoria de segurança antes de entrar no catálogo.</p>{kind==="plugin"&&<p>Roforge Studio permanece em desenvolvimento e ainda não está publicado na Creator Store. <a href="https://github.com/Hashzin-0/Roforge/tree/main/plugins/roforge-studio" target="_blank" rel="noopener noreferrer">Código-fonte do plugin</a>.</p>}</section>
   :mode==="single"?<div className="adaptive-single">{resources[0]&&<ResourceDetail item={resources[0]} kind={kind}/>}</div>
   :<section className="adaptive-browse">
     <div className="adaptive-browse-heading"><h2>{approvedCount} recursos publicados</h2><span>{mode==="drawer"?"Detalhes sem sair do catálogo":"Páginas individuais sob demanda"}</span></div>

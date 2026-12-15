@@ -6,7 +6,7 @@ import {notFound} from "next/navigation";
 import {ArrowLeft,ExternalLink,FileText} from "lucide-react";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {DirectiveActions} from "@/components/catalog/directive-actions";
-import {DIRECTIVE_LIMITS,getDirectiveBySlug,getDirectiveIndex} from "@/lib/directives";
+import {DIRECTIVE_LIMITS,getDirectiveBySlug} from "@/lib/directives";
 type Props={params:Promise<{slug:string}>};
 export const dynamic="force-static";
 export const dynamicParams=true;

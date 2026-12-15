@@ -12,7 +12,7 @@ import {CatalogInstallCommands} from "@/components/catalog/catalog-install-comma
 import {MarkdownContent} from "@/components/catalog/markdown-content";
 import {SkillReferenceGallery} from "@/components/catalog/skill-reference-gallery";
 import type {CatalogFile} from "@/lib/catalog";
-import {getCatalogEntry,getCatalogIndex} from "@/lib/catalog";
+import {getCatalogEntry} from "@/lib/catalog";
 type Props={params:Promise<{slug:string}>};
 type FileNode={name:string;path?:string;url?:string;downloadable?:boolean;children:FileNode[]};
 function makeFileTree(files:CatalogFile[]):FileNode[]{

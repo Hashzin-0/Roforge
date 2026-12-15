@@ -24,7 +24,7 @@ const groupNames:Record<string,string>={pendentes:"Não visto / visto",andamento
 const supportStates=["active","limited","paused","discontinued","one_off","unspecified"] as const;
 const requestStates=["unseen","seen","analyzing","in_progress","completed","rejected","duplicate"];
 const root=(ns:Namespace)=>"/api/"+ns+"/community";
-const detailUrl=(id:string,ns:Namespace)=>"/catalogo/comunidade/"+id+"?namespace="+ns;
+const detailUrl=(id:string,ns:Namespace)=>"/catalogo/comunidade/"+id+"?namespace="+ns+"&tab=geral";
 const actionUrl=(id:string,section:string,ns:Namespace)=>{
  const [tab,arg]=section.split("/");
  const params=new URLSearchParams({namespace:ns,tab:tab==="topicos"?"discussoes":tab});

@@ -7,7 +7,7 @@ import {notFound} from "next/navigation";
 import {ArrowLeft,ArrowUpRight,Braces,ExternalLink} from "lucide-react";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {MarkdownContent} from "@/components/catalog/markdown-content";
-import {getCatalogEntry,getCatalogIndex} from "@/lib/catalog";
+import {getCatalogEntry} from "@/lib/catalog";
 type Props={params:Promise<{slug:string}>};
 export const dynamic="force-static";
 export const dynamicParams=true;

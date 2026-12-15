@@ -8,7 +8,7 @@ import {ModelPreview} from "@/components/catalog/model-preview";
 import {notFound} from "next/navigation";
 import {Download,ArrowLeft,ExternalLink,Box} from "lucide-react";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
-import {getAssetEntry,getAssetIndex,assetCategories} from "@/lib/resource-catalog";
+import {getAssetEntry,assetCategories} from "@/lib/resource-catalog";
 type Props={params:Promise<{category:string;slug:string}>};
 export const dynamic="force-static";
 export const dynamicParams=true;
