@@ -8,8 +8,9 @@ import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {DirectiveActions} from "@/components/catalog/directive-actions";
 import {DIRECTIVE_LIMITS,getDirectiveBySlug,getDirectiveIndex} from "@/lib/directives";
 type Props={params:Promise<{slug:string}>};
-export async function generateStaticParams(){return (await getDirectiveIndex()).map(item=>({slug:item.slug}));}
-export const dynamicParams=false;
+export const dynamic="force-static";
+export const dynamicParams=true;
+export const revalidate=false;
 export async function generateMetadata({params}:Props){
   const {slug}=await params;const item=await getDirectiveBySlug(slug);
   return {title:item?item.title+" — Diretrizes Roforge":"Diretriz não encontrada",description:item?.description};

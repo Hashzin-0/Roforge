@@ -10,8 +10,9 @@ import {Download,ArrowLeft,ExternalLink,Box} from "lucide-react";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {getAssetEntry,getAssetIndex,assetCategories} from "@/lib/resource-catalog";
 type Props={params:Promise<{category:string;slug:string}>};
-export const dynamicParams=false;
-export async function generateStaticParams(){const items=await getAssetIndex();return items.flatMap(item=>item.categories.map(category=>({category,slug:item.slug})));}
+export const dynamic="force-static";
+export const dynamicParams=true;
+export const revalidate=false;
 export async function generateMetadata({params}:Props){const {slug}=await params;const item=await getAssetEntry(slug);return {title:item?item.title+" — Assets Roforge":"Asset não encontrado"};}
 export default async function AssetDetail({params}:Props){
  const {category,slug}=await params;const item=await getAssetEntry(slug);if(!item||!assetCategories.some(entry=>entry.slug===category)||!item.categories.some(name=>name===category))notFound();

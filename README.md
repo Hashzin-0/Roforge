@@ -12,7 +12,7 @@ O documento editado usa o mesmo schema versionado consumido pela validação e e
 
 O site possui rotas independentes para cada área:
 - `/` — página inicial.
-- `/engine?tab=interfaces` — editor visual Roblox e acesso integrado aos modos.\n- `/engine?tab=editor` e `/engine?tab=editor/:slug` — modos adicionais, estados de disponibilidade e roadmap do Editor.\n- `/perfil` — perfil pessoal, desejos, segurança e privacidade no mesmo espaço.
+- `/engines?tab=interfaces` — editor visual Roblox e acesso integrado aos modos.\n- `/engines?tab=editor` e `/engines?tab=editor/:slug` — modos adicionais, estados de disponibilidade e roadmap do Editor.\n- `/perfil` — perfil pessoal, desejos, segurança e privacidade no mesmo espaço.
 - `/catalogo` — visão geral da biblioteca.
 - `/catalogo/skill` e `/catalogo/skill/:slug` — Skills e documentação.
 - `/catalogo/agent` e `/catalogo/agent/:slug` — agentes catalogados.

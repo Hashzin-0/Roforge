@@ -28,7 +28,7 @@ export function PrivacyConsentBanner(){
  if(!ready||!visible)return null;
  return <aside className="privacy-consent-banner" role="dialog" aria-modal="false" aria-label="Preferências de privacidade">
   <h2>Privacidade e cookies do Roforge</h2>
-  <p>Utilizamos autenticação e armazenamento essenciais para a plataforma. Análise e personalização opcionais ficam desativadas até sua escolha. <Link href="/legal/privacidade">Política de privacidade</Link> · <Link href="/legal/cookies">Cookies</Link></p>
+  <p>Utilizamos autenticação e armazenamento essenciais para a plataforma. Análise e personalização opcionais ficam desativadas até sua escolha. <Link href="/legal?tab=privacidade">Política de privacidade</Link> · <Link href="/legal?tab=cookies">Cookies</Link></p>
   <label><input type="checkbox" checked disabled/> Essenciais (obrigatórios)</label>
   <label><input type="checkbox" checked={analytics} onChange={e=>setAnalytics(e.target.checked)}/> Análise opcional</label>
   <label><input type="checkbox" checked={personalization} onChange={e=>setPersonalization(e.target.checked)}/> Personalização opcional</label>
@@ -70,9 +70,9 @@ export function AccountRestrictionOverlay(){
 export function SiteLegalFooter(){
  return <footer className="legal-site-footer" aria-label="Links legais">
  <Link href="/legal">Políticas e regras</Link>
- <Link href="/legal/termos">Termos de uso</Link>
- <Link href="/legal/privacidade">Privacidade</Link>
- <Link href="/legal/cookies">Cookies</Link>
+ <Link href="/legal?tab=termos">Termos de uso</Link>
+ <Link href="/legal?tab=privacidade">Privacidade</Link>
+ <Link href="/legal?tab=cookies">Cookies</Link>
  <Link href="/perfil?tab=seguranca">Segurança</Link>
  <Link href="/perfil?tab=privacidade">Excluir conta / meus dados</Link>
  </footer>;
@@ -96,6 +96,6 @@ export function TermsAcceptanceBanner(){
  }
  if(!user||accepted!==false||pathname.startsWith("/legal")||pathname === "/perfil")return null;
  return <aside className="privacy-terms-banner" role="dialog" aria-modal="false" aria-label="Aceite de termos"><h2>Novas regras do Roforge</h2>
- <p>Antes de enviar contribuições ou interagir, leia os <Link href="/legal/termos">Termos de uso</Link> e a <Link href="/legal/privacidade">Política de privacidade</Link>. O aceite dos termos é independente de consentimentos opcionais.</p>
+ <p>Antes de enviar contribuições ou interagir, leia os <Link href="/legal?tab=termos">Termos de uso</Link> e a <Link href="/legal?tab=privacidade">Política de privacidade</Link>. O aceite dos termos é independente de consentimentos opcionais.</p>
  <button type="button" disabled={busy} onClick={()=>void accept()}>Li e aceito os termos</button>{error&&<p role="alert">{error}</p>}</aside>;
 }

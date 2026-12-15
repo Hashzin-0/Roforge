@@ -23,7 +23,7 @@ export function resourceUrl(key:string):string{
  const kind=parts[1],slug=parts[2];
  if(kind==="asset")return "/catalogo/assets";
  if(kind==="vault")return "/catalogo/vault/"+slug;
- if(kind==="engine")return "/engines/"+slug;
+ if(kind==="engine")return "/engines?tab="+(slug==="geracao-3d"?"geracao":"editor");
  if(kind==="diretriz")return "/catalogo/diretriz/"+slug;
 
  return "/catalogo/"+kind+"/"+slug;
