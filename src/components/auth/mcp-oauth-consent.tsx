@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties,type KeyboardEvent,type PointerEvent} from "react";
 import {useSearchParams} from "next/navigation";
 import {ArrowRight,Check,ChevronRight,Code2,ExternalLink,LockKeyhole,LogIn,RefreshCw,ShieldCheck,UserRound,X} from "lucide-react";
@@ -151,13 +152,13 @@ export function McpOAuthConsent(){
   <div className="mcp-consent-stars" aria-hidden="true"/>
   <section className="mcp-consent-shell" aria-labelledby="mcp-consent-title">
    <header className="mcp-consent-top mcp-exit">
-    <span className="mcp-consent-brand"><span className="mcp-brand-mark">R</span> ROFORGE <em>/ MCP</em></span>
+    <span className="mcp-consent-brand"><span className="mcp-brand-mark"><Image src="/icon.svg" width={25} height={25} alt="" unoptimized/></span> ROFORGE <em>/ MCP</em></span>
     <span className="mcp-consent-security"><ShieldCheck size={15}/> CONEXÃO SEGURA</span>
    </header>
    <div className="mcp-consent-stage mcp-exit">
     <div className="mcp-connect-node"><span className="mcp-client-logo" aria-label={client.name}>{clientImage?<span className="mcp-client-photo" style={{backgroundImage:"url("+JSON.stringify(clientImage)+")"}}/>:client.mark}</span><span>{client.name}</span></div>
     <div className="mcp-link-bridge" aria-hidden="true"><span/><div className="mcp-link-center"><Code2 size={21}/></div><span/></div>
-    <div className="mcp-connect-node"><span className="mcp-roforge-logo">R</span><span>Roforge</span></div>
+    <div className="mcp-connect-node"><span className="mcp-roforge-logo"><Image src="/icon.svg" width={74} height={74} alt="Ícone Roforge" unoptimized/></span><span>Roforge</span></div>
    </div>
    <div className="mcp-consent-copy mcp-exit">
     <span className="mcp-consent-eyebrow">AUTORIZAÇÃO DE ACESSO</span>
@@ -184,7 +185,7 @@ export function McpOAuthConsent(){
    <footer className="mcp-consent-bottom mcp-exit"><ShieldCheck size={15}/> OAuth · Permissões verificadas antes da conexão <ExternalLink size={13}/></footer>
   </section>
   {phase==="redirecting"&&<div className="mcp-redirect-scene" role="status" aria-live="polite">
-    <div className="mcp-redirect-orbit"><div className="mcp-redirect-rings"/><OAuthAvatar src={avatar} name={displayName} className="mcp-redirect-avatar"/><div className="mcp-redirect-emblem"><Code2 size={31}/></div></div>
+    <div className="mcp-redirect-orbit"><div className="mcp-redirect-rings"/><OAuthAvatar src={avatar} name={displayName} className="mcp-redirect-avatar"/><div className="mcp-redirect-emblem"><Image src="/icon.svg" width={49} height={49} alt="Roforge" unoptimized/></div></div>
     <h2 className="mcp-redirect-beam">Redirecionando...</h2>
     <p>Retornando ao seu ambiente de trabalho</p>
     {redirectUrl&&<a href={redirectUrl}>Continuar para o aplicativo <ArrowRight size={14}/></a>}
