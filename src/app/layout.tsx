@@ -13,7 +13,7 @@ export const metadata:Metadata={
  description:"Editor de interfaces Roblox 2D e 3D, integração Roblox Studio, comunidade e catálogo de Skills, agentes, MCPs, APIs, Vaults e Assets.",
  applicationName:"Roforge",
  manifest:"/manifest.webmanifest",
- icons:{icon:[{url:"/icon.svg",type:"image/svg+xml"}],apple:"/pwa/icon-192.png"},
+ icons:{icon:[{url:"/icon.svg",type:"image/svg+xml"},{url:"/favicon.ico",sizes:"any",type:"image/x-icon"}],apple:"/apple-touch-icon.png"},
  appleWebApp:{capable:true,title:"Roforge",statusBarStyle:"black-translucent"}
 };
 export const viewport:Viewport={themeColor:"#101910",width:"device-width",initialScale:1};

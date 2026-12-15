@@ -1,5 +1,5 @@
-const VERSION="roforge-static-v1";
-const ASSETS=["/offline.html","/icon.svg","/pwa/icon-192.png","/pwa/icon-512.png"];
+const VERSION="roforge-static-v2";
+const ASSETS=["/offline.html","/icon.svg","/pwa/icon-192.png","/pwa/icon-512.png","/apple-touch-icon.png","/favicon.ico"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
