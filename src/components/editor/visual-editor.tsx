@@ -330,6 +330,7 @@ function RenderNode({
   const stroke = strokeNodes[0];
   const graphicStroke = node.editorData?.graphicStroke;
   const shadow = node.children.filter((child) => child.className === "UIShadow" && getBoolean(child.properties.Enabled));
+  const blur = node.children.find((child) => child.className === "UIBlur" && getBoolean(child.properties.Enabled));
   const gradient = node.children.find((child) => child.className === "UIGradient" && getBoolean(child.properties.Enabled));
   const padding = node.children.find((child) => child.className === "UIPadding");
   const aspect = node.children.find((child) => child.className === "UIAspectRatioConstraint");
@@ -469,6 +470,7 @@ function RenderNode({
     scrollbarWidth: isScrolling && scrollThickness===0 ? "none" : undefined,
     backgroundColor: vectorShape ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
     backgroundImage: vectorShape ? undefined : gradientFillCss,
+    backdropFilter: blur ? `blur(${(isTyped(blur.properties.Strength, "EnumItem") ? blur.properties.Strength.value : "Heavy") === "Light" ? 4 : (isTyped(blur.properties.Strength, "EnumItem") ? blur.properties.Strength.value : "Heavy") === "Medium" ? 8 : 14}px)` : undefined,
     opacity: motionOverride?.Opacity ?? (node.className === "CanvasGroup" ? 1 - getNumber(node.properties.GroupTransparency) : 1),
     boxShadow: vectorShape
       ? (isSelected ? "0 0 0 1px #a3d977, 0 0 0 4px rgba(132,190,91,.18)" : "none")
