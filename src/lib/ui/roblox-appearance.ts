@@ -99,6 +99,10 @@ export function legacyBorderOutward(mode: string, thickness: number): number {
 /** CornerRadius is a non-replicated convenience setter, not a saved RBXMX field. */
 export function studioProperties(node: UiNode): Record<string, RobloxPropertyValue> {
   const properties = { ...node.properties };
+  if (node.editorData?.graphicStroke?.width && !node.editorData.vectorShape &&
+      !node.children.some(child => child.className === "UIStroke" && child.properties.Enabled !== false)) {
+    properties.BorderSizePixel = 0; // Avoid a duplicate legacy Roblox border.
+  }
   if (node.className !== "UICorner") return properties;
   const shorthand = properties.CornerRadius;
   if (shorthand && typeof shorthand === "object" && shorthand.type === "UDim") {
