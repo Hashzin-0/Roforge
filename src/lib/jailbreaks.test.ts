@@ -1,8 +1,8 @@
 import {describe,expect,it} from "vitest";
 import {NextRequest} from "next/server";
 import {getJailbreakIndex,getJailbreakBySlug,jailbreakFilterSchema,searchJailbreaks} from "./jailbreaks";
-import {GET as list} from "@/app/api/v3/jailbreaks/route";
-import {GET as detail} from "@/app/api/v3/jailbreaks/[slug]/route";
+import {GET as list} from "@/lib/server/api-route-handlers/v3/jailbreaks/route";
+import {GET as detail} from "@/lib/server/api-route-handlers/v3/jailbreaks/[slug]/route";
 describe("Catálogo LLM jailbreaks",()=>{
  it("mantém slugs únicos, fontes HTTPS e ausência de eficácia presumida",()=>{
   const entries=getJailbreakIndex();
