@@ -11,6 +11,25 @@ type AuthorizationDetails={
  client_name?:string;scopes?:string[];scope?:string;redirect_uri?:string;
 };
 type Phase="ready"|"authorizing"|"redirecting";
+type AuthorizationLookup={data:unknown;error:string|null};
+const pendingAuthorizationLookups=new Map<string,Promise<AuthorizationLookup>>();
+function lookupAuthorization(authorizationId:string,userId:string,force=false):Promise<AuthorizationLookup>{
+ const key=userId+":"+authorizationId;
+ if(force)pendingAuthorizationLookups.delete(key);
+ const existing=pendingAuthorizationLookups.get(key);
+ if(existing)return existing;
+ const promise=supabaseBrowser().auth.oauth.getAuthorizationDetails(authorizationId)
+  .then(({data,error})=>({data,error:error?.message??null}))
+  .catch(()=>({data:null,error:"Falha ao consultar a autorização. Verifique sua conexão."}))
+  .then(result=>{
+   // Only successful one-shot lookups are cached, including automatic approval redirects.
+   if(result.error)pendingAuthorizationLookups.delete(key);
+   return result;
+  });
+ pendingAuthorizationLookups.set(key,promise);
+ if(pendingAuthorizationLookups.size>16)pendingAuthorizationLookups.delete(pendingAuthorizationLookups.keys().next().value!);
+ return promise;
+}
 const CLIENTS=[
  {match:/chatgpt|openai/i,name:"ChatGPT",mark:"✳"},
  {match:/cursor/i,name:"Cursor",mark:"◇"},
@@ -61,21 +80,33 @@ export function McpOAuthConsent(){
  const clientImage=trustedImage(details?.client?.logo_uri);
  const scopes=useMemo(()=>Array.isArray(details?.scopes)?details.scopes:
    typeof details?.scope==="string"?details.scope.split(/\s+/).filter(Boolean):[],[details]);
- const authError=/authorization not found|not found|expired|invalid authorization/i.test(error||"");
+ const authError=/authorization not found|not found|expired|invalid authorization|cannot be processed|no longer pending/i.test(error||"");
  useEffect(()=>{
   const id=++requestRef.current;
   setDetails(null);setError(null);setProgress(0);setPhase("ready");triggered.current=false;
-  if(!authorizationId||!user||loading){setFetching(false);return;}
+  if(!authorizationId||!user?.id||loading){setFetching(false);return;}
   setFetching(true);
-  void supabaseBrowser().auth.oauth.getAuthorizationDetails(authorizationId).then(({data,error:failure})=>{
+  // Supabase can consume an authorization on lookup when prior consent exists.
+  // Reuse the same lookup across React rerenders / StrictMode remounts.
+  void lookupAuthorization(authorizationId,user.id,retry>0).then(({data,error:failure})=>{
    if(requestRef.current!==id)return;
-   if(failure)setError(failure.message);
-   else if(!data)setError("Solicitação de autorização não encontrada.");
-   else setDetails(data as AuthorizationDetails);
-  }).catch(()=>{if(requestRef.current===id)setError("Falha ao consultar a autorização. Verifique sua conexão.");})
-    .finally(()=>{if(requestRef.current===id)setFetching(false);});
+   if(failure){setError(failure);return;}
+   if(!data){setError("Solicitação de autorização não encontrada.");return;}
+   const value=data as AuthorizationDetails&{redirect_url?:string;authorization_id?:string};
+   if(typeof value.redirect_url==="string"&&value.redirect_url){
+    if(!validRedirect(value.redirect_url)){setError("Redirecionamento OAuth inválido.");return;}
+    setRedirectUrl(value.redirect_url);
+    setPhase("redirecting");
+    window.location.assign(value.redirect_url);
+    return;
+   }
+   if(!value.authorization_id&&!value.client&&!value.redirect_uri){
+    setError("Resposta OAuth inesperada. Inicie uma nova conexão.");return;
+   }
+   setDetails(value);
+  }).finally(()=>{if(requestRef.current===id)setFetching(false);});
   return()=>{if(requestRef.current===id)requestRef.current=id+1;};
- },[authorizationId,user,loading,retry]);
+ },[authorizationId,user?.id,loading,retry]);
  useEffect(()=>()=>{if(redirectRef.current!==null)window.clearTimeout(redirectRef.current);},[]);
  const reset=useCallback(()=>{setPhase("ready");setProgress(0);setBusy(false);triggered.current=false;dragging.current=null;},[]);
  async function signIn(){
