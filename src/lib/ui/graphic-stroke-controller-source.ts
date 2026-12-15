@@ -3,7 +3,7 @@
  * Pattern strokes are independent GuiObject overlays: text, input and buttons stay native.
  * Each edge is redrawn when AbsoluteSize changes so spacing is not stretched by responsive layout.
  */
-export const graphicStrokeControllerSource = String.raw\`
+export const graphicStrokeControllerSource = String.raw`
 local GraphicStrokeController = {}
 
 local function clear(layer)
@@ -110,4 +110,4 @@ function GraphicStrokeController.bind(root, configuration)
 end
 
 return GraphicStrokeController
-\`;
+`;
