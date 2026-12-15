@@ -1,6 +1,7 @@
 import type { UiDocument, UiNode } from "./schema";
 import type { RobloxPropertyValue } from "./roblox-values";
 import { studioProperties } from "./roblox-appearance";
+import { strokeColor3 } from "./graphic-strokes";
 
 const reservedWords = new Set([
   "and", "break", "do", "else", "elseif", "end", "false", "for", "function",
@@ -96,6 +97,17 @@ function serializeNode(node: UiNode, variables: Map<string, string>, parent?: st
   }
   for (const child of children) {
     lines.push(...serializeNode(child, variables, variable));
+  }
+  const graphicStroke = node.editorData?.graphicStroke;
+  if (graphicStroke && graphicStroke.width > 0 && graphicStroke.style === "solid" &&
+    !node.editorData?.vectorShape && !children.some(child => child.className === "UIStroke" && child.properties.Enabled !== false)) {
+    const nativeStroke = variable + "_graphicStroke";
+    lines.push(`local ${nativeStroke} = Instance.new("UIStroke")`,
+      `${nativeStroke}.Name = "__RoforgeGraphicStroke"`,
+      `${nativeStroke}.Color = ${serializeValue(strokeColor3(graphicStroke.color))}`,
+      `${nativeStroke}.Thickness = ${graphicStroke.width}`,
+      `${nativeStroke}.ApplyStrokeMode = Enum.ApplyStrokeMode.Border`,
+      `${nativeStroke}.Parent = ${variable}`);
   }
   return lines;
 }
