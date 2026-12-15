@@ -13,6 +13,7 @@ import { robloxEnumToken } from "./roblox-enums";
 import { studioProperties } from "./roblox-appearance";
 import { compiledGraphicStrokes, strokeColor3 } from "./graphic-strokes";
 import { graphicStrokeControllerSource } from "./graphic-stroke-controller-source";
+import { planGraphicCompilation } from "./graphic-capabilities";
 import { studioParityConfig, studioParityPluginSource } from "./studio-parity-source";
 import { components } from "@/lib/registry/components";
 import { UiDocumentSchema } from "./schema";
@@ -106,8 +107,8 @@ function uiItem(node: UiNode): Item {
   if ((node.editorData?.vectorShape || node.editorData?.uploadedImage) && !hasPublishedImage(node)) delete properties.Image;
   const items = children.map(uiItem);
   const graphics = node.editorData?.graphicStroke;
-  if (graphics?.width && graphics.style === "solid" && !node.editorData?.vectorShape &&
-      !children.some(child => child.className === "UIStroke" && child.properties.Enabled !== false)) {
+  if (graphics && planGraphicCompilation(node).some(decision =>
+      decision.feature === "stroke" && decision.strategy === "native")) {
     items.push({ className: "UIStroke", name: "__RoforgeGraphicStroke", properties: {
       Color: strokeColor3(graphics.color), Thickness: graphics.width, Enabled: true,
       ApplyStrokeMode: { type: "EnumItem", enumType: "ApplyStrokeMode", value: "Border" },
