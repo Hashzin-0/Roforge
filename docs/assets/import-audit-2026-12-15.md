@@ -1,6 +1,6 @@
 # Auditoria de recebimento — assets de 2026-12-15
 
-Esta auditoria documenta **arquivos recebidos na conversa**, não arquivos incorporados ao repositório. A validação ZIP incluiu CRC de todas as entradas e inspeção de caminhos; não foi detectado `../` ou caminho absoluto nos ZIPs inspecionados. Isso **não comprova ausência de malware**. Nenhum script `.rbxm` foi executado.
+Esta auditoria documenta **arquivos recebidos na conversa** e os 12 arquivos originais agora incorporados à branch da PR #51, com hashes SHA-256 conferidos na importação. Outros três permanecem somente como arquivos recebidos. A validação ZIP incluiu CRC de todas as entradas e inspeção de caminhos; não foi detectado `../` ou caminho absoluto nos ZIPs inspecionados. Isso **não comprova ausência de malware**. Nenhum script `.rbxm` foi executado.
 
 | Arquivo recebido | Bytes | SHA-256 | Inspeção |
 |---|---:|---|---|
@@ -22,14 +22,19 @@ Esta auditoria documenta **arquivos recebidos na conversa**, não arquivos incor
 
 ## Pacote grande
 
-`stylized-tree.zip` foi separado localmente sem modificação do conteúdo dos arquivos em `stylized-tree-part-01.zip` (69.388.171 bytes; SHA-256 `fc025d6b03dd1810755e41af0c5708db9d79e0d464a5e406e01b142c3d68d4b1`) e `stylized-tree-part-02.zip` (59.939.069 bytes; SHA-256 `944498f5f409f7c4d374db3ad7c0c041b0f563b7264206d9e324b45b523dbc12`). Ambas passaram na checagem de CRC, mas **não foram enviadas ao GitHub**.
+`stylized-tree.zip` foi separado localmente sem modificação do conteúdo dos arquivos em `stylized-tree-part-01.zip` (69.388.171 bytes; SHA-256 `fc025d6b03dd1810755e41af0c5708db9d79e0d464a5e406e01b142c3d68d4b1`) e `stylized-tree-part-02.zip` (59.939.069 bytes; SHA-256 `944498f5f409f7c4d374db3ad7c0c041b0f563b7264206d9e324b45b523dbc12`). Ambas passaram na checagem de CRC, mas **ainda não foram enviadas ao GitHub**. O formato do pacote original ZIP de 129.327.218 bytes não cabe em um único blob GitHub abaixo de 100 MB; as duas partes menores preservam a organização dos arquivos.
 
-## Proveniência, direitos e bloqueios
+## Proveniência, autorização declarada e publicação
 
-- **Shuriken Studio:** seis kits possuem `LICENSE.txt` interno confirmando a proibição de disponibilizar os modelos em bibliotecas/pacotes para download, independentemente de crédito: https://shuriken.studio/legal/models. O catálogo fornece link ao autor.
-- **gvesster:** os dois kits possuem licença interna autorizando uso em projetos e vedando recriação/revenda como pacote de assets: https://gvesster.itch.io/free-icon-pack e https://gvesster.itch.io/events-icon-pack. O catálogo oferece os links de origem.
-- **gfxcomet:** a política de uso restringe redistribuição e compartilhamento do produto: https://gfxcomet.com/policy.
-- **Seis uploads anteriores:** autoria ou termos de redistribuição não identificados; registros de catálogo sem arquivos para download e com disponibilidade `soon`.
+Em 2026-12-15, o responsável pelo Roforge **declarou expressamente ter recebido autorização específica para hospedagem e redistribuição gratuita de todos os 15 arquivos**. Trata-se de uma afirmação do responsável, não de uma licença nova emitida pelos titulares nem de verificação independente. A atribuição autoral original é preservada; as restrições gerais que constam das licenças não foram apagadas.
+
+- **Shuriken Studio (6 ZIPs):** licença interna original restringe bibliotecas/pacotes isolados mesmo com crédito (https://shuriken.studio/legal/models). O download desta remessa no Roforge é baseado na autorização excepcional declarada pelo responsável.
+- **gvesster (2 ZIPs):** licenças internas permitem uso em projetos, mas vedam recriar/revender packs (https://gvesster.itch.io/free-icon-pack e https://gvesster.itch.io/events-icon-pack). As cópias foram disponibilizadas sob a declaração específica.
+- **gfxcomet (1 ZIP):** termos gerais restringem compartilhamento (https://gfxcomet.com/policy). A declaração de autorização específica para esta remessa foi registrada separadamente.
+- **3 pacotes com autoria não identificada importados:** `halloween-market-stall-stylized-low-poly.zip`, `free-lowpoly-steppe-cliffs-asset-pack.zip` e `Tree_Pack.rar`. Permanecem com autoria não identificada, sem atribuição fabricada.
+- **3 pacotes ainda não importados:** `Rewards.rbxm`, `R15 Movement System.rbxm` e `stylized-tree.zip` (129 MB, subdividido em duas partes localmente). Permanecem no catálogo como `soon`; nenhum URL de download é declarado sem arquivo efetivamente hospedado.
+
+Os **12 arquivos importados** ficam em `public/assets/files/community/`, com nomes normalizados e conteúdo binário original preservado. Cada URL de transporte foi limitada ao SHA-256 e tamanho exatos do inventário acima em `assets/import-sources-2026-12-15.json`, verificados por `scripts/import-authorized-assets.py` no GitHub Actions, antes da criação do commit `d095fc34220c571c893bcd1007db1b8b15a080f1`. Não foram executados os scripts do Roblox que possam existir dentro de RBXM.
 
 ## Limites da análise
 
