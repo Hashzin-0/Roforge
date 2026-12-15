@@ -679,7 +679,7 @@ function RenderNode({
           </defs>
           {graphicStroke && graphicStroke.width > 0 ? <path
             d={roundedRectPath(measuredSize.width, measuredSize.height,
-              radii ?? { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 })}
+              radii ?? { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 }, -graphicStroke.width / 2)}
             stroke={graphicStroke.color} strokeWidth={graphicStroke.width} fill="none"
             strokeDasharray={strokeDashArray(graphicStroke.style, graphicStroke.width, graphicStroke.dash, graphicStroke.gap)}
             strokeLinecap={graphicStroke.style === "dotted" ? "round" : "butt"} /> : null}
