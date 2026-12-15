@@ -26,3 +26,10 @@ export function clipGraphicMask(context: CanvasRenderingContext2D, mask: Graphic
   const path = new Path2D(maskPathSvg(mask,width,height));
   context.clip(path, "evenodd");
 }
+
+/** SVG masks scale with their element, unlike CSS clip-path path() pixel units. */
+export function maskPreviewImage(mask: GraphicMaskPath): string {
+  const d = maskPathSvg(mask, 1000, 1000);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="${d}" fill="#fff" fill-rule="evenodd"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
