@@ -3,6 +3,8 @@
 export const staticRouteModules = {
   "studio": () => import("@/lib/server/api-route-handlers/studio/route"),
   "studio/assets": () => import("@/lib/server/api-route-handlers/studio/assets/route"),
+  "studio/roblox/account": () => import("@/lib/server/api-route-handlers/studio/roblox/account/route"),
+  "studio/roblox/authorize": () => import("@/lib/server/api-route-handlers/studio/roblox/authorize/route"),
   "studio/roblox/callback": () => import("@/lib/server/api-route-handlers/studio/roblox/callback/route"),
   "v0": () => import("@/lib/server/api-route-handlers/v0/route"),
   "v0.5/docs": () => import("@/lib/server/api-route-handlers/v0.5/docs/route"),
