@@ -622,7 +622,7 @@ function RenderNode({
           strokeWidth={stroke ? strokeWidth : vectorShape.strokeWidth}
           strokeDasharray={!stroke ? strokeDashArray(vectorShape.strokeStyle, vectorShape.strokeWidth, vectorShape.dashLength, vectorShape.dashGap) : undefined}
           vectorEffect="non-scaling-stroke"
-          strokeLinejoin={corner ? "round" : (isTyped(stroke?.properties.LineJoinMode, "EnumItem") ? stroke.properties.LineJoinMode.value.toLowerCase() as "round" | "bevel" | "miter" : "round")} strokeLinecap="round" />
+          strokeLinejoin={corner ? "round" : (isTyped(stroke?.properties.LineJoinMode, "EnumItem") ? stroke.properties.LineJoinMode.value.toLowerCase() as "round" | "bevel" | "miter" : "round")} strokeLinecap={!stroke && vectorShape.strokeStyle === "dashed" ? "butt" : "round"} />
       </svg> : null}
       {isImage && !vectorShape ? (validImageUrl
         ? <RobloxPreviewImage key={imageSource} source={imageSource} width={realSize.width} height={realSize.height}
@@ -1956,7 +1956,9 @@ export default function VisualEditor() {
     if (!selected || !selected.properties.Position || !selected.properties.Size) return;
     const defaults: GraphicStroke = { style: "solid", color: "#d8edc1", width: 2, dash: 12, gap: 6 };
     const previous = selected.editorData?.graphicStroke ?? defaults;
-    const nextNode: UiNode = { ...selected, editorData: { ...selected.editorData, graphicStroke: { ...previous, ...patch } } };
+    const nextNode: UiNode = { ...selected,
+      properties: patch.width === 0 ? { ...selected.properties, BorderSizePixel: 0 } : selected.properties,
+      editorData: { ...selected.editorData, graphicStroke: { ...previous, ...patch } } };
     const update = (node: UiNode): UiNode => node.id === selected.id ? nextNode : { ...node, children: node.children.map(update) };
     commit({ ...document, root: update(document.root) });
   };
