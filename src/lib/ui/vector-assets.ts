@@ -189,12 +189,15 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
     const baseColor = color && typeof color === "object" && color.type === "Color3" ?
       "#" + [color.r,color.g,color.b].map(v => Math.round(v * 255).toString(16).padStart(2,"0")).join("") : undefined;
     const pixels = renderSize(size);
-    const signature = appearanceSignature(node.editorData!.graphicAppearance!, baseColor, pixels.width, pixels.height);
-    const reused = generatedEffectTextures.get(signature);
+    const appearance = node.editorData!.graphicAppearance!;
+    const alphaImage = appearance.mask === "alpha" ? node.editorData?.uploadedImage : undefined;
+    const signature = appearanceSignature(appearance, baseColor, pixels.width, pixels.height);
+    // Distinct source PNGs cannot safely share effect textures.
+    const reused = alphaImage ? undefined : generatedEffectTextures.get(signature);
     const actualFile = reused ?? file;
     if (!reused) {
-      entries.push({ name: file, data: await appearancePng(node.editorData!.graphicAppearance!, pixels.width, baseColor, pixels.height) });
-      generatedEffectTextures.set(signature, file);
+      entries.push({ name: file, data: await appearancePng(appearance, pixels.width, baseColor, pixels.height, alphaImage?.dataUrl) });
+      if (!alphaImage) generatedEffectTextures.set(signature, file);
     }
     assets.push({ nodeId: node.id, nodeName: node.name, file: actualFile, robloxClass: "ImageLabel",
       property: "Image", kind: "effect", targetChild: "__RoforgeAppearanceImage" });
