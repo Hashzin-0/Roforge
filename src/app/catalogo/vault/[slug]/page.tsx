@@ -9,7 +9,7 @@ import {Archive,ArrowLeft,ExternalLink,FolderOpen} from "lucide-react";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {VaultFileBrowser} from "@/components/catalog/vault-file-browser";
 import {VaultDownloadActions} from "@/components/catalog/vault-download-actions";
-import {getVaultEntry,getVaultIndex} from "@/lib/resource-catalog";
+import {getVaultEntry} from "@/lib/resource-catalog";
 import {getVantaFiles,getVantaArchiveOmissions,getVantaArchiveParts,vaultFileUrl} from "@/lib/vault-files";
 type Props={params:Promise<{slug:string}>};
 // Vault details are cached after the first request, never built for all slugs.
