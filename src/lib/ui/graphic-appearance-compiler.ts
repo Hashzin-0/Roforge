@@ -1,6 +1,7 @@
 import type { GraphicAppearance } from "./graphic-appearance";
 import type { UiNode } from "./schema";
 import { requiresBakedAppearance } from "./graphic-appearance-preview";
+import { hasGraphicTexture } from "./graphic-appearance-assets";
 
 export type NativeDecoration = { className: string; name: string; properties: Record<string, unknown> };
 export function colorFromHex(hex: string) {
@@ -28,4 +29,24 @@ export function nativeGraphicDecorations(node: UiNode): NativeDecoration[] {
     }
   };
   return [gradient];
+}
+
+export const GRAPHIC_IMAGE_NAME = "__RoforgeAppearanceImage";
+
+export function bakedGraphicDecoration(node: UiNode): NativeDecoration | undefined {
+  const appearance = node.editorData?.graphicAppearance;
+  if (!hasGraphicTexture(appearance)) return undefined;
+  const z = typeof node.properties.ZIndex === "number" ? node.properties.ZIndex : 1;
+  return {
+    className: "ImageLabel", name: GRAPHIC_IMAGE_NAME,
+    properties: {
+      Size: { type: "UDim2", x: { scale: 1, offset: 0 }, y: { scale: 1, offset: 0 } },
+      Position: { type: "UDim2", x: { scale: 0, offset: 0 }, y: { scale: 0, offset: 0 } },
+      AnchorPoint: { type: "Vector2", x: 0, y: 0 },
+      BackgroundTransparency: 1, BorderSizePixel: 0, ImageTransparency: 0,
+      Image: "", Active: false, Selectable: false,
+      ZIndex: Math.max(1, z - 1), Visible: true,
+      ScaleType: { type: "EnumItem", enumType: "ScaleType", value: "Stretch" }
+    }
+  };
 }
