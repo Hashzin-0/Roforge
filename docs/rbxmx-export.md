@@ -77,3 +77,10 @@ Quando `spatial3d` está presente, o modo estático inclui Workspace/PanelPart/S
 ## Editor3D multipart
 
 Estático: Workspace contém PanelPart e Parts filhas, cada qual com SurfaceGui nativa, StarterGui mantém ScreenGuis originais individuais, StudioSync sincroniza as fontes e ServerScriptService instala WeldConstraints. Por script: ServerScript constrói Parts e WeldConstraints; PanelFactory e SpatialFactory geram SurfaceGuis diretamente no PlayerGui. Com gameplayCamera.enabled também são exportados ProximityPrompt, CameraController e CameraConfig. Consulte docs/editor3d.md.
+
+
+## Camadas visuais com máscaras no pacote de assets
+
+Preenchimentos e filtros que não podem ser representados nativamente criam um `ImageLabel` decorativo chamado `__RoforgeAppearanceImage` subordinado ao elemento interativo. A exportação do pacote ZIP oferece um PNG dedicado e um `assets-manifest.json` com o ID do nó, nome do filho, propriedade de destino e dimensões da textura. O arquivo PNG deve ser importado no Roblox Studio para que o próprio Studio crie seu asset ID.
+
+Máscaras vetoriais com contornos e furos aplicam `evenodd` apenas à textura decorativa. Máscaras alfa utilizam o canal alfa de uma imagem PNG carregada pelo editor no mesmo elemento; não há suporte a máscaras alfa a partir de JPEG ou a recorte arbitrário de descendentes nativos. Os assets do ScreenGui principal e de Parts/SurfaceGuis secundários são incluídos no mesmo pacote.
