@@ -57,3 +57,10 @@ Todos os efeitos persistem no documento serializável e são interpretados pelo 
 ```
 
 `style` aceita `solid`, `dashed` e `dotted`; `width` entre 0–32, `dash` e `gap` entre 1–128. `removeGraphicStroke` recebe somente `op` e `nodeId` (ou `partId` no Engine 3D). `solid` compila para UIStroke; padrões são gerados pelo runtime de Frames com ajuste ao tamanho. Também é possível editar `vectorShape.strokeStyle`, `dashLength` e `dashGap` em caminhos vetoriais, rasterizados no asset vetorial.
+
+
+### Composição não destrutiva (Engine 2D)
+
+`setGraphicAppearance` e `removeGraphicAppearance` são operações do **mesmo** POST `/api/v2/ui/operations`; na Engine 3D a mesma estrutura usa `/api/v2.2/ui/operations` e `partId`. Os nós armazenam `editorData.graphicAppearance` com `fills` (solid, linear, radial, conic, pattern), `filters` (blur, glow, bevel, grain), `blendMode`, `opacity`, `mask` e `clipChildren`. Arrays limitados a 8 itens; entradas validadas via Zod. Preenchimentos sólidos e lineares simples usam propriedades nativas; filtros/preenchimentos compostos exigem PNG da camada gráfica, sem rasterizar o botão. Na importação, vincular o PNG ao filho `__RoforgeAppearanceImage` seguindo o manifesto.
+
+`booleanVector` recebe `nodeId`, `sourceId`, `resultId` e `mode` (`union`, `intersection`, `subtract`, `exclude`). Os dois vetores devem compartilhar o mesmo pai, e ambos continuam editáveis, ocultos após a operação. A nova forma guarda seus contornos, inclusive ilhas e buracos, sob `vectorShape.contours` e usa `evenodd`. A rasterização geométrica é aproximada a 128×128: não é um kernel CAD de precisão infinita.
