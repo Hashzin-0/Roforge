@@ -9,7 +9,7 @@ export async function EngineModePreview({slug}:{slug:string}){
  const e=enginePreview(slug);if(!e)return null;
  const overrides=await releaseOverrides();
  const availability=overrides.get("catalog:engine:"+slug)??e.availability;
- return <main className="site-shell">
+ return <section className="engine-mode-preview">
  <div className="detail-back"><Link href="/engine?tab=interfaces"><ArrowLeft size={15}/>Interfaces</Link><span>ENGINE / {availabilityLabel(availability)}</span></div>
  <SiteHero variant="detail" eyebrow={<>MODOS DO EDITOR</>} title={<>{e.title}</>} description={<>{e.description}</>} aside={<aside className="detail-meta"><div><small>Estado</small><strong>{availabilityLabel(availability)}</strong></div>
  <div><small>Execução</small><strong>Ainda não implementada</strong></div><div><small>Integração</small><strong>Roblox Studio / API / MCP</strong></div></aside>}>
@@ -17,5 +17,5 @@ export async function EngineModePreview({slug}:{slug:string}){
  </SiteHero>
  <section className="resource-section"><h2>Funcionalidades previstas</h2><div className="resource-tags">{e.features.map(x=><span key={x}>{x}</span>)}</div>
  <p>Os contratos REST e MCP já permitem consultar o estado desta engine. As chamadas de execução retornam indisponibilidade explícita, sem simular criação ou alteração de dados.</p>
- </section><CatalogResourceExtras resourceKey={"catalog:engine:"+slug}/></main>;
+ </section><CatalogResourceExtras resourceKey={"catalog:engine:"+slug}/></section>;
 }
