@@ -5,6 +5,7 @@ import type { RobloxPropertyValue } from "@/lib/ui/roblox-values";
 import { addChild, createNodeForClass, removeNode, updateNodeProperty } from "@/lib/ui/editor-document";
 import { createPresetAction } from "@/lib/ui/motion-presets";
 import { strokeColor3 } from "@/lib/ui/graphic-strokes";
+import { planGraphicCompilation } from "@/lib/ui/graphic-capabilities";
 
 type NativeModifier = "UIShadow" | "UIBlur";
 
@@ -144,5 +145,14 @@ export function GraphicEffectsStudio({ selected, document, commit }: {
       })}
     </div>
     <p className="roforge-inspector-description">Ajuste velocidade, direção, easing e áudio na aba Motion. Os efeitos usam o controlador Luau já existente.</p>
+    <details>
+      <summary>Como o Roblox vai reproduzir?</summary>
+      {planGraphicCompilation(selected).map(decision =>
+        <p className="roforge-inspector-description" key={decision.feature}>
+          {decision.feature}: {decision.strategy === "native" ? "nativo" :
+            decision.strategy === "procedural" ? "por script" : "textura"} — {decision.target}.
+          {decision.caveat ? " " + decision.caveat : ""}
+        </p>)}
+    </details>
   </section>;
 }
