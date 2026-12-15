@@ -77,6 +77,7 @@ local function bindNode(target, stroke)
 end
 
 function GraphicStrokeController.bind(root, configuration)
+    if not configuration or #configuration == 0 then return function() end end
     local cleaners = {}
     local indexed = {}
     local function visit(node)
