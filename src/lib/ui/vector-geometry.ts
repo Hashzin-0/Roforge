@@ -67,3 +67,26 @@ export function buildRoundedVectorPath(shape: VectorShape, radii: VectorCornerRa
   path += " Q " + first.corner.x * 1000 + " " + first.corner.y * 1000 + " " + first.after.x * 1000 + " " + first.after.y * 1000 + " Z";
   return path;
 }
+
+/** Subdivide cubic Bézier segments to a stable polygon contour for editing and operations. */
+export function sampleVectorContour(shape: VectorShape, steps = 16): Array<{ x: number; y: number }> {
+  const points = shape.points;
+  if (!points.length) return [];
+  const curve = (a: number, b: number, c: number, d: number, t: number) =>
+    (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+  const samples: Array<{ x: number; y: number }> = [{ x: points[0].x, y: points[0].y }];
+  const count = shape.closed === false ? points.length - 1 : points.length;
+  for (let i = 0; i < count; i++) {
+    const from = points[i], to = points[(i + 1) % points.length];
+    if (from.outHandle || to.inHandle) {
+      const cp1 = from.outHandle ?? from, cp2 = to.inHandle ?? to;
+      for (let step = 1; step <= steps; step++) {
+        const t = step / steps;
+        samples.push({ x: curve(from.x, cp1.x, cp2.x, to.x, t),
+          y: curve(from.y, cp1.y, cp2.y, to.y, t) });
+      }
+    } else samples.push({ x: to.x, y: to.y });
+  }
+  if (shape.closed !== false) samples.pop();
+  return samples;
+}
