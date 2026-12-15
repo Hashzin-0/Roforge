@@ -3,6 +3,7 @@
  * ScreenGui, SurfaceGui, Luau and motion are not FBX features.
  */
 import type { UiDocument } from "./schema";
+import { spatialWorldPosition } from "./editor3d";
 type Spatial = { name: string; position: { x: number; y: number; z: number }; rotation: { x: number; y: number; z: number };
   size: { x: number; y: number; z: number }; color: string; plane?: boolean };
 type Prop = { kind: string; value: string | number | number[] };
@@ -24,6 +25,7 @@ function scalar(value: number, kind: "u32" | "i32" | "f64" | "i64"): Uint8Array 
   return new Uint8Array(buffer);
 }
 const s = (value: string): Prop => ({ kind: "S", value });
+const flag = (value: boolean): Prop => ({ kind: "C", value: value ? 1 : 0 });
 const i = (value: number): Prop => ({ kind: "I", value });
 const l = (value: number): Prop => ({ kind: "L", value });
 const d = (value: number): Prop => ({ kind: "D", value });
@@ -34,6 +36,7 @@ function propBytes(prop: Prop): Uint8Array {
     const data = encoder.encode(prop.value as string);
     return concat([bytes(83), scalar(data.length, "u32"), data]);
   }
+  if (prop.kind === "C") return bytes(67, prop.value ? 1 : 0);
   if (prop.kind === "I") return concat([bytes(73), scalar(prop.value as number, "i32")]);
   if (prop.kind === "L") return concat([bytes(76), scalar(prop.value as number, "i64")]);
   if (prop.kind === "D") return concat([bytes(68), scalar(prop.value as number, "f64")]);
@@ -137,7 +140,7 @@ function model(id: number, mesh: Spatial): Node {
       p("Lcl Rotation", "Lcl Rotation", "", mesh.rotation.x, mesh.rotation.y, mesh.rotation.z),
       p("Lcl Scaling", "Lcl Scaling", "", mesh.size.x, mesh.size.y, mesh.size.z)
     ]),
-    n("Shading", [bytes(1).length ? i(1) : i(0)]),
+    n("Shading", [flag(true)]),
     n("Culling", [s("CullingOff")])
   ]);
 }
@@ -162,7 +165,10 @@ export function exportFbx(document: UiDocument): FbxExportResult {
     size: primary.size, color: "#69865b"
   }] : [];
   for (const part of document.spatialParts ?? []) parts.push({
-    name: part.name, position: part.position, rotation: part.rotation, size: part.size, color: part.color
+    name: part.name, position: primary ? spatialWorldPosition(primary, part) : part.position,
+    rotation: primary ? { x: primary.rotation.x + part.rotation.x, y: primary.rotation.y + part.rotation.y,
+      z: primary.rotation.z + part.rotation.z } : part.rotation,
+    size: part.size, color: part.color
   });
   if (!parts.length) parts.push({
     name: document.root.name.replace(/[^a-zA-Z0-9_ -]/g, "_") || "UI_Plane",
@@ -170,6 +176,8 @@ export function exportFbx(document: UiDocument): FbxExportResult {
     size: { x: 9.6, y: 5.4, z: 1 }, color: "#69865b", plane: true
   });
   const warnings = [
+    ...(primary && (primary.rotation.x || primary.rotation.y || primary.rotation.z) && document.spatialParts?.length
+      ? ["Rotações compostas das Parts secundárias são aproximações em Euler; confira a orientação no software 3D."] : []),
     "FBX exporta apenas geometria. GuiObjects, imagens, fontes, scripts, animações Motion e eventos não são transportados.",
     ...(primary ? [] : ["A interface 2D foi representada como um plano simples, sem textura."])
   ];
