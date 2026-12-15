@@ -14,7 +14,7 @@ export function compiledGraphicStrokes(root: UiNode): Array<{ nodeId: string; st
     const stroke = node.editorData?.graphicStroke;
     if (stroke && stroke.width > 0 && node.properties.Position && node.properties.Size && !node.editorData?.vectorShape) {
       // Existing native UIStroke takes precedence over a redundant authoring stroke.
-      if (!node.children.some(child => child.className === "UIStroke" && child.properties.Enabled !== false)) {
+      if (!node.children.some(child => child.className === "UIStroke" && child.name !== "__RoforgeGlowStroke" && child.properties.Enabled !== false)) {
         strokes.push({ nodeId: node.id, stroke });
       }
     }
