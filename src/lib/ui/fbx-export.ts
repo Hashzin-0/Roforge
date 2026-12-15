@@ -36,7 +36,7 @@ function propBytes(prop: Prop): Uint8Array {
     const data = encoder.encode(prop.value as string);
     return concat([bytes(83), scalar(data.length, "u32"), data]);
   }
-  if (prop.kind === "C") return bytes(67, prop.value ? 1 : 0);
+  if (prop.kind === "C") return bytes(67, prop.value ? 0x54 : 0x46);
   if (prop.kind === "I") return concat([bytes(73), scalar(prop.value as number, "i32")]);
   if (prop.kind === "L") return concat([bytes(76), scalar(prop.value as number, "i64")]);
   if (prop.kind === "D") return concat([bytes(68), scalar(prop.value as number, "f64")]);
@@ -215,11 +215,17 @@ export function exportFbx(document: UiDocument): FbxExportResult {
   let offset = header.length;
   for (const node of nodes) { const encoded = encodeNode(node, offset); chunks.push(encoded); offset += encoded.length; }
   chunks.push(NULL_RECORD);
-  // Standard FBX 7.4 footer signature / padding.
+  // FBX 7.4 footer: top-level NULL, 16-byte file identifier,
+  // alignment to 16 bytes, zero marker, version, 120 reserved bytes and trailer.
+  // Geometry output is intentionally deterministic, so the file ID is zero.
+  offset += NULL_RECORD.length;
   chunks.push(new Uint8Array(16));
-  chunks.push(scalar(7400, "u32"));
-  const padding = (16 - ((offset + 13 + 16 + 4) % 16)) % 16;
+  offset += 16;
+  const padding = (16 - (offset % 16)) % 16;
   chunks.push(new Uint8Array(padding));
+  chunks.push(new Uint8Array(4));
+  chunks.push(scalar(7400, "u32"));
+  chunks.push(new Uint8Array(120));
   chunks.push(bytes(0xfa, 0xbc, 0xab, 0x09, 0xd0, 0xc8, 0xd4, 0x66,
     0xb1, 0x76, 0xfb, 0x83, 0x1c, 0xf7, 0x26, 0x7e));
   return { data: concat(chunks), warnings, meshCount: parts.length };
