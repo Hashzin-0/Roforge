@@ -68,8 +68,7 @@ export function bakedGraphicTextOverlay(node: UiNode): NativeDecoration | undefi
     AnchorPoint: { type: "Vector2", x:0, y:0 },
     BackgroundTransparency:1, BorderSizePixel:0, Active:false, Selectable:false,
     ZIndex: (typeof node.properties.ZIndex === "number" ? node.properties.ZIndex : 1) + 1,
-    Text: typeof node.properties.Text === "string" ? node.properties.Text : "",
-    LayoutOrder: -1000
+    Text: typeof node.properties.Text === "string" ? node.properties.Text : ""
   };
   for (const key of [
     "Font","FontFace","TextColor3","TextTransparency","TextSize","TextScaled",
