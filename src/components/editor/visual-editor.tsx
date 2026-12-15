@@ -14,7 +14,7 @@ import {
   getRobloxPropertyDefault, removeNode, removeNodeProperty, renameNode, reorderNode, updateNodeProperty,
   updateNodeUploadedImage, updateNodeVectorShape
 } from "@/lib/ui/editor-document";
-import { exportRbxmx } from "@/lib/ui/rbxmx-export";
+import { ExportDialog } from "./export-dialog";
 import { remapMotionActions } from "@/lib/ui/motion-clipboard";
 import { motionPreviewOverrides, motionSourceValue, type MotionPreviewValue, type MotionPointer } from "@/lib/ui/motion-engine";
 import { advanceMotionTest, dispatchMotionTestEvent, motionTestSummary, newMotionTest, type TestMotionResult, type TestMotionState } from "@/lib/ui/motion-test-runtime";
@@ -258,16 +258,6 @@ function getNodeCanvasRect(document: UiDocument, node: UiNode, viewport = { widt
 
 function flattenNodes(node: UiNode, depth = 0): Array<{ node: UiNode; depth: number }> {
   return [{ node, depth }, ...node.children.flatMap((child) => flattenNodes(child, depth + 1))];
-}
-
-function downloadFile(name: string, content: string, type: string) {
-  const blob = new Blob([content], { type });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = name;
-  anchor.click();
-  URL.revokeObjectURL(url);
 }
 
 function alignment(value: string): "flex-start" | "center" | "flex-end" | "stretch" {
@@ -874,7 +864,6 @@ export default function VisualEditor() {
   const [imageImportMode, setImageImportMode] = useState<"selected" | "new">("new");
   const [imageImportError, setImageImportError] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
-  const [exportMode, setExportMode] = useState<"static" | "scripted">("static");
   const [motionEditIndex, setMotionEditIndex] = useState<number | null>(null);
   const [motionTrigger, setMotionTrigger] = useState<UiMotionAction["trigger"]>("Activated");
   const [motionProperty, setMotionProperty] = useState<UiMotionAction["property"]>("BackgroundTransparency");
@@ -976,7 +965,6 @@ export default function VisualEditor() {
       count: nodes.length
     };
   }, [document, previewDocument, device, selectedIds]);
-  const exportContent = exportOpen && validation.success ? exportRbxmx(document, exportMode).xml : "";
   const groupedComponents = useMemo(() => ([
     { name: "Containers", items: filteredComponents.filter((item) => item.category === "container") },
     { name: "Texto e botões", items: filteredComponents.filter((item) => item.category === "text") },
@@ -2031,7 +2019,7 @@ export default function VisualEditor() {
             {gamePreviewEnabled ? "Sair do teste" : "Testar UI"}
           </button>
           <span className="roforge-divider" />
-          <button type="button" className="roforge-export-button" disabled={!validation.success} onClick={() => { setExportMode("static"); setExportOpen(true); }}><Code2 size={15} /> Exportar</button>
+          <button type="button" className="roforge-export-button" disabled={!validation.success} onClick={() => setExportOpen(true)}><Code2 size={15} /> Exportar</button>
         </div>
       </header>
 
@@ -2491,30 +2479,7 @@ export default function VisualEditor() {
         </aside>
       </div>
 
-      {exportOpen ? (
-        <div className="roforge-modal-backdrop" role="presentation" onClick={() => setExportOpen(false)}>
-          <section className="roforge-export-modal" role="dialog" aria-modal="true" aria-label="Exportar documento" onClick={(event) => event.stopPropagation()}>
-            <header><div><strong>Exportar interface</strong><span>Documento Roblox estruturado</span></div><button type="button" onClick={() => setExportOpen(false)} aria-label="Fechar"><X size={18} /></button></header>
-            <div className="roforge-export-tabs">
-              <button type="button" className={exportMode === "static" ? "active" : ""} onClick={() => setExportMode("static")}><Layers3 size={14} /> UI estática + scripts</button>
-              <button type="button" className={exportMode === "scripted" ? "active" : ""} onClick={() => setExportMode("scripted")}><Code2 size={14} /> UI em Luau</button>
-            </div>
-            <p className="roforge-inspector-description" style={{ padding: "0 14px" }}>
-              {document.spatial3d ? (exportMode === "static" ? "Editor3D estática: ScreenGui original no StarterGui, Part + SurfaceGui no Workspace e plugin opcional de sincronização para o modo Edit do Studio." : "Editor3D por script: Part criada no servidor; SurfaceGui e todos os elementos criados via Luau no cliente. Sem ScreenGui intermediária.") : (exportMode === "static" ? "ScreenGui nativa e editável: todos os elementos são instâncias no arquivo .rbxmx." : "A interface será construída via Luau; scripts e pastas continuam dentro do mesmo .rbxmx.")}
-            </p>
-            {exportMode === "static" ? <p className="roforge-inspector-description" style={{ padding: "0 14px" }}>
-              O pacote inclui o auditor nativo RoforgeParityAudit.plugin. Após importar e distribuir as pastas no Roblox Studio,
-              instale esse script como plugin local e clique em Audit Native UI. A auditoria confere hierarquia e propriedades
-              reais; uma comparação pixel a pixel exige capturas na mesma resolução.
-            </p> : null}
-            <pre>{exportContent}</pre>
-            <footer>
-              <button type="button" onClick={() => downloadFile("RoforgePackage.rbxmx", exportContent, "application/xml")}><ArrowDownToLine size={14} /> Pacote Roblox (.rbxmx)</button>
-              <button type="button" className="primary" onClick={() => { void navigator.clipboard?.writeText(exportContent); }}><Copy size={14} /> Copiar</button>
-            </footer>
-          </section>
-        </div>
-      ) : null}
+      {exportOpen && <ExportDialog document={document} onClose={() => setExportOpen(false)} />}
     </main>
   );
 }
