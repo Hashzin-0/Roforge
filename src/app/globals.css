@@ -900,3 +900,14 @@ button:disabled { cursor: not-allowed; opacity: .35; }
    0 0,100% 0,100% 100%,13% 100%,13% 83%,0 83%);
  }
 }
+
+/* Community section navigation is one dropdown, not nine stacked horizontal tabs. */
+.community-section-switcher{margin:14px 0 24px;max-width:780px}
+.community-section-switcher details{position:relative;width:fit-content;max-width:100%}
+.community-section-switcher summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:25px;padding:11px 17px;border:1px solid #5c734f;border-radius:18px 18px 8px 18px;background:#293b24;color:#e0edd2;font-size:13px;cursor:pointer}
+.community-section-switcher summary::-webkit-details-marker{display:none}
+.community-section-options{position:absolute;z-index:50;top:calc(100% + 6px);left:0;width:min(500px,calc(100vw - 40px));padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;border:1px solid #495f40;border-radius:18px;background:#1a2618;box-shadow:0 18px 50px #0009}
+.community-section-options a{min-height:43px;display:flex;align-items:center;padding:9px 12px;border-radius:12px 12px 5px 12px;color:#bdceb2;text-decoration:none;font-size:12px}
+.community-section-options a:hover,.community-section-options a.selected{background:#344c2c;color:#ecf6e5}
+.community-section-switcher summary:focus-visible,.community-section-options a:focus-visible{outline:2px solid #a3ca87;outline-offset:2px}
+@media(max-width:480px){.community-section-options{grid-template-columns:repeat(2,minmax(0,1fr))}}

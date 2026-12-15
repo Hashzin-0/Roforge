@@ -56,7 +56,7 @@ export function CommunityNavigation({id,namespace,active}:{id:string;namespace:N
   {key:"faq",title:"FAQ",url:actionUrl(id,"faq",namespace)},
   {key:"showcase",title:"Showcase",url:actionUrl(id,"showcase",namespace)}
  ];
- return <nav className="community-tabs" aria-label="Seções da publicação">{items.map(v=><Link key={v.key} className={active===v.key?"selected":""} href={v.url}>{v.title}</Link>)}</nav>;
+ return <nav className="community-section-switcher" aria-label="Seções da publicação"><details><summary><span>{items.find(v=>v.key===active)?.title??"Visão geral"}</span><span aria-hidden="true">⌄</span></summary><div className="community-section-options">{items.map(v=><Link key={v.key} aria-current={active===v.key?"page":undefined} className={active===v.key?"selected":""} href={v.url}>{v.title}</Link>)}</div></details></nav>;
 }
 export function CommunityFollow({authorId}:{authorId:string}){
  const {user}=useAuthUser();
