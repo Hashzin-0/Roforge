@@ -328,7 +328,7 @@ function RenderNode({
   const strokeNodes = node.children.filter((child) => child.className === "UIStroke" && child.properties.Enabled !== false)
     .sort((a, b) => getNumber(a.properties.ZIndex, 1) - getNumber(b.properties.ZIndex, 1));
   const stroke = strokeNodes[0];
-  const graphicStroke = node.editorData?.graphicStroke;
+  const graphicStroke = strokeNodes.length ? undefined : node.editorData?.graphicStroke;
   const shadow = node.children.filter((child) => child.className === "UIShadow" && getBoolean(child.properties.Enabled));
   const blur = node.children.find((child) => child.className === "UIBlur" && getBoolean(child.properties.Enabled));
   const gradient = node.children.find((child) => child.className === "UIGradient" && getBoolean(child.properties.Enabled));
@@ -406,7 +406,7 @@ function RenderNode({
   const textFont = isTyped(node.properties.Font, "EnumItem") ? node.properties.Font.value : "Legacy";
   const vectorShape = node.editorData?.vectorShape;
   // GuiObject.BorderSizePixel and child UIStroke are separate native outlines.
-  const legacyBorder = !vectorShape && legacyThickness > 0;
+  const legacyBorder = !vectorShape && legacyThickness > 0 && !(graphicStroke && graphicStroke.width > 0);
   const sortOrder = listLayout ?? gridLayout ?? pageLayout ?? tableLayout;
   const sortMode = isTyped(sortOrder?.properties.SortOrder, "EnumItem") ? sortOrder.properties.SortOrder.value : "LayoutOrder";
   const sortedChildren = sortOrder && sortMode !== "Custom" ? [...node.children].sort((a, b) =>
