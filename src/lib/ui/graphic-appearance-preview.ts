@@ -9,7 +9,7 @@ function stops(fill: Extract<GraphicFill, { kind: "linear" | "radial" | "conic" 
   return fill.stops.map(stop => `${rgba(stop.color, stop.opacity)} ${Math.round(stop.at * 10000) / 100}%`).join(", ");
 }
 export function fillCss(fill: GraphicFill): string {
-  if (fill.kind === "solid") return rgba(fill.color, fill.opacity);
+  if (fill.kind === "solid") return `linear-gradient(${rgba(fill.color, fill.opacity)},${rgba(fill.color, fill.opacity)})`;
   if (fill.kind === "linear") return `linear-gradient(${fill.angle}deg,${stops(fill)})`;
   if (fill.kind === "radial") return `radial-gradient(circle at ${fill.centerX * 100}% ${fill.centerY * 100}%,${stops(fill)})`;
   if (fill.kind === "conic") return `conic-gradient(from ${fill.angle}deg,${stops(fill)})`;
@@ -27,7 +27,7 @@ export function previewGraphicAppearance(appearance: GraphicAppearance | undefin
   overflow?: "hidden"; borderRadius?: string
 } {
   if (!appearance) return {};
-  const layers = appearance.fills.slice().reverse().map(fillCss);
+  const layers = appearance.fills.map(fillCss);
   const filter = appearance.filters.map(effect => {
     if (effect.kind === "blur") return `blur(${effect.radius}px)`;
     if (effect.kind === "glow") return `drop-shadow(0 0 ${effect.radius}px ${rgba(effect.color, effect.strength)})`;
