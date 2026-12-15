@@ -574,7 +574,7 @@ function RenderNode({
         else onSelect(node.id);
       }}
     >
-      {graphicAppearance && graphicAppearance.fills.length ? <div aria-hidden="true" style={{
+      {graphicAppearance && (graphicAppearance.fills.length > 0 || graphicAppearance.filters.length > 0) ? <div aria-hidden="true" style={{
         position: "absolute", inset: 0, pointerEvents: "none", zIndex: 0, borderRadius: cornerRadius,
         ...appearancePreview
       }} /> : null}
