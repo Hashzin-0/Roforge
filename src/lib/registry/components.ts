@@ -227,11 +227,11 @@ export const components: RobloxComponent[] = [
     description: "Aplica arredondamento aos cantos de um GuiObject.",
     parentClasses: ["GuiObject"],
     properties: [
-      { name: "BottomLeftRadius", type: "UDim", description: "Raio independente do canto inferior esquerdo. Requer New UI Capabilities no Studio." },
-      { name: "BottomRightRadius", type: "UDim", description: "Raio independente do canto inferior direito. Requer New UI Capabilities no Studio." },
+      { name: "BottomLeftRadius", type: "UDim", description: "Raio independente do canto inferior esquerdo. Disponível nativamente em jogos publicados desde junho de 2026." },
+      { name: "BottomRightRadius", type: "UDim", description: "Raio independente do canto inferior direito. Disponível nativamente em jogos publicados desde junho de 2026." },
       { name: "CornerRadius", type: "UDim", description: "Atalho de edição: altera os quatro raios; Studio serializa cada raio individual." },
-      { name: "TopLeftRadius", type: "UDim", description: "Raio independente do canto superior esquerdo. Requer New UI Capabilities no Studio." },
-      { name: "TopRightRadius", type: "UDim", description: "Raio independente do canto superior direito. Requer New UI Capabilities no Studio." }
+      { name: "TopLeftRadius", type: "UDim", description: "Raio independente do canto superior esquerdo. Disponível nativamente em jogos publicados desde junho de 2026." },
+      { name: "TopRightRadius", type: "UDim", description: "Raio independente do canto superior direito. Disponível nativamente em jogos publicados desde junho de 2026." }
     ],
     events: [],
     sourceUrl: uiBase + "UICorner"
@@ -239,7 +239,7 @@ export const components: RobloxComponent[] = [
   {
     className: "UIBlur",
     category: "modifier",
-    description: "Desfoca o fundo atrás do GuiObject; não desfoca seus filhos. Verifique a compatibilidade de New UI Capabilities no Studio.",
+    description: "Desfoca o fundo atrás do GuiObject, preservando os filhos; requer habilitar a beta específica UIBlur no Roblox Studio (dezembro de 2026).",
     parentClasses: ["GuiObject"],
     properties: [
       { name: "Color", type: "Color3", description: "Matiz aplicada ao fundo desfocado." },
