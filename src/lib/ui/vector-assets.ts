@@ -1,4 +1,4 @@
-import type { UiDocument, UiNode } from "./schema";
+import type { UiDocument, UiNode, UiSpatial3D, UiSpatialPart } from "./schema";
 import { buildRoundedVectorPath } from "./vector-geometry";
 import { strokeDashArray } from "./graphic-strokes";
 import { appearancePng, hasGraphicTexture, appearanceSignature } from "./graphic-appearance-assets";
@@ -164,20 +164,28 @@ function renderSize(size: { width: number; height: number }): { width: number; h
   return { width: Math.max(1,Math.round(size.width*factor)), height: Math.max(1,Math.round(size.height*factor)) };
 }
 
-function flatten(node: UiNode): UiNode[] {
-  return [node, ...node.children.flatMap(flatten)];
+function surfaceSize(surface: UiSpatial3D | UiSpatialPart): {width: number; height: number} {
+  const horizontal = surface.face === "Left" || surface.face === "Right" ? surface.size.z : surface.size.x;
+  const vertical = surface.face === "Top" || surface.face === "Bottom" ? surface.size.z : surface.size.y;
+  return { width: horizontal * surface.pixelsPerStud, height: vertical * surface.pixelsPerStud };
+}
+function collectAssetNodes(document: UiDocument) {
+  const rootSize = document.spatial3d ? surfaceSize(document.spatial3d) : {width:960,height:540};
+  return [...collectNodes(document.root,rootSize), ...(document.spatialParts ?? []).flatMap(part =>
+    part.nodes.flatMap(root => collectNodes(root,surfaceSize(part))))];
 }
 
 export async function downloadRobloxPackage(document: UiDocument, luau: string): Promise<void> {
-  const vectorNodes = flatten(document.root).filter((node) => node.editorData?.vectorShape);
-  const imageNodes = flatten(document.root).filter((node) => node.editorData?.uploadedImage && !node.editorData?.vectorShape);
-  const appearanceNodes = collectNodes(document.root).filter(({node}) => node.editorData?.graphicAppearance && hasGraphicTexture(node.editorData.graphicAppearance));
+  const allNodes = collectAssetNodes(document);
+  const vectorNodes = allNodes.filter(({node}) => node.editorData?.vectorShape);
+  const imageNodes = allNodes.filter(({node}) => node.editorData?.uploadedImage && !node.editorData?.vectorShape);
+  const appearanceNodes = allNodes.filter(({node}) => node.editorData?.graphicAppearance && hasGraphicTexture(node.editorData.graphicAppearance));
   const entries: ZipEntry[] = [
     { name: "roforge-ui.lua", data: new TextEncoder().encode(luau) },
     { name: "roforge-ui.json", data: new TextEncoder().encode(JSON.stringify(document, null, 2)) }
   ];
-  const assets: Array<{ nodeId: string; nodeName: string; file: string; robloxClass: "ImageLabel" | "ImageButton"; property: "Image"; kind: "vector" | "image" | "effect"; targetChild?: string }> = [];
-  for (const node of vectorNodes) {
+  const assets: Array<{ nodeId: string; nodeName: string; file: string; robloxClass: "ImageLabel" | "ImageButton"; property: "Image"; kind: "vector" | "image" | "effect"; targetChild?: string; textureWidth?: number; textureHeight?: number }> = [];
+  for (const { node } of vectorNodes) {
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}.png`;
     entries.push({ name: file, data: await rasterize(node) });
     assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel", property: "Image", kind: "vector" });
@@ -201,9 +209,9 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
       if (!alphaImage) generatedEffectTextures.set(signature, file);
     }
     assets.push({ nodeId: node.id, nodeName: node.name, file: actualFile, robloxClass: "ImageLabel",
-      property: "Image", kind: "effect", targetChild: "__RoforgeAppearanceImage" });
+      property: "Image", kind: "effect", targetChild: "__RoforgeAppearanceImage", textureWidth: pixels.width, textureHeight: pixels.height });
   }
-  for (const node of imageNodes) {
+  for (const { node } of imageNodes) {
     const image = node.editorData!.uploadedImage!;
     const extension = image.mimeType === "image/jpeg" ? "jpg" : "png";
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}.${extension}`;
