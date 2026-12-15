@@ -217,5 +217,240 @@
     "previewUrl": "/assets/files/vanta-v2-5/showcase-weapon-water-trident.webp",
     "downloadUrl": "/assets/files/vanta-v2-5/showcase-weapon-water-trident.webp",
     "previewKind": "image"
+  },
+  {
+    "slug": "shuriken-meadow-sky-islands",
+    "title": "Meadow Sky Islands — Shuriken Studio",
+    "description": "Ilhas flutuantes com vegetação, moinho, pomar e cenários de pradaria. Pacote GLB original de cinco modelos; obtenha os arquivos diretamente do autor.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Shuriken Studio",
+    "authorUrl": "https://shuriken.studio",
+    "license": "Licença gratuita Shuriken: uso em projetos permitido; redistribuição dos arquivos como biblioteca ou pacote independente proibida. https://shuriken.studio/legal/models",
+    "sourceUrl": "https://shuriken.studio/kits/meadow-sky-islands",
+    "tags": [
+      "shurikenstudio",
+      "sky-islands",
+      "low-poly",
+      "GLB",
+      "cinco modelos",
+      "download na origem",
+      "licença restrita"
+    ],
+    "format": "GLB / ZIP",
+    "sizeBytes": 1963368,
+    "previewKind": "none"
+  },
+  {
+    "slug": "shuriken-jungle-sky-islands",
+    "title": "Jungle Sky Islands — Shuriken Studio",
+    "description": "Ilhas flutuantes de selva com cachoeira, vila e ruínas. Pacote GLB original de cinco modelos; obtenha os arquivos diretamente do autor.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Shuriken Studio",
+    "authorUrl": "https://shuriken.studio",
+    "license": "Licença gratuita Shuriken: uso em projetos permitido; redistribuição dos arquivos como biblioteca ou pacote independente proibida. https://shuriken.studio/legal/models",
+    "sourceUrl": "https://shuriken.studio/kits/jungle-sky-islands",
+    "tags": [
+      "shurikenstudio",
+      "sky-islands",
+      "low-poly",
+      "GLB",
+      "cinco modelos",
+      "download na origem",
+      "licença restrita"
+    ],
+    "format": "GLB / ZIP",
+    "sizeBytes": 2206802,
+    "previewKind": "none"
+  },
+  {
+    "slug": "shuriken-fire-sky-islands",
+    "title": "Fire Sky Islands — Shuriken Studio",
+    "description": "Ilhas vulcânicas com lava, forja e cenários de fogo. Pacote GLB original de cinco modelos; obtenha os arquivos diretamente do autor.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Shuriken Studio",
+    "authorUrl": "https://shuriken.studio",
+    "license": "Licença gratuita Shuriken: uso em projetos permitido; redistribuição dos arquivos como biblioteca ou pacote independente proibida. https://shuriken.studio/legal/models",
+    "sourceUrl": "https://shuriken.studio/kits/fire-sky-islands",
+    "tags": [
+      "shurikenstudio",
+      "sky-islands",
+      "low-poly",
+      "GLB",
+      "cinco modelos",
+      "download na origem",
+      "licença restrita"
+    ],
+    "format": "GLB / ZIP",
+    "sizeBytes": 1769357,
+    "previewKind": "none"
+  },
+  {
+    "slug": "shuriken-frost-sky-islands",
+    "title": "Frost Sky Islands — Shuriken Studio",
+    "description": "Ilhas de gelo com fortaleza, cabana e lago congelado. Pacote GLB original de cinco modelos; obtenha os arquivos diretamente do autor.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Shuriken Studio",
+    "authorUrl": "https://shuriken.studio",
+    "license": "Licença gratuita Shuriken: uso em projetos permitido; redistribuição dos arquivos como biblioteca ou pacote independente proibida. https://shuriken.studio/legal/models",
+    "sourceUrl": "https://shuriken.studio/kits/frost-sky-islands",
+    "tags": [
+      "shurikenstudio",
+      "sky-islands",
+      "low-poly",
+      "GLB",
+      "cinco modelos",
+      "download na origem",
+      "licença restrita"
+    ],
+    "format": "GLB / ZIP",
+    "sizeBytes": 1534627,
+    "previewKind": "none"
+  },
+  {
+    "slug": "shuriken-candy-sky-islands",
+    "title": "Candy Sky Islands — Shuriken Studio",
+    "description": "Ilhas temáticas de doces, bolo e fábrica de guloseimas. Pacote GLB original de cinco modelos; obtenha os arquivos diretamente do autor.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Shuriken Studio",
+    "authorUrl": "https://shuriken.studio",
+    "license": "Licença gratuita Shuriken: uso em projetos permitido; redistribuição dos arquivos como biblioteca ou pacote independente proibida. https://shuriken.studio/legal/models",
+    "sourceUrl": "https://shuriken.studio/kits/candy-sky-islands",
+    "tags": [
+      "shurikenstudio",
+      "sky-islands",
+      "low-poly",
+      "GLB",
+      "cinco modelos",
+      "download na origem",
+      "licença restrita"
+    ],
+    "format": "GLB / ZIP",
+    "sizeBytes": 1755052,
+    "previewKind": "none"
+  },
+  {
+    "slug": "shuriken-crystal-sky-islands",
+    "title": "Crystal Sky Islands — Shuriken Studio",
+    "description": "Ilhas mágicas com cristais, palácio, mina e círculo rúnico. Pacote GLB original de cinco modelos; obtenha os arquivos diretamente do autor.",
+    "categories": [
+      "3d",
+      "maps"
+    ],
+    "origin": "external",
+    "author": "Shuriken Studio",
+    "authorUrl": "https://shuriken.studio",
+    "license": "Licença gratuita Shuriken: uso em projetos permitido; redistribuição dos arquivos como biblioteca ou pacote independente proibida. https://shuriken.studio/legal/models",
+    "sourceUrl": "https://shuriken.studio/kits/crystal-sky-islands",
+    "tags": [
+      "shurikenstudio",
+      "sky-islands",
+      "low-poly",
+      "GLB",
+      "cinco modelos",
+      "download na origem",
+      "licença restrita"
+    ],
+    "format": "GLB / ZIP",
+    "sizeBytes": 1688395,
+    "previewKind": "none"
+  },
+  {
+    "slug": "gvesster-free-icon-pack-v3-1-basic",
+    "title": "Free Icon Pack v3.1 (Basic) — gvesster",
+    "description": "Pacote de ícones para Roblox, simuladores, tycoons e obbies, com imagens PNG 64 e 256 px. Redes: https://x.com/gvesster | https://discord.com/invite/4KyMSaGe9r | https://discord.com/users/734491546216431627. Download direto no itch.io do autor.",
+    "categories": [
+      "2d",
+      "ui"
+    ],
+    "origin": "external",
+    "author": "gvesster",
+    "authorUrl": "https://gvesster.itch.io/",
+    "license": "Gratuito para projetos pessoais/comerciais; não reivindicar autoria, revender ou transformar em outro pacote de ícones. Respeitar os termos publicados pelo autor.",
+    "sourceUrl": "https://gvesster.itch.io/free-icon-pack",
+    "tags": [
+      "ícones",
+      "PNG",
+      "64px",
+      "256px",
+      "roblox",
+      "gvesster",
+      "Basic",
+      "licença do autor"
+    ],
+    "format": "PNG / ZIP",
+    "sizeBytes": 6372630,
+    "previewKind": "none"
+  },
+  {
+    "slug": "gvesster-events-icon-pack-v3-basic",
+    "title": "Events Icon Pack v3 (Basic) — gvesster",
+    "description": "Ícones sazonais para Halloween, Natal e Dia dos Namorados. Redes: https://x.com/gvesster | https://discord.com/invite/4KyMSaGe9r | https://discord.com/users/734491546216431627. Download direto no itch.io do autor.",
+    "categories": [
+      "2d",
+      "ui"
+    ],
+    "origin": "external",
+    "author": "gvesster",
+    "authorUrl": "https://gvesster.itch.io/",
+    "license": "Gratuito para projetos pessoais/comerciais; proibida revenda e criação de pacotes derivados de ícones para distribuição.",
+    "sourceUrl": "https://gvesster.itch.io/events-icon-pack",
+    "tags": [
+      "ícones",
+      "eventos",
+      "Natal",
+      "Halloween",
+      "Valentine",
+      "PNG",
+      "gvesster"
+    ],
+    "format": "PNG / ZIP",
+    "sizeBytes": 473966,
+    "previewKind": "none"
+  },
+  {
+    "slug": "gfxcomet-blade-ball-stats-2",
+    "title": "Blade Ball Stats 2.0 — gfxcomet",
+    "description": "Interface de estatísticas Roblox animada e com scripts, inspirada em Blade Ball, distribuída gratuitamente pelo criador. Canal: https://www.youtube.com/@gfxcomet. Obtenha no site original.",
+    "categories": [
+      "ui",
+      "ux"
+    ],
+    "origin": "external",
+    "author": "gfxcomet",
+    "authorUrl": "https://gfxcomet.com",
+    "license": "Licença individual da gfxcomet: uso em projetos permitido; redistribuição ou compartilhamento do arquivo não autorizado. https://gfxcomet.com/policy",
+    "sourceUrl": "https://gfxcomet.com/product/stats2",
+    "tags": [
+      "Blade Ball",
+      "stats",
+      "interface",
+      "animação",
+      "RBXM",
+      "gfxcomet",
+      "FLUX"
+    ],
+    "format": "RBXM / ZIP",
+    "sizeBytes": 51317,
+    "previewKind": "none"
   }
 ]
