@@ -9,6 +9,30 @@ import { planGraphicCompilation } from "@/lib/ui/graphic-capabilities";
 
 type NativeModifier = "UIShadow" | "UIBlur";
 
+// Low-volume synthesized confirmation; no external assets, identifiers or downloads.
+function effectFeedback(enabled: boolean): void {
+  if (typeof window === "undefined" || typeof window.AudioContext === "undefined") return;
+  try {
+    const context = new window.AudioContext();
+    const tone = context.createOscillator();
+    const volume = context.createGain();
+    const now = context.currentTime;
+    tone.type = "sine";
+    tone.frequency.setValueAtTime(enabled ? 760 : 520, now);
+    tone.frequency.exponentialRampToValueAtTime(enabled ? 980 : 390, now + 0.085);
+    volume.gain.setValueAtTime(0.012, now);
+    volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.105);
+    tone.connect(volume);
+    volume.connect(context.destination);
+    tone.onended = () => { void context.close(); };
+    tone.start(now);
+    tone.stop(now + 0.11);
+  } catch {
+    // Audio feedback is optional if the browser has not unlocked audio.
+  }
+}
+
+
 const hex = (value: RobloxPropertyValue | undefined): string => {
   if (typeof value !== "object" || value.type !== "Color3") return "#ffffff";
   return "#" + [value.r, value.g, value.b].map(channel =>
@@ -31,7 +55,9 @@ export function GraphicEffectsStudio({ selected, document, commit }: {
   const toggle = (kind: NativeModifier) => {
     const existing = kind === "UIShadow" ? shadow : blur;
     if (existing) {
-      commit(updateNodeProperty(document, existing.id, "Enabled", existing.properties.Enabled === false));
+      const enabled = existing.properties.Enabled === false;
+      commit(updateNodeProperty(document, existing.id, "Enabled", enabled));
+      effectFeedback(enabled);
       return;
     }
     const id = "graphic-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36));
@@ -42,6 +68,7 @@ export function GraphicEffectsStudio({ selected, document, commit }: {
           Offset: { type: "UDim2" as const, x: { scale: 0, offset: 0 }, y: { scale: 0, offset: 4 } } })
     };
     commit(addChild(document, selected.id, { ...base, properties }));
+    effectFeedback(true);
   };
   const effects = [
     { id: "shine", label: "Brilho deslizante" },
@@ -55,6 +82,7 @@ export function GraphicEffectsStudio({ selected, document, commit }: {
       const generatedGlow = id === "glow-pulse" ? selected.children.find(child => child.name === "__RoforgeGlowStroke") : undefined;
       const next = generatedGlow ? removeNode(document, generatedGlow.id) : document;
       commit({ ...next, motion: document.motion?.filter(action => !(action.nodeId === selected.id && action.preset === id)) });
+      effectFeedback(false);
       return;
     }
     let next = document;
@@ -69,6 +97,7 @@ export function GraphicEffectsStudio({ selected, document, commit }: {
       });
     }
     commit({ ...next, motion: [...(next.motion ?? []), createPresetAction(selected.id, id)] });
+    effectFeedback(true);
   };
   const updateShadowOffset = (axis: "x" | "y", value: number) => {
     if (!shadow) return;
