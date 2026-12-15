@@ -49,10 +49,9 @@ local function bindNode(target, stroke)
     end
     local function edge(total, horizontal, far)
         if total <= 0 then return end
-        local count = math.max(1, math.floor((total + gap) / (length + gap)))
-        local spacing = count > 1 and (total - length) / (count - 1) or 0
+        local count = math.min(512, math.max(1, math.ceil(total / (length + gap))))
         for index = 0, count - 1 do
-            local start = math.max(0, math.min(total - length, math.max(0, index * spacing)))
+            local start = index * (length + gap)
             local run = math.min(length, total - start)
             if horizontal then
                 segment(start, far and target.AbsoluteSize.Y - thickness or 0, run, thickness, stroke.style == "dotted")
@@ -95,12 +94,14 @@ function GraphicStrokeController.bind(root, configuration)
         end
     end
     local active = true
+    local destroyingConnection
     local function cleanup()
         if not active then return end
         active = false
+        if destroyingConnection then destroyingConnection:Disconnect() end
         for _, dispose in ipairs(cleaners) do dispose() end
     end
-    root.Destroying:Connect(cleanup)
+    destroyingConnection = root.Destroying:Connect(cleanup)
     return cleanup
 end
 
