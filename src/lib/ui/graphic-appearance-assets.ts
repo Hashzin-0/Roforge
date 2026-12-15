@@ -105,10 +105,13 @@ export async function appearancePng(input: GraphicAppearance, pixels = 512): Pro
   const size = Math.max(64,Math.min(1024,Math.round(pixels)));
   let canvas = transparentCanvas(size);
   const ctx = ctx2d(canvas);
-  const mode = appearance.blendMode === "normal" ? "source-over" : appearance.blendMode;
-  ctx.globalCompositeOperation = mode;
-  // Bottom-most fill is rendered first; overlay blends apply only to authored fills.
-  for (const fill of [...appearance.fills].reverse()) paintFill(ctx,fill,size);
+  // The bottom-most layer is rendered normally. Blending only affects higher fills,
+  // never a user's button label or other Roblox siblings.
+  for (const [index, fill] of [...appearance.fills].reverse().entries()) {
+    ctx.globalCompositeOperation = index > 0 && appearance.blendMode !== "normal" ? appearance.blendMode : "source-over";
+    paintFill(ctx,fill,size);
+  }
+  ctx.globalCompositeOperation = "source-over";
   for (const effect of appearance.filters) canvas = applyFilter(canvas,effect);
   if (appearance.opacity !== 1) {
     const dimmed = transparentCanvas(size), target = ctx2d(dimmed);
