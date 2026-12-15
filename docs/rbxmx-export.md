@@ -84,3 +84,23 @@ Estático: Workspace contém PanelPart e Parts filhas, cada qual com SurfaceGui 
 Preenchimentos e filtros que não podem ser representados nativamente criam um `ImageLabel` decorativo chamado `__RoforgeAppearanceImage` subordinado ao elemento interativo. A exportação do pacote ZIP oferece um PNG dedicado e um `assets-manifest.json` com o ID do nó, nome do filho, propriedade de destino e dimensões da textura. O arquivo PNG deve ser importado no Roblox Studio para que o próprio Studio crie seu asset ID.
 
 Máscaras vetoriais com contornos e furos aplicam `evenodd` apenas à textura decorativa. Máscaras alfa utilizam o canal alfa de uma imagem PNG carregada pelo editor no mesmo elemento; não há suporte a máscaras alfa a partir de JPEG ou a recorte arbitrário de descendentes nativos. Os assets do ScreenGui principal e de Parts/SurfaceGuis secundários são incluídos no mesmo pacote.
+
+
+## Exportação do editor — formatos disponíveis
+
+O editor de interfaces em `/engines?tab=interfaces` abre um diálogo próprio em portal no `document.body`, fora do empilhamento do canvas. A exportação não é calculada durante a renderização do React: apenas após o usuário escolher o formato e acionar o botão. Falhas são apresentadas no próprio diálogo; o navegador não deve ficar apenas com o backdrop escurecido.
+
+| Formato | Implementação | Observações |
+| --- | --- | --- |
+| `.rbxmx` | Exportador XML nativo `src/lib/ui/rbxmx-export.ts`. | Exporta UI estática + scripts ou UI criada via Luau. Mantém o manifesto, módulos, controller e estruturas espaciais compatíveis. |
+| `.rbxm` | Conversor binário version-zero `src/lib/ui/rbxm-binary.ts` aplicado ao mesmo RBXMX. | Preserva classes, hierarquia e propriedades implementadas no serializer binário. Tipos XML desconhecidos provocam erro explícito, sem gerar arquivo falso. |
+| `.fbx` | Exportador FBX binário 7.4 `src/lib/ui/fbx-export.ts`. | Exporta somente geometria de Parts (malhas, UVs, normais, materiais básicos e transformações). UI 2D é representada por um plano sem textura; scripts, texturas da UI, SurfaceGui e motion não são transportados. |
+| Roblox Studio | Em breve. | Transferência direta ainda não disponível; nenhuma autenticação ou instalação automática foi simulada. |
+
+O exportador binário RBXM usa chunks INST/PROP/PRNT sem compressão e cabeçalho oficial do formato v0. A conversão exige os tipos de propriedades presentes no arquivo XML gerado; diante de propriedades não contempladas, o exportador recomenda baixar RBXMX, sem remover silenciosamente metadados.
+
+No FBX, os arquivos podem ser abertos em softwares 3D compatíveis; elementos de UI no canvas **não** são convertidos para texturas ou interfaces funcionais. Painéis espaciais correspondem a caixas e a UI 2D corresponde a um plano geométrico. A exportação exige revisão visual em uma ferramenta 3D e o FBX não substitui RBXM/RBXMX para reutilização da UI no Roblox.
+
+O navegador oferece indicação de execução, avisos de compatibilidade e feedback visual/sonoro discreto. O desempenho dos conversores deve ser avaliado com projetos grandes. Os formatos de exportação da interface não alteram automaticamente o contrato da API stateless, que continua disponibilizando a exportação RBXMX e o manifesto conforme as rotas existentes.
+
+Referência técnica do RBXM binário: https://dom.rojo.space/binary.html
