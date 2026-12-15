@@ -64,3 +64,21 @@ Todos os efeitos persistem no documento serializável e são interpretados pelo 
 `setGraphicAppearance` e `removeGraphicAppearance` são operações do **mesmo** POST `/api/v2/ui/operations`; na Engine 3D a mesma estrutura usa `/api/v2.2/ui/operations` e `partId`. Os nós armazenam `editorData.graphicAppearance` com `fills` (solid, linear, radial, conic, pattern), `filters` (blur, glow, bevel, grain), `blendMode`, `opacity`, `mask` e `clipChildren`. Arrays limitados a 8 itens; entradas validadas via Zod. Preenchimentos sólidos e lineares simples usam propriedades nativas; filtros/preenchimentos compostos exigem PNG da camada gráfica, sem rasterizar o botão. Na importação, vincular o PNG ao filho `__RoforgeAppearanceImage` seguindo o manifesto.
 
 `booleanVector` recebe `nodeId`, `sourceId`, `resultId` e `mode` (`union`, `intersection`, `subtract`, `exclude`). Os dois vetores devem compartilhar o mesmo pai, e ambos continuam editáveis, ocultos após a operação. A nova forma guarda seus contornos, inclusive ilhas e buracos, sob `vectorShape.contours` e usa `evenodd`. A rasterização geométrica é aproximada a 128×128: não é um kernel CAD de precisão infinita.
+
+
+#### Máscaras compostas na API/MCP existente
+
+As operações `setGraphicAppearance` e `removeGraphicAppearance` aceitam no mesmo contrato o campo opcional `maskPath` (somente coordenadas normalizadas). Não foi criada rota adicional nem ferramenta MCP duplicada. Exemplo de parte do corpo da operação:
+
+```json
+{
+  "op": "setGraphicAppearance", "nodeId": "botao-1",
+  "appearance": {
+    "fills": [{"kind":"solid","color":"#507D6B","opacity":1}], "filters": [],
+    "blendMode":"normal", "opacity":1, "mask":"shape", "clipChildren":false,
+    "maskPath": {"points":[{"x":0.1,"y":0.1},{"x":0.9,"y":0.1},{"x":0.9,"y":0.9},{"x":0.1,"y":0.9}], "contours":[]}
+  }
+}
+```
+
+Para `mask:"alpha"`, o nó deve conter um PNG `editorData.uploadedImage`, cuja transparência será aplicada **à camada gráfica** na geração client-side do asset. Serviços stateless não processam imagens para obter IDs no Roblox Studio. Máscaras não recortam automaticamente todo o conteúdo nativo da árvore. PNGs produzidos preservam a razão de aspecto da superfície e a transparência de fundo.
