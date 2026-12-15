@@ -63,18 +63,18 @@ export function ExportDialog({ document, onClose }: Props) {
   useEffect(() => {
     setMounted(true);
     const previous = documentGlobalOverflow();
-    document.body.style.overflow = "hidden";
+    window.document.body.style.overflow = "hidden";
     titleRef.current?.focus();
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeRef.current();
     };
     window.addEventListener("keydown", escape);
     return () => {
-      document.body.style.overflow = previous;
+      window.document.body.style.overflow = previous;
       window.removeEventListener("keydown", escape);
     };
   }, []);
-  function documentGlobalOverflow(): string { return window.document.body.style.overflow; }
+  function documentGlobalOverflow(): string { return window.window.document.body.style.overflow; }
   const run = async (copy = false) => {
     if (format === "studio" || busy) return;
     setError(""); setStatus("Preparando arquivo…"); setWarnings([]); setBusy(true);
@@ -166,6 +166,6 @@ export function ExportDialog({ document, onClose }: Props) {
         </footer>
       </section>
     </div>,
-    document.body
+    window.document.body
   );
 }
