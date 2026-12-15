@@ -1,4 +1,5 @@
 import {NextRequest} from "next/server";
+import {invalidatePublicProfile} from "@/lib/server/catalog-cache-invalidation";
 import {z} from "zod";
 import {getCatalogIndex} from "@/lib/catalog";
 import {getAssetIndex,getVaultIndex} from "@/lib/resource-catalog";
@@ -156,7 +157,9 @@ export async function updateAuthorProfile(req:NextRequest,requested:string){
   const userInput=ProfileInput.safeParse({display_name:input.display_name??account.display_name,bio:input.bio??"",username:account.username,links:input.links??[],banner_url:input.banner_url??null});
   if(!userInput.success)return denied("INVALID_PROFILE",400);
   const {error}=await db.from("profiles").update(userInput.data).eq("id",actor.id);
-  return error?denied("PROFILE_UPDATE_FAILED",503):answer({updated:true});
+  if(error)return denied("PROFILE_UPDATE_FAILED",503);
+  invalidatePublicProfile(slug);
+  return answer({updated:true});
  }
  const displayName=input.display_name??row?.display_name??author??account?.display_name??slug;
  const {error:saveError}=await db.from("institutional_author_profiles").upsert({
@@ -168,6 +171,7 @@ export async function updateAuthorProfile(req:NextRequest,requested:string){
   created_by:row?.created_by??actor.id,updated_by:actor.id,updated_at:new Date().toISOString()
  },{onConflict:"slug"});
  if(saveError)return denied("PROFILE_UPDATE_FAILED",503);
+ invalidatePublicProfile(slug);
  if(input.transfer_email){
   const {data:transferred,error}=await db.rpc("transfer_institutional_author_profile",{p_slug:slug,p_actor:actor.id,p_email:input.transfer_email});
   if(error)return denied(error.message==="PROFILE_TRANSFER_FORBIDDEN"||error.message==="OWNER_ONLY_PROFILE_CANNOT_TRANSFER"?"FORBIDDEN":"PROFILE_TRANSFER_FAILED",error.message?.includes("FORBIDDEN")?403:409);

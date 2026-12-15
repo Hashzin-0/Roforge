@@ -1,4 +1,5 @@
 import {NextRequest} from "next/server";
+import {invalidateCommunityCatalog} from "@/lib/server/catalog-cache-invalidation";
 import {z} from "zod";
 import {adminClient,actorFrom,answer,denied,jsonInput,guard} from "@/lib/server/community-phase4-core";
 import {canActOnAccount,canManageRole,roleRank,staffRole,type StaffRole} from "@/lib/server/team-roles";
@@ -184,6 +185,7 @@ export async function handleTeamAdmin(req:NextRequest){
     }
    }
    await audit(db,actor.id,"moderation_"+decision,id,{entity,roforge_verified:entity==="submission"&&decision==="approve"});
+   if(entity==="submission"||entity==="version")invalidateCommunityCatalog();
    return answer({updated:true});
   }
   if(a==="ban"||a==="unban"){
@@ -229,6 +231,7 @@ export async function handleTeamAdmin(req:NextRequest){
    const {error}=await db.from("security_cases").update({status:p.data.decision,resolution_notes:p.data.notes,resolved_by:actor.id,resolved_at:new Date().toISOString()}).eq("id",found.id);
    if(error)return denied("CASE_FAILED",503);
    await audit(db,actor.id,"case_"+p.data.decision,found.accused_id??undefined,{case_id:found.id});
+   if(found.submission_id)invalidateCommunityCatalog();
    return answer({updated:true});
   }
   if(a==="appeal"){

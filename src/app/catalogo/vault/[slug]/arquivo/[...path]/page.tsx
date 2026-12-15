@@ -8,8 +8,10 @@ import {MarkdownContent} from "@/components/catalog/markdown-content";
 import {getVantaFiles,readVantaFile,resolveVaultWikilinks} from "@/lib/vault-files";
 import {getVaultEntry} from "@/lib/resource-catalog";
 type Props={params:Promise<{slug:string;path:string[]}>};
-export const dynamic="force-dynamic";
+// Render each versioned file on first request; do not enumerate paths at build time.
+export const dynamic="force-static";
 export const dynamicParams=true;
+export const revalidate=false;
 export async function generateMetadata({params}:Props){
  const {slug,path}=await params;const file=path.join("/");
  return {title:file+" — "+slug+" | Roforge"};
