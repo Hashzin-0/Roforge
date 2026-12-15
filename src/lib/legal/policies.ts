@@ -1,4 +1,4 @@
-export const LEGAL_VERSION="2026-12-13";
+export const LEGAL_VERSION="2026-12-15";
 export type LegalSection={heading:string;paragraphs:string[]};
 export type LegalPolicy={slug:string;title:string;summary:string;sections:LegalSection[]};
 export const POLICIES:LegalPolicy[]=[
