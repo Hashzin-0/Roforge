@@ -2,7 +2,7 @@
 
 import type { UiDocument, UiNode } from "@/lib/ui/schema";
 import type { RobloxPropertyValue } from "@/lib/ui/roblox-values";
-import { addChild, createNodeForClass, updateNodeProperty } from "@/lib/ui/editor-document";
+import { addChild, createNodeForClass, removeNode, updateNodeProperty } from "@/lib/ui/editor-document";
 import { createPresetAction } from "@/lib/ui/motion-presets";
 import { strokeColor3 } from "@/lib/ui/graphic-strokes";
 
@@ -51,15 +51,20 @@ export function GraphicEffectsStudio({ selected, document, commit }: {
   const toggleMotion = (id: typeof effects[number]["id"]) => {
     const existing = document.motion?.some(action => action.nodeId === selected.id && action.preset === id);
     if (existing) {
-      commit({ ...document, motion: document.motion?.filter(action => !(action.nodeId === selected.id && action.preset === id)) });
+      const generatedGlow = id === "glow-pulse" ? selected.children.find(child => child.name === "__RoforgeGlowStroke") : undefined;
+      const next = generatedGlow ? removeNode(document, generatedGlow.id) : document;
+      commit({ ...next, motion: document.motion?.filter(action => !(action.nodeId === selected.id && action.preset === id)) });
       return;
     }
     let next = document;
     if (id === "glow-pulse" && !selected.children.some(child => child.className === "UIStroke")) {
       const native = createNodeForClass("UIStroke", "graphic-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)));
-      next = addChild(next, selected.id, { ...native,
-        properties: { ...native.properties, Color: strokeColor3("#a9ee8b"), Thickness: 2,
-          ApplyStrokeMode: { type: "EnumItem", enumType: "ApplyStrokeMode", value: "Border" } }
+      next = addChild(next, selected.id, { ...native, name: "__RoforgeGlowStroke",
+        properties: { ...native.properties,
+          Color: strokeColor3(selected.editorData?.graphicStroke?.color ?? "#a9ee8b"),
+          Thickness: selected.editorData?.graphicStroke?.width || 2,
+          ApplyStrokeMode: { type: "EnumItem", enumType: "ApplyStrokeMode", value: "Border" },
+          BorderStrokePosition: { type: "EnumItem", enumType: "BorderStrokePosition", value: "Inner" } }
       });
     }
     commit({ ...next, motion: [...(next.motion ?? []), createPresetAction(selected.id, id)] });
