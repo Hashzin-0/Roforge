@@ -289,10 +289,12 @@ export function RoforgeVoiceAgent() {
               }
               if(response.toolCall?.functionCalls?.length){
                 setStatus("thinking");
-                const responses=await Promise.all(response.toolCall.functionCalls.map(async call=>{
-                  try{return {id:call.id,name:call.name,response:{result:await executeTool(call)}};}
-                  catch(error){return {id:call.id,name:call.name,response:{error:error instanceof Error?error.message:"Falha na operação."}};}
-                }));
+                const responses:Array<{id?:string;name:string;response:{result?:unknown;error?:string}}>=[];
+                // Mutating editor operations may depend on an earlier call in this batch.
+                for(const call of response.toolCall.functionCalls){
+                  try{responses.push({id:call.id,name:call.name,response:{result:await executeTool(call)}});}
+                  catch(error){responses.push({id:call.id,name:call.name,response:{error:error instanceof Error?error.message:"Falha na operação."}});}
+                }
                 if(runningRef.current&&socket.readyState===WebSocket.OPEN){
                   socket.send(JSON.stringify({toolResponse:{functionResponses:responses}}));
                   if(playbackRef.current.size===0)setStatus("listening");
