@@ -44,7 +44,7 @@ O catálogo de Assets usa `assets/catalog.json`, validado com Zod, e somente ace
 
 O catálogo de diretrizes usa arquivos versionados em `directives/`, com metadados de autoria, perfil, licença, origem e fonte. Os filtros de origem distinguem próprias, externas e parceiros; categorias Geral (menos de 5.000 caracteres) e Projeto (menos de 8.000). Apenas diretrizes efetivamente cadastradas são exibidas, sem criar referências fictícias.
 
-A API pública, sem autenticação, oferece `GET /api/v3/directives` (metadados, filtros `origin`, `scope`, `q`) e `GET /api/v3/directives/{slug}` (texto completo e metadados). O download público de arquivos versionados usa `/api/v3/catalog/diretriz/{slug}/file`. Consulte `docs/openapi.yaml`.
+A API pública, sem autenticação, oferece `GET /api/v3/directives` (metadados, filtros `origin`, `scope`, `q`) e `GET /api/v3/directives/{slug}` (texto completo e metadados). O download público de arquivos versionados usa `/api/v3/catalog/diretriz/{slug}/file`. Consulte `docs/api/v3.yaml`.
 
 ## Biblioteca de Skills
 

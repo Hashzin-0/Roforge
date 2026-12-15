@@ -496,6 +496,71 @@ components:
         properties: { type: object, description: "Mapa de propriedades Roblox validadas pelo tipo de classe." }
         children: { type: array, maxItems: 250, items: { $ref: "#/components/schemas/UiNode" } }
         editorData: { type: object }
+    PackageFile:
+      type: object
+      additionalProperties: false
+      required: [path, content]
+      properties:
+        path: { type: string, minLength: 1, maxLength: 300 }
+        content: { type: string, maxLength: 250000 }
+    AuditFile:
+      type: object
+      additionalProperties: false
+      required: [path, content]
+      properties:
+        path: { type: string, minLength: 1, maxLength: 300 }
+        content: { type: string, maxLength: 2000000 }
+        encoding: { type: string, enum: [base64] }
+        mediaType:
+          type: string
+          enum: [image/png, image/jpeg, application/zip, application/pdf, application/octet-stream]
+    AuditRequest:
+      type: object
+      additionalProperties: false
+      required: [files]
+      properties:
+        fix: { type: boolean, default: false, description: "When true, return a remediated text package and a second audit if complete; binary files are excluded." }
+        files:
+          type: array
+          minItems: 1
+          maxItems: 80
+          items: { $ref: "#/components/schemas/AuditFile" }
+    Package:
+      type: object
+      required: [files]
+      properties:
+        files:
+          type: array
+          minItems: 1
+          maxItems: 80
+          items: { $ref: "#/components/schemas/PackageFile" }
+    ConvertRequest:
+      allOf:
+        - $ref: "#/components/schemas/Package"
+        - type: object
+          required: [name, description, artifactType, targetPlatform, scope]
+          properties:
+            name: { type: string, minLength: 1, maxLength: 64 }
+            description: { type: string, minLength: 1, maxLength: 1024 }
+            artifactType: { type: string, enum: [skill, agent, plugin] }
+            targetPlatform: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
+            scope: { type: string, enum: [project, user] }
+            approveReviewFindings: { type: boolean, default: false }
+            approveMetadataLoss: { type: boolean, default: false }
+      unevaluatedProperties: false
+    InstallRequest:
+      allOf:
+        - $ref: "#/components/schemas/Package"
+        - type: object
+          properties:
+            name: { type: string, minLength: 1, maxLength: 64 }
+            description: { type: string, minLength: 1, maxLength: 1024 }
+            artifactType: { type: string, enum: [skill, agent, plugin], default: skill }
+            ide: { type: string, enum: [codex, claude-code, vscode-copilot, gemini-cli, opencode] }
+            scope: { type: string, enum: [project, user], default: project }
+            approveReviewFindings: { type: boolean, default: false }
+            approveMetadataLoss: { type: boolean, default: false }
+      unevaluatedProperties: false
   responses:
     ApiError:
       description: Erro de validação, acesso, limite ou conteúdo não inspecionado

@@ -58,12 +58,12 @@ export function docsSearch(request: NextRequest) {
 export function docsSchema(request: NextRequest) {
   const denied = limited(request);
   return denied ?? json({
-    document: { version: "1.0", root: "ScreenGui", source: "/api/v0.5/docs/openapi/legacy#/components/schemas/UiDocument" },
+    document: { version: "1.0", root: "ScreenGui", source: "/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument" },
     engineOperations: { source: "/api/v0.5/docs/openapi/v2", endpoint: "/api/v2/ui/operations" },
     engine3dOperations: { source: "/api/v0.5/docs/openapi/v2.2", endpoint: "/api/v2.2/ui/operations" },
     gameEditor: { source: "/api/v0.5/docs/openapi/v2.5", endpoint: "/api/v2.5/game-editor", availability: "development" },
     generation3d: { source: "/api/v0.5/docs/openapi/v2.7", endpoint: "/api/v2.7/generate-3d", availability: "soon" },
-    capabilities: { source: "/api/v0.5/docs/openapi/legacy-capabilities" }
+    capabilities: { source: "/api/v0.5/docs/openapi/v0" }
   });
 }
 export function docsExamples(request: NextRequest) {
@@ -96,17 +96,14 @@ export function docsRoblox(request: NextRequest) {
 }
 export function docsOpenapiIndex(request: NextRequest) {
   const denied = limited(request);
-  return denied ?? json({ versions: [...namespaceVersions, "v1.5", "legacy", "legacy-capabilities"],
+  return denied ?? json({ versions: [...namespaceVersions],
     base: "/api/v0.5/docs/openapi/{version}" });
 }
 export async function docsOpenapi(request: NextRequest, version: string) {
   const denied = limited(request);
   if (denied) return denied;
   let file: string;
-  if (version === "legacy") file = "docs/openapi.yaml";
-  else if (version === "legacy-capabilities") file = "docs/capabilities-openapi.yaml";
-  else if (version === "v1.5") file = "docs/api/" + version + ".yaml";
-  else if (namespaceVersions.some(item => item === version)) file = "docs/api/" + version + ".yaml";
+  if (namespaceVersions.some(item => item === version)) file = "docs/api/" + version + ".yaml";
   else return NextResponse.json({ error: { code: "NOT_FOUND" } }, { status: 404 });
   return raw(await readFile(join(process.cwd(), file), "utf8"), "application/yaml; charset=utf-8");
 }

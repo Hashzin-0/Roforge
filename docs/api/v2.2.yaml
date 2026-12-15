@@ -20,7 +20,7 @@ paths:
           description: Documento transformado com metadados e avisos
           content:
             application/json:
-              schema: { type: object, required: [data, meta], properties: { data: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, meta: { type: object, required: [engine, preserved, warnings], properties: { engine: { type: string }, preserved: { type: array, items: { type: string } }, warnings: { type: array, items: { type: string } } } } } }
+              schema: { type: object, required: [data, meta], properties: { data: { $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' }, meta: { type: object, required: [engine, preserved, warnings], properties: { engine: { type: string }, preserved: { type: array, items: { type: string } }, warnings: { type: array, items: { type: string } } } } } }
         "400": { description: Entrada invalida }
         "415": { description: Imagem ainda nao inspecionada }
         "422": { description: Conversao nao representavel sem perda }
@@ -39,7 +39,7 @@ paths:
           description: Documento destino com estilo transferido
           content:
             application/json:
-              schema: { type: object, required: [data, meta], properties: { data: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, meta: { type: object, properties: { engine: { type: string }, warnings: { type: array, items: { type: string } } } } } }
+              schema: { type: object, required: [data, meta], properties: { data: { $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' }, meta: { type: object, properties: { engine: { type: string }, warnings: { type: array, items: { type: string } } } } } }
         "400": { description: Entrada invalida }
         "422": { description: Mapeamento ou estilo incompatível }
         "429": { description: Limite de uso }
@@ -57,7 +57,7 @@ paths:
           description: Documento destino com animações portadas
           content:
             application/json:
-              schema: { type: object, required: [data, meta], properties: { data: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, meta: { type: object, properties: { engine: { type: string }, warnings: { type: array, items: { type: string } } } } } }
+              schema: { type: object, required: [data, meta], properties: { data: { $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' }, meta: { type: object, properties: { engine: { type: string }, warnings: { type: array, items: { type: string } } } } } }
         "400": { description: Entrada invalida }
         "422": { description: Propriedade animada incompatível }
         "429": { description: Limite de uso }
@@ -92,7 +92,7 @@ paths:
           application/json:
             schema:
               type: object
-              oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
+              oneOf: [{ $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' } } }]
       responses:
         "200":
           description: Operação concluída
@@ -134,7 +134,7 @@ paths:
           application/json:
             schema:
               type: object
-              oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
+              oneOf: [{ $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' } } }]
       responses:
         "200":
           description: Operação concluída
@@ -155,7 +155,7 @@ paths:
           application/json:
             schema:
               type: object
-              oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
+              oneOf: [{ $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' } } }]
       responses:
         "200":
           description: Operação concluída
@@ -176,7 +176,7 @@ paths:
           application/json:
             schema:
               type: object
-              oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
+              oneOf: [{ $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' } } }]
       responses:
         "200":
           description: Operação concluída
@@ -197,7 +197,7 @@ paths:
           application/json:
             schema:
               type: object
-              oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
+              oneOf: [{ $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' } } }]
       responses:
         "200":
           description: Operação concluída
@@ -218,7 +218,7 @@ paths:
           application/json:
             schema:
               type: object
-              oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
+              oneOf: [{ $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' } } }]
       responses:
         "200":
           description: Operação concluída
@@ -309,7 +309,7 @@ paths:
           application/json:
             schema:
               type: object
-              oneOf: [{ $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument' } } }]
+              oneOf: [{ $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' }, { type: object, additionalProperties: false, required: [document], properties: { document: { $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument' } } }]
       responses:
         "200":
           description: Operação concluída
@@ -420,7 +420,7 @@ components:
         strict: { type: boolean, default: false }
         mode: { type: string, enum: [replace-mapped, append], default: replace-mapped }
     UiDocument:
-      $ref: '/api/v1.5/docs/openapi/legacy#/components/schemas/UiDocument'
+      $ref: '/api/v0.5/docs/openapi/v0.5#/components/schemas/UiDocument'
     EngineOperation:
       type: object
       required: [op]
