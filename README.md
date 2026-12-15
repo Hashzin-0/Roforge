@@ -212,3 +212,6 @@ Os recortes orgânicos utilizam `border-shape: polygon(round …)` como aprimora
 ### Edição gráfica nativa-primeiro (Editor2D)
 
 O inspetor gráfico permite aplicar contornos sólidos, tracejados e pontilhados sem editar a hierarquia Roblox. O compilador converte sólidos em `UIStroke`, padrões em segmentos responsivos de `Frame` com Luau e estilos vetoriais em PNG apenas onde já é necessária rasterização. `UIShadow` e `UIBlur` são modificadores nativos acessíveis pelo editor; `UIBlur` depende do beta do Roblox Studio (dezembro/2026). A API v2 oferece `setGraphicStroke`/`removeGraphicStroke`. Consulte [o contrato visual e as limitações de cantos arredondados](docs/visual-editor.md).
+
+
+O pipeline gráfico foi ampliado para múltiplos preenchimentos e filtros, gradientes lineares nativos, texturas de efeitos não nativos sem rasterização dos botões, máscaras e formas vetoriais compostas. As operações `setGraphicAppearance`, `removeGraphicAppearance` e `booleanVector` aproveitam a API v2/v2.2 e o MCP existentes; não exigem rotas adicionais. Alguns modos de mesclagem e máscaras demandam importação da textura auxiliar e validação no Roblox Studio.
