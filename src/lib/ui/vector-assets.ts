@@ -1,6 +1,7 @@
 import type { UiDocument, UiNode } from "./schema";
 import { buildRoundedVectorPath } from "./vector-geometry";
 import { strokeDashArray } from "./graphic-strokes";
+import { appearancePng, hasGraphicTexture } from "./graphic-appearance-assets";
 
 type ZipEntry = { name: string; data: Uint8Array };
 
@@ -152,6 +153,7 @@ function flatten(node: UiNode): UiNode[] {
 export async function downloadRobloxPackage(document: UiDocument, luau: string): Promise<void> {
   const vectorNodes = flatten(document.root).filter((node) => node.editorData?.vectorShape);
   const imageNodes = flatten(document.root).filter((node) => node.editorData?.uploadedImage && !node.editorData?.vectorShape);
+  const appearanceNodes = flatten(document.root).filter(node => node.editorData?.graphicAppearance && hasGraphicTexture(node.editorData.graphicAppearance));
   const entries: ZipEntry[] = [
     { name: "roforge-ui.lua", data: new TextEncoder().encode(luau) },
     { name: "roforge-ui.json", data: new TextEncoder().encode(JSON.stringify(document, null, 2)) }
@@ -161,6 +163,12 @@ export async function downloadRobloxPackage(document: UiDocument, luau: string):
     const file = `assets/${safeName(node.name)}-${safeName(node.id)}.png`;
     entries.push({ name: file, data: await rasterize(node) });
     assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel", property: "Image", kind: "vector" });
+  }
+  for (const node of appearanceNodes) {
+    const file = `assets/${safeName(node.name)}-${safeName(node.id)}-effect.png`;
+    entries.push({ name: file, data: await appearancePng(node.editorData!.graphicAppearance!) });
+    assets.push({ nodeId: node.id, nodeName: node.name, file, robloxClass: "ImageLabel",
+      property: "Image", kind: "image" });
   }
   for (const node of imageNodes) {
     const image = node.editorData!.uploadedImage!;
