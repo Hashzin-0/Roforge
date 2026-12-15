@@ -623,6 +623,7 @@ function RenderNode({
         }) : null}
         <path d={buildRoundedVectorPath(vectorShape, vectorCornerRadii)}
           style={{ filter: vectorShadowCss || undefined }}
+          fillRule="evenodd"
           fill={vectorShape.closed === false ? "none" : gradientFillCss ? "url(#" + vectorGradientId + ")" : vectorShape.fill}
           stroke={stroke ? strokeColor : vectorShape.strokeWidth > 0 ? vectorShape.stroke : "none"}
           strokeOpacity={stroke ? 1 - getNumber(stroke.properties.Transparency) : 1}
