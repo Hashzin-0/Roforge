@@ -110,7 +110,8 @@ function uiItem(node: UiNode): Item {
       !children.some(child => child.className === "UIStroke" && child.properties.Enabled !== false)) {
     items.push({ className: "UIStroke", name: "__RoforgeGraphicStroke", properties: {
       Color: strokeColor3(graphics.color), Thickness: graphics.width, Enabled: true,
-      ApplyStrokeMode: { type: "EnumItem", enumType: "ApplyStrokeMode", value: "Border" }
+      ApplyStrokeMode: { type: "EnumItem", enumType: "ApplyStrokeMode", value: "Border" },
+      BorderStrokePosition: { type: "EnumItem", enumType: "BorderStrokePosition", value: "Inner" }
     } });
   }
   return { className: node.className, name: node.name, properties, children: items };
