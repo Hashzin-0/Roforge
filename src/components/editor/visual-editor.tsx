@@ -260,16 +260,6 @@ function flattenNodes(node: UiNode, depth = 0): Array<{ node: UiNode; depth: num
   return [{ node, depth }, ...node.children.flatMap((child) => flattenNodes(child, depth + 1))];
 }
 
-function downloadFile(name: string, content: string, type: string) {
-  const blob = new Blob([content], { type });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = name;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
-
 function alignment(value: string): "flex-start" | "center" | "flex-end" | "stretch" {
   if (value === "Left" || value === "Top" || value === "Start") return "flex-start";
   if (value === "Right" || value === "Bottom" || value === "End") return "flex-end";
