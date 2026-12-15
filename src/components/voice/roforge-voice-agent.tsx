@@ -37,7 +37,7 @@ const toolDeclarations=[
   {name:"navigate_roforge",description:"Navegue por seções oficiais do site. Use apenas uma das seções permitidas.",
     parameters:{type:"OBJECT",properties:{section:{type:"STRING",enum:["inicio","catalogo","skills","agentes","mcps","plugins","diretrizes","vaults","assets","comunidade","api","editor2d","editor","geracao","perfil"]}},required:["section"]}},
   {name:"search_resources",description:"Pesquise entradas públicas nos catálogos existentes do Roforge. Nunca execute arquivos de terceiros.",
-    parameters:{type:"OBJECT",properties:{kind:{type:"STRING",enum:["skill","agent","mcp","vault","api","plugin","diretriz"]},query:{type:"STRING"}},required:["kind","query"]}},
+    parameters:{type:"OBJECT",properties:{kind:{type:"STRING",enum:["skill","agent","mcp","api","vault","assets","diretriz"]},query:{type:"STRING"}},required:["kind","query"]}},
   {name:"inspect_editor",description:"Leia o contexto atual do documento, IDs, seleção e classes do Editor2D/Editor3D.",
     parameters:{type:"OBJECT",properties:{}}},
   {name:"editor_create_node",description:"Crie um elemento Roblox no editor usando a mesma validação de operações da API. Consulte inspect_editor antes de criar.",
@@ -165,7 +165,8 @@ export function RoforgeVoiceAgent() {
         const kind=typeof args.kind==="string"?args.kind:"";
         const query=typeof args.query==="string"?args.query.trim().slice(0,100):"";
         if(!["skill","agent","mcp","vault","api","plugin","diretriz"].includes(kind)||!query)return {error:"Categoria ou consulta inválida."};
-        const result=await fetch("/api/v3/catalog/"+encodeURIComponent(kind)+"?q="+encodeURIComponent(query),{cache:"no-store"});
+        const endpoint=kind==="vault"?"/api/v3/vaults":kind==="assets"?"/api/v3.5/assets":kind==="diretriz"?"/api/v3/directives":"/api/v3/catalog/"+encodeURIComponent(kind);
+        const result=await fetch(endpoint+"?q="+encodeURIComponent(query.slice(0,80))+"&limit=8",{cache:"no-store"});
         if(!result.ok)return {error:"Catálogo indisponível.",status:result.status};
         const payload:unknown=await result.json();
         return {ok:true,results:JSON.stringify(payload).slice(0,5000)};
@@ -209,7 +210,7 @@ export function RoforgeVoiceAgent() {
 
   const start=useCallback(async()=>{
     if(runningRef.current){stop();return;}
-    if(!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode){setMessage("Microfone ou AudioWorklet indisponível neste navegador.");setStatus("error");return;}
+    if(!navigator.mediaDevices?.getUserMedia||typeof AudioWorkletNode==="undefined"){setMessage("Microfone ou AudioWorklet indisponível neste navegador.");setStatus("error");return;}
     runningRef.current=true;
     const generation=++generationRef.current;
     setStatus("connecting");setMessage("");
@@ -218,6 +219,8 @@ export function RoforgeVoiceAgent() {
       const output=new AudioContext({sampleRate:24000});
       outputContextRef.current=output;
       await output.resume();
+      tokenRef.current=await requestToken();
+      if(!runningRef.current||generation!==generationRef.current)return;
       const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
       if(!runningRef.current||generation!==generationRef.current){mic.getTracks().forEach(track=>track.stop());return;}
       micRef.current=mic;
@@ -231,7 +234,7 @@ export function RoforgeVoiceAgent() {
       source.connect(node);node.connect(silence);silence.connect(context.destination);
       captureRef.current=node;
       await context.resume();
-      tokenRef.current=await requestToken();
+      if(!tokenRef.current)tokenRef.current=await requestToken();
       if(!runningRef.current||generation!==generationRef.current)return;
 
       const connect=async()=>{
