@@ -24,8 +24,14 @@ const groupNames:Record<string,string>={pendentes:"Não visto / visto",andamento
 const supportStates=["active","limited","paused","discontinued","one_off","unspecified"] as const;
 const requestStates=["unseen","seen","analyzing","in_progress","completed","rejected","duplicate"];
 const root=(ns:Namespace)=>"/api/"+ns+"/community";
-const detailUrl=(id:string,ns:Namespace)=>"/catalogo/comunidade/"+id+"?namespace="+ns;
-const actionUrl=(id:string,section:string,ns:Namespace)=>"/catalogo/comunidade/"+id+"/"+section+"?namespace="+ns;
+const detailUrl=(id:string,ns:Namespace)=>"/catalogo/comunidade/"+id+"?namespace="+ns+"&tab=geral";
+const actionUrl=(id:string,section:string,ns:Namespace)=>{
+ const [tab,arg]=section.split("/");
+ const params=new URLSearchParams({namespace:ns,tab:tab==="topicos"?"discussoes":tab});
+ if(tab==="topicos"&&arg)params.set("thread",arg);
+ if(tab==="pedidos"&&arg)params.set("group",arg);
+ return "/catalogo/comunidade/"+id+"?"+params.toString();
+};
 async function api(url:string,method="GET",payload?:unknown){
  const {data:{session}}=await supabaseBrowser().auth.getSession();
  const response=await fetch(url,{method,cache:"no-store",headers:{

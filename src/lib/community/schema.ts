@@ -1,6 +1,6 @@
 import { z } from "zod";
 import {Availability} from "@/lib/resource-lifecycle";
-export const Kind = z.enum(["skill","agent","mcp","api","diretriz","vault","asset","template","script"]);
+export const Kind = z.enum(["skill","agent","mcp","api","diretriz","vault","asset","plugin","template","script"]);
 export const FileInput = z.object({
  path:z.string().min(1).max(300).regex(/^[a-zA-Z0-9_./ ()-]+$/).refine(p=>!p.startsWith("/")&&!p.split("/").some(s=>s==="."||s===".."||!s)),
  content:z.string().max(2_000_000), encoding:z.literal("base64").optional(),
@@ -46,7 +46,7 @@ export const ASSET_KINDS=["asset"] as const;
 export const SupportStatus=z.enum(["active","limited","paused","discontinued","one_off","unspecified"]);
 export const SupportStatusInput=z.object({status:SupportStatus}).strict();
 export const CommentSentimentInput=z.enum(["positive","negative","neutral"]);
-export const FollowInput=z.object({categories:z.array(Kind).max(9).default([])}).strict();
+export const FollowInput=z.object({categories:z.array(Kind).max(10).default([])}).strict();
 export const WatchInput=z.object({
  submission_id:z.string().uuid(),
  on_release:z.boolean().default(true),

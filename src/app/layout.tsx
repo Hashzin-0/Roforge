@@ -6,6 +6,7 @@ import "./page-transitions.css";
 import "./community.css";
 import "./mcp-consent.css";
 import "./admin.css";
+import "./adaptive-catalog.css";
 export const metadata:Metadata={
  title:{default:"Roforge — Roblox UI Forge",template:"%s | Roforge"},
  description:"Editor visual Roblox e catálogo de Skills, agentes, servidores MCP, APIs, Vaults e Assets."

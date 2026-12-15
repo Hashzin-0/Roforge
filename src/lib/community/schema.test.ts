@@ -4,6 +4,10 @@ import {SubmissionInput,ReviewInput,RatingPoints,communityApproved,efficacyLabel
 describe("community input security",()=>{
  const submission={kind:"skill",title:"Agent Roblox",description:"Criação de interfaces Roblox demonstráveis.",files:[{path:"SKILL.md",content:"# Intro"}]};
  it("accepts safe textual submissions",()=>{expect(SubmissionInput.safeParse(submission).success).toBe(true);});
+ it("accepts community plugins through the existing audited pipeline",()=>{
+  expect(SubmissionInput.safeParse({...submission,kind:"plugin",files:[{path:"Plugin.lua",content:"return true"}]}).success).toBe(true);
+  expect(FollowInput.safeParse({categories:["plugin"]}).success).toBe(true);
+ });
  it("generates collision-safe identifiers without user-supplied slugs",()=>{
   expect(slugFromTitle("Criação & Gestão!")).toBe("criacao-gestao");
   expect(slugFromTitle("Coração, ação, versão")).toBe("coracao-acao-versao");

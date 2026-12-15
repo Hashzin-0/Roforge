@@ -5,11 +5,12 @@ import {notFound} from "next/navigation";
 import {ArrowLeft,ExternalLink,ShieldAlert} from "lucide-react";
 import {CatalogNav} from "@/components/catalog/catalog-nav";
 import {CatalogResourceExtras} from "@/components/community/catalog-resource-extras";
-import {getJailbreakBySlug,getJailbreakIndex} from "@/lib/jailbreaks";
+import {getJailbreakBySlug} from "@/lib/jailbreaks";
 type Props={params:Promise<{slug:string}>};
 const authorSlug=(name:string)=>name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-export function generateStaticParams(){return getJailbreakIndex().map(item=>({slug:item.slug}));}
-export const dynamicParams=false;
+export const dynamic="force-static";
+export const dynamicParams=true;
+export const revalidate=false;
 export async function generateMetadata({params}:Props){const item=getJailbreakBySlug((await params).slug);return {title:item?item.title+" — Jailbreaks Roforge":"Jailbreak não encontrado",description:item?.description};}
 export default async function JailbreakDetail({params}:Props){
  const item=getJailbreakBySlug((await params).slug);

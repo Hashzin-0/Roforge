@@ -13,7 +13,7 @@ import {auditCapabilityWithAntivirus} from "@/lib/capabilities/antivirus";
 import {checkRateLimit} from "@/lib/server/rate-limit";
 import {getRateLimitKey,readBoundedJson} from "@/lib/server/request-guard";
 import {slugFromTitle,slugCandidate} from "@/lib/community/slug";
-import {SubmissionInput,UpdateSubmissionInput,ReactionInput,CommentInput,ReviewInput,ProfileInput,RatingPoints,efficacyLabel,communityApproved} from "@/lib/community/schema";
+import {Kind,SubmissionInput,UpdateSubmissionInput,ReactionInput,CommentInput,ReviewInput,ProfileInput,RatingPoints,efficacyLabel,communityApproved} from "@/lib/community/schema";
 
 const BUCKET="roforge-community-private";
 type ApiVersion="v3"|"v3.5"|"v1";
@@ -57,9 +57,10 @@ async function metrics(db:Db,ids:string[]):Promise<Record<string,Metric>>{
  const {data}=await db.from("community_metrics").select("submission_id,stars,hypes,review_count,efficacy,positive_reviews,negative_reviews").in("submission_id",ids);
  return Object.fromEntries((data??[]).map(m=>[m.submission_id,{submission_id:m.submission_id,stars:m.stars,hypes:m.hypes,review_count:m.review_count,efficacy:m.efficacy,positive_reviews:m.positive_reviews,negative_reviews:m.negative_reviews,efficacy_label:efficacyLabel(m.efficacy,m.review_count),community_approved:communityApproved(m.efficacy,m.review_count)}]));
 }
-async function publicEntries(db:Db,version:ApiVersion,sort:string,limit:number,query:string){
+async function publicEntries(db:Db,version:ApiVersion,sort:string,limit:number,query:string,kind?:string){
  let q=db.from("community_submissions").select("id,owner_id,kind,slug,title,description,version,category,license,source_url,tags,status,audit_status,roforge_verified,published_at,created_at,support_status,availability").eq("status","approved");
  q=version==="v3.5"?q.eq("kind","asset"):q.neq("kind","asset");
+ if(kind)q=q.eq("kind",kind);
  if(query)q=q.ilike("title","%"+query.replace(/[%_]/g,"")+"%");
  const {data,error}=await q.order("published_at",{ascending:false}).limit(500);
  if(error)throw error;
@@ -263,7 +264,9 @@ export async function handleCommunity(req:NextRequest,version:ApiVersion,path:st
     const params=req.nextUrl.searchParams;
     const sort=area==="rankings"?"hype":params.get("sort")??"hype";
     const limit=Math.min(100,Math.max(1,Number(params.get("limit")||20)||20));
-    return ok(await publicEntries(db,version,sort,limit,(params.get("q")??"").slice(0,80)));
+    const kind=params.get("kind");
+    if(kind&&!Kind.safeParse(kind).success)return fail("INVALID_KIND",400);
+    return ok(await publicEntries(db,version,sort,limit,(params.get("q")??"").slice(0,80),kind??undefined));
    }
    if(area==="mine"){
     if(!actor)return fail("AUTH_REQUIRED",401);

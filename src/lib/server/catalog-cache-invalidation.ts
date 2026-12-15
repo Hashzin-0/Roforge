@@ -14,6 +14,10 @@ export function invalidateCommunityCatalog():void{
  revalidatePath("/catalogo");
  revalidatePath("/catalogo/comunidade");
  revalidatePath("/catalogo/comunidade/[id]","page");
+ for(const kind of ["agent","mcp","plugin"]){
+  revalidatePath("/catalogo/"+kind);
+  revalidatePath("/catalogo/"+kind+"/[slug]","page");
+ }
 }
 
 /** Profile details are client-fetched with no-store; refresh their route shell too. */
