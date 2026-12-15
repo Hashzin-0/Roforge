@@ -37,6 +37,7 @@ import { previewCanvasDimensions, previewScrollAxes } from "@/lib/ui/roblox-scro
 import { previewGridCells } from "@/lib/ui/roblox-grid-preview";
 import { previewFlexDistribution, previewFlexItem } from "@/lib/ui/roblox-flex-preview";
 import { CompositionStudio } from "./composition-studio";
+import { GraphicEffectsStudio } from "./graphic-effects-studio";
 import { unbindDesignToken } from "@/lib/ui/design-tokens";
 import { SequencePropertyEditor } from "./sequence-editor";
 import { buildRoundedVectorPath } from "@/lib/ui/vector-geometry";
@@ -2370,6 +2371,8 @@ export default function VisualEditor() {
               {selected.id !== document.root.id ? <PropertyRow label="Visível"><input type="checkbox" checked={getBoolean(selected.properties.Visible)} onChange={(event) => changeProperty("Visible", event.target.checked)} /></PropertyRow> : null}
             </section>
 
+            <GraphicEffectsStudio selected={selected} document={document} commit={commit} />
+
             <CompositionStudio key={selected.id} document={document} selected={selected} selectedIds={selectedIds}
               commit={commit} select={(id) => { setSelectedId(id); setSelectedIds([id]); setActiveLeftTab("layers"); }}
               createId={() => "composition-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2))}
@@ -2397,11 +2400,6 @@ export default function VisualEditor() {
                       onChange={(event) => changeGraphicStroke({ gap: Math.min(128, Math.max(1, Number(event.target.value) || 1)) })} /></PropertyRow>
                   </> : null}
                 </> : null}
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => addModifier("UIShadow")}>Adicionar sombra nativa</button>
-                  <button type="button" onClick={() => addModifier("UIBlur")}>Adicionar blur nativo</button>
-                  <button type="button" onClick={() => addModifier("UICorner")}>Arredondar</button>
-                </div>
               </section>
             ) : null}
 
