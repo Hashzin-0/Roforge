@@ -52,6 +52,14 @@ def main() -> None:
         raise RuntimeError("Refusing to write outside dedicated PR branch")
     if git("status", "--porcelain"):
         raise RuntimeError("Working tree is not clean")
+    # This is a one-time import; subsequent maintenance runs must be safe no-ops.
+    if all((DEST / name).is_file() for name in EXPECTED):
+        for name, (size, digest) in EXPECTED.items():
+            candidate = DEST / name
+            if candidate.stat().st_size != size or hashlib.sha256(candidate.read_bytes()).hexdigest() != digest:
+                raise ValueError("Previously imported archive differs from pinned bytes")
+        print("Both archives already verified; no transfer staging required", flush=True)
+        return
     rows = json.loads(MANIFEST.read_text(encoding="utf-8"))
     if not isinstance(rows, list) or len(rows) != 108:
         raise ValueError("Unexpected transfer chunk count")
