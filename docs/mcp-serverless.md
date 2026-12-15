@@ -17,6 +17,10 @@ Configure um cliente MCP com a URL HTTPS do seu deploy no caminho /api/mcp, tran
 - **Resources**: roforge://docs/2d, roforge://docs/3d, roforge://docs/mcp.
 - **Prompts**: build-roblox-ui-2d e build-roblox-ui-3d.
 
+### Diretriz recomendada para agentes
+
+[Consulta automática de Skills pelo Roforge MCP](/catalogo/diretriz/roforge-mcp-skills) — instrução curta para colar nas instruções personalizadas do agente, IDE ou projeto. Usa apenas as ferramentas existentes, sem ativação manual de Skills ou novas ferramentas MCP.
+
 ### Ler Skills e seus arquivos pelo MCP
 
 Use `search({kind:"skill",q:"anime-panels"})` para obter o slug, depois `describe({capability:"catalog.entry"})` e `execute({capability:"catalog.entry",input:{kind:"skill",slug:"anime-panels"}})` para metadados, conteúdo principal e lista `files[]`. Para recuperar o texto de `SKILL.md` sem carregar os demais metadados, ou ler um arquivo listado em `files[]`, use `execute({capability:"catalog.file",input:{slug:"anime-panels",path:"SKILL.md"}})`. O caminho pode indicar referências, exemplos, scripts ou outros arquivos textuais permitidos, sempre relativos ao pacote. O MCP apenas devolve texto; scripts e instruções externas não são executados automaticamente. Arquivos inexistentes ou caminhos fora do pacote retornam `NOT_FOUND`. Respostas superiores a 750 mil caracteres seguem o limite geral do MCP. As mesmas rotas REST existentes permanecem disponíveis: `GET /api/v3/catalog/skill/{slug}/file?path=...` para um arquivo e `GET /api/v3/catalog/{skill|agent}/{slug}/archive` para o ZIP; `catalog.file` chama o serviço compartilhado `getCatalogFile`, sem duplicar leitura ou validação.
