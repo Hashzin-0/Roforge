@@ -2,6 +2,7 @@ import type { UiDocument, UiNode } from "./schema";
 import type { RobloxPropertyValue } from "./roblox-values";
 import { studioProperties } from "./roblox-appearance";
 import { strokeColor3 } from "./graphic-strokes";
+import { nativeGraphicDecorations } from "./graphic-appearance-compiler";
 
 const reservedWords = new Set([
   "and", "break", "do", "else", "elseif", "end", "false", "for", "function",
@@ -97,6 +98,15 @@ function serializeNode(node: UiNode, variables: Map<string, string>, parent?: st
   }
   for (const child of children) {
     lines.push(...serializeNode(child, variables, variable));
+  }
+  for (const decoration of nativeGraphicDecorations(node)) {
+    const childVariable = variable + "_graphicGradient";
+    lines.push(`local ${childVariable} = Instance.new("${decoration.className}")`,
+      `${childVariable}.Name = "${decoration.name}"`);
+    for (const [key, value] of Object.entries(decoration.properties)) {
+      lines.push(`${childVariable}.${key} = ${serializeValue(value as RobloxPropertyValue)}`);
+    }
+    lines.push(`${childVariable}.Parent = ${variable}`);
   }
   const graphicStroke = node.editorData?.graphicStroke;
   if (graphicStroke && graphicStroke.width > 0 && graphicStroke.style === "solid" &&
