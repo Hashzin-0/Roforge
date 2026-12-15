@@ -26,7 +26,11 @@ const nextConfig: NextConfig = {
   experimental: {
     viewTransition: true,
   },
-  // Public OAuth discovery URLs are protocol-defined, not legacy redirects.\n  async rewrites() {\n    return [{ source: "/.well-known/:path*", destination: "/api/well-known/:path*" }];\n  },\n  async headers() {
+  // Public OAuth discovery URLs are protocol-defined, not legacy redirects.
+  async rewrites() {
+    return [{ source: "/.well-known/:path*", destination: "/api/well-known/:path*" }];
+  },
+  async headers() {
     return [{
       source: "/api/v1/:path*",
       headers: [
