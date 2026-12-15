@@ -9,6 +9,7 @@ import "./community.css";
 import "./mcp-consent.css";
 import "./admin.css";
 import "./adaptive-catalog.css";
+import "./voice-agent.css";
 export const metadata:Metadata={
  title:{default:"Roforge — Roblox UI Forge",template:"%s | Roforge"},
  description:"Editor de interfaces Roblox 2D e 3D, integração Roblox Studio, comunidade e catálogo de Skills, agentes, MCPs, APIs, Vaults e Assets.",

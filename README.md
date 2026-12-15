@@ -218,3 +218,11 @@ O pipeline gráfico foi ampliado para múltiplos preenchimentos e filtros, gradi
 
 
 O editor também inclui máscaras vetoriais editáveis (âncoras arrastáveis, coordenadas por teclado e contornos internos) e máscaras baseadas no canal alfa de PNGs importados. O renderizador de efeitos preserva a proporção e a transparência do objeto e disponibiliza o `assets-manifest.json` para associação no Studio. Esses recortes são da camada de efeito, não uma máscara universal dos descendentes Roblox. A API v2/v2.2 e o MCP mantêm exatamente as operações existentes; detalhes em [motor visual](docs/visual-editor.md).
+
+## Agente de voz Gemini Live
+
+O robô flutuante do Roforge oferece **conversa exclusivamente por áudio**, sem painel de chat, campo de texto nem transcrições. A identidade visual deriva da cabeça retangular azul-acinzentada e antena do componente `RobotHeadAvatar` do Obra-Engep; a animação SVG é independente de pacotes externos. O pipeline de sessão e captura de áudio tem como referência o N-simple. Clique no robô para iniciar/encerrar; durante a sessão, use o botão adjacente para silenciar o microfone.
+
+A API de emissão de token é `POST /api/v1/voice/live-token`, roteada pelo dispatcher único existente e restrita a usuário autenticado com Supabase, mesmo Origin e variável privada `GEMINI_API_KEY`. O navegador recebe apenas um token Gemini efêmero, nunca a chave permanente. O modelo é `gemini-4-live`, a voz padrão é `Puck`. A integração reutiliza as operações validadas pela Engine (inspeção, adição de nós, propriedades, animações, undo e salvamento) e pesquisa de catálogos. Editores não disponíveis não são simulados.
+
+Consulte [Gemini Live — arquitetura, permissões e testes](docs/gemini-live.md). O serviço depende de credencial Google configurada e de acesso real ao modelo; nenhuma sessão de áudio está operacional sem essas condições. O processamento de áudio por Google é iniciado apenas com ação explícita do usuário.
