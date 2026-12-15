@@ -2381,7 +2381,7 @@ export default function VisualEditor() {
               {selected.id !== document.root.id ? <PropertyRow label="Visível"><input type="checkbox" checked={getBoolean(selected.properties.Visible)} onChange={(event) => changeProperty("Visible", event.target.checked)} /></PropertyRow> : null}
             </section>
 
-            <GraphicEffectsStudio selected={selected} document={document} commit={commit} />
+            <GraphicEffectsStudio selected={selected} selectedIds={selectedIds} document={document} commit={commit} onSelect={(id) => { setSelectedId(id); setSelectedIds([id]); }} />
 
             <CompositionStudio key={selected.id} document={document} selected={selected} selectedIds={selectedIds}
               commit={commit} select={(id) => { setSelectedId(id); setSelectedIds([id]); setActiveLeftTab("layers"); }}
