@@ -15,7 +15,7 @@ import { hasGraphicTexture } from "./graphic-appearance-assets";
 import { compiledGraphicStrokes, strokeColor3 } from "./graphic-strokes";
 import { graphicStrokeControllerSource } from "./graphic-stroke-controller-source";
 import { planGraphicCompilation } from "./graphic-capabilities";
-import { nativeGraphicDecorations, bakedGraphicDecoration, GRAPHIC_IMAGE_NAME } from "./graphic-appearance-compiler";
+import { nativeGraphicDecorations, bakedGraphicDecoration, bakedGraphicTextOverlay, canBakeGraphicAppearance, GRAPHIC_IMAGE_NAME, GRAPHIC_TEXT_NAME } from "./graphic-appearance-compiler";
 import { studioParityConfig, studioParityPluginSource } from "./studio-parity-source";
 import { components } from "@/lib/registry/components";
 import { UiDocumentSchema } from "./schema";
@@ -109,6 +109,8 @@ function uiItem(node: UiNode): Item {
   if ((node.editorData?.vectorShape || node.editorData?.uploadedImage) && !hasPublishedImage(node)) delete properties.Image;
   const image = bakedGraphicDecoration(node);
   const items = [...(image ? [image as Item] : []), ...children.map(uiItem), ...nativeGraphicDecorations(node) as Item[]];
+  const textOverlay = bakedGraphicTextOverlay(node);
+  if (textOverlay) items.push(textOverlay as Item);
   const graphics = node.editorData?.graphicStroke;
   if (graphics && planGraphicCompilation(node).some(decision =>
       decision.feature === "stroke" && decision.strategy === "native")) {
@@ -233,6 +235,9 @@ function addIdAttributes(node: Item, source: UiNode): void {
   }
   if (source.editorData?.graphicStroke) {
     node.children.push({ className: "StringValue", name: "__RoforgeGraphicStrokeStyle", properties: { Value: JSON.stringify(source.editorData.graphicStroke) } });
+  }
+  if (source.editorData?.graphicAppearance) {
+    node.children.push({ className: "StringValue", name: "__RoforgeGraphicAppearance", properties: { Value: JSON.stringify(source.editorData.graphicAppearance) } });
   }
   // Synthetic appearance imagery precedes user children in the exported XML.
   // Skip it to avoid attaching user IDs to generated decoration instances.
