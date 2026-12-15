@@ -34,7 +34,7 @@ describe("Roblox OAuth authorization start",()=>{
     const authorize=new URL(await createRobloxAuthorizeUrl(db,"11111111-1111-4111-8111-111111111111"));
     expect(authorize.origin+authorize.pathname).toBe("https://apis.roblox.com/oauth/v1/authorize");
     expect(authorize.searchParams.get("scope")).toBe("openid profile asset:read asset:write");
-    expect(authorize.searchParams.get("prompt")).toBe("consent");
+    expect(authorize.searchParams.has("prompt")).toBe(false);
     expect(authorize.searchParams.get("code_challenge_method")).toBe("S256");
     expect(authorize.searchParams.get("code_challenge")).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(authorize.searchParams.get("redirect_uri")).toBe("https://roforge.example/api/studio/roblox/callback");
