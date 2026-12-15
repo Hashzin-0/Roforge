@@ -100,6 +100,17 @@ export function GraphicEffectsStudio({ selected, document, commit }: {
       <div className="roforge-property-row"><span>Opacidade</span><div><input type="range" aria-label="Opacidade da sombra"
         min="0" max="1" step="0.05" value={1 - number(shadow.properties.Transparency, 0.4)}
         onChange={event => update(shadow, "Transparency", 1 - Number(event.target.value))} /></div></div>
+      <div className="roforge-property-row"><span>Expansão</span><div><input type="number" aria-label="Expansão da sombra"
+        min="-24" max="48" step="1" value={offset(shadow.properties.Spread, "x")}
+        onChange={event => {
+          const value = Math.min(48, Math.max(-24, Number(event.target.value) || 0));
+          update(shadow, "Spread", {
+            type: "UDim2", x: { scale: 0, offset: value }, y: { scale: 0, offset: value }
+          });
+        }} /></div></div>
+      <div className="roforge-property-row"><span>Sombra interna</span><div><input type="checkbox"
+        aria-label="Sombra interna" checked={shadow.properties.Inset === true}
+        onChange={event => update(shadow, "Inset", event.target.checked)} /></div></div>
       <div className="roforge-property-row"><span>Deslocamento X/Y</span><div className="flex gap-2">
         {(["x", "y"] as const).map(axis => <input key={axis} type="number" style={{ width: "50%" }}
           aria-label={"Deslocamento " + axis.toUpperCase() + " da sombra"} value={offset(shadow.properties.Offset, axis)}
@@ -114,6 +125,13 @@ export function GraphicEffectsStudio({ selected, document, commit }: {
         })}>
         <option value="Light">Leve</option><option value="Medium">Média</option><option value="Heavy">Forte</option>
       </select></div></div>
+      <div className="roforge-property-row"><span>Matiz</span><div><input type="color"
+        aria-label="Cor do desfoque" value={hex(blur.properties.Color)}
+        onChange={event => update(blur, "Color", strokeColor3(event.target.value))} /></div></div>
+      <div className="roforge-property-row"><span>Transparência da matiz</span><div><input type="range"
+        aria-label="Transparência da matiz" min="0" max="1" step="0.05"
+        value={number(blur.properties.Transparency, 0)}
+        onChange={event => update(blur, "Transparency", Number(event.target.value))} /></div></div>
     </> : null}
     <div className="roforge-section-title">Luz e movimento</div>
     <div className="flex flex-wrap gap-2">
