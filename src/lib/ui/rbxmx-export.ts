@@ -226,6 +226,9 @@ function addIdAttributes(node: Item, source: UiNode): void {
   if (source.editorData?.vectorShape) {
     node.children.push({ className: "StringValue", name: "__RoforgeVectorShape", properties: { Value: JSON.stringify(source.editorData.vectorShape) } });
   }
+  if (source.editorData?.graphicStroke) {
+    node.children.push({ className: "StringValue", name: "__RoforgeGraphicStrokeStyle", properties: { Value: JSON.stringify(source.editorData.graphicStroke) } });
+  }
   let index = 0;
   for (const child of source.children) {
     if (source.editorData?.vectorShape && ["UICorner", "UIShadow"].includes(child.className)) continue;
@@ -755,6 +758,13 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
   const warnings = [...assetWarnings(document.root), ...parts.flatMap(p => p.nodes.flatMap(assetWarnings))];
   if(hybrid)warnings.push("Os controles híbridos usam SurfaceGuis no PlayerGui e Adornee nas Parts.");
   if(hud)warnings.push("HUD: as Parts são locais, relativas à câmera; RoforgeHudPose controla rotações individuais. ViewportFrame não renderiza GuiObjects de uma SurfaceGui.");
+  if (all.some(node => node.className === "UIBlur")) warnings.push("UIBlur encontra-se em beta no Roblox Studio (dezembro de 2026): pode não estar disponível no cliente publicado.");
+  for (const node of all) {
+    if (node.editorData?.graphicStroke?.width && node.editorData.graphicStroke.style !== "solid" &&
+        node.children.some(child => child.className === "UICorner")) {
+      warnings.push("Contorno de " + node.name + ": cantos arredondados são aproximados por segmentos retos no runtime Luau.");
+    }
+  }
   for (const node of all) for (const [name, value] of Object.entries(node.properties)) {
     if (typeof value === "object" && value.type === "EnumItem" &&
         robloxEnumToken(value.enumType, value.value) === undefined) {
@@ -880,6 +890,7 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     nativeParityAudit: mode === "static" ? "O pacote StudioPlugin/RoforgeParityAudit.plugin audita os valores nativos no Roblox Studio. Instale-o como Local Plugin, abra a aba Roforge Studio Parity e clique Audit Native UI. Não mede equivalência de pixels." : undefined,
     warnings, nodes: all.map((node) => ({ id: node.id, name: node.name, className: node.className,
       ...(node.editorData?.vectorShape ? { vectorShape: node.editorData.vectorShape } : {}),
+      ...(node.editorData?.graphicStroke ? { graphicStroke: node.editorData.graphicStroke } : {}),
       ...(node.editorData?.uploadedImage ? { imageFileName: node.editorData.uploadedImage.fileName } : {}) }))
   });
   const packageRoot = folder("RoforgePackage", [
