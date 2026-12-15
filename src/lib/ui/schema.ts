@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GraphicAppearanceSchema, type GraphicAppearance } from "./graphic-appearance";
 import { components, getComponentProperties } from "@/lib/registry/components";
 import { matchesRobloxPropertyType, RobloxPropertyValueSchema, type RobloxPropertyValue } from "./roblox-values";
 
@@ -74,7 +75,7 @@ export type UiNode = {
   name: string;
   properties: Record<string, RobloxPropertyValue>;
   children: UiNode[];
-  editorData?: { graphicStroke?: GraphicStroke; vectorShape?: VectorShape; uploadedImage?: UploadedImageAsset; componentRef?: z.infer<typeof ComponentReferenceSchema>; tokenBindings?: Record<string, string> };
+  editorData?: { graphicAppearance?: GraphicAppearance; graphicStroke?: GraphicStroke; vectorShape?: VectorShape; uploadedImage?: UploadedImageAsset; componentRef?: z.infer<typeof ComponentReferenceSchema>; tokenBindings?: Record<string, string> };
 };
 
 type UiNodeInput = {
@@ -83,7 +84,7 @@ type UiNodeInput = {
   name: string;
   properties?: Record<string, z.input<typeof RobloxPropertyValueSchema>>;
   children?: UiNodeInput[];
-  editorData?: { graphicStroke?: z.input<typeof GraphicStrokeSchema>; vectorShape?: z.input<typeof VectorShapeSchema>; uploadedImage?: z.input<typeof UploadedImageAssetSchema>; componentRef?: z.input<typeof ComponentReferenceSchema>; tokenBindings?: Record<string, string> };
+  editorData?: { graphicAppearance?: z.input<typeof GraphicAppearanceSchema>; graphicStroke?: z.input<typeof GraphicStrokeSchema>; vectorShape?: z.input<typeof VectorShapeSchema>; uploadedImage?: z.input<typeof UploadedImageAssetSchema>; componentRef?: z.input<typeof ComponentReferenceSchema>; tokenBindings?: Record<string, string> };
 };
 
 export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy(() => z.object({
@@ -92,7 +93,7 @@ export const UiNodeSchema: z.ZodType<UiNode, z.ZodTypeDef, UiNodeInput> = z.lazy
   name: z.string().min(1).max(100),
   properties: z.record(z.string(), RobloxPropertyValueSchema).default({}),
   children: z.array(UiNodeSchema).max(250).default([]),
-  editorData: z.object({ graphicStroke: GraphicStrokeSchema.optional(), vectorShape: VectorShapeSchema.optional(), uploadedImage: UploadedImageAssetSchema.optional(), componentRef: ComponentReferenceSchema.optional(), tokenBindings: TokenBindingsSchema.optional() }).strict().optional()
+  editorData: z.object({ graphicAppearance: GraphicAppearanceSchema.optional(), graphicStroke: GraphicStrokeSchema.optional(), vectorShape: VectorShapeSchema.optional(), uploadedImage: UploadedImageAssetSchema.optional(), componentRef: ComponentReferenceSchema.optional(), tokenBindings: TokenBindingsSchema.optional() }).strict().optional()
 }).strict());
 
 export const UiDesignTokenSchema = z.object({
