@@ -24,7 +24,7 @@ export function fillCss(fill: GraphicFill): string {
   // A stable, tileable visual approximation of grain, without a procedural image.
   return `radial-gradient(circle,${top} .5px,transparent 1px) 0 0/${Math.max(2, gap / 2)}px ${Math.max(2, gap / 2)}px,${fill.background}`;
 }
-export function previewGraphicAppearance(appearance: GraphicAppearance | undefined): CSSProperties {
+export function previewGraphicAppearance(appearance: GraphicAppearance | undefined, alphaSource?: string): CSSProperties {
   if (!appearance) return {};
   const layers = appearance.fills.map(fillCss);
   const filter = appearance.filters.map(effect => {
@@ -39,6 +39,7 @@ export function previewGraphicAppearance(appearance: GraphicAppearance | undefin
     ...(filter ? { filter } : {}),
     ...(appearance.blendMode !== "normal" ? { mixBlendMode: appearance.blendMode } : {}),
     ...(appearance.mask === "shape" && appearance.maskPath ? { maskImage: maskPreviewImage(appearance.maskPath), maskSize: "100% 100%", maskPosition: "center", maskRepeat: "no-repeat" } : {}),
+    ...(appearance.mask === "alpha" && alphaSource?.startsWith("data:image/png;base64,") ? { maskImage: `url("${alphaSource}")`, maskSize: "100% 100%", maskPosition: "center", maskRepeat: "no-repeat" } : {}),
     ...(appearance.clipChildren ? { overflow: "hidden" as const } : {})
   };
 }
