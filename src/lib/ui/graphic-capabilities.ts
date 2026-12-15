@@ -1,7 +1,7 @@
 import type { UiNode } from "./schema";
 
 export type GraphicCompilationStrategy = "native" | "procedural" | "rasterized";
-export type GraphicFeature = "stroke" | "vector" | "shadow" | "backdrop-blur";
+export type GraphicFeature = "stroke" | "vector" | "shadow" | "backdrop-blur" | "fill" | "compositing" | "mask" | "filter";
 
 export interface GraphicCompilationDecision {
   feature: GraphicFeature;
