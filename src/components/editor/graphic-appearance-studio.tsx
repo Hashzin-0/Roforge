@@ -6,6 +6,7 @@ import { defaultGraphicAppearance } from "@/lib/ui/graphic-appearance";
 import { previewGraphicAppearance, nativeGraphicBackground } from "@/lib/ui/graphic-appearance-preview";
 import type { UiDocument, UiNode } from "@/lib/ui/schema";
 import { updateNode } from "@/lib/ui/editor-document";
+import { GraphicMaskEditor } from "./graphic-mask-editor";
 
 const basicStops = [
   { at: 0, color: "#aecf8f", opacity: 1 },
@@ -183,6 +184,7 @@ export function GraphicAppearanceStudio({ document, selected, commit }: {
           ], contours: [] }
         })}>Criar máscara retangular</button>
         {appearance.maskPath ? <>
+          <GraphicMaskEditor path={appearance.maskPath} onChange={maskPath => apply({ ...appearance, maskPath })} />
           <button type="button" onClick={() => apply({ ...appearance, maskPath: undefined })}>Limpar contornos da máscara</button>
           {appearance.maskPath.points.map((point, index) => <div key={index} className="flex items-center gap-1 text-xs">
             <span>P{index+1}</span>
