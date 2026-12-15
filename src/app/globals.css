@@ -868,3 +868,12 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .editor-route{position:relative;z-index:140}
 @media(max-width:480px){.organic-download-button{grid-template-columns:minmax(74px,.35fr) minmax(114px,1fr);grid-template-rows:56px 65px;width:min(100%,300px)}.organic-download-word{font-size:20px}.organic-download-ext{font-size:27px}.organic-download-label{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.organic-download-button>span{transition:none}}
+
+/* Metadata is a row of independent Bento cells rather than a popover inside a card. */
+@media(min-width:761px){
+ .site-hero--detail:has(> .catalog-info-panel){grid-template-columns:minmax(0,1fr) minmax(320px,440px);gap:23px}
+ .site-hero--detail>.catalog-info-panel .catalog-info-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.site-hero--detail>.catalog-info-panel{width:100%;align-self:start;margin:0;min-width:0}
+.site-hero--detail>.catalog-info-panel .catalog-info-cell:nth-child(3n+2){border-radius:21px 8px 21px 21px}
+@media(max-width:760px){.site-hero--detail>.catalog-info-panel{margin-top:0}}
