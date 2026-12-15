@@ -1,6 +1,7 @@
 import type { GraphicAppearance, GraphicFill } from "./graphic-appearance";
 import type { CSSProperties } from "react";
 import type { UiNode } from "./schema";
+import { maskPathSvg } from "./graphic-mask-path";
 
 function rgba(hex: string, alpha = 1): string {
   const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -37,6 +38,7 @@ export function previewGraphicAppearance(appearance: GraphicAppearance | undefin
     opacity: appearance.opacity,
     ...(filter ? { filter } : {}),
     ...(appearance.blendMode !== "normal" ? { mixBlendMode: appearance.blendMode } : {}),
+    ...(appearance.mask === "shape" && appearance.maskPath ? { clipPath: `path("${maskPathSvg(appearance.maskPath, 1000, 1000)}")` } : {}),
     ...(appearance.clipChildren ? { overflow: "hidden" as const } : {})
   };
 }
