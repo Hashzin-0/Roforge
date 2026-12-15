@@ -9,7 +9,7 @@ import type {ReactNode} from "react";
  */
 export function SiteChrome({children}:{children:ReactNode}) {
  const pathname = usePathname() ?? "/";
- const isolated = ["/editor","/admin","/auth","/oauth"].some(
+ const isolated = pathname === "/editor" || ["/admin","/auth","/oauth"].some(
   base => pathname === base || pathname.startsWith(base + "/")
  );
  return <>
