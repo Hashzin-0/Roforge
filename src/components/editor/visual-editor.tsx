@@ -43,6 +43,7 @@ import { SequencePropertyEditor } from "./sequence-editor";
 import { buildRoundedVectorPath } from "@/lib/ui/vector-geometry";
 import { cornerRadii, isBorderStroke, legacyBorderOutward, roundedRectPath, strokeGeometry } from "@/lib/ui/roblox-appearance";
 import { strokeDashArray, type StrokeStyle } from "@/lib/ui/graphic-strokes";
+import { previewGraphicAppearance } from "@/lib/ui/graphic-appearance-preview";
 import { browserPreviewSupports } from "@/lib/ui/property-preview-coverage";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
@@ -406,6 +407,8 @@ function RenderNode({
   const textYAlignment = isTyped(node.properties.TextYAlignment, "EnumItem") ? node.properties.TextYAlignment.value : "Center";
   const textFont = isTyped(node.properties.Font, "EnumItem") ? node.properties.Font.value : "Legacy";
   const vectorShape = node.editorData?.vectorShape;
+  const graphicAppearance = !vectorShape ? node.editorData?.graphicAppearance : undefined;
+  const appearancePreview = previewGraphicAppearance(graphicAppearance);
   // GuiObject.BorderSizePixel and child UIStroke are separate native outlines.
   const legacyBorder = !vectorShape && legacyThickness > 0 && !(graphicStroke && graphicStroke.width > 0);
   const sortOrder = listLayout ?? gridLayout ?? pageLayout ?? tableLayout;
@@ -464,13 +467,13 @@ function RenderNode({
     gap: listLayout ? layoutPadding : 0,
     zIndex: isSelected && !gamePreviewEnabled ? 1000 : getNumber(node.properties.ZIndex, 1),
     flexShrink: 0,
-    overflowX: isScrolling ? scrollAxes.x ? "auto" : "hidden" : pageLayout || node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
+    overflowX: isScrolling ? scrollAxes.x ? "auto" : "hidden" : pageLayout || node.className === "CanvasGroup" || (getBoolean(node.properties.ClipsDescendants, false) || graphicAppearance?.clipChildren) ? "hidden" : "visible",
     overflowY: isScrolling ? scrollAxes.y ? "auto" : "hidden" : pageLayout || node.className === "CanvasGroup" || getBoolean(node.properties.ClipsDescendants, false) ? "hidden" : "visible",
     overscrollBehavior: isScrolling && isTyped(node.properties.ElasticBehavior,"EnumItem") && node.properties.ElasticBehavior.value==="Never" ? "contain" : undefined,
     scrollbarColor: isScrolling ? scrollColor+" transparent" : undefined,
     scrollbarWidth: isScrolling && scrollThickness===0 ? "none" : undefined,
-    backgroundColor: vectorShape ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
-    backgroundImage: vectorShape ? undefined : gradientFillCss,
+    backgroundColor: vectorShape || (graphicAppearance?.fills.length ?? 0) > 0 ? "transparent" : colorCss(node.className === "CanvasGroup" ? node.properties.GroupColor3 : node.properties.BackgroundColor3, node.className === "CanvasGroup" ? 0 : transparency),
+    backgroundImage: vectorShape || graphicAppearance?.fills.length ? undefined : gradientFillCss,
     backdropFilter: blur ? `blur(${(isTyped(blur.properties.Strength, "EnumItem") ? blur.properties.Strength.value : "Heavy") === "Light" ? 4 : (isTyped(blur.properties.Strength, "EnumItem") ? blur.properties.Strength.value : "Heavy") === "Medium" ? 8 : 14}px)` : undefined,
     opacity: motionOverride?.Opacity ?? (node.className === "CanvasGroup" ? 1 - getNumber(node.properties.GroupTransparency) : 1),
     boxShadow: vectorShape
@@ -571,6 +574,10 @@ function RenderNode({
         else onSelect(node.id);
       }}
     >
+      {graphicAppearance && graphicAppearance.fills.length ? <div aria-hidden="true" style={{
+        position: "absolute", inset: 0, pointerEvents: "none", zIndex: 0, borderRadius: cornerRadius,
+        ...appearancePreview
+      }} /> : null}
       {motionOverride?.ShineProgress !== undefined ? <div aria-hidden="true" style={{
         position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none",
         borderRadius: cornerRadius, zIndex: 2
