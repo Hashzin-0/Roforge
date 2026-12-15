@@ -33,7 +33,7 @@ describe("Vaults e Assets do catálogo",()=>{
   const assets=await getAssetIndex();
   for(const record of manifest.entries){
    const entry=assets.find(item=>item.slug===record.slug);
-   expect(entry?.downloadUrl).toBe("/"+record.destination.replace(/^public\\//,""));
+   expect(entry?.downloadUrl).toBe("/"+record.destination.replace("public/",""));
    const bytes=readFileSync(join(process.cwd(),record.destination));
    expect(bytes.length).toBe(record.bytes);
    expect(createHash("sha256").update(bytes).digest("hex")).toBe(record.sha256);
