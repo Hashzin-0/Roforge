@@ -1,3 +1,4 @@
+import React from "react";
 import type {ReactNode} from "react";
 export function CatalogInfoPanel({entries,note}:{entries:Array<{label:string;value:ReactNode}>;note?:ReactNode}){
  const rows=entries.filter(e=>e.value!==null&&e.value!==undefined&&e.value!=="");

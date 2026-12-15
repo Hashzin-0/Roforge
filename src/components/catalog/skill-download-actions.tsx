@@ -1,3 +1,4 @@
+import React from "react";
 import {Download,FileText} from "lucide-react";
 import type {Availability} from "@/lib/resource-lifecycle";
 type Props={kind:"skill"|"agent";slug:string;markdownUrl?:string;hasCompletePackage:boolean;availability?:Availability};
