@@ -29,6 +29,7 @@ export function GraphicAppearanceStudio({ document, selected, commit }: {
 }) {
   const [expanded, setExpanded] = useState(true);
   const appearance = selected.editorData?.graphicAppearance ?? defaultGraphicAppearance();
+  const canUseAlphaMask = selected.editorData?.uploadedImage?.mimeType === "image/png";
   const apply = (next: GraphicAppearance) =>
     commit(updateNode(document, selected.id, node => ({
       ...node, editorData: { ...node.editorData, graphicAppearance: next }
@@ -167,9 +168,13 @@ export function GraphicAppearanceStudio({ document, selected, commit }: {
       <label className="flex items-center justify-between gap-2 text-xs">Máscara
         <select value={appearance.mask} aria-label="Máscara de aparência"
           onChange={event => apply({ ...appearance, mask: event.target.value as GraphicAppearance["mask"] })}>
-          <option value="none">Nenhuma</option><option value="shape">Formato do objeto</option><option value="alpha">Canal alfa</option>
+          <option value="none">Nenhuma</option><option value="shape">Máscara vetorial</option><option value="alpha" disabled={!canUseAlphaMask}>Canal alfa do PNG importado</option>
         </select>
       </label>
+      {appearance.mask === "alpha" ? <p className="roforge-inspector-description" role="status">
+        {canUseAlphaMask ? "A transparência do PNG importado será aplicada como máscara ao efeito, sem rasterizar o texto ou botão." :
+          "Máscara alfa indisponível: importe primeiro uma imagem PNG transparente neste elemento."}
+      </p> : null}
       {appearance.mask === "shape" ? <div className="space-y-2">
         <p className="roforge-inspector-description">Máscara vetorial: recorte preciso por contornos, editável e com furos.</p>
         <button type="button" onClick={() => apply({ ...appearance,
@@ -197,11 +202,22 @@ export function GraphicAppearanceStudio({ document, selected, commit }: {
             ];
             apply({ ...appearance, maskPath: { ...path, contours: [...path.contours, inner].slice(0,32) } });
           }} disabled={appearance.maskPath.contours.length >= 32}>Adicionar furo interno</button>
-          {appearance.maskPath.contours.map((loop,i) => <button key={i} type="button"
-            onClick={() => apply({ ...appearance, maskPath: { ...appearance.maskPath!,
+          {appearance.maskPath.contours.map((loop,i) => <details key={i} className="space-y-2">
+            <summary>Contorno interno {i+1} ({loop.length} pontos)</summary>
+            <button type="button" onClick={() => apply({ ...appearance, maskPath: { ...appearance.maskPath!,
               contours: appearance.maskPath!.contours.filter((_,j)=>i!==j) } })}>
-            Remover contorno {i+1} ({loop.length} pontos)
-          </button>)}
+              Remover contorno
+            </button>
+            {loop.map((point,j) => <div key={j} className="flex items-center gap-1 text-xs">
+              <span>P{j+1}</span>
+              {(["x","y"] as const).map(axis => <input key={axis} type="number" min="0" max="1" step=".01"
+                aria-label={`Contorno ${i+1} ponto ${j+1} ${axis.toUpperCase()}`} className="w-16"
+                value={point[axis]} onChange={event => apply({ ...appearance, maskPath: { ...appearance.maskPath!,
+                  contours: appearance.maskPath!.contours.map((existing,k) => k !== i ? existing :
+                    existing.map((p,l) => l === j ? { ...p, [axis]: Math.max(0,Math.min(1,Number(event.target.value)||0)) } : p))
+                } })} />)}
+            </div>)}
+          </details>)}
         </> : null}
       </div> : null}
       <label className="flex items-center justify-between gap-2 text-xs">Recortar conteúdo
