@@ -93,7 +93,7 @@ export function ExportDialog({ document, onClose }: Props) {
     if (format === "studio" || busy) return;
     setError(""); setStatus("Preparando arquivo…"); setWarnings([]); setBusy(true);
     // Allow the progress indicator to paint before large documents are serialized.
-    await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()));
+    if (!copy) await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()));
     try {
       const name = safeName(fileName);
       if (format === "fbx") {
