@@ -11,6 +11,8 @@ import type { RobloxPropertyValue } from "./roblox-values";
 import { exportLuau } from "./luau-export";
 import { robloxEnumToken } from "./roblox-enums";
 import { studioProperties } from "./roblox-appearance";
+import { compiledGraphicStrokes, strokeColor3 } from "./graphic-strokes";
+import { graphicStrokeControllerSource } from "./graphic-stroke-controller-source";
 import { studioParityConfig, studioParityPluginSource } from "./studio-parity-source";
 import { components } from "@/lib/registry/components";
 import { UiDocumentSchema } from "./schema";
@@ -102,7 +104,16 @@ function uiItem(node: UiNode): Item {
     node.children.filter((child) => child.className !== "UICorner" && child.className !== "UIShadow") : node.children;
   const properties = studioProperties(node);
   if ((node.editorData?.vectorShape || node.editorData?.uploadedImage) && !hasPublishedImage(node)) delete properties.Image;
-  return { className: node.className, name: node.name, properties, children: children.map(uiItem) };
+  const items = children.map(uiItem);
+  const graphics = node.editorData?.graphicStroke;
+  if (graphics?.width && graphics.style === "solid" && !node.editorData?.vectorShape &&
+      !children.some(child => child.className === "UIStroke" && child.properties.Enabled !== false)) {
+    items.push({ className: "UIStroke", name: "__RoforgeGraphicStroke", properties: {
+      Color: strokeColor3(graphics.color), Thickness: graphics.width, Enabled: true,
+      ApplyStrokeMode: { type: "EnumItem", enumType: "ApplyStrokeMode", value: "Border" }
+    } });
+  }
+  return { className: node.className, name: node.name, properties, children: items };
 }
 function safePathSegment(value: string): string {
   return value.normalize("NFKD").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64) || "Panel";
@@ -110,6 +121,17 @@ function safePathSegment(value: string): string {
 function luaString(value: string): string {
   return '"' + value.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r/g, "\\r").replace(/\n/g, "\\n") + '"';
 }
+function graphicStrokeConfig(root: UiNode, parts: UiSpatialPart[]): string {
+  const strokes = [
+    ...compiledGraphicStrokes(root),
+    ...parts.flatMap(part => part.nodes.flatMap(node => compiledGraphicStrokes(node)))
+  ];
+  return "return {\\n" + strokes.map(({ nodeId, stroke }) =>
+    " { nodeId = " + luaString(nodeId) + ", stroke = { style = " + luaString(stroke.style) +
+    ", color = " + luaString(stroke.color) + ", width = " + stroke.width +
+    ", dash = " + stroke.dash + ", gap = " + stroke.gap + " } },").join("\\n") + "\\n}\\n";
+}
+
 function motionConfig(actions: UiMotionAction[]): string {
   return "return {\n" + actions.map((action) =>
     "  { nodeId = " + luaString(action.nodeId) + ", trigger = " + luaString(action.trigger) +
@@ -262,6 +284,7 @@ function hudClientSource(document:UiDocument,mode:RbxmxExportMode):string {
     '  require(package.Modules.EnumProperties).apply(surface,require(package.Modules.EnumConfig))',
     '  require(package.Modules.ResponsiveController).bind(surface,require(package.Modules.ResponsiveConfig))',
     '  require(package.Modules.MotionController).bind(surface,require(package.Modules.MotionConfig))',
+    '  require(package.Modules.GraphicStrokeController).bind(surface,require(package.Modules.GraphicStrokeConfig))',
     '  require(package.Modules.GameUIController).bind(surface,require(package.Modules.GameUIConfig))',
     'end',
     'local function createPart(name,size,transparency,localPose,surface)',
@@ -300,6 +323,7 @@ function hudClientSource(document:UiDocument,mode:RbxmxExportMode):string {
       'require(package.Modules.EnumProperties).apply(screen,require(package.Modules.EnumConfig))',
       'require(package.Modules.ResponsiveController).bind(screen,require(package.Modules.ResponsiveConfig))',
       'require(package.Modules.MotionController).bind(screen,require(package.Modules.MotionConfig))',
+      'require(package.Modules.GraphicStrokeController).bind(screen,require(package.Modules.GraphicStrokeConfig))',
       'require(package.Modules.GameUIController).bind(screen,require(package.Modules.GameUIConfig))');
   }else{
     const source=mode==="static"?
@@ -361,6 +385,7 @@ function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpat
       'require(package.Modules.EnumProperties).apply(gui, require(package.Modules.EnumConfig))',
       'require(package.Modules.ResponsiveController).bind(gui, require(package.Modules.ResponsiveConfig))',
       'require(package.Modules.MotionController).bind(gui, require(package.Modules.MotionConfig))',
+      'require(package.Modules.GraphicStrokeController).bind(gui, require(package.Modules.GraphicStrokeConfig))',
       'require(package.Modules.GameUIController).bind(gui, require(package.Modules.GameUIConfig))'
     ];
     for (const part of parts) {
@@ -378,6 +403,7 @@ function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpat
         '    require(package.Modules.EnumProperties).apply(surface, require(package.Modules.EnumConfig))',
         '    require(package.Modules.ResponsiveController).bind(surface, require(package.Modules.ResponsiveConfig))',
         '    require(package.Modules.MotionController).bind(surface, require(package.Modules.MotionConfig))',
+        '    require(package.Modules.GraphicStrokeController).bind(surface, require(package.Modules.GraphicStrokeConfig))',
         '    require(package.Modules.GameUIController).bind(surface, require(package.Modules.GameUIConfig))',
         'end'
       );
@@ -422,6 +448,7 @@ function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpat
       '        require(package.Modules.EnumProperties).apply(surface, require(package.Modules.EnumConfig))',
       '        table.insert(cleanups, require(package.Modules.ResponsiveController).bind(surface, require(package.Modules.ResponsiveConfig)))',
       '        table.insert(cleanups, require(package.Modules.MotionController).bind(surface, require(package.Modules.MotionConfig)))',
+      '        table.insert(cleanups, require(package.Modules.GraphicStrokeController).bind(surface, require(package.Modules.GraphicStrokeConfig)))',
       '        table.insert(cleanups, require(package.Modules.GameUIController).bind(surface, require(package.Modules.GameUIConfig)))',
       '    end',
       '    local stop = require(package.Modules.SurfaceController).bind(source, surface, rebind)',
@@ -441,6 +468,7 @@ function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpat
       '    require(package.Modules.EnumProperties).apply(surface, require(package.Modules.EnumConfig))',
       '    require(package.Modules.ResponsiveController).bind(surface, require(package.Modules.ResponsiveConfig))',
       '    require(package.Modules.MotionController).bind(surface, require(package.Modules.MotionConfig))',
+      '    require(package.Modules.GraphicStrokeController).bind(surface, require(package.Modules.GraphicStrokeConfig))',
       '    require(package.Modules.GameUIController).bind(surface, require(package.Modules.GameUIConfig))',
       'end'
     ]);
@@ -474,6 +502,7 @@ function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpat
         '        require(package.Modules.EnumProperties).apply(surface, require(package.Modules.EnumConfig))',
         '        table.insert(cleanups, require(package.Modules.ResponsiveController).bind(surface, require(package.Modules.ResponsiveConfig)))',
         '        table.insert(cleanups, require(package.Modules.MotionController).bind(surface, require(package.Modules.MotionConfig)))',
+        '        table.insert(cleanups, require(package.Modules.GraphicStrokeController).bind(surface, require(package.Modules.GraphicStrokeConfig)))',
         '        table.insert(cleanups, require(package.Modules.GameUIController).bind(surface, require(package.Modules.GameUIConfig)))',
         '    end',
         '    local disconnectSync = require(package.Modules.SurfaceController).bind(source, surface, bindControllers)',
@@ -508,6 +537,7 @@ function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpat
       'require(package.Modules.EnumProperties).apply(surface, require(package.Modules.EnumConfig))',
       'require(package.Modules.ResponsiveController).bind(surface, require(package.Modules.ResponsiveConfig))',
       'require(package.Modules.MotionController).bind(surface, require(package.Modules.MotionConfig))',
+      'require(package.Modules.GraphicStrokeController).bind(surface, require(package.Modules.GraphicStrokeConfig))',
       'require(package.Modules.GameUIController).bind(surface, require(package.Modules.GameUIConfig))',
       ...scriptedExtras,
       ...cameraLines
@@ -526,6 +556,7 @@ function clientSource(mode: RbxmxExportMode, panelName: string, spatial?: UiSpat
     'require(package.Modules.EnumProperties).apply(gui, require(package.Modules.EnumConfig))',
     'require(package.Modules.ResponsiveController).bind(gui, require(package.Modules.ResponsiveConfig))',
     'require(package.Modules.MotionController).bind(gui, require(package.Modules.MotionConfig))',
+    'require(package.Modules.GraphicStrokeController).bind(gui, require(package.Modules.GraphicStrokeConfig))',
     'require(package.Modules.GameUIController).bind(gui, require(package.Modules.GameUIConfig))'
   ].join("\n") + "\n";
 }
@@ -764,6 +795,8 @@ export function exportRbxmx(document: UiDocument, mode: RbxmxExportMode = "stati
     "\nend\n";
   const modules: Item[] = [
     moduleScript("MotionController", motionControllerSource),
+    moduleScript("GraphicStrokeController", graphicStrokeControllerSource),
+    moduleScript("GraphicStrokeConfig", graphicStrokeConfig(document.root, parts)),
     moduleScript("ResponsiveController", responsiveControllerSource),
     moduleScript("ResponsiveConfig", responsiveConfig(document.responsive ?? [])),
     moduleScript("MotionConfig", motionConfig(actions)),
