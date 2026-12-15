@@ -1,4 +1,5 @@
 import type { GraphicAppearance, GraphicFill } from "./graphic-appearance";
+import type { CSSProperties } from "react";
 import type { UiNode } from "./schema";
 
 function rgba(hex: string, alpha = 1): string {
@@ -22,10 +23,7 @@ export function fillCss(fill: GraphicFill): string {
   // A stable, tileable visual approximation of grain, without a procedural image.
   return `radial-gradient(circle,${top} .5px,transparent 1px) 0 0/${Math.max(2, gap / 2)}px ${Math.max(2, gap / 2)}px,${fill.background}`;
 }
-export function previewGraphicAppearance(appearance: GraphicAppearance | undefined): {
-  background?: string; backgroundColor?: string; opacity?: number; filter?: string; mixBlendMode?: string;
-  overflow?: "hidden"; borderRadius?: string
-} {
+export function previewGraphicAppearance(appearance: GraphicAppearance | undefined): CSSProperties {
   if (!appearance) return {};
   const layers = appearance.fills.map(fillCss);
   const filter = appearance.filters.map(effect => {
