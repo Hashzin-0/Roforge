@@ -320,7 +320,7 @@ As rotas de Studio, conversão de UI e interações de catálogo compartilham o 
 ## Cache dos Vaults (Next.js 15)
 
 - `/catalogo/vault/[slug]` e `/catalogo/vault/[slug]/arquivo/[...path]` usam `force-static`, `dynamicParams=true` e `revalidate=false`, sem `generateStaticParams`. Os Vaults e seus arquivos são gerados no primeiro acesso, não durante `next build`.
-- O índice versionado de arquivos usa `unstable_cache` sem expiração temporal, com tags `catalogo` e `catalogo:vault-files`. Conteúdos mudam somente em um novo deploy ou invalidação explícita.
+- O índice versionado de arquivos usa `unstable_cache` sem expiração temporal, com tags `catalogo` e `catalogo:vault-files`. Como o Data Cache do Next.js pode persistir entre deploys, a chave inclui `VERCEL_GIT_COMMIT_SHA` (fallback `GITHUB_SHA` no CI) para impedir reaproveitamento de índices de commits anteriores; atualização de runtime também pode invalidar a tag.
 - Alterações de disponibilidade em `resource_launches` invalidam a lista, o detalhe e o padrão de páginas de arquivo com `revalidatePath`, além do índice com `revalidateTag("catalogo")`.
 - Publicação, edição e moderação da Comunidade invalidam páginas relevantes. Perfis públicos são obtidos pelo cliente com `cache: "no-store"`, e sua rota é invalidada após edição; informações personalizadas não são persistidas na CDN.
 - URLs de download de mídia e ZIP seguem seus próprios handlers, sem promessa de cache permanente. O cache de HTML não elimina necessariamente todas as chamadas dessas APIs.
