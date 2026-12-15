@@ -1,4 +1,7 @@
-import {describe,it,expect} from "vitest";
+import {describe,it,expect,vi} from "vitest";
+// Test the real Vault index reader outside Next.js request context; only bypass
+// the Data Cache wrapper, which requires incrementalCache in a running server.
+vi.mock("next/cache",()=>({unstable_cache:(callback: (...args: unknown[])=>unknown)=>callback}));
 import {existsSync,readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {join} from "node:path";
