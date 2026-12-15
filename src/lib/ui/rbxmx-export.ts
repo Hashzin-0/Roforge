@@ -126,10 +126,10 @@ function graphicStrokeConfig(root: UiNode, parts: UiSpatialPart[]): string {
     ...compiledGraphicStrokes(root),
     ...parts.flatMap(part => part.nodes.flatMap(node => compiledGraphicStrokes(node)))
   ];
-  return "return {\\n" + strokes.map(({ nodeId, stroke }) =>
+  return "return {\n" + strokes.map(({ nodeId, stroke }) =>
     " { nodeId = " + luaString(nodeId) + ", stroke = { style = " + luaString(stroke.style) +
     ", color = " + luaString(stroke.color) + ", width = " + stroke.width +
-    ", dash = " + stroke.dash + ", gap = " + stroke.gap + " } },").join("\\n") + "\\n}\\n";
+    ", dash = " + stroke.dash + ", gap = " + stroke.gap + " } },").join("\n") + "\n}\n";
 }
 
 function motionConfig(actions: UiMotionAction[]): string {
