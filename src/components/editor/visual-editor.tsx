@@ -329,7 +329,7 @@ function RenderNode({
   const strokeNodes = node.children.filter((child) => child.className === "UIStroke" && child.properties.Enabled !== false)
     .sort((a, b) => getNumber(a.properties.ZIndex, 1) - getNumber(b.properties.ZIndex, 1));
   const stroke = strokeNodes[0];
-  const graphicStroke = strokeNodes.length ? undefined : node.editorData?.graphicStroke;
+  const graphicStroke = strokeNodes.some(child => child.name !== "__RoforgeGlowStroke") ? undefined : node.editorData?.graphicStroke;
   const shadow = node.children.filter((child) => child.className === "UIShadow" && getBoolean(child.properties.Enabled));
   const blur = node.children.find((child) => child.className === "UIBlur" && getBoolean(child.properties.Enabled));
   const gradient = node.children.find((child) => child.className === "UIGradient" && getBoolean(child.properties.Enabled));
