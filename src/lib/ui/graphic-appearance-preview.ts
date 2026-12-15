@@ -24,7 +24,7 @@ export function fillCss(fill: GraphicFill): string {
   // A stable, tileable visual approximation of grain, without a procedural image.
   return `radial-gradient(circle,${top} .5px,transparent 1px) 0 0/${Math.max(2, gap / 2)}px ${Math.max(2, gap / 2)}px,${fill.background}`;
 }
-export function previewGraphicAppearance(appearance: GraphicAppearance | undefined, alphaSource?: string): CSSProperties {
+export function previewGraphicAppearance(appearance: GraphicAppearance | undefined, alphaSource?: string, nativeBackground?: string): CSSProperties {
   if (!appearance) return {};
   const layers = appearance.fills.map(fillCss);
   const filter = appearance.filters.map(effect => {
@@ -35,6 +35,7 @@ export function previewGraphicAppearance(appearance: GraphicAppearance | undefin
   }).filter(Boolean).join(" ");
   return {
     ...(layers.length ? { background: layers.join(",") } : {}),
+    ...(layers.length === 0 && appearance.filters.length && nativeBackground ? { backgroundColor: nativeBackground } : {}),
     opacity: appearance.opacity,
     ...(filter ? { filter } : {}),
     ...(appearance.blendMode !== "normal" ? { mixBlendMode: appearance.blendMode } : {}),
@@ -62,4 +63,13 @@ export function appearanceBakingReasons(appearance: GraphicAppearance | undefine
 
 export function graphicAppearanceFor(node: UiNode): GraphicAppearance | undefined {
   return node.editorData?.graphicAppearance;
+}
+
+/** The preview must apply filter-only effects to the original native background. */
+export function nativeGraphicBackground(node: UiNode): string | undefined {
+  const color = node.properties.BackgroundColor3;
+  if (!color || typeof color !== "object" || color.type !== "Color3") return undefined;
+  const alpha = typeof node.properties.BackgroundTransparency === "number"
+    ? Math.max(0, 1 - node.properties.BackgroundTransparency) : 1;
+  return `rgba(${Math.round(color.r*255)},${Math.round(color.g*255)},${Math.round(color.b*255)},${alpha})`;
 }
