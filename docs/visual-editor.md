@@ -244,3 +244,10 @@ O Editor2D agora permite configurar contornos **sólidos, tracejados e pontilhad
 A API v2 aceita `setGraphicStroke` e `removeGraphicStroke` com `nodeId`; não adicione pseudo-propriedades a `node.properties`. A geração é determinística e não executa scripts enviados pelo usuário.
 
 Referências: [UIStroke](https://create.roblox.com/docs/reference/engine/classes/UIStroke), [UIShadow](https://create.roblox.com/docs/reference/engine/classes/UIShadow), [UIBlur](https://create.roblox.com/docs/reference/engine/classes/UIBlur) e [enum UIBlurStrength](https://create.roblox.com/docs/reference/engine/enums/UIBlurStrength).
+
+
+## Composição gráfica e vetores compostos
+
+O Editor2D mantém `editorData.graphicAppearance` com múltiplos preenchimentos, filtros, máscara e mesclagem, todos validados e editáveis. O preview CSS/Canvas é aproximado. Para uma única cor ou um único gradiente linear, o compilador prioriza `BackgroundColor3`/`UIGradient`; para efeitos não nativos, gera PNG **somente da camada de efeito** e inclui um filho `ImageLabel` separado no pacote do Roblox. O conteúdo/texto do botão continua nativo e interativo. Esses PNGs exigem importação/publicação no Studio e vínculo segundo o manifesto; nenhum ID é inventado.
+
+As ferramentas vetoriais trabalham com curvas Bézier, traçados e contornos compostos que respeitam `fill-rule=evenodd`. A operação booleana usa uma grade limitada para gerar contornos editáveis e preserva as duas formas originais, ocultas. Não é uma implementação exata para manufatura/CAD; verifique a aparência no Studio.
