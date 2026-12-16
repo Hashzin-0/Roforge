@@ -37,7 +37,7 @@ export function SkillDetailActions({slug,title,available,canInstallViaApi,markdo
   catch{setStatus("Não foi possível salvar neste dispositivo.");}
  }
  async function share(){
-  try{if(navigator.share)await navigator.share({title,url:window.location.href});else await copy(window.location.href);setStatus(navigator.share?"Compartilhamento concluído.":"Link copiado.");feedback(sound);}
+  try{const canShare=typeof navigator.share==="function";if(canShare)await navigator.share({title,url:window.location.href});else await copy(window.location.href);setStatus(canShare?"Compartilhamento concluído.":"Link copiado.");feedback(sound);}
   catch(e){if(e instanceof Error&&e.name==="AbortError")return;setStatus("Não foi possível compartilhar. Copie o endereço do navegador.");}
  }
  function toggleSound(){const next=!sound;try{localStorage.setItem("roforge:skill-detail-sound",next?"1":"0");}catch{}setSound(next);feedback(next);}
