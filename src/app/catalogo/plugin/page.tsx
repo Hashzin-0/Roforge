@@ -1,6 +1,0 @@
-import {Suspense} from "react";
-import {CatalogNav} from "@/components/catalog/catalog-nav";
-import {AdaptiveCatalog} from "@/components/catalog/adaptive-catalog";
-import {RobloxAccountConnect} from "@/components/catalog/roblox-account-connect";
-export const metadata={title:"Plugins — Catálogo Roforge"};
-export default function Page(){return <main className="site-shell"><CatalogNav active="plugin"/><RobloxAccountConnect/><Suspense fallback={<section className="adaptive-loading">Carregando recursos…</section>}><AdaptiveCatalog kind="plugin" items={[]}/></Suspense></main>;}

@@ -1,5 +1,0 @@
-# Motion cinematográfico e referências para UI
-
-A skill https://github.com/nipanop/Cinematic-UI-skill descreve abertura dramática, glow, ring, revelação gradual, recompensa com scan wipe e fechamento. Como a licença de redistribuição não foi verificada, o Doom aponta para a Skill em vez de copiar os presets e imagens. Padrão original de projeto: estados closed, anticipating, revealing, interactive e closing. Cancelar animações antigas por token, respeitar legibilidade, mobile/gamepad, animações reduzidas e reconciliar recompensa com resposta autorizada do servidor.
-
-O site https://ui-resources.com/ reúne recursos de arte e plugins Figma/Roblox, incluindo sunbursts e halftones segundo https://devforum.roblox.com/t/ui-resources-website-for-gfx-designers-aswell/4087969 . Não foi possível mapear todas as páginas ou localizar código fonte autorizado do site. Uma referência gratuita não significa direito de redistribuição de seus sprites. Índice externo auxiliar: https://github.com/grim-technologies-arch/ui-figma-roblox .
