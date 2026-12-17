@@ -1,7 +1,7 @@
 "use client";
 import {useState,type CSSProperties} from "react";
 import Link from "next/link";
-import {ArrowUpRight,Box,Layers3,Image as ImageIcon,PanelTop,Eye,EyeOff,MousePointer2,SlidersHorizontal,Pause,Play} from "lucide-react";
+import {ArrowUpRight,Box,Layers3,Image as ImageIcon,PanelTop,Eye,EyeOff,MousePointer2,SlidersHorizontal} from "lucide-react";
 
 const tools=[
  {label:"Interfaces",Icon:PanelTop},{label:"Engine 3D",Icon:Box},
@@ -14,10 +14,9 @@ export function HomeCinema(){
  const [tool,setTool]=useState(0);
  const [selected,setSelected]=useState(0);
  const [visible,setVisible]=useState([true,true,true,true]);
- const [playing,setPlaying]=useState(true);
  const [angle,setAngle]=useState(18);
  const [asset,setAsset]=useState(0);
- return <section className="studio-hero" data-playing={playing} aria-labelledby="studio-heading" style={{"--studio-accent":palettes[tool]} as CSSProperties}>
+ return <section className="studio-hero" aria-labelledby="studio-heading" style={{"--studio-accent":palettes[tool]} as CSSProperties}>
   <div className="studio-sky" aria-hidden="true"/>
   <div className="studio-intro">
    <span className="studio-eyebrow"><i/> ROFORGE / CREATIVE STUDIO</span>
@@ -48,6 +47,5 @@ export function HomeCinema(){
     </div>
    </div>
   </div>
-  <div className="studio-footer"><span>0{tool+1} / {tools[tool].label}</span><button type="button" aria-label={playing?"Pausar animações":"Retomar animações"} onClick={()=>setPlaying(!playing)}>{playing?<Pause size={15}/>:<Play size={15}/>}</button></div>
  </section>;
 }

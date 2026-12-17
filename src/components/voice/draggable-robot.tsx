@@ -4,7 +4,7 @@ import {RobotHead} from "./robot-head";
 import type {VoiceState} from "@/lib/voice/live-config";
 
 type Position={x:number;y:number};
-const SIZE=116, GAP=12, KEY="roforge.robot.position";
+const SIZE=92, GAP=12, KEY="roforge.robot.position";
 function clampPosition(p:Position):Position{
  return {x:Math.max(0,Math.min(p.x,window.innerWidth-SIZE)),y:Math.max(0,Math.min(p.y,window.innerHeight-SIZE))};
 }

@@ -9,7 +9,7 @@
 .roforge-voice-icon:focus-visible,.floating-robot-trigger:focus-visible{outline:2px solid #a4f28c;outline-offset:3px}
 .roforge-voice-slider{position:fixed;z-index:152;top:88px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 12px;background:#17231d;border:1px solid #607c5d;border-radius:18px;color:#cbe6bf;pointer-events:auto}
 .roforge-voice-slider input{width:110px;accent-color:#a8d98d}
-.floating-robot{position:fixed;right:12px;bottom:12px;width:116px;height:116px;z-index:125;pointer-events:none;perspective:550px}
+.floating-robot{position:fixed;right:12px;bottom:12px;width:92px;height:92px;z-index:125;pointer-events:none;perspective:550px}
 .floating-robot-motion{width:100%;height:100%;transform-origin:50% 70%;will-change:transform,opacity}
 .floating-robot.is-visible .floating-robot-motion{animation:robot-arrive .85s cubic-bezier(.16,.8,.24,1) both;visibility:visible}
 .floating-robot.is-hidden .floating-robot-motion{animation:robot-depart .58s cubic-bezier(.55,.05,.8,.45) both;visibility:hidden}
@@ -17,18 +17,37 @@
 .floating-robot.is-hidden .floating-robot-trigger{pointer-events:none}
 .floating-robot.is-dragging .floating-robot-trigger{cursor:grabbing}
 .floating-robot.is-dragging .floating-robot-motion{animation:none;transform:scale(1.04) rotate(-3deg)}
+
+.floating-robot-motion{position:relative;transform-style:preserve-3d}
+.floating-robot.is-visible .floating-robot-motion{animation:robot-arrive 1.15s cubic-bezier(.16,.75,.18,1) both}
+.floating-robot.is-hidden .floating-robot-motion{animation:robot-depart .85s cubic-bezier(.55,.05,.8,.45) both}
+.floating-robot-motion::after{content:"";position:absolute;inset:8%;pointer-events:none;border-radius:35%;background:linear-gradient(115deg,transparent 25%,#ffe2a665 47%,transparent 65%);opacity:0}
+.floating-robot.is-visible .floating-robot-motion::after{animation:robot-glint 1.15s ease-out both}
 @keyframes robot-arrive{
- 0%{opacity:0;transform:translate3d(35px,60px,-100px) rotateZ(-32deg) rotateY(75deg) scale(.45);filter:brightness(2)}
- 38%{opacity:1;transform:translate3d(-13px,-21px,25px) rotateZ(12deg) rotateY(-18deg) scale(1.13);filter:brightness(1.35)}
- 62%{transform:translate3d(5px,7px,0) rotateZ(-6deg) rotateY(7deg) scale(.96);filter:brightness(1.08)}
- 82%{transform:translate3d(-2px,-3px,0) rotateZ(2deg) scale(1.02)}
- 100%{opacity:1;transform:none;filter:none}
+ 0%{visibility:visible;opacity:0;transform:translate3d(45px,38px,-150px) rotateY(70deg) rotateZ(-26deg) scale(.38);filter:brightness(1.8);clip-path:inset(45% 0 0 0)}
+ 32%{opacity:1;transform:translate3d(-13px,-17px,26px) rotateY(-14deg) rotateZ(9deg) scale(1.08);filter:brightness(1.35);clip-path:inset(0)}
+ 60%{transform:translate3d(4px,5px,0) rotateZ(-4deg) scale(.98);filter:brightness(1.08)}
+ 82%{transform:translate3d(-2px,-3px,0) rotateZ(2deg) scale(1.01)}
+ 100%{opacity:1;transform:none;filter:none;clip-path:inset(0)}
 }
 @keyframes robot-depart{
- 0%{visibility:visible;opacity:1;transform:none}
- 25%{transform:translate3d(-8px,-13px,10px) rotateZ(-9deg) scale(1.05);filter:brightness(1.4)}
- 65%{opacity:.8;transform:translate3d(18px,13px,-35px) rotateZ(18deg) rotateY(-45deg) scale(.75)}
- 100%{visibility:hidden;opacity:0;transform:translate3d(42px,54px,-100px) rotateZ(35deg) rotateY(-85deg) scale(.4)}
+ 0%{visibility:visible;opacity:1;transform:none;clip-path:inset(0)}
+ 22%{transform:translate3d(-5px,-9px,12px) rotateZ(-7deg);filter:brightness(1.35)}
+ 65%{opacity:.75;transform:translate3d(19px,15px,-55px) rotateY(-40deg) rotateZ(16deg) scale(.74);clip-path:inset(0)}
+ 100%{visibility:hidden;opacity:0;transform:translate3d(48px,45px,-150px) rotateY(-80deg) rotateZ(32deg) scale(.35);clip-path:inset(0 0 50% 0)}
 }
+@keyframes robot-glint{0%,15%{opacity:0;transform:translateX(-15%)}35%{opacity:1}65%,100%{opacity:0;transform:translateX(15%)}}
+html[data-motion=off] .floating-robot-motion,html[data-motion=off] .floating-robot-motion::after{animation:none!important}
+html[data-motion=off] .floating-robot.is-hidden .floating-robot-motion{visibility:hidden}
+html[data-motion=off] .studio-hero *,html[data-motion=off] .studio-hero *::before,html[data-motion=off] .showcase-stage *{animation:none!important;transition:none!important}
 @media(max-width:700px){.roforge-voice-dock,.roforge-voice-dock-back{top:40px}.roforge-voice-slider{top:80px}}
 @media(prefers-reduced-motion:reduce){.floating-robot .floating-robot-motion{animation:none!important}.roforge-voice-icon{transition:none}}
+
+/* Hidden state also applies when animations are disabled. */
+.floating-robot.is-hidden .floating-robot-motion{visibility:hidden}
+html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *::after{
+ animation-duration:.01ms!important;animation-iteration-count:1!important;
+ transition-duration:.01ms!important;scroll-behavior:auto!important
+}
+html[data-motion=off] .floating-robot.is-hidden .floating-robot-motion{visibility:hidden!important}
+@media(prefers-reduced-motion:reduce){.floating-robot.is-hidden .floating-robot-motion{visibility:hidden}}

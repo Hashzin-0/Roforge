@@ -6,6 +6,7 @@ import { Bot, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { LIVE_MODEL, LIVE_VOICE, LIVE_WS_ENDPOINT, voiceRoute, voiceStatusLabel, type VoiceState } from "@/lib/voice/live-config";
 import { normalizeVoiceCatalogKind } from "@/lib/voice/catalog-search";
+import {readVisualPreferences} from "@/lib/visual-preferences";
 import { DraggableRobot } from "./draggable-robot";
 
 type LiveCredentials = {token:string;model:string;voice:string;expiresAt:string};
@@ -475,13 +476,14 @@ export function RoforgeVoiceAgent() {
   const toggleRobot=()=>{
     setControlsOpen(value=>!value);
     try{
-      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+      const feedbackVolume=readVisualPreferences().feedbackVolume;
+      if(feedbackVolume===0)return;
       const context=new AudioContext(),tone=context.createOscillator(),gain=context.createGain();
       const now=context.currentTime;
       tone.type="sine";
       tone.frequency.setValueAtTime(controlsOpen?620:380,now);
       tone.frequency.exponentialRampToValueAtTime(controlsOpen?380:720,now+.12);
-      gain.gain.setValueAtTime(.012,now);
+      gain.gain.setValueAtTime(.012*feedbackVolume,now);
       gain.gain.exponentialRampToValueAtTime(.0001,now+.15);
       tone.connect(gain);gain.connect(context.destination);tone.start(now);tone.stop(now+.16);
       tone.onended=()=>{void context.close();};
