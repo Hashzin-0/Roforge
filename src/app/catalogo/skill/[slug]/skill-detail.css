@@ -40,15 +40,15 @@
 .skill-detail-facts dd a:hover{text-decoration:underline}
 .skill-detail-download{grid-area:download;align-self:center;min-width:0}
 .skill-detail-page .skill-detail-download .skill-download-actions{width:100%;gap:0}
-.skill-detail-page .skill-detail-download .organic-download-button{width:100%;max-width:390px;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);grid-template-rows:clamp(48px,6.8vw,78px) clamp(52px,7.2vw,82px);gap:6px}
-.skill-detail-page .organic-download-button>span{background:linear-gradient(135deg,#3a542c,#23391f);border-color:#8eab6b;box-shadow:inset 0 1px 10px #d0eb9a16;transition:transform .2s,box-shadow .2s,background .2s}
+.skill-detail-page .skill-detail-download .organic-download-button{width:100%;max-width:390px;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:clamp(48px,6.8vw,78px) clamp(52px,7.2vw,82px);gap:6px}
+.skill-detail-page .organic-download-button:not(.connected-download)>span{background:linear-gradient(135deg,#3a542c,#23391f);border-color:#8eab6b;box-shadow:inset 0 1px 10px #d0eb9a16;transition:transform .2s,box-shadow .2s,background .2s}
 .skill-detail-page .organic-download-word{font-size:clamp(22px,3.3vw,43px);border-radius:25px 25px 9px 25px}
 .skill-detail-page .organic-download-ext{font-size:clamp(22px,3.1vw,38px);border-radius:24px 24px 24px 10px}
 .skill-detail-page .organic-download-icon{border-radius:25px 25px 12px 25px}
 .skill-detail-page .organic-download-icon svg{width:clamp(27px,4vw,42px);height:auto}
 .skill-detail-page .organic-download-label{font-size:clamp(21px,3.05vw,38px);border-radius:9px 25px 25px 25px}
-.skill-detail-page .organic-download-button:hover>span{border-color:#d1eda5;box-shadow:0 0 16px #b6df7d35,inset 0 1px 12px #d7f3ab33;transform:translateY(-2px)}
-.skill-detail-page .organic-download-button:active>span{transform:scale(.97)}
+.skill-detail-page .organic-download-button:not(.connected-download):hover>span{border-color:#d1eda5;box-shadow:0 0 16px #b6df7d35,inset 0 1px 12px #d7f3ab33;transform:translateY(-2px)}
+.skill-detail-page .organic-download-button:not(.connected-download):active>span{transform:scale(.97)}
 .skill-detail-page .skill-detail-download .skill-download-option{gap:10px;min-height:48px;width:fit-content;font-size:14px}
 .skill-detail-action-wrap{grid-area:actions;min-width:0;position:relative;z-index:8}
 .skill-detail-action-bar{display:flex;align-items:stretch;min-width:0;border:1px solid #54644a;border-radius:16px;background:#1b2618;box-shadow:inset 0 0 16px #a7ca8011}
@@ -117,7 +117,7 @@
  .skill-detail-facts>div{flex-direction:column;align-items:flex-start;justify-content:center;padding:8px;min-height:74px;border-radius:12px;gap:5px}
  .skill-detail-facts>div>svg{width:18px;height:18px}
  .skill-detail-facts dt{font-size:10px}.skill-detail-facts dd{font-size:12px;margin-top:3px}
- .skill-detail-page .skill-detail-download .organic-download-button{max-width:none;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);grid-template-rows:54px 56px}
+ .skill-detail-page .skill-detail-download .organic-download-button{max-width:none;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:54px 56px}
  .skill-detail-page .organic-download-word,.skill-detail-page .organic-download-label{font-size:clamp(23px,6.3vw,34px)}
  .skill-detail-page .organic-download-ext{font-size:clamp(23px,6.3vw,34px)}
  .skill-detail-page .organic-download-icon svg{width:30px}

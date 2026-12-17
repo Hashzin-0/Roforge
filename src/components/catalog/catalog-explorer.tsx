@@ -1,4 +1,5 @@
 "use client";
+import {CatalogCardFrame} from "./catalog-card-frame";
 import {useMemo,useState} from "react";
 import Image from "next/image";
 import {CommunityExplorer} from "@/components/community/community-ui";
@@ -29,10 +30,10 @@ export function CatalogExplorer({items,kind}:{items:CatalogItem[];kind:CatalogKi
    {origin!=="community"&&<FilterCarousel title="Categorias" value={category} options={categoryOptions} onChange={setCategory}/>}
   </div>
   {origin==="community"?<CommunityExplorer initialKind={kind}/>:<div className="catalog-results"><div className="catalog-results-heading"><div><span className="eyebrow">BIBLIOTECA ROFORGE</span><h2>{filtered.length} {filtered.length===1?"recurso":"recursos"}</h2></div><span>Origem e autoria em cada recurso</span></div>
-   {filtered.length?<div className="catalog-grid">{filtered.map(item=>{const Icon=iconFor(item);return <article className="catalog-card" key={item.kind+":"+item.slug}>
+   {filtered.length?<div className="catalog-grid">{filtered.map(item=>{const Icon=iconFor(item);return <CatalogCardFrame key={item.kind+":"+item.slug}>
     <Link href={base+encodeURIComponent(item.slug)} className="catalog-card-main"><div className="catalog-card-top"><span className="catalog-card-kind"><Icon size={14}/>{item.kind==="agent"?"Agente":item.kind==="mcp"?"Servidor MCP":item.kind==="api"?(item.method??"API"):"Skill"}</span><span className={"origin-pill origin-"+item.origin}>{item.origin==="own"?"Própria":item.origin==="partner"?"Parceiro":"Externa"}</span></div>{item.availability&&item.availability!=="available"&&<span className="availability-tag">{availabilityLabel(item.availability)}</span>}<h3>{item.title}</h3><p>{item.description}</p>{item.endpoint&&<code className="catalog-endpoint">{item.endpoint}</code>}<ArrowUpRight size={16} className="catalog-card-arrow"/></Link>
     <div className="catalog-card-footer"><span className="catalog-card-category">{item.category}</span><div className="catalog-card-stats"><span title="Favoritos registrados"><Heart size={13}/>0</span><span title="Avaliações verificadas"><Star size={13}/>0 avaliações</span></div><div className="catalog-card-author"><span className="catalog-card-avatar" aria-hidden="true">{item.author.trim().slice(0,1).toUpperCase()}</span><Link href={"/perfil/"+encodeURIComponent(authorSlug(item.author))}>{item.author}</Link></div><div className="catalog-card-usage"><UsageIndicator resourceKey={"catalog:"+item.kind+":"+item.slug}/></div><div className="catalog-card-actions"><WishButton resourceKey={"catalog:"+item.kind+":"+item.slug} availability={item.availability??"available"}/><Link href={base+encodeURIComponent(item.slug)} className="catalog-card-open" aria-label={"Abrir "+item.title}><ArrowUpRight size={16}/></Link></div></div>
-   </article>;})}</div>:<div className="catalog-empty"><Search size={23}/><strong>Nenhum recurso encontrado</strong><p>Altere os termos de busca ou remova filtros.</p><button type="button" onClick={()=>{setQuery("");setOrigin("all");setCategory("Todas");}}>Limpar filtros</button></div>}
+   </CatalogCardFrame>;})}</div>:<div className="catalog-empty"><Search size={23}/><strong>Nenhum recurso encontrado</strong><p>Altere os termos de busca ou remova filtros.</p><button type="button" onClick={()=>{setQuery("");setOrigin("all");setCategory("Todas");}}>Limpar filtros</button></div>}
   </div>}
  </section>;
 }
