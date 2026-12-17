@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
       "./vaults/doom/archives/quaternius-props/index.json",
       "./vaults/doom/archives/oga-audio/index.json",
       "./vaults/doom/archives/iconify-svg/index.json",
+      "./vaults/doom/archives/cmu-motion/index.json",
+      "./vaults/doom/archives/oga-ui-vfx/index.json",
       "./public/assets/files/skyrally/*.glb",
     ],
   },
