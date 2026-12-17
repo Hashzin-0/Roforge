@@ -39,3 +39,8 @@ Outras Skills especializadas a comparar contra Vanta: https://github.com/MSayib/
 **Espelho Kenney CC0 (importacao binaria separada):** https://github.com/shorepine/kenney, commit `3694c6879e487c108f55677be7dd2ca75b07cc3b`, atribuido a Kenney, CC0 1.0. O espelho declara 53.098 arquivos de fonte no GitHub, mas deliberadamente omite alguns pacotes e formatos oficiais; indices/ZIPs somente devem ser marcados presentes depois da conclusao do Actions e verificacao do manifesto. Nao equivale ao pacote privado Top G.
 
 **Importacao Kenney validada:** 53.097 arquivos, 264.533.204 bytes originais e 7 partes ZIP armazenadas com SHA-256 e manifesto Git SHA por arquivo em `vaults/doom/archives/kenney-cc0/`. Arquivos do espelho sao CC0; ele nao inclui todos os pacotes originais do autor.
+
+| Ropilot / Pinevex | https://github.com/whutdev/pinevex-renderer | Código Pinevex Apache 2.0 com avisos; mídia Ropilot e cliente sem licença confirmada apenas por links. Consulte a pasta Ropilot no Doom. |
+
+
+| Magnus Vault Free | https://aimaxing.netlify.app/vault/free/ | AI Maxing é o autor. O responsável pelo Roforge informou autorização especial de parceria para uso no site. A licença Free geral restringe redistribuição; a autorização informada é específica ao Roforge. Materiais de terceiros mantêm suas próprias licenças. |

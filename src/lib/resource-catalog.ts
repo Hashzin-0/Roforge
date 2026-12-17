@@ -85,6 +85,21 @@ export async function getAssetIndex(category?:AssetCategory):Promise<AssetItem[]
   .map(item=>({...item,availability:overrides.get("catalog:asset:"+item.slug)??item.availability??"available"}));
  return entries;
 }
+/** Read a bounded window without materializing and copying the entire catalog. */
+export async function getAssetIndexPage(offset:number,limit:number):Promise<{items:AssetItem[];total:number}>{
+ if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(limit)||limit<1||limit>100)
+  throw new RangeError("Paginação inválida");
+ const records=await assetRecordsBySlug();
+ const overrides=await releaseOverrides();
+ const items:AssetItem[]=[];
+ let position=0;
+ for(const item of records.values()){
+  if(position++<offset)continue;
+  items.push({...item,availability:overrides.get("catalog:asset:"+item.slug)??item.availability??"available"});
+  if(items.length===limit)break;
+ }
+ return {items,total:records.size};
+}
 export async function getAssetEntry(slug:string){
  const item=(await assetRecordsBySlug()).get(slug);
  if(!item)return null;
@@ -102,4 +117,5 @@ export async function getVaultIndex():Promise<VaultItem[]>{
   return {...original,availability:overrides.get("catalog:vault:"+item.slug)??item.availability??"available"};});
 }
 export async function getVaultEntry(slug:string){return (await getVaultIndex()).find(item=>item.slug===slug)??null;}
+
 

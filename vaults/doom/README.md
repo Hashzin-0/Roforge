@@ -55,3 +55,16 @@ O índice de cada coleção registra partes, tamanho e SHA-256. Extraia todos os
 O endpoint `/api/v3/vaults/doom/assets` fornece os índices e links das partes quando o vault estiver disponível. A meta de 100 mil por categoria ainda não foi atingida. Os clipes BVH exigem adaptação ao rig do jogo. Os arquivos de interface são componentes de kits e os banners incluem variações de uma mesma arte.
 
 Execute `python3 scripts/audit-doom-catalog-batches.py` para verificar hashes e dependências glTF. Os importadores em `scripts/` usam fontes fixadas por checksum. Nenhum código dos acervos é executado.
+
+### Ropilot e Pinevex
+
+A pasta `content/15 Bibliotecas Locais/Ropilot/` reúne fluxos e referências, código Pinevex Apache 2.0 e links de mídia com direitos não confirmados. O manifesto de origem acompanha o código. O registro está em `ingest/ropilot-research.json`.
+
+
+### Guias de produção
+
+Guias originais com critérios de revisão baseados na documentação pública do Roblox. O Magnus é referenciado pelo canal oficial sem redistribuição de suas notas. Registro em `ingest/guias-producao.json`.
+
+### Magnus Vault
+
+A parceria informada pelo responsável do Roforge autoriza o uso no site. A pasta `content/17 Bibliotecas Locais/Magnus/` contém os documentos disponíveis no pacote Free e o índice de referências às notas hospedadas. O registro está em `ingest/magnus-parceria.json`.

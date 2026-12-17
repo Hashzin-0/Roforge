@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-17",
+  "basis": "Documentação pública do Roblox; textos originais",
+  "externalReference": "https://aimaxing.netlify.app/vault/free/",
+  "files": [
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Fronteira cliente-servidor.md",
+      "size": 591,
+      "sha256": "df7beb5b3d04fb95777d45e53b235c0079aa156e95445ebee18f22aee10d831f"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Eventos remotos.md",
+      "size": 577,
+      "sha256": "afb72dd86389a6f369a06c65ef31e0c18bcbee3797678b3e9f3689d9d3c1df5b"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Persistência.md",
+      "size": 573,
+      "sha256": "c04b8cf980c88dbd4bb8c86808cdf4e0130cbe9f60628d14023929a72817907e"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Interface responsiva.md",
+      "size": 505,
+      "sha256": "51b7e29310edbc49d780beb9fde65b21fff8b233abb7c92a7a25148aa3d5b29a"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Animação de personagens.md",
+      "size": 529,
+      "sha256": "44ed28eda986737dac58d5b45000e34bcbaacc580da586393f9d419b3af587fa"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Eventos de animação.md",
+      "size": 488,
+      "sha256": "40915bc9ee0f08c8f66d8e83a5d5d274d8506069558065ece61f6f923a18be5d"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Teste multicliente.md",
+      "size": 509,
+      "sha256": "9b8597383a4ea7c9be84710e94de317666641d86af6704ea8a696402325a9457"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Diagnóstico de desempenho.md",
+      "size": 520,
+      "sha256": "4048fb4c128598bc6b1af622b93ce94760cb11e08b33ea3ca1059df4fb006fc4"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Streaming de instâncias.md",
+      "size": 554,
+      "sha256": "b4ff3cb43fd735b660a7fd3d7fa6c8c3348582b48326e0d8ebfe63d276405799"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Pacotes de projeto.md",
+      "size": 522,
+      "sha256": "6f67e286f84ce42850fc4718f185858e0ee6c601a3a95564c05db32c8f6cc61d"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Áudio espacial.md",
+      "size": 497,
+      "sha256": "178623eb3417b11cb64a0574b53c36cec908257d65c71fb9a299e4d8e618fe7f"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Módulos Luau.md",
+      "size": 498,
+      "sha256": "47b0bd497739e9594f7ba3c9cd213e45b87d44574933e6545acbb06a2296d645"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Permissões de scripts.md",
+      "size": 512,
+      "sha256": "9d0c871f5e263f4f6acd23cda53c191830e4cb839d3895ea0efbc3c0fa537709"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/MCP no Studio.md",
+      "size": 499,
+      "sha256": "a24371005d8c5340cc2072a8bd295aab55899989788a63f65ddabf4b651b91cd"
+    },
+    {
+      "path": "16 Bibliotecas Locais/Guias de produção/Início.md",
+      "size": 1022,
+      "sha256": "324bf17a311947831224f4aea288f1a726513fde3f806f90ad0c9b1404695278"
+    }
+  ],
+  "fileCount": 15
+}

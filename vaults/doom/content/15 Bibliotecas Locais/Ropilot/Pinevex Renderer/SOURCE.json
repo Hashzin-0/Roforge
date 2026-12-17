@@ -1,0 +1,303 @@
+{
+  "repository": "https://github.com/whutdev/pinevex-renderer",
+  "commit": "db292aca2b319c7204f494175c59ed9bd9552930",
+  "license": "Apache-2.0 for Pinevex-authored code; see THIRD_PARTY_NOTICES.md",
+  "selection": "Source code and configuration. Fonts, native libraries, image examples and binary fixtures remain in upstream. Files are inert reference material.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "bytes": 10776,
+      "sha256": "a7cc3832226153b33c0722dd093a8080cda3ac569351a217ab2fe176304a971d"
+    },
+    {
+      "path": "README.md",
+      "bytes": 11918,
+      "sha256": "f368eacffe7c48b483325a526957a76da9e4a2079da2baf56563238f1abfc40d"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 1786,
+      "sha256": "cc78fe395e8f0328ba01681bd645291aad18605aba48cbd6fdc089af9ada6938"
+    },
+    {
+      "path": "api/index.py",
+      "bytes": 12238,
+      "sha256": "a0c1c3e8ad192ace1406dd339a785b8e79c020dbdc8cf60c9d63c5bc2a00667a"
+    },
+    {
+      "path": "api/parse_rbxm.py",
+      "bytes": 121,
+      "sha256": "e2f90be7893f853d412f3e4f6f2218c2d6d0d48447ec244328fa9e5a1120422e"
+    },
+    {
+      "path": "examples/simple-ui.json",
+      "bytes": 1360,
+      "sha256": "65f8978a1693d8261c5ee9db279950525d7d2eb41bc26951776ade0c42a598e6"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 153,
+      "sha256": "dd97380df8b6bc211ed6c8fe4e00e016c100d6a57f26ee34c6dd9395bd88f899"
+    },
+    {
+      "path": "src/ui_engine/__init__.py",
+      "bytes": 760,
+      "sha256": "cc99665143b942039cf3e0ad8dc0a3cb10cd9ff8e54e97c2e5c7356355640858"
+    },
+    {
+      "path": "src/ui_engine/asset_fetcher.py",
+      "bytes": 15089,
+      "sha256": "981c36f518b4549960c6cd6e00021c760493c63e32b9e4a13e2841222399a9bf"
+    },
+    {
+      "path": "src/ui_engine/assets.py",
+      "bytes": 26004,
+      "sha256": "eed3c27fdcff80f51625068250976089be7f9025981daf28d4d1084e4f4cdf99"
+    },
+    {
+      "path": "src/ui_engine/debug_stepper.py",
+      "bytes": 11358,
+      "sha256": "7cbfd5a4f1eb93440b568d942c6fb015eb6aa22aa267256f1e82afa4b7b9c8e0"
+    },
+    {
+      "path": "src/ui_engine/hit_test.py",
+      "bytes": 40449,
+      "sha256": "cf67a8607a4f1a25fae3c2388bee898f01e1bf56159a51604d44e5e66fbf3432"
+    },
+    {
+      "path": "src/ui_engine/layout.py",
+      "bytes": 5922,
+      "sha256": "51c18cdbcd7fd66b88f2a407ddb00097624166a6dd50cf46260c9395c50e0873"
+    },
+    {
+      "path": "src/ui_engine/renderer.py",
+      "bytes": 58470,
+      "sha256": "af78167f8d99d991efa942b4774878391f0aa571ab3f8bd76a4fbc11a0dd8f42"
+    },
+    {
+      "path": "src/ui_engine/text.py",
+      "bytes": 225,
+      "sha256": "fe2a0cd88a905b9f034b6454ced6fdbbddfcb4732a90f6925209fb7a1402ebc7"
+    },
+    {
+      "path": "src/ui_engine/text_constants.py",
+      "bytes": 2843,
+      "sha256": "31d12b7953e3ce8b8d502bc92bccc31b19df6dbc0c6ea05889906dcdea0d85db"
+    },
+    {
+      "path": "src/ui_engine/text_fit.py",
+      "bytes": 5600,
+      "sha256": "261899d633c3b19b5e0a43a42e1d25603cdb182e58327c3cc354843192ae03be"
+    },
+    {
+      "path": "src/ui_engine/text_fonts.py",
+      "bytes": 25525,
+      "sha256": "cfea8c7a02c9ba415d4c937d8d54ed606c2c2b433b121abbf5b9e67c17f0e14b"
+    },
+    {
+      "path": "src/ui_engine/text_renderers.py",
+      "bytes": 18872,
+      "sha256": "3875e2d9b611f1cf669265db90211b7e3ff71413d5769eb7375984674ceab95a"
+    },
+    {
+      "path": "src/ui_engine/text_rich.py",
+      "bytes": 31761,
+      "sha256": "dcfc32825aae05d4eb7bf9e3959de6de032b1f061df1e9dc9a309a3afd9e6c09"
+    },
+    {
+      "path": "src/ui_engine/text_runs.py",
+      "bytes": 17656,
+      "sha256": "49ff0e6cab5a6e9520f0ca8ad6b2d295b64397c43dce78a8d667993695778600"
+    },
+    {
+      "path": "src/ui_engine/visuals.py",
+      "bytes": 9647,
+      "sha256": "7f0eabebb0657f890b222b3fef151738817ef045c6b8e5f4beb644148bc7a4b8"
+    },
+    {
+      "path": "vendor/product_output/layout_bounds.py",
+      "bytes": 5065,
+      "sha256": "bb12ff07e740535498f6c79fd4c40c0af51c94781b05cd7b3fa63aa975c7efc5"
+    },
+    {
+      "path": "vendor/product_output/pinevex_postprocess.py",
+      "bytes": 16109,
+      "sha256": "0441adaf5d6762fb208f0314fa6f5f438c9025bfc60be065c6d29f44b0f42f4d"
+    },
+    {
+      "path": "vendor/product_output/pinevex_to_luau.py",
+      "bytes": 59363,
+      "sha256": "a5c8683eaa02d5cb1666d0bbe05ba7fb5364a62e4173961d4b45841666eadd36"
+    },
+    {
+      "path": "web_demo/REFERENCE_CONTRACT.md",
+      "bytes": 2016,
+      "sha256": "3b08a6323f069881e4ce256fab276b99b9875269feed372197b9548d4a2372e6"
+    },
+    {
+      "path": "web_demo/index.html",
+      "bytes": 780,
+      "sha256": "c114ecd71c77cb59f21ed21387053a7221a40da416571ac1f9b1610ec33be947"
+    },
+    {
+      "path": "web_demo/package.json",
+      "bytes": 534,
+      "sha256": "6734597763dcb3980bc5a204b7599c189e500848f680e6241f092e1b2f344556"
+    },
+    {
+      "path": "web_demo/rbxm_parser_component/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "web_demo/rbxm_parser_component/app.py",
+      "bytes": 6221,
+      "sha256": "fb2f29883715e9ff9a4720a8411ea09915fde62a32990245f1532965c11de53b"
+    },
+    {
+      "path": "web_demo/rbxm_parser_component/rbxm_adapter.py",
+      "bytes": 12063,
+      "sha256": "f831e096bd6c7d673faf67024859ad1c0261a1a2b4219f8aaa75fc25154cf44f"
+    },
+    {
+      "path": "web_demo/rbxm_parser_component/rbxm_parser/__init__.py",
+      "bytes": 769,
+      "sha256": "67a948b9a8e97ab5990fd900787d3c8367928369a75d2ddc61fd7e6cd7e3064e"
+    },
+    {
+      "path": "web_demo/rbxm_parser_component/rbxm_parser/basic_types.py",
+      "bytes": 3665,
+      "sha256": "d2fb31621e29266193a027b7d1db08b47d640512118476dadcc57fc213a4a023"
+    },
+    {
+      "path": "web_demo/rbxm_parser_component/rbxm_parser/buffer.py",
+      "bytes": 1775,
+      "sha256": "1423622a63753b379cc0bb2186617861e78327aa95933d801936a4c16ac60deb"
+    },
+    {
+      "path": "web_demo/rbxm_parser_component/rbxm_parser/chunk_parsers.py",
+      "bytes": 14736,
+      "sha256": "f23d5bba6b53ebfa786a580d195b250bff8c642340cec412d38c71504b87b5cd"
+    },
+    {
+      "path": "web_demo/rbxm_parser_component/rbxm_parser/compression.py",
+      "bytes": 1475,
+      "sha256": "7f2418e45c0b4d1d49057b121cb20aee67bbfb749b4a8b3d87b31b769d365c23"
+    },
+    {
+      "path": "web_demo/rbxm_parser_component/rbxm_parser/parser.py",
+      "bytes": 5175,
+      "sha256": "d03d3d0524ffcd43a22a5ce8d61abfc96dacd5d8682f27cde620aec879ff894f"
+    },
+    {
+      "path": "web_demo/rbxm_parser_component/rbxm_parser/types.py",
+      "bytes": 8987,
+      "sha256": "632e20c1d9177d9ca7445aec6619651f0e59dab68ada614fbc3909e550b2b5af"
+    },
+    {
+      "path": "web_demo/rbxm_parser_component/tree_to_pinevexobject.py",
+      "bytes": 23977,
+      "sha256": "cd2c2df4440791cc99928a6f96a06f668b266714f4923c98bad94a17e4eee037"
+    },
+    {
+      "path": "web_demo/src/App.tsx",
+      "bytes": 8572,
+      "sha256": "3a79cd6696172b3354d0f3f11983a7e3101910fdff38468af8fe7866efdd26e0"
+    },
+    {
+      "path": "web_demo/src/api.ts",
+      "bytes": 1949,
+      "sha256": "d1692fe4152ff86680ca2f72f487c81dfb4dae68982015a99a656baaa31991e4"
+    },
+    {
+      "path": "web_demo/src/components/DropZone.tsx",
+      "bytes": 1657,
+      "sha256": "d09ea90520372f633b4708e63b59fa00be53d98a717e0051b54390116a4cc8c3"
+    },
+    {
+      "path": "web_demo/src/components/ExampleChips.tsx",
+      "bytes": 1094,
+      "sha256": "5cae5dc1cd09e4df3f0ebaa2406f1b22c9738820034636cdc3e23426f56a80dd"
+    },
+    {
+      "path": "web_demo/src/components/InputPane.tsx",
+      "bytes": 5119,
+      "sha256": "7af5330bc5b7b1da0c5670a8fb356452d63f5dacfe686c9300d9cc59a7f4f967"
+    },
+    {
+      "path": "web_demo/src/components/JsonEditor.tsx",
+      "bytes": 2066,
+      "sha256": "f115946a8de9f14c7c12b9d880ebe72a66a8611335549c22798045a695ac0dd6"
+    },
+    {
+      "path": "web_demo/src/components/PreviewPane.tsx",
+      "bytes": 6529,
+      "sha256": "5678a6f5c450fc5bbd09d592b8567c94de3a09dd6c03f87a7173fd2f2d3b67a4"
+    },
+    {
+      "path": "web_demo/src/components/StatusLog.tsx",
+      "bytes": 1253,
+      "sha256": "61634fa2d51347f088d5e329b96e8a454f44b82fae7ec2f301425f378d26095b"
+    },
+    {
+      "path": "web_demo/src/components/Tabs.tsx",
+      "bytes": 661,
+      "sha256": "7b7d8095cbf61afa1c941b3cb630723f933fa96fc70ab3c62fc6a29815601653"
+    },
+    {
+      "path": "web_demo/src/components/TopBar.tsx",
+      "bytes": 3273,
+      "sha256": "d1e26abc897cdb3a423fa85e52dc3001514e29f10d205b789a93250128fed339"
+    },
+    {
+      "path": "web_demo/src/components/ViewportControls.tsx",
+      "bytes": 2566,
+      "sha256": "c038febc2c5e696c83ccbabcef4c6a8e293f3ef07ba3e24012bc93266f14b127"
+    },
+    {
+      "path": "web_demo/src/components/ZoomableImage.tsx",
+      "bytes": 9278,
+      "sha256": "7af75664e8e6c29d4e6183884e1929397de9a469aa66c2d0ece13a91f5c8ae03"
+    },
+    {
+      "path": "web_demo/src/examples.ts",
+      "bytes": 1847,
+      "sha256": "78a16219707eb1ae29ae5b5f17ff06c449b1075a3f468488ca53796643eb319c"
+    },
+    {
+      "path": "web_demo/src/main.tsx",
+      "bytes": 238,
+      "sha256": "41431cb94a112ca05f90ca6037229d09d4bb8ecc1c27ae3bb3740ace8f01d2a6"
+    },
+    {
+      "path": "web_demo/src/styles.css",
+      "bytes": 27086,
+      "sha256": "d8c10fdc5aa5ab00af7917db926a3c75599699d77e755f613c37f1d0a974a688"
+    },
+    {
+      "path": "web_demo/src/types.ts",
+      "bytes": 861,
+      "sha256": "62d5d2e39d03e7b852f950bcb3eefbd63366199cf47ca1f7a212b406121a9b95"
+    },
+    {
+      "path": "web_demo/tsconfig.app.json",
+      "bytes": 569,
+      "sha256": "6e2b35d77204d42eb78732c8aa9ecd16fc936641e96989d81508aa86cb83adf7"
+    },
+    {
+      "path": "web_demo/tsconfig.json",
+      "bytes": 119,
+      "sha256": "770b4140bbb581e2dfd9ea9946ffc9c75a1d86ba7d2db5f77c83e37cbdf9d808"
+    },
+    {
+      "path": "web_demo/tsconfig.node.json",
+      "bytes": 436,
+      "sha256": "4a1878788eae7cde513396f8c0f7150218fa1ba6c8bfb123ef6fbaec649f1325"
+    },
+    {
+      "path": "web_demo/vite.config.ts",
+      "bytes": 787,
+      "sha256": "9b6cdd9849065b8fd746f914da89ea5487a796d7e9b857d8f3da4dda8e174a09"
+    }
+  ]
+}
