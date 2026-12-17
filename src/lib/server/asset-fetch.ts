@@ -1,5 +1,6 @@
 import type {AssetItem} from "../resource-catalog";
-import {skyUrl} from "../roblox-assets";
+import {open} from "node:fs/promises";
+import {join} from "node:path";
 import {sketchfabDownloadInfo} from "../objaverse-assets";
 
 export const ASSET_CHUNK_BYTES=131072;
@@ -13,8 +14,20 @@ export async function fetchAssetChunk(item:AssetItem,offset:number,part=1,fetche
  const remote=item.remote;
  let target:string;
  let sha256:string|undefined;
- if(remote?.provider==="skyrally"&&part===1){target=skyUrl(remote.path);sha256=remote.sha256;}
- else if(remote?.provider==="sketchfab"&&part===1)target=sketchfabDownloadInfo(remote).mirrorDownload.url;
+ if(remote?.provider==="skyrally"&&part===1){
+  if(!/^[a-f0-9]{64}$/.test(remote.sha256)||offset>=remote.bytes)throw new Error("INVALID_INPUT");
+  const file=await open(join(process.cwd(),"public","assets","files","skyrally",remote.sha256+".glb"),"r");
+  try {
+   const stat=await file.stat();
+   if(!stat.isFile()||stat.size!==remote.bytes)throw new Error("SOURCE_MISMATCH");
+   const buffer=Buffer.alloc(Math.min(ASSET_CHUNK_BYTES,stat.size-offset));
+   const {bytesRead}=await file.read(buffer,0,buffer.length,offset);
+   if(bytesRead!==buffer.length)throw new Error("INCOMPLETE_CHUNK");
+   return {encoding:"base64",data:buffer.toString("base64"),offset,bytes:bytesRead,totalBytes:stat.size,
+    nextOffset:offset+bytesRead<stat.size?offset+bytesRead:null,sha256:remote.sha256};
+  } finally {await file.close();}
+ }
+ if(remote?.provider==="sketchfab"&&part===1)target=sketchfabDownloadInfo(remote).mirrorDownload.url;
  else if(remote?.provider==="kim"&&remote.downloads[part-1]){
   target=remote.downloads[part-1].url;sha256=remote.downloads[part-1].sha256;
  }else throw new Error("DOWNLOAD_UNAVAILABLE");

@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
     ],
     "/api/[...path]": [
       "./vaults/doom/archives/kenney-cc0/index.json",
+      "./public/assets/files/skyrally/*.glb",
     ],
   },
   // Habilita a View Transitions API nativa para a navegação do App Router.

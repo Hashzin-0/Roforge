@@ -19,14 +19,14 @@ export const loadRobloxAssets=cache(async():Promise<AssetItem[]>=>{
  const models:AssetItem[]=sky.map(([path,sha256,bytes])=>{
   const name=path.split("/").at(-1)!.replace(/\.glb$/,"").replace(/_/g," ");
   return {slug:"skyrally-"+sha256.slice(0,24),title:name,description:"Modelo 3D do projeto Roblox SkyRally. Importe o GLB no Studio e preserve os créditos.",
-   categories:["3d"],origin:"external",author:"Waku Worldwide",license:"CC BY 4.0 — atribuição obrigatória",
+   categories:["3d","roblox"],origin:"external",author:"Waku Worldwide",license:"CC BY 4.0 — atribuição obrigatória",
    sourceUrl:"https://github.com/retrospec13/skyrally-public/blob/"+revision+"/"+path,
    tags:["Roblox","SkyRally","GLB"],format:"GLB",sizeBytes:bytes,previewKind:"none",availability:"available",
    remote:{provider:"skyrally",path,sha256,bytes}};
  });
  for(const [id,title,author,votes,percent,triangles] of store){
-  models.push({slug:"roblox-store-"+id,title,description:"Referência de modelo do Roblox Creator Store, com "+triangles+" triângulos e "+votes+" votos positivos ("+percent+"% de aprovação na coleta). Sem autorização de redistribuição externa verificada.",
-   categories:["3d"],origin:"external",author,license:"Roblox Creator Store — consulte os termos e o autor",
+  models.push({slug:"roblox-store-"+id,title,description:"Referência de modelo do Roblox Creator Store, com "+triangles+" triângulos. "+(votes>0?votes+" votos positivos ("+percent+"% de aprovação na coleta). ":"Criador verificado pela plataforma, sem votos registrados na coleta. ")+"Sem autorização de redistribuição externa verificada.",
+   categories:["3d","roblox"],origin:"external",author,license:"Roblox Creator Store — consulte os termos e o autor",
    sourceUrl:"https://create.roblox.com/store/asset/"+id,tags:["Roblox","Creator Store"],format:"Roblox Model",previewKind:"none",
    availability:"available",remote:{provider:"roblox-store",assetId:id}});
  }

@@ -50,6 +50,8 @@ export function AssetExplorer({items,total,selected}:Props){
  {status==="error"&&<p role="alert">Não foi possível consultar o catálogo. <button onClick={()=>setRetry(x=>x+1)}>Tentar novamente</button></p>}
  {results.length?<div className="resource-grid">{results.map(item=><Link href={"/catalogo/assets/"+item.categories[0]+"/"+item.slug} key={item.slug} className="resource-card">
  {item.previewUrl&&item.previewKind==="image"?<div className="resource-card-thumbnail"><Image src={item.previewUrl} alt={item.title} width={480} height={270} unoptimized style={{width:"100%",height:"100%",objectFit:"cover"}}/></div>:item.remotePreviewUrl?<div className="resource-card-thumbnail"><Image src={item.remotePreviewUrl} alt="" width={480} height={270} unoptimized loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/></div>:null}
+ {item.remote?.provider==="skyrally"&&<span className="availability-tag">GLB disponível · CC BY</span>}
+ {item.remote?.provider==="roblox-store"&&<span className="availability-tag">Referência Creator Store</span>}
  {item.availability!=="available"&&<span className="availability-tag">{availabilityLabel(item.availability)}</span>}
  <h2>{item.title}</h2><p>{item.description}</p><div className="detail-tags">{item.categories.map(category=><span key={category}>{category.toUpperCase()}</span>)}</div>
  <div className="resource-card-meta"><span>{item.author}</span><UsageIndicator resourceKey={"catalog:asset:"+item.slug}/><span>{item.format}</span></div><div className="resource-card-link">Ver asset <ArrowUpRight size={15}/></div>
