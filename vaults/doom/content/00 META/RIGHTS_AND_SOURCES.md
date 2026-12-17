@@ -43,4 +43,4 @@ Outras Skills especializadas a comparar contra Vanta: https://github.com/MSayib/
 | Ropilot / Pinevex | https://github.com/whutdev/pinevex-renderer | Código Pinevex Apache 2.0 com avisos; mídia Ropilot e cliente sem licença confirmada apenas por links. Consulte a pasta Ropilot no Doom. |
 
 
-| Magnus Vault Free | https://aimaxing.netlify.app/vault/free/ | Referência ao canal oficial. A licença proíbe cópia, reescrita e redistribuição das notas. Os guias de produção são originais e baseados na documentação pública do Roblox. |
+| Magnus Vault Free | https://aimaxing.netlify.app/vault/free/ | AI Maxing é o autor. O responsável pelo Roforge informou autorização especial de parceria para uso no site. A licença Free geral restringe redistribuição; a autorização informada é específica ao Roforge. Materiais de terceiros mantêm suas próprias licenças. |

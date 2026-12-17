@@ -64,3 +64,7 @@ A pasta `content/15 Bibliotecas Locais/Ropilot/` reúne fluxos e referências, c
 ### Guias de produção
 
 Guias originais com critérios de revisão baseados na documentação pública do Roblox. O Magnus é referenciado pelo canal oficial sem redistribuição de suas notas. Registro em `ingest/guias-producao.json`.
+
+### Magnus Vault
+
+A parceria informada pelo responsável do Roforge autoriza o uso no site. A pasta `content/17 Bibliotecas Locais/Magnus/` contém os documentos disponíveis no pacote Free e o índice de referências às notas hospedadas. O registro está em `ingest/magnus-parceria.json`.

@@ -1,0 +1,253 @@
+{
+  "date": "2026-12-17",
+  "author": "AI Maxing",
+  "authorization": "Uso no site do Roforge autorizado segundo declaração do responsável, em parceria. Não implica licença aberta ou autorização para terceiros.",
+  "source": "Magnus Vault - FREE.zip",
+  "sourceSha256": "3aaf0e935a3aed20333b1c13b14582964d56c6d03f41e5044fafd45ff82dcf23",
+  "fileCount": 28,
+  "referenceCount": 1955,
+  "files": [
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Documentos/00 Welcome to Magnus.md",
+      "size": 15040,
+      "sha256": "374ddd2ce378d703b84d8741f5774958a4cd7af6cc00e9928f10f7e34027162e"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Documentos/CREDITS.md",
+      "size": 31902,
+      "sha256": "cd6ca43090079324fbc68309ca79f103c56c9c1d63ec528f2e84447159e9c9b4"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Documentos/LICENSE.md",
+      "size": 1760,
+      "sha256": "9bb46db74049ae9f3a87468a3411f85f9bff36f38d29f1b3a508a61d44e28a81"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Documentos/20 Add-ons/Add-ons - Area Hub.md",
+      "size": 1446,
+      "sha256": "e0af7b39eb3949bfe1bc5fbc47209d3b1e2636d6e6ce574ba6a280206369d22a"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Documentos/20 Add-ons/Official Roblox Docs - Add-on.md",
+      "size": 6627,
+      "sha256": "aa83d335aa15513930f52dc6e55e2d53bcc36993af25088199a59a30bd1715a3"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Documentos/20 Add-ons/Offline AI Coder - Add-on.md",
+      "size": 5086,
+      "sha256": "c188421b65370aac0cc8e07ddaf621490ed9a3942e81e5a5a89f608736660f68"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Documentos/20 Add-ons/Open-Source Library - Add-on.md",
+      "size": 35769,
+      "sha256": "b9891282b5f8e95fad8fe8b366d8e7b85dfd674fe5edb40fcc0d883e2cc70efa"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/referencias.json",
+      "size": 372722,
+      "sha256": "b1b6c3f122672add4177a5080dde59bc7d4645506cef5ec24d586098ef04c840"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Início.md",
+      "size": 2457,
+      "sha256": "0c7c33def0f3c249a2739790335967fff7daf47c576f07a2c85ed92408a8afc5"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/client/ClientMain.client.luau",
+      "size": 1575,
+      "sha256": "269ae82e268fecfc41cc386638deeaaab48b05f45d4a0c64540b0f83ea567584"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/client/Controllers/Hud.luau",
+      "size": 3551,
+      "sha256": "b15ca1a00976c6b92a12668a1b219b69263f251aba2f1b55433073199f359ccd"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/client/Controllers/SettingsPanel.luau",
+      "size": 3079,
+      "sha256": "2bae1cc6369819b8faaed0fcbe7227365157db707e9b48674039a70a169c68df"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/client/Controllers/ShopPanel.luau",
+      "size": 5951,
+      "sha256": "05fbbbb734dffa9dc1277772c9dabfd76cdb6850630b9b73556da9ce4935a962"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/client/UI/ButtonTween.luau",
+      "size": 2603,
+      "sha256": "f5ce9644da0346344b166d6a331f95933cba94e596b371b3564c33363faae22f"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/client/UI/Ui.luau",
+      "size": 4382,
+      "sha256": "32e90d3f0e0a06f59218a60a162a387dc358dca7e608a7ff32944821908fec95"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Bootstrap.server.luau",
+      "size": 1141,
+      "sha256": "7d2dadb0607f05d499ac05f6b1f50abd2907a2153c57a557ec785eee37798593"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/ServerConfig.luau",
+      "size": 1022,
+      "sha256": "3c0d5c71bac5c88d67b752912cff6c8d3d8e5653b707424bca461a3223bce208"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/Analytics.luau",
+      "size": 4537,
+      "sha256": "25a98c948b17d4904f26714eb7ebb85d31f312207aadd05628fca84498d7e0e6"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/Currency.luau",
+      "size": 3519,
+      "sha256": "c671596244b664cf32ac3890f241d82fff25b3095ebedfdabcaba08399d33649"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/DataTemplate.luau",
+      "size": 3259,
+      "sha256": "f8f973d855df17ef9d3a54011e3f89a93ad1d061b6874dceb65845beb053d0be"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/Monetization.luau",
+      "size": 12133,
+      "sha256": "f87e19c770868e25a1222d5a3d27c6bfd6d07866f9053aa5afc08e514c217307"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/PlayerData.luau",
+      "size": 15047,
+      "sha256": "e55d3a38a054849658e667a1b92ed4f05687c28c83e0b9d1ab98415fb86f1ceb"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/Rewards.luau",
+      "size": 5113,
+      "sha256": "d2300249eea2d901a1b8a9682f1ee443afc4745bd5de7ce6fd90ca539aea0c71"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/Settings.luau",
+      "size": 1776,
+      "sha256": "0fae99f8a0d04e20b974138ad77a0e6371463b3f7b28bcab74a5e009c08f27b3"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/Shop.luau",
+      "size": 3218,
+      "sha256": "9fe013ffecd67d137a9c7a9ec3c789f37e9d232e716f82e5a2b951f3127cf2f9"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/shared/GameConfig.luau",
+      "size": 2524,
+      "sha256": "c3e6a1e196903ac24c036c0bd01974ff14c46d55a8e03ef7ede40fdf5201ee08"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/shared/Remotes.luau",
+      "size": 16447,
+      "sha256": "d8d8f1ce0fc702fd13bd3bfba94b8cb5e1668db35ccb9d040a0a793c7b699e4d"
+    },
+    {
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/Leitura.md",
+      "size": 1088,
+      "sha256": "cb6b5bfc0931146da442a9e15cac8eb3842d770a16c7bb852a480bb82d48f7e3"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "sourcePath": "client/ClientMain.client.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/client/ClientMain.client.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "client/Controllers/Hud.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/client/Controllers/Hud.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "client/Controllers/SettingsPanel.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/client/Controllers/SettingsPanel.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "client/Controllers/ShopPanel.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/client/Controllers/ShopPanel.luau",
+      "reviewFlags": [
+        "MarketplaceService"
+      ]
+    },
+    {
+      "sourcePath": "client/UI/ButtonTween.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/client/UI/ButtonTween.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "client/UI/Ui.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/client/UI/Ui.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "server/Bootstrap.server.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Bootstrap.server.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "server/ServerConfig.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/ServerConfig.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "server/Services/Analytics.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/Analytics.luau",
+      "reviewFlags": [
+        "HttpService"
+      ]
+    },
+    {
+      "sourcePath": "server/Services/Currency.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/Currency.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "server/Services/DataTemplate.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/DataTemplate.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "server/Services/Monetization.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/Monetization.luau",
+      "reviewFlags": [
+        "DataStoreService",
+        "MarketplaceService"
+      ]
+    },
+    {
+      "sourcePath": "server/Services/PlayerData.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/PlayerData.luau",
+      "reviewFlags": [
+        "HttpService",
+        "DataStoreService"
+      ]
+    },
+    {
+      "sourcePath": "server/Services/Rewards.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/Rewards.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "server/Services/Settings.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/Settings.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "server/Services/Shop.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/server/Services/Shop.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "shared/GameConfig.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/shared/GameConfig.luau",
+      "reviewFlags": []
+    },
+    {
+      "sourcePath": "shared/Remotes.luau",
+      "path": "17 Bibliotecas Locais/Magnus/Fast Game Kit/src/shared/Remotes.luau",
+      "reviewFlags": []
+    }
+  ]
+}
