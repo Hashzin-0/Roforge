@@ -2120,15 +2120,16 @@ export default function VisualEditor() {
               disabled={!cloud.user || cloud.listLoading}
               onChange={(event) => { if (event.target.value) void cloud.openProject(event.target.value); }}>
               <option value="">Meus projetos</option>
-              {cloud.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+            {cloud.projects.map((project) => <option key={project.id} value={project.id}>{project.live_session_id ? "[LIVE] " : ""}{project.name}</option>)}
             </select>
             <button type="button" onClick={() => void cloud.newProject()} disabled={cloud.status === "loading"}>Novo</button>
             <button type="button" className="roforge-cloud-save" disabled={!cloud.user || !validation.success || cloud.status === "saving" || cloud.status === "loading"}
               onClick={() => void cloud.saveNow()}>Salvar</button>
+            {cloud.status === "conflict" ? <button type="button" onClick={() => void cloud.reloadProject()}>Carregar versão remota</button> : null}
             {cloud.projectId ? <button type="button" className="roforge-cloud-delete" onClick={() => void cloud.deleteProject()}>Excluir</button> : null}
-            <span className={"roforge-save-state" + (cloud.status === "error" ? " roforge-cloud-failed" : "")}
-              role="status" title={cloud.error || (cloud.user ? "Projetos sincronizados com Supabase" : "Entre com Google para salvar projetos na nuvem")}>
-              {cloud.error || (cloud.user ? cloud.statusLabel : "Local · faça login")}
+            <span className={"roforge-save-state" + (cloud.status === "error" || cloud.status === "conflict" ? " roforge-cloud-failed" : "")}
+              role="status" title={cloud.error || (cloud.live ? "Live ativo: Studio e Roforge compartilham revisões do mesmo projeto" : cloud.user ? "Projeto salvo; exportação e importação continuam manuais fora do Live" : "Entre com Google para salvar projetos na nuvem")}>
+              {cloud.error || (cloud.live ? "Live | Studio <-> Roforge" : cloud.user ? cloud.statusLabel : "Local | faca login")}
             </span>
           </div>
           <span title={mcp.message || (mcp.sessionId ? "Sessão MCP: "+mcp.sessionId : "Entre com Google para conectar o MCP")} style={{fontSize:11,whiteSpace:"nowrap",color:mcp.status==="connected"?"#3ecf8e":"#a5a5a5"}}>

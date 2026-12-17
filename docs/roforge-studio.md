@@ -98,3 +98,15 @@ Os controles renderizados por SurfaceGui devem estar em PlayerGui e referenciar 
 ## Limites da versão 1.1 do plugin
 
 O Live Build precisa ser iniciado explicitamente. Por padrão, apenas a seleção gerenciada é enviada. As mudanças locais de propriedades e hierarquia ainda não são enviadas como patches ao site. Motion, regras responsivas e interações do editor web ainda não são compilados por esta ponte. O template HUD local desabilitado acompanha o Script raiz e é clonado para o projeto quando necessário. Consulte `plugins/roforge-studio/README.md` para a montagem.
+
+
+
+### Conectar o Studio
+
+No painel Roforge Studio, clique em **Conectar conta Roforge**. Entre com Google no navegador se necessário, confira o código de comparação exibido no Studio e autorize. O plugin recebe a confirmação automaticamente e mostra a conta vinculada. **Desconectar conta** revoga a sessão no servidor.
+
+O link também aparece no painel caso o navegador não abra. A solicitação expira em dez minutos. O código de comparação não precisa ser digitado. O acesso HTTP ao domínio precisa ser autorizado no Studio. Configure `ROFORGE_PUBLIC_ORIGIN` com a origem HTTPS do servidor.
+
+**Gerenciar OAuth Roblox** abre a página de plugins para vincular a conta Roblox. A conta Roforge e a autorização Roblox são independentes. A publicação de modelos usa OAuth Roblox e respeita a moderação e as permissões da plataforma. Insira modelos publicados pelo inventário ou Importer do Studio.
+
+`studio_doom_design` gera um documento editável a partir da receita Dark Minimal FPS do Doom. Envie o documento retornado a `studio_live_build` com um UUID novo para salvar e sincronizar o projeto.

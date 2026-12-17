@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
       "./vaults/doom/archives/oga-ui-vfx/index.json",
       "./public/assets/files/skyrally/*.glb",
     ],
+    "/api/mcp": ["./vaults/doom/content/01 UI e Interfaces/Dark Minimal FPS UI Style Recipe.md"],
   },
   // Habilita a View Transitions API nativa para a navegação do App Router.
   experimental: {
@@ -57,4 +58,3 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-

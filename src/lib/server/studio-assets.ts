@@ -310,7 +310,8 @@ export async function assetUploadStatus(db:DB,ownerId:string,uploadId:string,all
   if(upload.status==="completed"&&upload.asset_id)await queueReadyBindings(db,ownerId,upload as {id:string;asset_id:string});
   return {upload_id:upload.id,status:upload.status,asset_id:upload.asset_id??null,
     moderation_state:upload.moderation_state??null,operation_path:upload.operation_path??null,
-    error:upload.error_message??null};
+    error:upload.error_message??null,
+    ...(upload.asset_type==="Model"&&upload.status==="completed"?{next:"Insira o modelo autorizado pelo inventário ou Importer do Roblox Studio."}:{})};
 }
 export async function advanceStudioAssets(db:DB,ownerId:string,sessionId:string){
   const {data:bindings}=await db.from("studio_asset_bindings").select("upload_id").eq("owner_id",ownerId).eq("session_id",sessionId).is("queued_at",null).limit(10);
@@ -320,4 +321,3 @@ export async function advanceStudioAssets(db:DB,ownerId:string,sessionId:string)
     .in("status",["processing","moderating","completed"]).order("checked_at",{ascending:true,nullsFirst:true}).limit(1);
   if(uploads?.[0])await assetUploadStatus(db,ownerId,uploads[0].id);
 }
-
