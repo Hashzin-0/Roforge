@@ -1,4 +1,4 @@
-create table public.studio_connection_requests (
+create table if not exists public.studio_connection_requests (
   id uuid primary key default gen_random_uuid(),
   device_hash text not null unique check (char_length(device_hash) = 64),
   studio_name text not null check (char_length(studio_name) between 1 and 100),
@@ -10,7 +10,7 @@ alter table public.studio_connection_requests enable row level security;
 revoke all on public.studio_connection_requests from public, anon, authenticated;
 grant all on public.studio_connection_requests to service_role;
 
-create function public.approve_studio_connection(p_request_id uuid, p_owner_id uuid)
+create or replace function public.approve_studio_connection(p_request_id uuid, p_owner_id uuid)
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare req public.studio_connection_requests%rowtype; sid uuid;
 begin
