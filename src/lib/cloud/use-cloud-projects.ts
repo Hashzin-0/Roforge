@@ -101,13 +101,13 @@ export function useCloudProjects(document: UiDocument, onOpen: (next: UiDocument
   useEffect(() => {
     if (!user || !projectId) return;
     const client = supabaseBrowser();
-    const channel = client.channel("roforge-ui-project-live-" + projectId)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "ui_projects", filter: "id=eq." + projectId }, () => {
+    const refreshLive = () => {
         void client.from("ui_projects").select("id,name,updated_at,document_json,live_revision,live_session_id,live_origin")
           .eq("id", projectId).eq("owner_id", user.id).maybeSingle().then(({ data, error: queryError }) => {
             if (queryError || !data || projectIdRef.current !== projectId) return;
             try {
               const row = data as ProjectRow;
+              if ((row.live_revision ?? 0) < liveRevisionRef.current) return;
               const incoming = parseCloudDocument(row.document_json);
               const signature = JSON.stringify(incoming);
               setLiveSessionId(row.live_session_id ?? null);
@@ -141,7 +141,10 @@ export function useCloudProjects(document: UiDocument, onOpen: (next: UiDocument
               setError(failureMessage(cause));
             }
           });
-      }).subscribe();
+    };
+    const channel = client.channel("roforge-ui-project-live-" + projectId)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "ui_projects", filter: "id=eq." + projectId }, refreshLive)
+      .subscribe(status => { if (status === "SUBSCRIBED") refreshLive(); });
     return () => { void client.removeChannel(channel); };
   }, [user?.id, projectId]);
 

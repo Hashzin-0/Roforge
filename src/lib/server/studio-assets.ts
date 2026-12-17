@@ -337,8 +337,10 @@ export async function assetUploadStatus(db:DB,ownerId:string,uploadId:string,all
 export async function advanceStudioAssets(db:DB,ownerId:string,sessionId:string){
   const {data:bindings}=await db.from("studio_asset_bindings").select("upload_id").eq("owner_id",ownerId).eq("session_id",sessionId).is("queued_at",null).limit(10);
   const ids=Array.from(new Set((bindings??[]).map(x=>x.upload_id)));
-  if(!ids.length)return;
+  if(!ids.length)return false;
   const {data:uploads}=await db.from("studio_asset_uploads").select("id,status,checked_at").eq("owner_id",ownerId).in("id",ids)
     .in("status",["processing","moderating","completed"]).order("checked_at",{ascending:true,nullsFirst:true}).limit(1);
-  if(uploads?.[0])await assetUploadStatus(db,ownerId,uploads[0].id);
+  if(!uploads?.[0])return false;
+  const result=await assetUploadStatus(db,ownerId,uploads[0].id);
+  return result.status==="processing"||result.status==="moderating"||ids.length>1;
 }

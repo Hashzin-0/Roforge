@@ -15,6 +15,11 @@ local sessionToken = plugin:GetSetting(SETTINGS.."token")
 local applied = plugin:GetSetting(SETTINGS.."receipts") or {}
 if type(applied) ~= "table" then applied = {} end
 local running, processing = false, false
+local wake, connectEvents
+local eventStop, pairStop, oauthStop
+local eventReady, dirty = false, false
+local retryGeneration = 0
+local failureDelay = 5
 local liveDocuments = {}
 local liveRevision = 0
 local liveWatched = setmetatable({}, {__mode="k"})
@@ -103,6 +108,7 @@ end)
 Selection.SelectionChanged:Connect(function()
     selectedRevision=HTTP:GenerateGUID(false)
     selectionDirty=true
+    if wake and running then wake() end
 end)
 local function endpoint()
     local base=urlInput.Text:gsub("/+$","")
@@ -769,20 +775,104 @@ local function execute(command)
     plugin:SetSetting(SETTINGS.."receipts",applied)
     return {applied=value}
 end
-local function poll()
+-- Supabase Realtime uses Phoenix heartbeats to keep the socket alive. They do
+-- not query the Roforge API or read project data.
+local function subscribeRealtime(info,onReady,onChange,onDisconnect)
+    assert(type(info)=="table" and type(info.url)=="string" and type(info.topic)=="string","Realtime indisponível.")
+    assert(info.url:match("^wss://[%w%.%-]+/realtime/v1/websocket%?"),"Origem Realtime inválida.")
+    assert(info.topic:match("^roforge%-[%a]+:[a-f0-9]+$") and #info.topic<=90,"Tópico inválido.")
+    local stopped, socket, connections, attempt = false, nil, {}, 0
+    local generation=0
+    local open
+    local function clear()
+        generation=generation+1
+        for _,connection in ipairs(connections) do connection:Disconnect() end
+        connections={}
+        if socket then pcall(function() socket:Close() end); socket=nil end
+    end
+    local function stop() stopped=true; clear() end
+    local function failed()
+        if stopped then return end
+        clear()
+        if onDisconnect then task.spawn(onDisconnect) end
+        local ticket=generation
+        attempt=math.min(attempt+1,6)
+        task.delay(math.min(60,2^attempt)+math.random(),function()
+            if not stopped and generation==ticket then open() end
+        end)
+    end
+    open=function()
+        if stopped then return end
+        local ok,client=pcall(function()
+            return HTTP:CreateWebStreamClient(Enum.WebStreamClientType.WebSocket,{Url=info.url})
+        end)
+        if not ok then failed(); return end
+        socket=client
+        local ticket=generation
+        local ref, heartbeatRef, joined=1,nil,false
+        local topic="realtime:"..info.topic
+        local function send(t,e,p,r)
+            if stopped or generation~=ticket or not socket then return false end
+            local sent=pcall(function() socket:Send(HTTP:JSONEncode({topic=t,event=e,payload=p,ref=tostring(r) })) end)
+            if not sent then failed() end
+            return sent
+        end
+        local heartbeat
+        heartbeat=function()
+            if stopped or generation~=ticket or not joined then return end
+            if heartbeatRef then failed(); return end
+            ref=ref+1; heartbeatRef=tostring(ref)
+            if send("phoenix","heartbeat",{},ref) then task.delay(25,heartbeat) end
+        end
+        table.insert(connections,client.Opened:Connect(function()
+            send(topic,"phx_join",{config={broadcast={ack=false,self=false},presence={key=""},private=false}},1)
+        end))
+        table.insert(connections,client.MessageReceived:Connect(function(message)
+            if stopped or generation~=ticket then return end
+            local decoded,packet=pcall(function() return HTTP:JSONDecode(message) end)
+            if not decoded or type(packet)~="table" then return end
+            if packet.event=="phx_reply" and packet.ref=="1" and packet.topic==topic then
+                if not packet.payload or packet.payload.status~="ok" then failed(); return end
+                joined=true; attempt=0
+                task.spawn(onReady)
+                task.delay(25,heartbeat)
+            elseif packet.event=="phx_reply" and packet.ref==heartbeatRef and packet.topic=="phoenix" then
+                if not packet.payload or packet.payload.status~="ok" then failed(); return end
+                heartbeatRef=nil
+            elseif packet.topic==topic and packet.event=="broadcast" and packet.payload
+                and (packet.payload.event=="changed" or packet.payload.event=="account_changed" or packet.payload.event=="session_revoked") then
+                task.spawn(onChange,packet.payload.event)
+            elseif packet.topic==topic and (packet.event=="phx_error" or packet.event=="phx_close") then
+                failed()
+            end
+        end))
+        table.insert(connections,client.Error:Connect(function() if generation==ticket then failed() end end))
+        table.insert(connections,client.Closed:Connect(function() if generation==ticket then failed() end end))
+        -- A failed handshake must also reconnect if no socket event arrives.
+        task.delay(20,function() if not stopped and generation==ticket and not joined then failed() end end)
+    end
+    task.defer(open)
+    return stop
+end
+
+local function scheduleRetry(ms)
+    retryGeneration=retryGeneration+1
+    local ticket=retryGeneration
+    task.delay(math.max(1,ms/1000),function()
+        if running and eventReady and ticket==retryGeneration and wake then wake() end
+    end)
+end
+local function drain()
     if processing then return end
     processing=true
-    while running and sessionToken do
+    while running and sessionToken and eventReady and dirty do
+        dirty=false
         local ok,err=pcall(function()
             if selectionDirty then
                 local report=selectionReport()
                 local reported,reportError=pcall(function() rpc(report,true) end)
-                if reported then
-                    if selectedRevision==report.revision then selectionDirty=false end
-                else
-                    -- Selection telemetry must never prevent the Direct/Live Build queue from running.
-                    warn("[Roforge Studio] Seleção não sincronizada: "..tostring(reportError))
-                end
+                if reported and selectedRevision==report.revision then selectionDirty=false end
+                if not reported then warn("[Roforge Studio] Seleção não sincronizada: "..tostring(reportError)) end
             end
             local activeProject=plugin:GetSetting(SETTINGS.."liveProjectId")
             local response=rpc({action="pull",live_document_loaded=activeProject~=nil and liveDocuments[activeProject]~=nil},true)
@@ -797,6 +887,7 @@ local function poll()
                 if not okBuild then error(buildError) end
                 rpc({action="live_sync_ack",documentId=update.documentId,revision=update.revision},true)
                 say("Live recebido do Roforge · revisão "..tostring(update.revision))
+                dirty=true
             elseif response.live_active==false and activeProject then
                 liveDocuments[activeProject]=nil
                 plugin:SetSetting(SETTINGS.."liveProjectId",false)
@@ -812,25 +903,48 @@ local function poll()
                 end)
                 if not acked then warn("[Roforge Studio] ACK não entregue: "..tostring(ackError)) end
                 say(success and "Comando aplicado no Studio." or ("Falha: "..tostring(result.message)))
+                dirty=true
             end
+            failureDelay=5
+            if not dirty and response.retry_after_ms then scheduleRetry(response.retry_after_ms) end
         end)
-        if not ok then say("Sem conexão: "..tostring(err):sub(1,100)) end
-        task.wait(2)
+        if not ok then
+            dirty=false
+            if tostring(err):find("HTTP 401",1,true) then
+                running=false; eventReady=false
+                live.Text="Iniciar Live Build"
+                say("Sessão revogada. Conecte a conta novamente.")
+                if eventStop then eventStop(); eventStop=nil end
+                sessionToken=nil; plugin:SetSetting(SETTINGS.."token",false)
+                accountLabel.Text="Conta Roforge: não vinculada"
+                robloxAccount.Text="Vincular conta Roblox"
+            else
+                say("Falha na sincronização: "..tostring(err):sub(1,100))
+                scheduleRetry(failureDelay)
+                failureDelay=math.min(60,failureDelay*2)
+            end
+        end
     end
     processing=false
 end
+wake=function()
+    if not running or not eventReady then return end
+    retryGeneration=retryGeneration+1
+    dirty=true
+    if not processing then task.spawn(drain) end
+end
 local function start()
-    if not sessionToken then say("Pareie a conta primeiro.") return end
+    if not sessionToken then say("Conecte a conta primeiro.") return end
     if running then return end
     running=true
     liveRevision=tonumber(plugin:GetSetting(SETTINGS.."liveRevision")) or liveRevision
     selectionDirty=true
     live.Text="Pausar Live Build"
-    say("Conectado. Aguardando comandos...")
-    task.spawn(poll)
+    say("Aguardando eventos do Roforge...")
+    if eventReady then wake() elseif not eventStop and connectEvents then connectEvents() end
 end
 local function stop()
-    running=false
+    running=false; dirty=false; retryGeneration=retryGeneration+1
     live.Text="Iniciar Live Build"
     say("Live Build pausado.")
 end
@@ -851,13 +965,67 @@ local function refreshAccount(silent)
         accountLabel.Text="Conta Roforge: indisponível"
         if not silent then say("Não foi possível validar a sessão. Reconecte se necessário.") end
     end
-    return ok
+    return ok,account
+end
+local function closeAccountEvents()
+    if eventStop then eventStop(); eventStop=nil end
+    eventReady=false
+end
+local accountConnecting=false
+local function revokeLocalSession()
+    closeAccountEvents(); stop()
+    sessionToken=nil; plugin:SetSetting(SETTINGS.."token",false)
+    accountLabel.Text="Conta Roforge: não vinculada"
+    robloxAccount.Text="Vincular conta Roblox"
+    say("Sessão revogada. Conecte a conta novamente.")
+end
+connectEvents=function()
+    if accountConnecting then return end
+    closeAccountEvents()
+    if not sessionToken then return end
+    accountConnecting=true
+    local token=sessionToken
+    task.spawn(function()
+        local ok,account=refreshAccount(true)
+        accountConnecting=false
+        if token~=sessionToken then return end
+        if not ok or not account.realtime then
+            if tostring(account):find("HTTP 401",1,true) then
+                revokeLocalSession()
+            else
+                say("Não foi possível conectar os eventos. Tente Atualizar contas.")
+            end
+            return
+        end
+        local function changed(kind)
+            if token~=sessionToken then return end
+            if kind=="session_revoked" then
+                revokeLocalSession()
+                return
+            end
+            if kind=="account_changed" then refreshAccount(true) end
+            if running then wake() end
+        end
+        eventStop=subscribeRealtime(account.realtime,function()
+            eventReady=true
+            local valid,result=refreshAccount(true)
+            if token~=sessionToken then return end
+            if not valid then
+                if tostring(result):find("HTTP 401",1,true) then revokeLocalSession() end
+                return
+            end
+            if running then wake() end -- Catch up after every reconnect.
+        end,changed,function() eventReady=false end)
+    end)
 end
 refreshAccounts.MouseButton1Click:Connect(function()
-    if sessionToken then refreshAccount() else say("Conecte primeiro a conta Roforge.") end
+    if sessionToken then
+        if not eventStop then connectEvents() else refreshAccount() end
+    else say("Conecte primeiro a conta Roforge.") end
 end)
 robloxAccount.MouseButton1Click:Connect(function()
     if not sessionToken then say("Conecte primeiro a conta Roforge.") return end
+    if oauthStop then oauthStop(); oauthStop=nil end
     task.spawn(function()
         local ok,err=pcall(function()
             local reply=rpc({action="roblox_connect"},true)
@@ -865,19 +1033,26 @@ robloxAccount.MouseButton1Click:Connect(function()
             assert(type(url)=="string" and url:match("^https://apis%.roblox%.com/oauth/v1/authorize%?"),"Link OAuth inválido.")
             linkBox.Text=url
             say("Autorize a conta no site oficial da Roblox.")
-            pcall(function() plugin:OpenWikiPage(url) end)
-            for _=1,24 do
-                task.wait(5)
-                if not sessionToken then return end
-                local state=rpc({action="roblox_oauth_status",flow_id=reply.flow_id},true)
-                if state.status=="complete" then
+            local finished=false
+            local function check()
+                if finished or not sessionToken then return end
+                local success,state=pcall(function() return rpc({action="roblox_oauth_status",flow_id=reply.flow_id},true) end)
+                if success and (state.status=="complete" or state.status=="expired") then
+                    finished=true
+                    if oauthStop then oauthStop(); oauthStop=nil end
                     linkBox.Text=""
-                    refreshAccount()
-                    return
+                    if state.status=="complete" then refreshAccount() else say("Autorização expirada.") end
                 end
-                if state.status=="expired" then break end
             end
-            say("Se autorizou, clique em Atualizar contas.")
+            oauthStop=subscribeRealtime(reply.realtime,check,check)
+            task.delay(reply.expires_in_seconds or 600,function()
+                if not finished then
+                    finished=true
+                    if oauthStop then oauthStop(); oauthStop=nil end
+                    say("Autorização expirada. Tente novamente.")
+                end
+            end)
+            pcall(function() plugin:OpenWikiPage(url) end)
         end)
         if not ok then say("Falha no OAuth Roblox: "..tostring(err):sub(1,100)) end
     end)
@@ -889,37 +1064,54 @@ connect.MouseButton1Click:Connect(function()
         local ok,err=pcall(function()
             local _,origin=endpoint()
             local reply=rpc({action="connect_start",studio_name="Roblox Studio"},false)
+            if not connecting then return end
             assert(type(reply.verification_uri)=="string" and reply.verification_uri:sub(1,#origin+1)==origin.."/","Link inválido.")
             linkBox.Text=reply.verification_uri
             say("Autorize no navegador. Confira o código "..reply.comparison_code)
-            pcall(function() plugin:OpenWikiPage(reply.verification_uri) end)
-            for _=1,120 do
-                task.wait(5)
-                if not connecting then return end
-                local state=rpc({action="connect_poll",request_id=reply.request_id,device_secret=reply.device_secret},false)
-                if state.approved then
-                    stop()
+            local finished=false
+            local function check()
+                if finished or not connecting then return end
+                local success,state=pcall(function()
+                    return rpc({action="connect_poll",request_id=reply.request_id,device_secret=reply.device_secret},false)
+                end)
+                if success and state.approved and not finished and connecting then
+                    finished=true; connecting=false
+                    if pairStop then pairStop(); pairStop=nil end
+                    stop(); closeAccountEvents()
                     sessionToken=reply.device_secret
                     plugin:SetSetting(SETTINGS.."token",sessionToken)
                     plugin:SetSetting(SETTINGS.."origin",origin)
                     linkBox.Text=""
-                    if refreshAccount() then start() end
-                    return
+                    connectEvents()
+                    start()
                 end
             end
-            say("Solicitação expirada. Conecte novamente.")
+            pairStop=subscribeRealtime(reply.realtime,check,check)
+            task.delay(600,function()
+                if not finished and connecting then
+                    finished=true; connecting=false
+                    if pairStop then pairStop(); pairStop=nil end
+                    say("Solicitação expirada. Conecte novamente.")
+                end
+            end)
+            pcall(function() plugin:OpenWikiPage(reply.verification_uri) end)
         end)
-        connecting=false
-        if not ok then say("Falha na conexão: "..tostring(err):sub(1,100)) end
+        if not ok then
+            connecting=false
+            say("Falha na conexão: "..tostring(err):sub(1,100))
+        end
     end)
 end)
 disconnect.MouseButton1Click:Connect(function()
     connecting=false
+    if pairStop then pairStop(); pairStop=nil end
+    if oauthStop then oauthStop(); oauthStop=nil end
     if sessionToken then
         local ok=pcall(function() rpc({action="disconnect"},true) end)
         if not ok then say("Não foi possível revogar a sessão no servidor.") return end
     end
     stop()
+    closeAccountEvents()
     sessionToken=nil
     plugin:SetSetting(SETTINGS.."token",false)
     accountLabel.Text="Conta Roforge: não vinculada"
@@ -929,12 +1121,11 @@ disconnect.MouseButton1Click:Connect(function()
 end)
 live.MouseButton1Click:Connect(function() if running then stop() else start() end end)
 toggle.Click:Connect(function() dock.Enabled=not dock.Enabled end)
-local accountSyncActive=true
-task.spawn(function()
-    while accountSyncActive do
-        task.wait(15)
-        if accountSyncActive and sessionToken then refreshAccount(true) end
-    end
+plugin.Unloading:Connect(function()
+    connecting=false
+    if pairStop then pairStop() end
+    if oauthStop then oauthStop() end
+    closeAccountEvents()
+    stop()
 end)
-plugin.Unloading:Connect(function() accountSyncActive=false; stop() end)
-if sessionToken then task.spawn(refreshAccount) end
+if sessionToken then connectEvents() end

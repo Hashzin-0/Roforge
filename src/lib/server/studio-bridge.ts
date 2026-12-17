@@ -9,6 +9,7 @@ import { prepareStudioBind, prepareStudioBuild, prepareStudioPatch, StudioPatchO
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import { liveIdentity } from "./mcp-live";
 import { createDoomStudioDesign } from "./studio-doom-design";
+import { studioRealtime } from "./studio-realtime";
 import { DoomVaultError } from "./obsidian-doom";
 import { assetUploadStatus, advanceStudioAssets, createRobloxAuthorizeUrl, disconnectRoblox, publishAsset, robloxAccountStatus, robloxPublicOrigin, PublishSchema, AssetError } from "./studio-assets";
 
@@ -329,7 +330,7 @@ const liveSyncAck=z.object({action:z.literal("live_sync_ack"),documentId:uuid,re
 async function studioSession(db:AdminDb,request:NextRequest){
   const bearer=(request.headers.get("authorization")||"").match(/^Bearer ([A-Za-z0-9_-]{40,200})$/)?.[1];
   if(!bearer)return null;
-  const {data}=await db.from("studio_sessions").select("id,owner_id,enabled,project_id,last_sync_revision").eq("token_hash",hash(bearer)).eq("enabled",true).maybeSingle();
+  const {data}=await db.from("studio_sessions").select("id,owner_id,enabled,project_id,last_sync_revision,token_hash").eq("token_hash",hash(bearer)).eq("enabled",true).maybeSingle();
   return data??null;
 }
 export async function handleStudioBridge(request:NextRequest){
@@ -349,7 +350,7 @@ export async function handleStudioBridge(request:NextRequest){
       const secret=randomBytes(32).toString("base64url");
       const {data,error}=await db.from("studio_connection_requests").insert({device_hash:hash(secret),studio_name:parsed.data.studio_name}).select("id,expires_at").single();
       if(error)throw error;
-      return response({request_id:data.id,device_secret:secret,verification_uri:origin+"/studio/connect?request="+data.id,expires_at:data.expires_at,comparison_code:data.id.slice(0,8).toUpperCase()});
+      return response({request_id:data.id,device_secret:secret,realtime:studioRealtime("roforge-pair:"+hash(secret)),verification_uri:origin+"/studio/connect?request="+data.id,expires_at:data.expires_at,comparison_code:data.id.slice(0,8).toUpperCase()});
     }
     if(body.action==="connect_poll"){
       const parsed=z.object({action:z.literal("connect_poll"),request_id:uuid,device_secret:z.string().regex(/^[A-Za-z0-9_-]{43}$/)}).strict().safeParse(body);
@@ -384,7 +385,9 @@ export async function handleStudioBridge(request:NextRequest){
       if(!checkRateLimit("studio-roblox-oauth:"+session.owner_id,5,60000).allowed)
         return response({error:"RATE_LIMITED"},429);
       const authorizationUrl=await createRobloxAuthorizeUrl(db,session.owner_id);
-      return response({authorization_url:authorizationUrl,flow_id:new URL(authorizationUrl).searchParams.get("state"),expires_in_seconds:600});
+      const flowId=new URL(authorizationUrl).searchParams.get("state");
+      if(!flowId)throw new Error("INVALID_OAUTH_STATE");
+      return response({authorization_url:authorizationUrl,flow_id:flowId,realtime:studioRealtime("roforge-oauth:"+hash(flowId)),expires_in_seconds:600});
     }
     if(body.action==="roblox_oauth_status"){
       const parsed=z.object({action:z.literal("roblox_oauth_status"),flow_id:z.string().regex(/^[A-Za-z0-9_-]{43}$/)}).strict().safeParse(body);
@@ -400,7 +403,7 @@ export async function handleStudioBridge(request:NextRequest){
       const {data,error}=await db.auth.admin.getUserById(session.owner_id);
       if(error||!data.user)return response({error:"ACCOUNT_LOOKUP_FAILED"},503);
       const roblox=await robloxAccountStatus(db,session.owner_id);
-      return response({session_id:session.id,roforge_user_id:session.owner_id,
+      return response({session_id:session.id,roforge_user_id:session.owner_id,realtime:studioRealtime("roforge-studio:"+session.token_hash),
         display_name:String(data.user.user_metadata?.full_name||data.user.user_metadata?.name||data.user.email||"Conta Roforge").slice(0,120),
         roblox_connected:roblox.connected,roblox_display_name:roblox.connected?roblox.roblox_display_name:null,
         roblox_username:roblox.connected?roblox.roblox_username:null});
@@ -465,7 +468,8 @@ export async function handleStudioBridge(request:NextRequest){
     if(body.action==="pull"){
       if(!pull.safeParse(body).success)return response({error:"INVALID_INPUT"},400);
       const now=new Date().toISOString();
-      try {await advanceStudioAssets(db,session.owner_id,session.id);} catch { /* Isolar falhas externas de upload; edição do Studio continua. */ }
+      let assetsPending=false;
+      try {assetsPending=await advanceStudioAssets(db,session.owner_id,session.id);} catch { assetsPending=true; }
       await db.from("studio_sessions").update({last_seen_at:now}).eq("id",session.id).eq("enabled",true);
       // Comandos interrompidos podem ser retomados; o plugin mantém recibos locais por ID.
       await db.from("studio_commands").update({status:"queued",started_at:null}).eq("session_id",session.id)
@@ -483,7 +487,12 @@ export async function handleStudioBridge(request:NextRequest){
             documentId:project.id,name:project.name,document:project.document_json,revision:project.live_revision,origin:project.live_origin
           }});
         }
-        return response({commands:[],live_active:Boolean(session.project_id)});
+        const {data:inflight,error:flightError}=await db.from("studio_commands").select("started_at").eq("session_id",session.id)
+          .eq("status","running").order("started_at",{ascending:true}).limit(1).maybeSingle();
+        if(flightError)throw flightError;
+        const recoveryDelay=inflight?.started_at?Math.max(1000,Date.parse(inflight.started_at)+181_000-Date.now()):undefined;
+        return response({commands:[],live_active:Boolean(session.project_id),
+          retry_after_ms:assetsPending?Math.min(recoveryDelay??15000,15000):recoveryDelay});
       }
       const {data:claimed,error:lockError}=await db.from("studio_commands").update({status:"running",started_at:now})
         .eq("id",candidate.id).eq("status","queued").select("id").maybeSingle();

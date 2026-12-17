@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { useStudioEvents } from "@/lib/supabase/use-studio-events";
 import { useAuthUser } from "@/lib/supabase/use-auth";
 
 type Session = { id: string; studio_name: string; online: boolean; last_seen_at: string };
@@ -23,13 +24,8 @@ export function StudioConnections() {
       setSessions(body.sessions); setMessage("");
     } catch { setMessage("Não foi possível atualizar os vínculos do Studio."); }
   }, [user]);
-  useEffect(() => {
-    void refresh();
-    const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, 15000);
-    const focus = () => { void refresh(); };
-    window.addEventListener("focus", focus);
-    return () => { clearInterval(timer); window.removeEventListener("focus", focus); };
-  }, [refresh]);
+  useEffect(() => { void refresh(); }, [refresh]);
+  useStudioEvents(user?.id, () => { void refresh(); });
   async function disconnect(id: string) {
     setBusy(true);
     try {
@@ -49,7 +45,7 @@ export function StudioConnections() {
       <h2>Roforge Studio</h2>
       <p>{sessions.length ? "Sessões vinculadas à sua conta." : "Nenhuma sessão Studio vinculada."}</p>
       {sessions.map(session => <div key={session.id} className="roblox-oauth-profile">
-        <span>{session.studio_name} · {session.online ? "Online" : "Offline"}</span>{" "}
+        <span>{session.studio_name} · Última atividade {new Date(session.last_seen_at).toLocaleString("pt-BR")}</span>{" "}
         <button type="button" disabled={busy} onClick={() => void disconnect(session.id)}>Desconectar</button>
       </div>)}
       {help && <p>Abra o plugin Roforge Studio, clique em Conectar conta Roforge e aprove a solicitação no navegador. O vínculo aparecerá aqui automaticamente.</p>}

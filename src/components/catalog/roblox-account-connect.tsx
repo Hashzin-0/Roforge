@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, ExternalLink, LoaderCircle, ShieldCheck, Unlink } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { useStudioEvents } from "@/lib/supabase/use-studio-events";
 import { useAuthUser } from "@/lib/supabase/use-auth";
 
 type Account = { connected: true; roblox_user_id: string; roblox_display_name?: string | null; roblox_username?: string | null; scopes: string } | { connected: false };
@@ -78,11 +79,8 @@ export function RobloxAccountConnect() {
     }
   }, [user]);
 
-  useEffect(() => {
-    void refresh();
-    const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, 15000);
-    return () => clearInterval(timer);
-  }, [refresh]);
+  useEffect(() => { void refresh(); }, [refresh]);
+  useStudioEvents(user?.id, () => { void refresh(); });
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
