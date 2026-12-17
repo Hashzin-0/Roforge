@@ -3,6 +3,7 @@ import type {Metadata,Viewport} from "next";
 import {SiteChrome} from "@/components/site-chrome";
 import {PwaRegistration} from "@/components/pwa-registration";
 import "./globals.css";
+import "./cinema.css";
 import "./export-dialog.css";
 import "./page-transitions.css";
 import "./community.css";
