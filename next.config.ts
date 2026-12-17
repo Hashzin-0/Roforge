@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
     ],
     "/api/[...path]": [
       "./vaults/doom/archives/kenney-cc0/index.json",
+      "./vaults/doom/archives/oga-human-sprites/index.json",
+      "./vaults/doom/archives/quaternius-props/index.json",
+      "./vaults/doom/archives/oga-audio/index.json",
+      "./vaults/doom/archives/iconify-svg/index.json",
       "./public/assets/files/skyrally/*.glb",
     ],
   },
