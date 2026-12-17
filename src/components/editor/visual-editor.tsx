@@ -48,7 +48,6 @@ import { browserPreviewSupports } from "@/lib/ui/property-preview-coverage";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import { applyApiOperations } from "@/lib/ui/api-operations";
-import { applyApiOperations } from "@/lib/ui/api-operations";
 import { useCloudProjects } from "@/lib/cloud/use-cloud-projects";
 import { useMcpEditorBridge } from "@/lib/cloud/use-mcp-editor-bridge";
 import type { UploadedImageAsset, UiDocument, UiNode, UiMotionAction, UiInteractionAction, VectorShape, GraphicStroke } from "@/lib/ui/schema";
