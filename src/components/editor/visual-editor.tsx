@@ -1893,8 +1893,9 @@ export default function VisualEditor() {
     const position = getUdim2(original.properties.Position,"position");
     const size = getUdim2(original.properties.Size,"size");
     const anchor = isTyped(original.properties.AnchorPoint,"Vector2") ? original.properties.AnchorPoint : { x:0.5,y:0.5 };
-    const px = position.x.scale * 960 + position.x.offset, py = position.y.scale * 540 + position.y.offset;
-    const sx = size.x.scale * 960 + size.x.offset, sy = size.y.scale * 540 + size.y.offset;
+    const parentWidth = 960, parentHeight = 540;
+    const px = position.x.scale * parentWidth + position.x.offset, py = position.y.scale * parentHeight + position.y.offset;
+    const sx = size.x.scale * parentWidth + size.x.offset, sy = size.y.scale * parentHeight + size.y.offset;
     let dx = point.x - drag.start.x, dy = point.y - drag.start.y;
     if (snapEnabled && snapStep > 0) {
       dx = Math.round(dx / snapStep) * snapStep;
@@ -1913,15 +1914,16 @@ export default function VisualEditor() {
       nextPx = nextLeft + nextSx*anchor.x;
       nextPy = nextTop + nextSy*anchor.y;
     }
-    const updated = {
+    const updated: UiNode = {
       ...original, properties: {
         ...original.properties,
         Position: { type:"UDim2" as const,
-          x: { ...position.x, scale:(nextPx-position.x.offset)/960 },
-          y: { ...position.y, scale:(nextPy-position.y.offset)/540 } },
+          x: { ...position.x, scale:(nextPx-position.x.offset)/parentWidth },
+          y: { ...position.y, scale:(nextPy-position.y.offset)/parentHeight } },
         ...(drag.mode === "resize" ? {
           Size: { type:"UDim2" as const,
-            x: {scale:nextSx/960,offset:0}, y:{scale:nextSy/540,offset:0} }
+            x: { ...size.x, scale:(nextSx-size.x.offset)/parentWidth },
+            y: { ...size.y, scale:(nextSy-size.y.offset)/parentHeight } }
         } : {})
       }
     };
@@ -1969,14 +1971,14 @@ export default function VisualEditor() {
         const operations = detail.operations.map((raw) => {
           if (!raw || typeof raw !== "object" || !("op" in raw)) throw new Error("Operação inválida.");
           const operation = {...raw} as Record<string, unknown>;
+          const part = selectedPartId === "main" ? undefined : document.spatialParts?.find((item) => item.id === selectedPartId);
+          if (selectedPartId !== "main" && !part) throw new Error("Parte 3D selecionada não encontrada.");
+          const roots = part?.nodes ?? [document.root];
+          const allNodes = roots.flatMap(visitTree);
           if (operation.op === "addNode") {
             const className = typeof operation.className === "string" ? operation.className : "";
             if (!components.some((item) => item.className === className) || className === "ScreenGui") throw new Error("Classe de elemento desconhecida.");
             operation.id = "voice-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36));
-            const part = selectedPartId === "main" ? undefined : document.spatialParts?.find((item) => item.id === selectedPartId);
-            if (selectedPartId !== "main" && !part) throw new Error("Parte 3D selecionada não encontrada.");
-            const roots = part?.nodes ?? [document.root];
-            const allNodes = roots.flatMap(visitTree);
             const explicitParent = typeof operation.parentId === "string" ? operation.parentId : undefined;
             const candidate = explicitParent ? allNodes.find((node) => node.id === explicitParent) : allNodes.find((node) => node.id === selectedId);
             const targetId = candidate && canContainNodeClass(candidate,className) ? candidate.id :
@@ -1988,15 +1990,42 @@ export default function VisualEditor() {
             if (part) operation.partId = part.id;
             return operation;
           }
-          if (operation.op === "setProperty") { if (selectedPartId !== "main") operation.partId = selectedPartId; return operation; }
+          if (operation.op === "removeNode") {
+            if (typeof operation.nodeId !== "string") throw new Error("Informe o ID do elemento para remover.");
+            const target = allNodes.find((node) => node.id === operation.nodeId);
+            if (!target || target.id === document.root.id) throw new Error("Elemento não encontrado ou protegido.");
+            if (part) operation.partId = part.id;
+            return operation;
+          }
+          if (operation.op === "resizeNode") {
+            if (typeof operation.nodeId !== "string" || typeof operation.width !== "number" || typeof operation.height !== "number" ||
+                !Number.isFinite(operation.width) || !Number.isFinite(operation.height) || operation.width <= 0 || operation.height <= 0 ||
+                !["pixels","scale"].includes(String(operation.unit))) throw new Error("Dimensões inválidas.");
+            const target = allNodes.find((node) => node.id === operation.nodeId);
+            if (!target || !getComponentProperties(target.className).some((property) => property.name === "Size")) throw new Error("Elemento não tem tamanho editável.");
+            const toAxis = (value:number) => operation.unit === "scale" ? {scale:value,offset:0} : {scale:0,offset:value};
+            operation.op = "setProperty"; operation.property = "Size";
+            operation.value = {type:"UDim2",x:toAxis(operation.width),y:toAxis(operation.height)};
+            delete operation.width; delete operation.height; delete operation.unit;
+            if (part) operation.partId = part.id;
+            return operation;
+          }
+          if (operation.op === "setProperty") { if (part) operation.partId = part.id; return operation; }
           if (operation.op === "addMotionPreset") return operation;
           throw new Error("Operação não permitida pelo agente de voz.");
         });
         const next = applyApiOperations(document,operations as never,activeEngine === "editor3d" ? "3d" : "2d");
+        const removed = operations.find((operation) => operation.op === "removeNode");
+        const removedId = removed && typeof removed.nodeId === "string" ? removed.nodeId : null;
         commit(next);
+        if (removedId) {
+          const remaining = part?.nodes ?? [next.root];
+          const fallback = remaining.flatMap(visitTree).find((node) => node.id === selectedId) ?? remaining[0] ?? next.root;
+          setSelectedId(fallback.id); setSelectedIds([fallback.id]); setActiveLeftTab("layers");
+        }
         const added = operations.find((operation) => operation.op === "addNode");
         if (added && typeof added.id === "string") { setSelectedId(added.id); setSelectedIds([added.id]); setActiveLeftTab("layers"); }
-        respond({ok:true,selectedId:added?.id ?? selectedId});
+        respond({ok:true,selectedId:added?.id ?? (removedId ? undefined : selectedId),removedId});
       } catch (error) { respond({error:error instanceof Error ? error.message : "Não foi possível executar o comando no editor."}); }
     };
     window.addEventListener("roforge:voice-editor",onVoiceEditor);
