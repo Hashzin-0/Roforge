@@ -30,3 +30,7 @@ A meta de 100.000 assets únicos ainda não foi atingida. O número de arquivos 
 Para verificar os arquivos, execute `python3 scripts/audit-doom-curated.py`. Para reconstruir o lote, execute `python3 scripts/import-doom-curated.py --cache /tmp/doom-cache` em ambiente com acesso às fontes. A reconstrução não executa código dos acervos.
 
 O lote complementar `archives/curated-audio/` contém efeitos WAV derivados do espelho SparkStream de pacotes Kenney CC0. Consulte o manifesto para a origem e os avisos de licença. Verifique com `python3 scripts/audit-doom-audio.py`. O importador recebe o ZIP do commit fixado em `scripts/import-doom-audio.py`.
+
+### Pixel Art Atlas
+
+O lote `archives/pixel-atlas/` contém 100.000 sprites PNG sintéticos únicos por hash de pixels, agrupados em 2.988 assuntos com variantes. Consulte os manifestos por parte e a documentação de licença no README do lote. A licença CC0 declarada pelo autor convive com condições comerciais do Krea 2. A seleção visual foi automatizada e revisada por amostra.

@@ -1,0 +1,333 @@
+{
+  "source": "https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m",
+  "revision": "bf78f8c8cbafa6d07718111a94d41e2dd79ddaa7",
+  "sourceZipSha256": "6c9771d1f0db422d7f360f3104bef1fc3cfebf87b6caba2dc7b1a6c1bcb7f24b",
+  "assetCount": 100000,
+  "target": 100000,
+  "subjectCount": 2988,
+  "license": "CC0-1.0",
+  "usageConditions": "https://www.krea.ai/krea-2-licensing",
+  "notice": "AI-generated 16x16 sprites; variants share subjects. Krea terms section 2.3 applies to commercial use of outputs.",
+  "parts": [
+    {
+      "file": "atlas-001.zip",
+      "manifest": "atlas-001.jsonl.gz",
+      "count": 2500,
+      "bytes": 1365933,
+      "sha256": "cfb14ddcaf0c6cc2f130a388a04f9acef8bf1c193415afcdb4234c1595e55b0e",
+      "manifestSha256": "a1380aa69da86d2c8a01bd89c7c1bd8e85ccd8e5361de1030ea57eab82e1a82b"
+    },
+    {
+      "file": "atlas-002.zip",
+      "manifest": "atlas-002.jsonl.gz",
+      "count": 2500,
+      "bytes": 1339340,
+      "sha256": "17e0716ce3926ca9cd18c4a39623733333d96e881fdd55311b805a8966178b3e",
+      "manifestSha256": "b8e729dcc92d3202b24fa29dcacbadcfe3ad384f5d9c2e5e95797cdcd3e24170"
+    },
+    {
+      "file": "atlas-003.zip",
+      "manifest": "atlas-003.jsonl.gz",
+      "count": 2500,
+      "bytes": 1343803,
+      "sha256": "225775322d8f8f84703286b92812753df7841e23c475ea1b11856bd2626f1784",
+      "manifestSha256": "78004e2938bdfb8d856fe50a851a3008d5922b4a6040c3ad64c78978c91801eb"
+    },
+    {
+      "file": "atlas-004.zip",
+      "manifest": "atlas-004.jsonl.gz",
+      "count": 2500,
+      "bytes": 1355250,
+      "sha256": "e9b3f6c606f3b32819bb778eee9a994040cc7778b53780b0baffb9b10ef43bba",
+      "manifestSha256": "3ed4ce9de4740e7149b475fe6ee039b6a83db021ce9099b30d372e642d7d5391"
+    },
+    {
+      "file": "atlas-005.zip",
+      "manifest": "atlas-005.jsonl.gz",
+      "count": 2500,
+      "bytes": 1373398,
+      "sha256": "5091718063d93beeca4c1f37ec3629a441e99925ca4a74d966624c53ec95aab7",
+      "manifestSha256": "c5a272c8f6dbd48f5d26d72ac9a15885f580cfc8d26456ebc1bb6bc005aa18e4"
+    },
+    {
+      "file": "atlas-006.zip",
+      "manifest": "atlas-006.jsonl.gz",
+      "count": 2500,
+      "bytes": 1371512,
+      "sha256": "6b0144b5e3471dce5f400e4695dacddf1f509ae60b21983322cda3a1b8fd54f6",
+      "manifestSha256": "73723a8275782818c8da0c5480fb5d043c0bcd0311dc9f6ab0b32c901e2695f6"
+    },
+    {
+      "file": "atlas-007.zip",
+      "manifest": "atlas-007.jsonl.gz",
+      "count": 2500,
+      "bytes": 1383878,
+      "sha256": "9fb0465ee7e6a1cd1624d42dba78a478c8f240f8db772c6e0395d6c64886506c",
+      "manifestSha256": "f22e0b355c6bfe4e16da2ccf8a9407b561c04ad870cee1da8a68ce176a61755f"
+    },
+    {
+      "file": "atlas-008.zip",
+      "manifest": "atlas-008.jsonl.gz",
+      "count": 2500,
+      "bytes": 1387632,
+      "sha256": "5bdb18b2e042a9f7a8de011ac6f4ec67bb40750273edf0653bf460cecfea9d50",
+      "manifestSha256": "c9b59134a249edcdfb6219df7a439cb45abd4bfeaade9c5b3a3361f97c2122f6"
+    },
+    {
+      "file": "atlas-009.zip",
+      "manifest": "atlas-009.jsonl.gz",
+      "count": 2500,
+      "bytes": 1384570,
+      "sha256": "8b8e6d57511637f3926512bfed6874c4903b66c606f3711017e74083189a9799",
+      "manifestSha256": "946818fb5aefc3ddf2afb5339bded92502929e32cd7562a09e97ae3f2b02999b"
+    },
+    {
+      "file": "atlas-010.zip",
+      "manifest": "atlas-010.jsonl.gz",
+      "count": 2500,
+      "bytes": 1391839,
+      "sha256": "e614306504d7f3a79956ba8489eb2e80ef2c7e92b50383068303417d4c04bbb1",
+      "manifestSha256": "a689f10b4e2afbe29f3d441b7bcba736a9a11fc514e621e6bc15daf32d96d868"
+    },
+    {
+      "file": "atlas-011.zip",
+      "manifest": "atlas-011.jsonl.gz",
+      "count": 2500,
+      "bytes": 1393788,
+      "sha256": "ad426be28d5b0943de068ff42644efb5ce19044d873fdd6621715374d5f24389",
+      "manifestSha256": "f6e4d7e3f1fd42c1e9cf79f48c064e3c9863eabf48b140cdd9708e75584ee20b"
+    },
+    {
+      "file": "atlas-012.zip",
+      "manifest": "atlas-012.jsonl.gz",
+      "count": 2500,
+      "bytes": 1395954,
+      "sha256": "ceef5399f98d1636322f6abe152d3ee4c46d254e360cbeab4242398b05a7b932",
+      "manifestSha256": "a2c8f52a7f97073dfb793cd3b164241bb0f982695fcbcf11d703d14edd0b1ba4"
+    },
+    {
+      "file": "atlas-013.zip",
+      "manifest": "atlas-013.jsonl.gz",
+      "count": 2500,
+      "bytes": 1393294,
+      "sha256": "146e2dcd2b0b814409ea3732b325aefc309a321195325ff6c3eb1103c09952b1",
+      "manifestSha256": "9c8e3c16499113f92d9e28a86907c318492d6d6eb07bbd86bc8b2dc493669d5a"
+    },
+    {
+      "file": "atlas-014.zip",
+      "manifest": "atlas-014.jsonl.gz",
+      "count": 2500,
+      "bytes": 1396421,
+      "sha256": "0e4ed5cb2825dd890921ac0bfc9c5daadb905d9fcf6edd161ed6629fea74ba67",
+      "manifestSha256": "3a3b80d7567773759f22bbb27714d3d2a15af05b728f668743cc4a764fbe126b"
+    },
+    {
+      "file": "atlas-015.zip",
+      "manifest": "atlas-015.jsonl.gz",
+      "count": 2500,
+      "bytes": 1399150,
+      "sha256": "e406c8c327ccdac08df5961b30b259a7f994e15a233f7b3cce63c7c1dcb9a376",
+      "manifestSha256": "990a177ee36691162b1436ac4d37f24f5e4c6764fdc7372fc005cdf6b7e839c5"
+    },
+    {
+      "file": "atlas-016.zip",
+      "manifest": "atlas-016.jsonl.gz",
+      "count": 2500,
+      "bytes": 1402686,
+      "sha256": "4d53ce0b154a9f13c5a4ccdb3eed4651b8f4f283c4acdc822864edc29f2e6e55",
+      "manifestSha256": "b558167e09d656595b2c70b42ea46d341156e38a9562423dc405ba6091702649"
+    },
+    {
+      "file": "atlas-017.zip",
+      "manifest": "atlas-017.jsonl.gz",
+      "count": 2500,
+      "bytes": 1403690,
+      "sha256": "40aa4f9e2c56baf31d240dc80aa86ea766617190c46983c03ad6ce757f5d98ac",
+      "manifestSha256": "28aef112edb6f1973a5c75969a38f3a48f9456c4c26d358444a8ae25f19587fa"
+    },
+    {
+      "file": "atlas-018.zip",
+      "manifest": "atlas-018.jsonl.gz",
+      "count": 2500,
+      "bytes": 1398143,
+      "sha256": "36053f5ad19f76c4916992ce93069959aed3e7b79653a5eb94f472b91144d559",
+      "manifestSha256": "282f56dcb0a245a97a8fcd71e55d502c2899bea2cc10c1cebbe707120e6bea87"
+    },
+    {
+      "file": "atlas-019.zip",
+      "manifest": "atlas-019.jsonl.gz",
+      "count": 2500,
+      "bytes": 1394922,
+      "sha256": "bd0f8c0bd5e80c8a5f30a9d734c3f5dcb194142a1b587ac5be05d377957e0d50",
+      "manifestSha256": "d5a4508be68f3f828396826fc8c1cbb2aa8f3f1508777d3f07b17c0e593e9601"
+    },
+    {
+      "file": "atlas-020.zip",
+      "manifest": "atlas-020.jsonl.gz",
+      "count": 2500,
+      "bytes": 1398741,
+      "sha256": "9f5c7c189b5e47445049e98cc2aa6c31b61ea84d5327052ca6421dc55f5bef2d",
+      "manifestSha256": "13e8b4cd4fd6eb9e6bdd2abe447a993363b0135e86ecdd716cb9232dbfd7a9ff"
+    },
+    {
+      "file": "atlas-021.zip",
+      "manifest": "atlas-021.jsonl.gz",
+      "count": 2500,
+      "bytes": 1396685,
+      "sha256": "bbdae9a619b85732a5f297a18f5c54b74d063dc1e94fad16ba490556920f7d2f",
+      "manifestSha256": "8a4fc30109bc96adcf4c954b6427c12c83ffca082a8a82b7a6351487e973eac0"
+    },
+    {
+      "file": "atlas-022.zip",
+      "manifest": "atlas-022.jsonl.gz",
+      "count": 2500,
+      "bytes": 1403452,
+      "sha256": "e24aa0a8604dad61db7b74faabb414dc2bab19f9a4e843f83f82bfd328b47903",
+      "manifestSha256": "d9dc2004f350740ef4017a4ae56bfa3f885b1ab31e9a774d74552d68cc048c2b"
+    },
+    {
+      "file": "atlas-023.zip",
+      "manifest": "atlas-023.jsonl.gz",
+      "count": 2500,
+      "bytes": 1402779,
+      "sha256": "66cff01966b377c0231abce1ad42cb18e7921569f609e7833f71c9fcab08e713",
+      "manifestSha256": "94913e2265f05a8dbfc47196f49c8c4d70de37202f75307b258b35f7ab218a6f"
+    },
+    {
+      "file": "atlas-024.zip",
+      "manifest": "atlas-024.jsonl.gz",
+      "count": 2500,
+      "bytes": 1398221,
+      "sha256": "26e097bd5dfe8f5de305e3f15669c3b67f8a955e371b9c49e5b5bd20e4c33e62",
+      "manifestSha256": "1c12b9d6dd68a8f3b6f108431ddd6c006cb93943f4269ac01bb3bf97862cd35f"
+    },
+    {
+      "file": "atlas-025.zip",
+      "manifest": "atlas-025.jsonl.gz",
+      "count": 2500,
+      "bytes": 1404846,
+      "sha256": "1193847c84fb50db9b0d6e6c7404caccb1bb83597aac646ad3e1eef66fe5755c",
+      "manifestSha256": "15aadc55a2cfe3c9cda12f3fad6e54452a6d3601ae04c1085b8dc8bd15b28301"
+    },
+    {
+      "file": "atlas-026.zip",
+      "manifest": "atlas-026.jsonl.gz",
+      "count": 2500,
+      "bytes": 1400254,
+      "sha256": "cfb1b9b314cbf13185ad4823170e76e73bfaf500ec6c661e237f3236f94a7935",
+      "manifestSha256": "9ecc51dfb5e5fa832752e097d8ed0b2af9a3c0ab3860a4204daf40627320fd96"
+    },
+    {
+      "file": "atlas-027.zip",
+      "manifest": "atlas-027.jsonl.gz",
+      "count": 2500,
+      "bytes": 1403328,
+      "sha256": "c90b97b9f8c76cde0e886a4d6703c26c65e7c003e7b3c480d3aa9f53d33d0181",
+      "manifestSha256": "35a576dd19d771a9534dca28c8cd9ab1cb0611a7243b326e6abc1a4c1ce9652b"
+    },
+    {
+      "file": "atlas-028.zip",
+      "manifest": "atlas-028.jsonl.gz",
+      "count": 2500,
+      "bytes": 1400111,
+      "sha256": "b5b57201def73f465a0c19ceb77deef87420e341359a20b9774e62a3db6affa9",
+      "manifestSha256": "2f01f696118fa209ec1d60af67aa2c1e3d5988ec37d664934e44fac297bbc3c9"
+    },
+    {
+      "file": "atlas-029.zip",
+      "manifest": "atlas-029.jsonl.gz",
+      "count": 2500,
+      "bytes": 1406114,
+      "sha256": "1040aee03ff13599cb1c4eff260fe78da1f395a6502239bd261536be13ccdcbe",
+      "manifestSha256": "9cc98ad932e1e6cf54c58603d9077b3f1301d9d3762a7dd9b6de33287cca380d"
+    },
+    {
+      "file": "atlas-030.zip",
+      "manifest": "atlas-030.jsonl.gz",
+      "count": 2500,
+      "bytes": 1394053,
+      "sha256": "a1b6a710faf0f8851c42dc940f7bb98efb0645819e3520b37037daf218fcaa47",
+      "manifestSha256": "8d1bd4b221f354163657aa4baa26a19ab88ed69ccc7bd55d96ef5a179cdb77b3"
+    },
+    {
+      "file": "atlas-031.zip",
+      "manifest": "atlas-031.jsonl.gz",
+      "count": 2500,
+      "bytes": 1398569,
+      "sha256": "41d2b4d9ca834208e799bc2ab3e2249fe0860fe2f903e2937a14f51fd0436746",
+      "manifestSha256": "e716289ad663beb7a66d3f8ab8c1c130487a32221499ef1b0dfb096be650c1e4"
+    },
+    {
+      "file": "atlas-032.zip",
+      "manifest": "atlas-032.jsonl.gz",
+      "count": 2500,
+      "bytes": 1401207,
+      "sha256": "712d55307ef626a486441b18757f451e454b57413ba30780a0323717f1d9c69a",
+      "manifestSha256": "07cd84478fca9670d993c42d933d0124ac5c1bdf641655e0dfad6bdc29e8231e"
+    },
+    {
+      "file": "atlas-033.zip",
+      "manifest": "atlas-033.jsonl.gz",
+      "count": 2500,
+      "bytes": 1397302,
+      "sha256": "9d6e4587d0a4cde56b63f6e9bcde89841cfc5f5ce00ad40547374d50dc1aa198",
+      "manifestSha256": "21f7897cd9b6326f3e59c202c34708d8b131f06d11c656db9d79b9921af29158"
+    },
+    {
+      "file": "atlas-034.zip",
+      "manifest": "atlas-034.jsonl.gz",
+      "count": 2500,
+      "bytes": 1400400,
+      "sha256": "70f0f15216b9bd615f0751930bf9c98bc8b988a5448909f14572c774b513085f",
+      "manifestSha256": "42fc6f2fc017739b8499edab3bc700d0cd83e5f878d30c09de5c59cd1ad8e53b"
+    },
+    {
+      "file": "atlas-035.zip",
+      "manifest": "atlas-035.jsonl.gz",
+      "count": 2500,
+      "bytes": 1399807,
+      "sha256": "a54e1e16fbf01c195549b93435d75f510184d01316a8277c05040a61d72fec21",
+      "manifestSha256": "0e330bf18b1938d703054853f19ae04d485cc347e93cecd72fdd273857dabf62"
+    },
+    {
+      "file": "atlas-036.zip",
+      "manifest": "atlas-036.jsonl.gz",
+      "count": 2500,
+      "bytes": 1401796,
+      "sha256": "fd150dd9df7d25ffb30657b0bd0146a0be4a50b8c22ee3a5fb9f26bd025bbf09",
+      "manifestSha256": "3ffd85ec894a1933bce4dab2fde7b4a33627e43ec21aef1d6ca259f1b6fe986a"
+    },
+    {
+      "file": "atlas-037.zip",
+      "manifest": "atlas-037.jsonl.gz",
+      "count": 2500,
+      "bytes": 1397771,
+      "sha256": "083f59a3bde3a050a343aa236d3046548f76e824382928deb886432de265c425",
+      "manifestSha256": "bc767e3695e2a3e2e92a537f03fcd146201b208a87a4d0fa4d3b0a550dc0c1fa"
+    },
+    {
+      "file": "atlas-038.zip",
+      "manifest": "atlas-038.jsonl.gz",
+      "count": 2500,
+      "bytes": 1399684,
+      "sha256": "f8ebd5def74ae151da3c8abf1bc78e00468775a0d3ab9e32012e4bbab7b75044",
+      "manifestSha256": "ceb73d19b07cbc9ac282a00cd52bae97a67d2b2f14f744c9c4127024bc8a997f"
+    },
+    {
+      "file": "atlas-039.zip",
+      "manifest": "atlas-039.jsonl.gz",
+      "count": 2500,
+      "bytes": 1400813,
+      "sha256": "801da1ddc45a04a480a93c23df0bf4e3621aa92cf3f94f35ee908b8d170cfe3d",
+      "manifestSha256": "5e6f799b07e500b409a9bfe5e11beec5fa66f887c736e27ed7ebc607252dd48b"
+    },
+    {
+      "file": "atlas-040.zip",
+      "manifest": "atlas-040.jsonl.gz",
+      "count": 2500,
+      "bytes": 1395531,
+      "sha256": "280e32f3a5735a225bdb02b4c2158672691e21e7a66982f6f66390302af6b669",
+      "manifestSha256": "5073138b308d5ce6650bfe6d1cfaaeac0d14b9f8d6c04b91cc48a6dd5fecdf14"
+    }
+  ]
+}
