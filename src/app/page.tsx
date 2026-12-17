@@ -1,9 +1,9 @@
+import {HomeCinema} from "@/components/home/home-cinema";
 import {ResourceCarousel} from "@/components/catalog/resource-carousel";
 import Link from "next/link";
 import {
   Archive,
   ArrowRight,
-  Blocks,
   BookOpen,
   Bot,
   Boxes,
@@ -13,11 +13,9 @@ import {
   Cuboid,
   Gamepad2,
   Heart,
-  Layers3,
   Plug,
   ScrollText,
   ShieldAlert,
-  Sparkles,
   Users,
 } from "lucide-react";
 import {AnnouncementCarousel} from "@/components/home/announcement-carousel";
@@ -62,48 +60,10 @@ export default async function HomePage() {
     <main className="site-shell">
       
 
-      <section className="home-hero">
-        <div className="home-hero-copy">
-          <span className="eyebrow"><span className="eyebrow-dot" />FERRAMENTAS PARA ROBLOX STUDIO</span>
-          <h1>Projete. Construa.<br /><span>Forje experiências.</span></h1>
-          <p>
-            Crie interfaces Roblox em 2D e 3D e descubra recursos,
-            integrações e ferramentas de desenvolvimento em um único lugar.
-          </p>
-          <div className="home-hero-actions">
-            <Link href="/engines?tab=interfaces" className="button-primary">
-              <Blocks size={17} />Abrir editor<ArrowRight size={16} />
-            </Link>
-            <Link href="/catalogo" className="button-secondary">
-              <BookOpen size={17} />Explorar catálogo<ArrowRight size={16} />
-            </Link>
-          </div>
-          <div className="home-hero-footnote">
-            <span />Editor visual · Recursos comunitários · Código aberto
-          </div>
-          <AnnouncementCarousel announcements={[{id:"news-default",title:"Novidades do Roforge",body:"Explore o editor e o catálogo comunitário de ferramentas para Roblox.",href:"/catalogo",priority:0}]} />
-        </div>
-
-        {/* Manter a arte original "ROFORGE / UI CANVAS" da página inicial. */}
-        <div className="home-hero-art" aria-hidden="true">
-          <div className="hero-grid" />
-          <div className="hero-window">
-            <div className="hero-window-top"><i /><i /><i /><span>ROFORGE / UI CANVAS</span></div>
-            <div className="hero-window-body">
-              <div className="hero-window-sidebar"><b /><b /><b /><b /></div>
-              <div className="hero-window-canvas">
-                <div className="hero-panel panel-one" />
-                <div className="hero-panel panel-two" />
-                <div className="hero-panel panel-three" />
-                <span className="hero-cursor">+</span>
-              </div>
-              <div className="hero-window-inspector"><b /><b /><b /><b /><b /></div>
-            </div>
-          </div>
-          <div className="hero-floating-tag"><Sparkles size={14} />UI ENGINEERING</div>
-          <div className="hero-floating-code"><Code2 size={14} />Luau ready</div>
-        </div>
-      </section>
+      <HomeCinema/>
+      <div className="home-announcements">
+        <AnnouncementCarousel announcements={[{id:"news-default",title:"Novidades do Roforge",body:"Explore o editor e o catálogo comunitário de ferramentas para Roblox.",href:"/catalogo",priority:0}]}/>
+      </div>
 
       <section className="home-stats" aria-label="Recursos do catálogo">
         <div><strong>{skills.length}</strong><span>Skills catalogadas</span></div>
@@ -112,41 +72,14 @@ export default async function HomePage() {
         <div><strong>{apis.length}</strong><span>APIs</span></div>
       </section>
 
-      <section className="home-tools" aria-labelledby="home-platform-heading">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">PLATAFORMA ATUAL</span>
-            <h2 id="home-platform-heading">Ferramentas e integrações</h2>
-          </div>
-          <p>Um panorama das capacidades do Roforge, sem repetir os acessos ao editor e ao catálogo.</p>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <article className="rounded-lg border border-[#333d2c] bg-[#171b15] p-5 sm:p-6">
-            <div className="mb-4 inline-flex text-[#b9d99a]">
-              <Layers3 size={22} aria-hidden="true" />
-            </div>
-            <h3 className="mb-2 text-xl font-semibold">Edição visual 2D e 3D</h3>
-            <p className="text-sm leading-7 text-[#9aa392]">
-              Canvas, propriedades, camadas, motion, prévia no navegador e
-              exportação para Roblox Studio. A prévia web não substitui os testes nativos.
-            </p>
-            <span className="mt-4 inline-block text-xs font-semibold text-[#b8d99a]">
-              Acesso pelo botão Abrir editor
-            </span>
-          </article>
-          <article className="rounded-lg border border-[#333d2c] bg-[#171b15] p-5 sm:p-6">
-            <div className="mb-4 inline-flex rounded-md border border-[#46583a] bg-[#2a3722] p-3 text-[#b9d99a]">
-              <Code2 size={22} aria-hidden="true" />
-            </div>
-            <h3 className="mb-2 text-xl font-semibold">API e MCP serverless</h3>
-            <p className="text-sm leading-7 text-[#9aa392]">
-              Contratos separados por domínio de edição, catálogo e assets,
-              além do servidor MCP para integrar ferramentas a agentes e LLMs.
-            </p>
-            <span className="mt-4 inline-block text-xs font-semibold text-[#b8d99a]">
-              Consulte os contratos no catálogo
-            </span>
-          </article>
+      <section id="plataforma" className="home-platform-story" aria-labelledby="home-platform-heading">
+        <div className="home-story-art" aria-hidden="true"><span>ROFORGE / ENGINE</span></div>
+        <div className="home-story-copy">
+          <span className="eyebrow">PLATAFORMA</span>
+          <h2 id="home-platform-heading">Da ideia ao Studio.</h2>
+          <p>Combine canvas, camadas e propriedades para criar interfaces Roblox. Use a API e o MCP para integrar o fluxo às suas ferramentas.</p>
+          <Link href="/engines?tab=interfaces">Explorar a Engine <ArrowRight size={17}/></Link>
+          <Link href="/catalogo/api" className="home-story-api"><Code2 size={17}/> Documentação da API</Link>
         </div>
       </section>
 
