@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {CATALOG_SHELF_PAGE_SIZE,sliceCatalogShelf,type ShelfPreview} from "./catalog-shelf-pagination";
+import {CATALOG_SHELF_PAGE_SIZE,sliceCatalogShelf,type ShelfPage,type ShelfPreview} from "./catalog-shelf-pagination";
 
 describe("paginação dos carrosséis",()=>{
   const records=Array.from({length:37},(_,i)=>i);
@@ -14,7 +14,7 @@ describe("paginação dos carrosséis",()=>{
     const items:ShelfPreview[]=[];
     let offset:number|null=0;
     while(offset!==null){
-      const page=sliceCatalogShelf(records,offset,project);
+      const page:ShelfPage=sliceCatalogShelf(records,offset,project);
       items.push(...page.items);
       offset=page.nextOffset;
     }
