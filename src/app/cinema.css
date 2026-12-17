@@ -129,3 +129,10 @@
 @media(prefers-reduced-motion:reduce) {
  .site-hero-main {animation:none!important}
 }
+
+@media(max-width:680px) {
+ .cinema-copy {order:0}
+ .cinema-stage {order:1}
+ .cinema-controls {left:12px;right:12px;justify-content:flex-end}
+ .cinema-scroll {display:none}
+}

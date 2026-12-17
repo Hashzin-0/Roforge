@@ -1,29 +1,11 @@
 import {HomeCinema} from "@/components/home/home-cinema";
-import {ResourceCarousel} from "@/components/catalog/resource-carousel";
-import Link from "next/link";
-import {
-  Archive,
-  ArrowRight,
-  BookOpen,
-  Bot,
-  Boxes,
-  Braces,
-  Cable,
-  Code2,
-  Cuboid,
-  Gamepad2,
-  Heart,
-  Plug,
-  ScrollText,
-  ShieldAlert,
-  Users,
-} from "lucide-react";
+import {CatalogShelf} from "@/components/catalog/catalog-shelf";
+import {catalogShelfKinds} from "@/lib/catalog-shelf-pagination";
+import {catalogShelfInfo,getCatalogShelfPage} from "@/lib/catalog-shelves";
 import {AnnouncementCarousel} from "@/components/home/announcement-carousel";
-import {getCatalogIndex} from "@/lib/catalog";
-import {getDirectiveIndex} from "@/lib/directives";
-import {getJailbreakIndex} from "@/lib/jailbreaks";
-import {getAssetIndex, getVaultIndex} from "@/lib/resource-catalog";
-import {availabilityLabel, enginePreviews} from "@/lib/resource-lifecycle";
+import {availabilityLabel,enginePreviews} from "@/lib/resource-lifecycle";
+import Link from "next/link";
+import {ArrowRight,Code2,Cuboid,Gamepad2,Heart,Users} from "lucide-react";
 
 export const dynamic = "force-static";
 
@@ -31,30 +13,12 @@ const featureCardClass =
   "group flex min-w-0 flex-col gap-3 rounded-lg border border-[#333d2c] bg-[#171b15] p-5 text-[#e6ebde] no-underline transition-colors hover:border-[#718d56] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8cf7e] sm:p-6";
 
 export default async function HomePage() {
-  const [skills, agents, mcps, apis, directives, vaults, assets] =
-    await Promise.all([
-      getCatalogIndex("skill"),
-      getCatalogIndex("agent"),
-      getCatalogIndex("mcp"),
-      getCatalogIndex("api"),
-      getDirectiveIndex(),
-      getVaultIndex(),
-      getAssetIndex(),
-    ]);
-  const jailbreaks = getJailbreakIndex();
-  const categories = [
-    {name: "Skills", count: skills.length, Icon: BookOpen},
-    {name: "Agentes", count: agents.length, Icon: Bot},
-    {name: "MCPs", count: mcps.length, Icon: Cable},
-    {name: "APIs", count: apis.length, Icon: Braces},
-    {name: "Diretrizes", count: directives.length, Icon: ScrollText},
-    {name: "Jailbreaks", count: jailbreaks.length, Icon: ShieldAlert},
-    {name: "Vaults", count: vaults.length, Icon: Archive},
-    {name: "Assets", count: assets.length, Icon: Boxes},
-    {name: "Plugins", count: null, Icon: Plug},
-  ];
-  const availableCount = categories.reduce((sum, item) => sum + (item.count ?? 0), 0);
-  const engines = Object.values(enginePreviews);
+  const shelves=await Promise.all(catalogShelfKinds.map(async kind=>({
+    kind,...catalogShelfInfo[kind],initial:await getCatalogShelfPage(kind,0)
+  })));
+  const count=(kind:typeof catalogShelfKinds[number])=>shelves.find(shelf=>shelf.kind===kind)?.initial.total??0;
+  const availableCount=shelves.reduce((total,shelf)=>total+shelf.initial.total,0);
+  const engines=Object.values(enginePreviews);
 
   return (
     <main className="site-shell">
@@ -66,10 +30,10 @@ export default async function HomePage() {
       </div>
 
       <section className="home-stats" aria-label="Recursos do catálogo">
-        <div><strong>{skills.length}</strong><span>Skills catalogadas</span></div>
-        <div><strong>{agents.length}</strong><span>Agentes</span></div>
-        <div><strong>{mcps.length}</strong><span>MCPs cadastrados</span></div>
-        <div><strong>{apis.length}</strong><span>APIs</span></div>
+        <div><strong>{count("skills")}</strong><span>Skills catalogadas</span></div>
+        <div><strong>{count("agents")}</strong><span>Agentes</span></div>
+        <div><strong>{count("mcps")}</strong><span>MCPs cadastrados</span></div>
+        <div><strong>{count("apis")}</strong><span>APIs</span></div>
       </section>
 
       <section id="plataforma" className="home-platform-story" aria-labelledby="home-platform-heading">
@@ -92,10 +56,7 @@ export default async function HomePage() {
           <p>{availableCount} recursos catalogados nas áreas com contagem disponível. Plugins estão em preparação.</p>
         </div>
         <div className="home-resource-shelves">
-          <ResourceCarousel title="Skills" description="Ferramentas especializadas disponíveis na biblioteca." viewAllHref="/catalogo/skill" items={skills.map(item=>({href:"/catalogo/skill/"+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
-          <ResourceCarousel title="Agents" description="Agentes e fluxos organizados por especialidade." viewAllHref="/catalogo/agent" items={agents.map(item=>({href:"/catalogo/agent?item="+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
-          <ResourceCarousel title="MCPs" description="Servidores e integrações." viewAllHref="/catalogo/mcp" items={mcps.map(item=>({href:"/catalogo/mcp?item="+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
-          <ResourceCarousel title="APIs" description="Contratos para criar e integrar." viewAllHref="/catalogo/api" items={apis.map(item=>({href:"/catalogo/api/"+encodeURIComponent(item.slug),title:item.title,description:item.description,category:item.category,origin:item.origin}))}/>
+          {shelves.map(shelf=><CatalogShelf key={shelf.kind} kind={shelf.kind} title={shelf.title} description={shelf.description} href={shelf.href} initial={shelf.initial}/>)}
         </div>
         <p className="home-partner-note">
           Recursos próprios, externos e de parceiros são identificados por origem e autoria na biblioteca.
