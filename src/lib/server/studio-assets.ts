@@ -23,15 +23,15 @@ export const PublishSchema=z.object({
 }).strict();
 export type PublishInput=z.infer<typeof PublishSchema>;
 export class AssetError extends Error {
-  constructor(public readonly code:string,message:string){super(message);}
+  function Object() { [native code] }(public readonly code:string,message:string){super(message);}
 }
 function config(){
   const clientId=process.env.ROBLOX_OAUTH_CLIENT_ID;
   const clientSecret=process.env.ROBLOX_OAUTH_CLIENT_SECRET;
   const keyHex=process.env.ROBLOX_OAUTH_ENCRYPTION_KEY;
   const origin=process.env.ROFORGE_PUBLIC_ORIGIN;
-  if(!clientId||!clientSecret||!keyHex||!origin)throw new AssetError("OAUTH_UNCONFIGURED","OAuth Roblox n�o configurado.");
-  if(!/^[0-9a-fA-F]{64}$/.test(keyHex))throw new AssetError("BAD_ENCRYPTION_KEY","Chave de cifragem inv�lida.");
+  if(!clientId||!clientSecret||!keyHex||!origin)throw new AssetError("OAUTH_UNCONFIGURED","OAuth Roblox não configurado.");
+  if(!/^[0-9a-fA-F]{64}$/.test(keyHex))throw new AssetError("BAD_ENCRYPTION_KEY","Chave de cifragem inválida.");
   const url=new URL(origin);
   if(url.protocol!=="https:"||url.username||url.password||url.pathname!=="/"||url.search||url.hash)throw new AssetError("INVALID_ORIGIN","ROFORGE_PUBLIC_ORIGIN precisa ser uma origem HTTPS.");
   return {clientId,clientSecret,key:Buffer.from(keyHex,"hex"),origin:url.origin,redirect:url.origin+"/api/studio/roblox/callback"};
@@ -47,37 +47,37 @@ export function robloxPublicOrigin(){
 }
 export function adminAssetsDb():DB{
   const secret=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if(!secret)throw new AssetError("STUDIO_STORAGE_UNCONFIGURED","Servidor n�o configurado.");
+  if(!secret)throw new AssetError("STUDIO_STORAGE_UNCONFIGURED","Servidor não configurado.");
   return createClient(SUPABASE_URL,secret,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 }
 function encrypt(text:string){
   const {key}=config(),iv=randomBytes(12);
   const cipher=createCipheriv("aes-256-gcm",key,iv);
   const data=Buffer.concat([cipher.update(text,"utf8"),cipher.final()]);
-  return [iv.toString("base64url"),cipher.getAuthTag().toString("base64url"),data.toString("base64url")].join(".");
+  return [iv.function toString() { [native code] }("base64url"),cipher.getAuthTag().function toString() { [native code] }("base64url"),data.function toString() { [native code] }("base64url")].join(".");
 }
 function decrypt(text:string){
   const {key}=config();
   const parts=text.split(".");
-  if(parts.length!==3)throw new AssetError("TOKEN_INVALID","Credencial inv�lida.");
+  if(parts.length!==3)throw new AssetError("TOKEN_INVALID","Credencial inválida.");
   const decipher=createDecipheriv("aes-256-gcm",key,Buffer.from(parts[0],"base64url"));
   decipher.setAuthTag(Buffer.from(parts[1],"base64url"));
-  return Buffer.concat([decipher.update(Buffer.from(parts[2],"base64url")),decipher.final()]).toString("utf8");
+  return Buffer.concat([decipher.update(Buffer.from(parts[2],"base64url")),decipher.final()]).function toString() { [native code] }("utf8");
 }
 async function oauthToken(payload:URLSearchParams){
   const res=await fetch(oauthEndpoint+"token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:payload,cache:"no-store",signal:AbortSignal.timeout(15000)});
-  if(!res.ok)throw new AssetError("ROBLOX_OAUTH_FAILED","Falha na autoriza��o Roblox.");
+  if(!res.ok)throw new AssetError("ROBLOX_OAUTH_FAILED","Falha na autorização Roblox.");
   const json=await res.json() as Record<string,unknown>;
   if(typeof json.access_token!=="string"||typeof json.refresh_token!=="string"||typeof json.expires_in!=="number")
     throw new AssetError("ROBLOX_TOKEN_INVALID","Credenciais Roblox incompletas.");
   return {access:json.access_token,refresh:json.refresh_token,expires:new Date(Date.now()+json.expires_in*1000).toISOString(),scope:String(json.scope??"")};
 }
 export async function createRobloxAuthorizeUrl(db:DB,ownerId:string){
-  const cfg=config(),state=randomBytes(32).toString("base64url"),codeVerifier=randomBytes(32).toString("base64url");
+  const cfg=config(),state=randomBytes(32).function toString() { [native code] }("base64url"),codeVerifier=randomBytes(32).function toString() { [native code] }("base64url");
   const {error}=await db.from("studio_roblox_oauth_states").insert({
     state_hash:hash(state),owner_id:ownerId,code_verifier_cipher:encrypt(codeVerifier),expires_at:new Date(Date.now()+600_000).toISOString()
   });
-  if(error)throw new AssetError("OAUTH_STORAGE_FAILED","N�o foi poss�vel iniciar a autoriza��o.");
+  if(error)throw new AssetError("OAUTH_STORAGE_FAILED","Não foi possível iniciar a autorização.");
   const url=new URL(oauthEndpoint+"authorize");
   url.searchParams.set("client_id",cfg.clientId);
   url.searchParams.set("redirect_uri",cfg.redirect);
@@ -87,15 +87,15 @@ export async function createRobloxAuthorizeUrl(db:DB,ownerId:string){
   // Let Roblox choose the required account-selection/login/consent screens; forcing prompt caused an authorization error.
   url.searchParams.set("code_challenge",createHash("sha256").update(codeVerifier).digest("base64url"));
   url.searchParams.set("code_challenge_method","S256");
-  return url.toString();
+  return url.function toString() { [native code] }();
 }
 export async function completeRobloxAuth(db:DB,code:string,state:string){
-  if(!/^[A-Za-z0-9_-]{40,100}$/.test(state)||!code||code.length>500)throw new AssetError("INVALID_STATE","Autoriza��o inv�lida.");
+  if(!/^[A-Za-z0-9_-]{40,100}$/.test(state)||!code||code.length>500)throw new AssetError("INVALID_STATE","Autorização inválida.");
   const stateHash=hash(state);
   const {data:claim,error}=await db.from("studio_roblox_oauth_states").update({used_at:new Date().toISOString()})
     .eq("state_hash",stateHash).is("used_at",null).gt("expires_at",new Date().toISOString())
     .select("owner_id,code_verifier_cipher").maybeSingle();
-  if(error||!claim)throw new AssetError("STATE_EXPIRED","Autoriza��o expirada ou utilizada.");
+  if(error||!claim)throw new AssetError("STATE_EXPIRED","Autorização expirada ou utilizada.");
   const cfg=config();
   let codeVerifier:string|undefined;
   if(typeof claim.code_verifier_cipher==="string"){
@@ -108,19 +108,19 @@ export async function completeRobloxAuth(db:DB,code:string,state:string){
     ...(codeVerifier?{code_verifier:codeVerifier}:{})
   }));
   const profile=await fetch(oauthEndpoint+"userinfo",{headers:{Authorization:"Bearer "+token.access},cache:"no-store",signal:AbortSignal.timeout(15000)});
-  if(!profile.ok)throw new AssetError("ROBLOX_USERINFO_FAILED","N�o foi poss�vel identificar a conta Roblox.");
+  if(!profile.ok)throw new AssetError("ROBLOX_USERINFO_FAILED","Não foi possível identificar a conta Roblox.");
   const user=await profile.json() as {sub?:unknown};
-  if(typeof user.sub!=="string"||!/^[1-9]\d{0,19}$/.test(user.sub))throw new AssetError("INVALID_ROBLOX_USER","Usu�rio Roblox inv�lido.");
+  if(typeof user.sub!=="string"||!/^[1-9]\d{0,19}$/.test(user.sub))throw new AssetError("INVALID_ROBLOX_USER","Usuário Roblox inválido.");
   const {error:storeError}=await db.from("studio_roblox_accounts").upsert({
     owner_id:claim.owner_id,roblox_user_id:user.sub,access_cipher:encrypt(token.access),
     refresh_cipher:encrypt(token.refresh),expires_at:token.expires,scopes:token.scope,updated_at:new Date().toISOString()
   },{onConflict:"owner_id"});
-  if(storeError)throw new AssetError("OAUTH_STORAGE_FAILED","Falha ao salvar autoriza��o.");
+  if(storeError)throw new AssetError("OAUTH_STORAGE_FAILED","Falha ao salvar autorização.");
   return {roblox_user_id:user.sub};
 }
 async function getAccount(db:DB,ownerId:string){
   const {data,error}=await db.from("studio_roblox_accounts").select("*").eq("owner_id",ownerId).maybeSingle();
-  if(error)throw new AssetError("ASSET_STORAGE_FAILED","Falha ao consultar autoriza��o.");
+  if(error)throw new AssetError("ASSET_STORAGE_FAILED","Falha ao consultar autorização.");
   return data as {owner_id:string;roblox_user_id:string;access_cipher:string;refresh_cipher:string;expires_at:string;scopes:string}|null;
 }
 export async function robloxAccountStatus(db:DB,ownerId:string){
@@ -139,7 +139,7 @@ async function accessToken(db:DB,ownerId:string){
     access_cipher:encrypt(renewed.access),refresh_cipher:encrypt(renewed.refresh),
     expires_at:renewed.expires,scopes:renewed.scope,updated_at:new Date().toISOString()
   }).eq("owner_id",ownerId);
-  if(error)throw new AssetError("OAUTH_STORAGE_FAILED","Falha ao renovar autoriza��o.");
+  if(error)throw new AssetError("OAUTH_STORAGE_FAILED","Falha ao renovar autorização.");
   return {token:renewed.access,userId:account.roblox_user_id};
 }
 export async function disconnectRoblox(db:DB,ownerId:string){
@@ -150,7 +150,7 @@ export async function disconnectRoblox(db:DB,ownerId:string){
     await fetch(oauthEndpoint+"token/revoke",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
       body:new URLSearchParams({token:decrypt(account.refresh_cipher),client_id:cfg.clientId,client_secret:cfg.clientSecret}),
       signal:AbortSignal.timeout(8000),cache:"no-store"});
-  }catch{/* Revoga��o local sempre continua; o token remoto tamb�m pode ser revogado no Roblox. */}
+  }catch{/* Revogação local sempre continua; o token remoto também pode ser revogado no Roblox. */}
   const {error}=await db.from("studio_roblox_accounts").delete().eq("owner_id",ownerId);
   if(error)throw new AssetError("ASSET_STORAGE_FAILED","Falha ao desconectar.");
   return {disconnected:true};
@@ -172,27 +172,27 @@ const formats:Record<string,{type:string;extensions:string[]}>={
 };
 export function validateAssetFile(input:PublishInput,buffer:Buffer){
   const format=formats[input.mime_type];
-  if(!format||format.type!==input.asset_type)throw new AssetError("INVALID_FORMAT","Tipo e MIME incompat�veis.");
+  if(!format||format.type!==input.asset_type)throw new AssetError("INVALID_FORMAT","Tipo e MIME incompatíveis.");
   const ext=input.filename.toLowerCase().split(".").pop()??"";
-  if(!format.extensions.includes(ext))throw new AssetError("INVALID_EXTENSION","Extens�o de arquivo n�o corresponde ao tipo.");
-  if(buffer.length===0||buffer.length>20_000_000)throw new AssetError("FILE_SIZE_LIMIT","Tamanho permitido: at� 20 MB.");
-  const start=buffer.subarray(0,24).toString("latin1");
+  if(!format.extensions.includes(ext))throw new AssetError("INVALID_EXTENSION","Extensão de arquivo não corresponde ao tipo.");
+  if(buffer.length===0||buffer.length>20_000_000)throw new AssetError("FILE_SIZE_LIMIT","Tamanho permitido: até 20 MB.");
+  const start=buffer.subarray(0,24).function toString() { [native code] }("latin1");
   const prefix=(v:string)=>start.startsWith(v);
-  const hex=(v:string)=>buffer.subarray(0,v.length/2).toString("hex")===v;
+  const hex=(v:string)=>buffer.subarray(0,v.length/2).function toString() { [native code] }("hex")===v;
   const valid=input.mime_type==="image/png"?hex("89504e470d0a1a0a"):
     input.mime_type==="image/jpeg"?hex("ffd8"):
     input.mime_type==="image/bmp"?prefix("BM"):
     input.mime_type==="audio/ogg"?prefix("OggS"):
-    input.mime_type==="audio/wav"?prefix("RIFF")&&buffer.subarray(8,12).toString("ascii")==="WAVE":
+    input.mime_type==="audio/wav"?prefix("RIFF")&&buffer.subarray(8,12).function toString() { [native code] }("ascii")==="WAVE":
     input.mime_type==="audio/flac"?prefix("fLaC"):
     input.mime_type==="audio/mpeg"?prefix("ID3")||hex("fffb")||hex("fff3")||hex("fff2"):
-    input.mime_type==="video/mp4"||input.mime_type==="video/mov"?buffer.subarray(4,8).toString("ascii")==="ftyp":
+    input.mime_type==="video/mp4"||input.mime_type==="video/mov"?buffer.subarray(4,8).function toString() { [native code] }("ascii")==="ftyp":
     input.mime_type==="model/gltf-binary"?prefix("glTF"):
     input.mime_type==="model/fbx"?prefix("Kaydara FBX Binary"):
     input.mime_type==="model/gltf+json"?start.trimStart().startsWith("{"):
     input.mime_type==="model/x-rbxm"?prefix("<roblox")||prefix("<!DOCTYPE")||prefix("<\u003fxml")||prefix("<roblox")||prefix("RBX"):
     false;
-  if(!valid)throw new AssetError("INVALID_SIGNATURE","Assinatura de arquivo incompat�vel.");
+  if(!valid)throw new AssetError("INVALID_SIGNATURE","Assinatura de arquivo incompatível.");
 }
 const readOperation=(value:unknown)=>{
   const path=(value as {path?:unknown}|null)?.path;
@@ -203,12 +203,12 @@ async function createBindings(db:DB,ownerId:string,uploadId:string,bindings:Publ
   if(!bindings.length)return;
   const ids=Array.from(new Set(bindings.map(b=>b.session_id)));
   const {data:sessions,error}=await db.from("studio_sessions").select("id").eq("owner_id",ownerId).eq("enabled",true).in("id",ids);
-  if(error||sessions?.length!==ids.length)throw new AssetError("SESSION_NOT_OWNED","Sess�o Studio n�o autorizada.");
+  if(error||sessions?.length!==ids.length)throw new AssetError("SESSION_NOT_OWNED","Sessão Studio não autorizada.");
   const {error:saveError}=await db.from("studio_asset_bindings").insert(bindings.map(b=>({
     owner_id:ownerId,upload_id:uploadId,session_id:b.session_id,document_id:b.documentId,node_id:b.nodeId,
     property:b.property,part_id:b.partId??null
   })));
-  if(saveError)throw new AssetError("ASSET_STORAGE_FAILED","Falha ao salvar refer�ncia de asset.");
+  if(saveError)throw new AssetError("ASSET_STORAGE_FAILED","Falha ao salvar referência de asset.");
 }
 export async function publishAsset(db:DB,ownerId:string,input:PublishInput,buffer:Buffer){
   validateAssetFile(input,buffer);
@@ -220,13 +220,13 @@ export async function publishAsset(db:DB,ownerId:string,input:PublishInput,buffe
     await createBindings(db,ownerId,existing.id,input.bindings);
     return {upload_id:existing.id,status:existing.status,asset_id:existing.asset_id,deduplicated:true};
   }
-  // O status uploading reserva o hash e evita criar uploads duplicados na concorr�ncia.
+  // O status uploading reserva o hash e evita criar uploads duplicados na concorrência.
   const reserved=existing?
     await db.from("studio_asset_uploads").update({status:"uploading",error_message:null}).eq("id",existing.id).eq("status","failed").select("id").maybeSingle():
     await db.from("studio_asset_uploads").insert({owner_id:ownerId,roblox_user_id:userId,content_hash:contentHash,
       asset_type:input.asset_type,name:input.name,status:"uploading"}).select("id").maybeSingle();
-  if(reserved.error)throw new AssetError("ASSET_ALREADY_RESERVED","Um upload equivalente j� est� em andamento.");
-  if(!reserved.data)throw new AssetError("ASSET_ALREADY_RESERVED","Um upload equivalente j� est� em andamento.");
+  if(reserved.error)throw new AssetError("ASSET_ALREADY_RESERVED","Um upload equivalente já está em andamento.");
+  if(!reserved.data)throw new AssetError("ASSET_ALREADY_RESERVED","Um upload equivalente já está em andamento.");
   const id=reserved.data.id as string;
   let operationCreated=false;
   try{
@@ -242,7 +242,7 @@ export async function publishAsset(db:DB,ownerId:string,input:PublishInput,buffe
     operationCreated=true;
     const {error}=await db.from("studio_asset_uploads").update({status:"processing",operation_path:path,
       checked_at:null,updated_at:new Date().toISOString()}).eq("id",id);
-    if(error)throw new AssetError("ASSET_STORAGE_FAILED","Upload recebido pelo Roblox mas n�o registrado.");
+    if(error)throw new AssetError("ASSET_STORAGE_FAILED","Upload recebido pelo Roblox mas não registrado.");
     await createBindings(db,ownerId,id,input.bindings);
     return {upload_id:id,status:"processing",operation_path:path,deduplicated:false};
   }catch(error){
@@ -252,7 +252,7 @@ export async function publishAsset(db:DB,ownerId:string,input:PublishInput,buffe
 }
 async function queueReadyBindings(db:DB,ownerId:string,upload:{id:string;asset_id:string}){
   const {data:bindings,error}=await db.from("studio_asset_bindings").select("*").eq("upload_id",upload.id).eq("owner_id",ownerId).is("queued_at",null).limit(100);
-  if(error)throw new AssetError("ASSET_STORAGE_FAILED","Falha na resolu��o das refer�ncias.");
+  if(error)throw new AssetError("ASSET_STORAGE_FAILED","Falha na resolução das referências.");
   for(const binding of bindings??[]){
     const {data:session}=await db.from("studio_sessions").select("id").eq("id",binding.session_id).eq("owner_id",ownerId).eq("enabled",true).maybeSingle();
     if(!session)continue;
@@ -261,20 +261,20 @@ async function queueReadyBindings(db:DB,ownerId:string,upload:{id:string;asset_i
     const {error:queued}=await db.from("studio_commands").insert({
       owner_id:ownerId,session_id:session.id,kind:"patch",request_id:binding.id,payload
     });
-    if(queued&&queued.code!=="23505")throw new AssetError("BIND_FAILED","Falha no v�nculo autom�tico.");
+    if(queued&&queued.code!=="23505")throw new AssetError("BIND_FAILED","Falha no vínculo automático.");
     await db.from("studio_asset_bindings").update({queued_at:new Date().toISOString()}).eq("id",binding.id);
   }
 }
 export async function assetUploadStatus(db:DB,ownerId:string,uploadId:string,allowPoll=true){
   const {data:upload,error}=await db.from("studio_asset_uploads").select("*").eq("owner_id",ownerId).eq("id",uploadId).maybeSingle();
   if(error)throw new AssetError("ASSET_STORAGE_FAILED","Falha na consulta do upload.");
-  if(!upload)throw new AssetError("ASSET_NOT_FOUND","Upload n�o encontrado.");
+  if(!upload)throw new AssetError("ASSET_NOT_FOUND","Upload não encontrado.");
   if(upload.status==="processing"&&allowPoll&&upload.operation_path&&
     (!upload.checked_at||Date.now()-Date.parse(upload.checked_at)>5000)){
     const {token}=await accessToken(db,ownerId);
     const res=await fetch(assetEndpoint+upload.operation_path,{headers:{Authorization:"Bearer "+token},
       cache:"no-store",signal:AbortSignal.timeout(12000)});
-    if(!res.ok)throw new AssetError("ROBLOX_STATUS_FAILED","Falha ao consultar opera��o Roblox.");
+    if(!res.ok)throw new AssetError("ROBLOX_STATUS_FAILED","Falha ao consultar operação Roblox.");
     const operation=await res.json() as {done?:boolean;response?:{assetId?:string;moderationResult?:{moderationState?:string}};error?:{message?:string}};
     const patch:Record<string,unknown>={checked_at:new Date().toISOString(),updated_at:new Date().toISOString()};
     if(operation.done){
@@ -303,7 +303,7 @@ export async function assetUploadStatus(db:DB,ownerId:string,uploadId:string,all
       const patch={status,moderation_state:moderation,checked_at:new Date().toISOString(),
         error_message:status==="failed"?"ROBLOX_MODERATION_REJECTED":null};
       const {error:save}=await db.from("studio_asset_uploads").update(patch).eq("id",upload.id);
-      if(save)throw new AssetError("ASSET_STORAGE_FAILED","Falha ao registrar modera��o.");
+      if(save)throw new AssetError("ASSET_STORAGE_FAILED","Falha ao registrar moderação.");
       Object.assign(upload,patch);
     }
   }
