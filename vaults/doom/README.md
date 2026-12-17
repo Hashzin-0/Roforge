@@ -38,3 +38,18 @@ O lote `archives/pixel-atlas/` contém 100.000 sprites PNG sintéticos únicos p
 ### Modelos, movimento e efeitos ambientais
 
 `archives/quaternius-cc0/` contém 68 modelos de natureza e 18 clipes com rig. Os modelos glTF precisam dos buffers e texturas compartilhados. `archives/zuujis-effects/` contém 10 folhas animadas com coordenadas. Consulte os READMEs dos lotes para reconstrução e auditoria.
+
+### Novos lotes de catálogo
+
+O índice de cada coleção registra partes, tamanho e SHA-256. Extraia todos os ZIPs da coleção de modelos no mesmo diretório para recuperar os recursos glTF compartilhados. As licenças e os autores constam dos manifestos ou dos arquivos de licença da coleção.
+
+| Coleção | Conteúdo importado |
+| --- | --- |
+| `archives/oga-human-sprites` | 644 PNGs de obras históricas do OpenGameArt, incluindo folhas e cenários. Não são contagens de quadros ou de personagens únicos. |
+| `archives/quaternius-props` | 482 modelos glTF de Quaternius, com dependências locais. Modelos com recursos ausentes foram omitidos. |
+| `archives/oga-audio` | 2.700 arquivos de áudio CC0, sem duplicatas byte a byte. Formatos alternativos com o mesmo nome foram priorizados. |
+| `archives/iconify-svg` | 100.000 desenhos SVG de coleções abertas. Estilos e coleções podem representar o mesmo símbolo. |
+
+O endpoint `/api/v3/vaults/doom/assets` fornece os índices e links das partes quando o vault estiver disponível. A meta de 100 mil por categoria ainda não foi atingida. Animações, VFX, UI/UX e banners não têm novos lotes independentes nesta atualização.
+
+Execute `python3 scripts/audit-doom-catalog-batches.py` para verificar hashes e dependências glTF. Os importadores em `scripts/` usam fontes fixadas por checksum. Nenhum código dos acervos é executado.

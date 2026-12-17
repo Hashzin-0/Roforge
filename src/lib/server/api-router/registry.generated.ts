@@ -87,6 +87,7 @@ export const staticRouteModules = {
   "v3/directives": () => import("@/lib/server/api-route-handlers/v3/directives/route"),
   "v3/jailbreaks": () => import("@/lib/server/api-route-handlers/v3/jailbreaks/route"),
   "v3/vaults": () => import("@/lib/server/api-route-handlers/v3/vaults/route"),
+  "v3/vaults/doom/assets": () => import("@/lib/server/api-route-handlers/v3/vaults/doom/assets/route"),
   "v3/vaults/doom/kenney": () => import("@/lib/server/api-route-handlers/v3/vaults/doom/kenney/route"),
   "well-known/oauth-protected-resource": () => import("@/lib/server/api-route-handlers/well-known/oauth-protected-resource/route"),
   "well-known/oauth-protected-resource/api/mcp": () => import("@/lib/server/api-route-handlers/well-known/oauth-protected-resource/api/mcp/route"),
