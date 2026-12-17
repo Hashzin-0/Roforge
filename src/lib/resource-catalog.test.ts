@@ -17,7 +17,7 @@ describe("Vaults e Assets do catálogo",()=>{
  it("tem slugs únicos e as subcategorias obrigatórias",()=>{expect(new Set(assetCategories.map(item=>item.slug)).size).toBe(assetCategories.length);for(const slug of ["3d","2d","r6","r15","vfx","ui","ux","sfx"])expect(assetCategories.some(item=>item.slug===slug)).toBe(true);});
  it("cadastra 24 assets com downloads e autorização específica declarada",async()=>{
   const assets=await getAssetIndex();
-  expect(assets).toHaveLength(24);
+  expect(assets.filter(item=>!item.remote)).toHaveLength(24);
   expect(assets.every(item=>item.sourceUrl.startsWith("https://")&&item.license&&item.format)).toBe(true);
   expect((await getAssetIndex("ui")).length).toBe(6);
   expect((await getAssetIndex("maps")).length).toBe(12);
@@ -104,3 +104,4 @@ describe("Vaults e Assets do catálogo",()=>{
  });
 
 });
+

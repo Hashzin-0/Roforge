@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
     "/*": [
       "./vaults/catalog.json",
       "./assets/catalog.json",
+      "./assets/objaverse/*.json",
+      "./assets/source-pages.json",
+      "./assets/kim-library.json",
       "./vaults/vanta-v2-5/index.json",
       "./vaults/doom/index.json",
       "./skills/**/*",
@@ -45,3 +48,4 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+

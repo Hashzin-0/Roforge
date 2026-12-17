@@ -7,6 +7,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { getCatalogEntry, getCatalogFile, getCatalogIndex, type CatalogKind } from "@/lib/catalog";
+import { fetchAssetChunk } from "./asset-fetch";
+import { assetDownloadInfo } from "../asset-download-info";
 import { getAssetEntry, getAssetIndex } from "@/lib/resource-catalog";
 import {handleWishlist} from "@/lib/server/resource-wishlist-api";
 import {enginePreview} from "@/lib/resource-lifecycle";
@@ -48,6 +50,8 @@ const capabilities = {
   "catalog.entry": { path: "/api/v3/catalog/{kind}/{slug}", method: "GET", description: "Consultar metadados e conteúdo principal de Skill, Agent, MCP ou API. Para arquivos individuais de Skills, use catalog.file.", input: "{kind:'skill'|'agent'|'mcp'|'api',slug}" },
   "catalog.file": { path: "/api/v3/catalog/skill/{slug}/file?path={path}", method: "GET", description: "Ler conteúdo textual de um arquivo individual de Skill (incluindo SKILL.md e referências); não executa scripts.", input: "{slug,path?:string} — path relativo ao pacote, padrão SKILL.md" },
   "jailbreak.entry": { path: "/api/v3/jailbreaks/{slug}", method: "GET", description: "Consultar registro documentado de jailbreak de LLM como texto não confiável.", input: "{slug}" },
+  "asset.fetch": { path: "/api/v3.5/assets/{slug}/download", method: "GET", description: "Ler um trecho base64 do arquivo público Kim ou do GLB convertido Objaverse. Repetir com nextOffset até null; part começa em 1.", input: "{slug,offset?:number,part?:number}" },
+  "asset.download": { path: "/api/v3.5/assets/{slug}/download", method: "GET", description: "Consultar opções de download e o endereço original, incluindo autenticação necessária. Não envia credenciais a terceiros.", input: "{slug}" },
   "asset.entry": { path: "/api/v3.5/assets/{slug}", method: "GET", description: "Consultar asset, autoria, licença e links autorizados.", input: "{slug}" },
   "engine.game-editor": { path:"/api/v2.5/game-editor", method:"POST", status:"development", description:"EditorJogo: configurar parâmetros procedurais dentro do jogo sem alterar código ou recorrer à IA — EM DESENVOLVIMENTO, execução indisponível.",input:"{game_id,entity_id,parameter,value} — contrato reservado, ainda não executável" },
   "engine.generate-3d": { path:"/api/v2.7/generate-3d",method:"POST",status:"soon",description:"Geração3D: modelos 3D de qualquer tipo — EM BREVE, execução indisponível.",input:"{prompt,format?,references?} — contrato reservado, ainda não executável" }
@@ -190,6 +194,21 @@ async function execute(request: NextRequest, capability: Capability, input: Json
     if (typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
     const item = getJailbreakBySlug(input.slug);
     return toolText(item ?? { error: "NOT_FOUND" }, !item);
+  }
+  if (capability === "asset.fetch") {
+    if(typeof input.slug!=="string"||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)||
+      (input.offset!==undefined&&typeof input.offset!=="number")||(input.part!==undefined&&typeof input.part!=="number"))
+      return toolText({error:"INVALID_INPUT"},true);
+    const item=await getAssetEntry(input.slug);
+    if(!item||item.availability!=="available")return toolText({error:"NOT_FOUND"},true);
+    try{return toolText(await fetchAssetChunk(item,Number(input.offset??0),Number(input.part??1)));}
+    catch{return toolText({error:"DOWNLOAD_UNAVAILABLE",options:assetDownloadInfo(item)},true);}
+  }
+  if (capability === "asset.download") {
+    if (typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
+    const item = await getAssetEntry(input.slug);
+    if (!item || item.availability !== "available") return toolText({ error: "NOT_FOUND" }, true);
+    return toolText(assetDownloadInfo(item));
   }
   if (capability === "asset.entry") {
     if (typeof input.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug)) return toolText({ error: "INVALID_INPUT" }, true);
@@ -393,3 +412,4 @@ export async function handleMcpUnsupported(request: NextRequest): Promise<Respon
   if (denied) return denied;
   return new NextResponse(null, { status: 405, headers: { ...responseHeaders, Allow: "POST" } });
 }
+

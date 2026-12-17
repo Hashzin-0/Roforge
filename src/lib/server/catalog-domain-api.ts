@@ -4,6 +4,7 @@ import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
 import { join, sep, extname, basename } from "node:path";
 import { getCatalogIndex, getCatalogEntry, type CatalogKind } from "@/lib/catalog";
+import { sketchfabDownloadInfo } from "../objaverse-assets";
 import { getAssetIndex, getAssetEntry, getVaultIndex, getVaultEntry } from "@/lib/resource-catalog";
 import { getVantaFiles, getVantaArchiveParts } from "@/lib/vault-files";
 import { assetCategories, type AssetCategory } from "@/lib/asset-categories";
@@ -100,7 +101,7 @@ export async function assetList(request: NextRequest) {
     (!origin || item.origin === origin) && (!f.q ||
       [item.title, item.description, item.author, ...item.tags].join(" ").toLocaleLowerCase("pt-BR").includes(f.q)));
   return NextResponse.json(paged(entries.map(item => ({
-    ...item, apiDownloadUrl: item.availability==="available" && item.downloadUrl ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined,
+    ...item, apiDownloadUrl: item.availability==="available" && (item.downloadUrl || item.remote?.provider==="sketchfab" || item.remote?.provider==="kim") ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined,
     apiDownloadParts: item.availability==="available" ? item.downloadParts?.map((part,index)=>({label:part.label,sizeBytes:part.sizeBytes,url:"/api/v3.5/assets/"+encodeURIComponent(item.slug)+"/download?part="+(index+1)})) : undefined
   })), f.page, f.limit), { headers });
 }
@@ -110,7 +111,7 @@ export async function assetDetail(request: NextRequest, entrySlug: string) {
   if (!slug.test(entrySlug)) return fail(404, "NOT_FOUND", "Asset inexistente.");
   const item = await getAssetEntry(entrySlug);
   return item ? NextResponse.json({ data: { ...item,
-    apiDownloadUrl: item.availability==="available" && item.downloadUrl ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined,
+    apiDownloadUrl: item.availability==="available" && (item.downloadUrl || item.remote?.provider==="sketchfab" || item.remote?.provider==="kim") ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined,
     apiDownloadParts: item.availability==="available" ? item.downloadParts?.map((part,index)=>({label:part.label,sizeBytes:part.sizeBytes,url:"/api/v3.5/assets/"+encodeURIComponent(item.slug)+"/download?part="+(index+1)})) : undefined
   } }, { headers }) : fail(404, "NOT_FOUND", "Asset inexistente.");
 }
@@ -128,6 +129,15 @@ export async function assetDownload(request: NextRequest, entrySlug: string) {
   const params = request.nextUrl.searchParams;
   if ([...params.keys()].some(key => key !== "part") || params.getAll("part").length > 1)
     return fail(400, "INVALID_PART", "Parâmetros de download inválidos.");
+  if (item?.remote?.provider === "sketchfab" || item?.remote?.provider === "kim") {
+    const part=params.get("part");
+    if(part!==null&&(!/^[1-9][0-9]*$/.test(part)||!Number.isSafeInteger(Number(part))))return fail(400,"INVALID_PART","Parte inválida.");
+    const index=part===null?0:Number(part)-1;
+    const target=item.remote.provider==="sketchfab" ? (index===0?sketchfabDownloadInfo(item.remote).mirrorDownload.url:undefined) :
+      item.remote.downloads[index]?.url;
+    if(!target)return fail(400,"INVALID_PART","Parte inexistente.");
+    return NextResponse.redirect(target,{status:307,headers});
+  }
   let downloadUrl = item?.downloadUrl;
   const part = params.get("part");
   if (part !== null) {
@@ -165,3 +175,4 @@ export async function assetDownload(request: NextRequest, entrySlug: string) {
     });
   } catch { return fail(404, "NOT_FOUND", "Arquivo indisponível."); }
 }
+

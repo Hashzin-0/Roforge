@@ -1,0 +1,14 @@
+import type {AssetItem} from "./resource-catalog";
+import {sketchfabDownloadInfo} from "./objaverse-assets";
+
+export function assetDownloadInfo(item:AssetItem){
+ const remote=item.remote;
+ if(remote?.provider==="sketchfab")return {slug:item.slug,license:item.license,author:item.author,...sketchfabDownloadInfo(remote)};
+ if(remote?.provider==="kim")return {slug:item.slug,license:item.license,author:item.author,sourceUrl:item.sourceUrl,
+  downloads:remote.downloads.map(d=>({...d,method:"GET"}))};
+ if(remote)return {slug:item.slug,license:item.license,author:item.author,sourceUrl:item.sourceUrl,
+  instructions:"Abra a página original e use a opção de download da plataforma. Pode exigir conta, aceite de licença ou interação do usuário. O arquivo direto não foi verificado."};
+ return {slug:item.slug,license:item.license,author:item.author,sourceUrl:item.sourceUrl,
+  downloadUrl:item.downloadUrl?"/api/v3.5/assets/"+item.slug+"/download":undefined,
+  downloadParts:item.downloadParts?.map((p,i)=>({label:p.label,url:"/api/v3.5/assets/"+item.slug+"/download?part="+(i+1)}))};
+}
