@@ -97,7 +97,7 @@ Os controles renderizados por SurfaceGui devem estar em PlayerGui e referenciar 
 
 ## Limites da versão 1.1 do plugin
 
-O Live Build precisa ser iniciado explicitamente. Por padrão, apenas a seleção gerenciada é enviada. As mudanças locais de propriedades e hierarquia ainda não são enviadas como patches ao site. Motion, regras responsivas e interações do editor web ainda não são compilados por esta ponte. O template HUD local desabilitado acompanha o Script raiz e é clonado para o projeto quando necessário. Consulte `plugins/roforge-studio/README.md` para a montagem.
+O Live Build precisa ser iniciado explicitamente. Por padrão, apenas a seleção gerenciada é enviada. Alterações locais compatíveis são sincronizadas com o projeto salvo, respeitando a revisão. Edições externas à seleção gerenciada exigem permissão no painel. Motion, regras responsivas e interações do editor web ainda precisam de validação no Studio. O template HUD local desabilitado acompanha o Script raiz e é clonado para o projeto quando necessário. Consulte `plugins/roforge-studio/README.md` para a montagem.
 
 
 
