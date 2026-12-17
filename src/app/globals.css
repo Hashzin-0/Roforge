@@ -848,7 +848,7 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 .organic-download-ext{border-radius:28px 28px 28px 12px;background:#141c14!important;font-family:ui-monospace,monospace;font-size:30px;letter-spacing:.02em}
 .organic-download-icon{border-radius:28px;justify-content:center}
 .organic-download-label{border-radius:12px 28px 28px 28px;font-size:26px;letter-spacing:-.05em;font-weight:780}
-.organic-download-button:hover>span{background:#3c5634;border-color:#a1c887}
+.organic-download-button:not(.connected-download)>span:hover{background:#3c5634;border-color:#a1c887}
 .organic-download-button:focus-visible{outline:2px solid #b5dc98;outline-offset:5px;border-radius:25px}
 .skill-download-actions .skill-download-option{min-height:40px;display:inline-flex;align-items:center;flex-direction:row;flex:0 0 auto;gap:9px;padding:8px 13px;border:1px solid #526946;border-radius:15px 15px 6px 15px;background:transparent;color:#d2e7c3;font-size:12px;font-weight:600}
 .skill-download-actions .skill-download-option:hover{background:#293b25}
@@ -987,3 +987,46 @@ button:disabled { cursor: not-allowed; opacity: .35; }
 @supports (border-shape: path("M 0 0 L 10 0 L 10 10 Z")){
  .connected-download > .connected-download-native{display:block;border:2px solid #819e67;background:#293f26}
 }
+
+/* Keep the shared header in view while reserving its original space. */
+.site-layout-header{position:relative;z-index:140;height:64px}
+.site-layout-header>.site-header{position:fixed;top:0;left:0;right:0;width:100%;max-width:none;box-sizing:border-box;padding:0 5.2vw;background:#101510f5;backdrop-filter:blur(16px)}
+@media(max-width:1000px){.site-layout-header>.site-header{padding:0 3vw}}
+@media(max-width:700px){.site-layout-header{height:56px}.site-layout-header>.site-header{padding:0 18px}}
+
+/* Individual catalog pages share the visual hierarchy of Skill details. */
+.site-hero--detail{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:26px 0 24px;border-bottom:0}
+.site-hero--detail .site-hero-main{position:relative;z-index:1;width:100%}
+.site-hero--detail .eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;color:#c6e6a0}
+.site-hero--detail h1{font-size:clamp(32px,4.5vw,58px);font-weight:800;line-height:1.04;letter-spacing:-.045em;margin:16px 0 10px;text-wrap:balance}
+.site-hero--detail .site-hero-main>p{font-size:clamp(14px,1.5vw,18px);line-height:1.5;color:#d7dfce;max-width:68ch;margin:0 0 16px}
+.site-hero--detail .detail-tags{gap:8px;margin:16px 0}
+.site-hero--detail .detail-tags span{font-size:12px;padding:8px 12px;border:1px solid #536347;border-radius:9px;background:#202a1b88}
+.site-hero--detail .catalog-info-panel{position:relative;z-index:1;width:100%;min-width:0}
+.site-hero--detail .catalog-info-bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.site-hero--detail .catalog-info-cell{padding:14px;min-height:69px;display:flex;flex-direction:column;justify-content:center;gap:5px;background:linear-gradient(130deg,#293b24,#1b2719);border:1px solid #59684a;border-radius:17px 17px 10px 17px;corner-shape:squircle squircle bevel squircle;overflow-wrap:anywhere}
+.site-hero--detail .catalog-info-cell dt{font-size:12px;color:#bcc9b1}
+.site-hero--detail .catalog-info-cell dd{font-size:14px;font-weight:700;color:#e8efdf;margin:0}
+.site-hero--detail .catalog-info-note{grid-column:1/-1;color:#aab7a1;font-size:13px}
+.catalog-detail-art{position:absolute;right:0;top:14px;width:clamp(90px,19vw,240px);height:130px;z-index:-1;overflow:hidden;opacity:.28;pointer-events:none;mask-image:linear-gradient(#000 20%,transparent)}
+.catalog-detail-art span{position:absolute;left:25%;top:12px;width:76px;height:76px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#5ca1f9,#2863d0);color:#eff6ff;box-shadow:0 0 0 7px #213652}
+.catalog-detail-art i{position:absolute;left:19%;top:0;width:103px;height:103px;border:1px dashed #d9db85;border-radius:50%;animation:catalog-art-orbit 12s linear infinite}
+.catalog-detail-art i:last-child{left:29%;top:22px;width:70%;height:75px;border:2px solid #5ca1f9;border-radius:12px;animation:none;transform:skewY(-8deg)}
+@keyframes catalog-art-orbit{to{transform:rotate(360deg)}}
+@media(max-width:700px){.site-hero--detail .catalog-info-bento{grid-template-columns:repeat(3,minmax(0,1fr))}.site-hero--detail .catalog-info-cell{padding:10px;min-height:65px}.site-hero--detail .catalog-info-cell dd{font-size:12px}}
+@media(max-width:360px){.site-hero--detail .catalog-info-bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.catalog-detail-art i{animation:none}}
+
+/* Each visible download segment has its own pointer feedback. */
+.connected-download:hover .connected-download-outline path{stroke:#819e67}
+.connected-download .organic-download-ext{position:relative;border:0!important;background:transparent!important;border-radius:0;isolation:isolate}
+.connected-download .organic-download-ext>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none}
+.connected-download .organic-download-ext>svg path{fill:#172217;stroke:#819e67;stroke-width:2}
+.connected-download .organic-download-ext>span{pointer-events:none}
+.connected-download .organic-download-icon{border-radius:20px 8px 15px 8px;corner-shape:round bevel round bevel}
+.connected-download>span:not(.connected-download-native):hover,.connected-download:focus-visible>span:not(.connected-download-native){color:#f3ffdf;text-shadow:0 0 13px #b8e99088}
+.connected-download .organic-download-ext:hover>svg path,.connected-download:focus-visible .organic-download-ext>svg path{fill:#293e24;stroke:#c4e49a}
+.connected-download .organic-download-icon:hover{background:#3c5634;border-color:#b2d18d}
+.connected-download .organic-download-word:hover,.connected-download .organic-download-label:hover{background:radial-gradient(ellipse,#bddf8733,transparent 70%);border-radius:16px}
+.catalog-info-cell>svg{display:none}
+.site-hero--detail .catalog-info-cell>svg{display:block;color:#c8e5a6;flex:none;margin-bottom:3px}

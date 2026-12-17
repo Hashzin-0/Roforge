@@ -6,7 +6,7 @@ import { Bot, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { LIVE_MODEL, LIVE_VOICE, LIVE_WS_ENDPOINT, voiceRoute, voiceStatusLabel, type VoiceState } from "@/lib/voice/live-config";
 import { normalizeVoiceCatalogKind } from "@/lib/voice/catalog-search";
-import { RobotHead } from "./robot-head";
+import { DraggableRobot } from "./draggable-robot";
 
 type LiveCredentials = {token:string;model:string;voice:string;expiresAt:string};
 type FunctionCall = {id?:string;name:string;args?:Record<string,unknown>};
@@ -97,7 +97,7 @@ export function RoforgeVoiceAgent() {
   const [status,setStatus]=useState<VoiceState>("idle");
   const [muted,setMuted]=useState(false);
   const [assistantMuted,setAssistantMuted]=useState(false);
-  const [controlsOpen,setControlsOpen]=useState(false);
+  const [controlsOpen,setControlsOpen]=useState(true);
   const [volumeOpen,setVolumeOpen]=useState(false);
   const [message,setMessage]=useState("");
   const wsRef=useRef<WebSocket|null>(null);
@@ -117,8 +117,8 @@ export function RoforgeVoiceAgent() {
   const endSessionTimerRef=useRef<number|null>(null);
   const outputGainRef=useRef<GainNode|null>(null);
   const assistantMutedRef=useRef(false);
-  const voiceTriggerRef=useRef<HTMLButtonElement|null>(null);
   const volumeClickTimerRef=useRef<number|null>(null);
+  const voiceTriggerRef=useRef<HTMLButtonElement|null>(null);
   const [outputVolume,setOutputVolume]=useState(0.22);
 
   useEffect(()=>{
@@ -472,6 +472,21 @@ export function RoforgeVoiceAgent() {
   };
   const label=status==="error"?(message||voiceStatusLabel(status)):voiceStatusLabel(status);
   const active=status!=="idle";
+  const toggleRobot=()=>{
+    setControlsOpen(value=>!value);
+    try{
+      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+      const context=new AudioContext(),tone=context.createOscillator(),gain=context.createGain();
+      const now=context.currentTime;
+      tone.type="sine";
+      tone.frequency.setValueAtTime(controlsOpen?620:380,now);
+      tone.frequency.exponentialRampToValueAtTime(controlsOpen?380:720,now+.12);
+      gain.gain.setValueAtTime(.012,now);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.15);
+      tone.connect(gain);gain.connect(context.destination);tone.start(now);tone.stop(now+.16);
+      tone.onended=()=>{void context.close();};
+    }catch{/* Audio feedback is optional when unavailable. */}
+  };
   const toggleVolume=(event:MouseEvent<HTMLButtonElement>)=>{
     if(event.detail>1){if(volumeClickTimerRef.current!==null)window.clearTimeout(volumeClickTimerRef.current);volumeClickTimerRef.current=null;setVolumeOpen(false);toggleAssistantMute();return;}
     if(volumeClickTimerRef.current!==null)window.clearTimeout(volumeClickTimerRef.current);
@@ -479,25 +494,16 @@ export function RoforgeVoiceAgent() {
   };
   useEffect(()=>()=>{if(volumeClickTimerRef.current!==null)window.clearTimeout(volumeClickTimerRef.current);},[]);
   return <aside className={`roforge-voice-agent ${controlsOpen?"is-open":""} ${active?"is-active":""}`} data-status={status} aria-label="Assistente por voz Roforge">
+    <span className="roforge-voice-dock-back" aria-hidden="true"/>
     <div className="roforge-voice-dock">
-      <button type="button" className={`roforge-voice-icon ${active?"is-visible":"is-hidden"}`} aria-label={muted?"Reativar microfone":"Silenciar microfone"} aria-pressed={muted} onClick={toggleMute} tabIndex={active?0:-1}>
-        {muted?<MicOff size={18}/>:<Mic size={18}/>}
-      </button>
-      <button ref={voiceTriggerRef} type="button" className="roforge-voice-icon roforge-voice-center" aria-label={controlsOpen?"Ocultar assistente de voz":"Abrir assistente de voz"} aria-expanded={controlsOpen} onClick={()=>setControlsOpen(value=>!value)} onKeyDown={(event)=>{if(event.key==="Escape")setControlsOpen(false);}}>
+      {active&&<button type="button" className="roforge-voice-icon" aria-label={muted?"Reativar microfone":"Silenciar microfone"} aria-pressed={muted} onClick={toggleMute}>{muted?<MicOff size={18}/>:<Mic size={18}/>}</button>}
+      <button ref={voiceTriggerRef} type="button" className="roforge-voice-icon roforge-voice-center" aria-label={controlsOpen?"Ocultar assistente de voz":"Abrir assistente de voz"} aria-expanded={controlsOpen} onClick={toggleRobot} onKeyDown={(event)=>{if(event.key==="Escape")setControlsOpen(false);}}>
         <Bot size={19}/>
       </button>
-      <button type="button" className={`roforge-voice-icon ${active?"is-visible":"is-hidden"}`} aria-label={assistantMuted?"Ativar áudio do assistente":"Volume do assistente"} aria-pressed={assistantMuted} onClick={toggleVolume} tabIndex={active?0:-1}>
-        {assistantMuted?<VolumeX size={18}/>:<Volume2 size={18}/>}
-      </button>
+      {active&&<button type="button" className="roforge-voice-icon" aria-label={assistantMuted?"Ativar áudio":"Volume do assistente"} aria-pressed={assistantMuted} onClick={toggleVolume}>{assistantMuted?<VolumeX size={18}/>:<Volume2 size={18}/>}</button>}
     </div>
-    {controlsOpen&&<div className="roforge-voice-panel" data-status={status}>
-      <button type="button" className="roforge-voice-trigger" data-state={status} aria-label={active?"Encerrar conversa por voz. "+label:label} title={label} aria-pressed={active} onClick={()=>void start()}>
-        <RobotHead state={status} size={116}/>
-      </button>
-      {active&&volumeOpen&&<label className="roforge-voice-slider" title="Volume de reprodução da voz">
-        <Volume2 size={14}/><input type="range" min="0" max="0.6" step="0.01" value={outputVolume} onChange={(event)=>changeOutputVolume(Number(event.target.value))} aria-label="Volume do assistente" aria-valuetext={Math.round(outputVolume/0.6*100)+"%"} />
-      </label>}
-    </div>}
+    {active&&volumeOpen&&<label className="roforge-voice-slider" title="Volume de reprodução da voz"><Volume2 size={14}/><input type="range" min="0" max="0.6" step="0.01" value={outputVolume} onChange={event=>changeOutputVolume(Number(event.target.value))} aria-label="Volume do assistente"/></label>}
+    <DraggableRobot visible={controlsOpen} status={status} label={active?"Encerrar conversa por voz. "+label:label} onActivate={()=>void start()}/>
     <span className="sr-only" aria-live="polite">{label}</span>
   </aside>;
 }

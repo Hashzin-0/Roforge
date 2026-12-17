@@ -93,7 +93,7 @@ export function AdaptiveCatalog({kind,items,initialSlug}:{kind:AdaptiveKind;item
  useEffect(()=>{if(!loading&&mode==="pages"&&!initialSlug&&selectedSlug&&selected)router.replace(root+"/"+encodeURIComponent(selected.slug),{scroll:false});},[loading,mode,initialSlug,selectedSlug,selected,root,router]);
  return <div className="adaptive-catalog" data-mode={mode}>
   {initialSlug&&<div className="detail-back"><Link href={root}><ArrowLeft size={15}/>Todos os {labels[kind].title.toLowerCase()}</Link></div>}
-  <header className="adaptive-catalog-header"><div><span className="eyebrow">BIBLIOTECA / {kind.toUpperCase()}</span><h1>{labels[kind].title}</h1><p>{labels[kind].description}</p></div>
+  {!initialSlug&&<header className="adaptive-catalog-header"><div><span className="eyebrow">BIBLIOTECA / {kind.toUpperCase()}</span><h1>{labels[kind].title}</h1><p>{labels[kind].description}</p></div>
    <Link className="community-primary adaptive-publish" href={"/catalogo/comunidade/enviar?kind="+kind}><Plug size={16}/>Publicar {labels[kind].singular.toLowerCase()}</Link></header>
   {loading?<div className="adaptive-loading" role="status">Consultando publicações aprovadas…</div>:<>
   {error&&<p className="community-error" role="alert">{error} Os registros do Roforge continuam disponíveis.</p>}
