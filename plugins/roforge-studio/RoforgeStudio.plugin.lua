@@ -6,13 +6,14 @@ local StarterGui = game:GetService("StarterGui")
 local StarterPlayer = game:GetService("StarterPlayer")
 local Workspace = game:GetService("Workspace")
 local History = game:GetService("ChangeHistoryService")
-local InsertService = game:GetService("InsertService")
 local Selection = game:GetService("Selection")
 local selectedRevision = HTTP:GenerateGUID(false)
 local selectionDirty = true
 local allowExternalSelection = plugin:GetSetting("RoforgeStudio.allowExternalSelection") == true
 local SETTINGS = "RoforgeStudio."
 local sessionToken = plugin:GetSetting(SETTINGS.."token")
+local ORIGIN = "https://roforge.vercel.app"
+if plugin:GetSetting(SETTINGS.."origin") ~= ORIGIN then sessionToken = nil end
 local applied = plugin:GetSetting(SETTINGS.."receipts") or {}
 if type(applied) ~= "table" then applied = {} end
 local running, processing = false, false
@@ -24,7 +25,8 @@ for _,name in ipairs({
     "UIAspectRatioConstraint","UISizeConstraint","UITextSizeConstraint","UITableLayout",
     "UIFlexItem","UIShadow","BillboardGui","SurfaceGui"
 }) do allow[name] = true end
-local blocked = {Parent=true,Source=true,Archivable=true,ClassName=true}
+local blocked = {Parent=true,Source=true,Archivable=true,ClassName=true,LinkedSource=true}
+local assetKeys = {Image=true,ImageContent=true,Video=true,SoundId=true,AnimationId=true,Texture=true,ColorMap=true,NormalMap=true,RoughnessMap=true,MetalnessMap=true,MeshId=true,Asset=true}
 
 local toolbar = plugin:CreateToolbar("Roforge Studio")
 local toggle = toolbar:CreateButton("Roforge Studio","Abrir Roforge Studio","")
@@ -32,7 +34,10 @@ toggle.ClickableWhenViewportHidden = true
 local dock = plugin:CreateDockWidgetPluginGui("RoforgeStudioBridge",
     DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Right,false,false,340,290,300,240))
 dock.Title = "Roforge Studio"
-local frame = Instance.new("Frame")
+local frame = Instance.new("ScrollingFrame")
+frame.CanvasSize = UDim2.new()
+frame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+frame.ScrollBarThickness = 5
 frame.Size = UDim2.fromScale(1,1)
 frame.BackgroundColor3 = Color3.fromRGB(28,31,38)
 frame.Parent = dock
@@ -67,11 +72,21 @@ local function button(text)
     box.Parent=frame
     return box
 end
-local urlInput=textbox(plugin:GetSetting(SETTINGS.."origin") or "https://roforge.vercel.app","HTTPS do servidor")
+local urlInput=textbox(ORIGIN,"Servidor Roforge")
+urlInput.TextEditable=false
 local codeInput=textbox("","Código gerado por studio_pair")
+local notice=Instance.new("TextLabel")
+notice.Size=UDim2.new(1,0,0,68)
+notice.BackgroundTransparency=1
+notice.TextColor3=Color3.new(1,1,1)
+notice.TextWrapped=true
+notice.TextSize=14
+notice.Text="Live Build envia a seleção gerenciada ao Roforge e recebe alterações do site. Uploads usam o conector OAuth no Roforge. HUD 3D cria um script local visível. Pause a qualquer momento."
+notice.Parent=frame
 local connect=button("Conectar conta Roforge")
+local forget=button("Esquecer sessão local")
 local live=button("Iniciar Live Build")
-local externalPermission=button(allowExternalSelection and "Edição externa: Permitida" or "Edição externa: Bloqueada")
+local externalPermission=button(allowExternalSelection and "Seleção externa: Permitida" or "Seleção externa: Bloqueada")
 local status=Instance.new("TextLabel")
 status.Size=UDim2.new(1,0,0,60)
 status.TextWrapped=true
@@ -84,7 +99,9 @@ local function say(message) status.Text=message end
 externalPermission.MouseButton1Click:Connect(function()
     allowExternalSelection=not allowExternalSelection
     plugin:SetSetting("RoforgeStudio.allowExternalSelection",allowExternalSelection)
-    externalPermission.Text=allowExternalSelection and "Edição externa: Permitida" or "Edição externa: Bloqueada"
+    selectedRevision=HTTP:GenerateGUID(false)
+    selectionDirty=true
+    externalPermission.Text=allowExternalSelection and "Seleção externa: Permitida" or "Seleção externa: Bloqueada"
     say(allowExternalSelection and "Objetos selecionados fora do Roforge podem receber edições permitidas." or
         "Objetos externos protegidos.")
 end)
@@ -94,7 +111,7 @@ Selection.SelectionChanged:Connect(function()
 end)
 local function endpoint()
     local base=urlInput.Text:gsub("/+$","")
-    assert(base:match("^https://[%w%.%-]+$"),"Origem HTTPS inválida.")
+    assert(base==ORIGIN,"Origem não autorizada.")
     return base.."/api/studio",base
 end
 local function rpc(data,authenticated)
@@ -144,6 +161,9 @@ local function property(instance,key,value)
             instance[k]=convert(value)
         end
         return
+    end
+    if assetKeys[key] then
+        assert(type(value)=="string" and (value=="" or value:match("^rbxassetid://[1-9]%d*$")),"Use um Asset ID Roblox válido.")
     end
     local v=convert(value)
     if key=="Asset" and type(v)=="string" and v:find("^rbxassetid://") then
@@ -197,43 +217,6 @@ end
 -- Generated locally by the trusted plugin, not received from the API.
 -- Camera-relative positions update only the HUD anchor; artists may Tween
 -- each RoforgeHudPose.Value to rotate cards around their own panel.
-local HUD_RUNTIME=[[
-local Workspace=game:GetService("Workspace")
-local RunService=game:GetService("RunService")
-local id=script:GetAttribute("RoforgeDocumentId")
-local folder
-for _,item in ipairs(Workspace:GetChildren()) do
-    if item:IsA("Folder") and item:GetAttribute("RoforgeDocumentId")==id then
-        folder=item
-        break
-    end
-end
-if not folder then return end
-local distance=folder:GetAttribute("RoforgeHudDistance") or 10
-local parts={}
-for _,part in ipairs(folder:GetDescendants()) do
-    if part:IsA("BasePart") then
-        local pose=part:FindFirstChild("RoforgeHudPose")
-        if pose and pose:IsA("CFrameValue") then
-            part.Transparency=part:GetAttribute("RoforgeVisibleTransparency") or 0
-            part.Anchored=true
-            part.CanCollide=false
-            part.CanTouch=false
-            part.CanQuery=true
-            table.insert(parts,{part=part,pose=pose})
-        end
-    end
-end
-local update=RunService.RenderStepped:Connect(function()
-    local camera=Workspace.CurrentCamera
-    if not camera then return end
-    local anchor=camera.CFrame*CFrame.new(0,0,-distance)*CFrame.Angles(0,math.pi,0)
-    for _,entry in ipairs(parts) do
-        if entry.part.Parent then entry.part.CFrame=anchor*entry.pose.Value end
-    end
-end)
-script.Destroying:Connect(function() update:Disconnect() end)
-]]
 local function purgeStudioSurfaces(documentId)
     for _,item in ipairs(StarterGui:GetChildren()) do
         if item:IsA("SurfaceGui") and item:GetAttribute("RoforgeDocumentId")==documentId then item:Destroy() end
@@ -338,10 +321,12 @@ local function build(payload)
     local newRuntime
     if hud then
         assert(scripts,"StarterPlayerScripts não encontrado.")
-        newRuntime=Instance.new("LocalScript")
+        local template=script:FindFirstChild("RoforgeHudTemplate")
+        assert(template and template:IsA("LocalScript"),"Modelo HUD local ausente.")
+        newRuntime=template:Clone()
         newRuntime.Name="RoforgeHudRuntime-"..documentId
         newRuntime:SetAttribute("RoforgeDocumentId",documentId)
-        newRuntime.Source=HUD_RUNTIME
+        newRuntime.Disabled=false
     end
     if world then world.Parent=Workspace end
     if created~=world then created.Parent=StarterGui end
@@ -443,14 +428,7 @@ local function insertAsset(payload,commandId)
         "Destino não autorizado.")
     local instance
     if payload.assetType=="Model" then
-        instance=InsertService:LoadAsset(id)
-        assert(instance and instance:IsA("Model"),"Modelo inválido.")
-        for _,descendant in ipairs(instance:GetDescendants()) do
-            if descendant:IsA("LuaSourceContainer") then
-                instance:Destroy()
-                error("Modelo contém código executável. Importação recusada.")
-            end
-        end
+        error("Modelos devem ser inseridos pelo Creator Store do Studio. A ponte não carrega modelos remotos.")
     elseif payload.assetType=="Sound" then
         instance=Instance.new("Sound")
         instance.SoundId="rbxassetid://"..payload.assetId
@@ -497,6 +475,7 @@ local function selectionReport()
         if type(nodeId)~="string" then nodeId=nil end
         if type(partId)~="string" or #partId>64 then partId=nil end
         local managed=type(documentId)=="string"
+        if managed or allowExternalSelection then
         table.insert(objects,{
             name=instance.Name:sub(1,100),
             className=instance.ClassName:sub(1,80),
@@ -506,6 +485,7 @@ local function selectionReport()
             nodeId=managed and nodeId or nil,
             partId=managed and type(partId)=="string" and partId or nil
         })
+        end
     end
     return {action="selection",revision=selectedRevision,objects=objects,truncated=#current>50}
 end
@@ -602,6 +582,7 @@ local function poll()
             end
             local response=rpc({action="pull"},true)
             for _,command in ipairs(response.commands or {}) do
+                if not running then break end
                 local success,outcome=pcall(function() return execute(command) end)
                 local result=success and outcome or {applied=0,message=tostring(outcome):sub(1,270)}
                 local acked,ackError=pcall(function()
@@ -617,7 +598,7 @@ local function poll()
     processing=false
 end
 local function start()
-    if not sessionToken then say("Pareie a conta primeiro.") return end
+    if type(sessionToken)~="string" or #sessionToken<40 then say("Pareie a conta primeiro.") return end
     if running then return end
     running=true
     selectionDirty=true
@@ -642,10 +623,16 @@ connect.MouseButton1Click:Connect(function()
         codeInput.Text=""
     end)
     if not ok then say("Falha no pareamento: "..tostring(err)) return end
-    say("Roforge Studio vinculado.")
-    start()
+    say("Roforge Studio vinculado. Clique em Iniciar Live Build para sincronizar.")
+end)
+forget.MouseButton1Click:Connect(function()
+    running=false
+    sessionToken=nil
+    plugin:SetSetting(SETTINGS.."token","")
+    live.Text="Iniciar Live Build"
+    say("Sessão local removida. Para revogar no servidor, use studio_disconnect no Roforge.")
 end)
 live.MouseButton1Click:Connect(function() if running then stop() else start() end end)
 toggle.Click:Connect(function() dock.Enabled=not dock.Enabled end)
 plugin.Unloading:Connect(stop)
-if sessionToken then say("Sessão local existente. Clique em Iniciar Live Build.") end
+if type(sessionToken)=="string" and #sessionToken>=40 then say("Sessão local existente. Clique em Iniciar Live Build.") end

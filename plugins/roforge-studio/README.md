@@ -1,31 +1,21 @@
 # Roforge Studio
 
-Plugin oficial em desenvolvimento para construir e atualizar documentos do Roforge diretamente no Roblox Studio.
+Plugin para construção e edição de interfaces 2D e 3D no Roblox Studio por meio da ponte autenticada do Roforge.
 
-## Instalação
+## Montagem no Studio
 
-Abra o arquivo RoforgeStudio.plugin.lua no Roblox Studio e salve como Local Plugin usando o fluxo de criação de plugins do Studio. O código neste repositório é o fonte do plugin, não um pacote da Creator Store já publicado.
+No Explorer, crie um Script chamado `RoforgeStudio` em ServerStorage e copie o conteúdo de `RoforgeStudio.plugin.lua`. Dentro dele, crie um ModuleScript chamado `RoforgeStudioContext` com o conteúdo de `RoforgeStudioContext.lua` e um LocalScript chamado `RoforgeHudTemplate` com o conteúdo de `RoforgeHudTemplate.client.lua`. Mantenha o LocalScript desabilitado. Selecione o Script raiz e use **Save as Local Plugin** para verificar a instalação. Publique o mesmo Script pelo fluxo de publicação de plugins do Studio quando estiver pronto.
 
-Abra o painel Roforge Studio no menu Plugins. Configure a URL HTTPS do backend, solicite studio_pair à LLM com OAuth Roforge autenticado e cole o código de pareamento no plugin. Use Iniciar Live Build e studio_sessions para encontrar a sessão.
+## Uso
 
-Suporta Direct Build 2D/3D, Live Build incremental, Multi Edit, confirmações, controle de versão por IDs e vínculo de Asset IDs já existentes. Não executa scripts remotos ou publica arquivos em Roblox automaticamente. A hospedagem, migração SQL e testes reais no Studio são pré-requisitos.
+No painel Plugins, abra Roforge Studio. Solicite `studio_pair` no MCP autenticado, cole o código e conecte. Clique em Iniciar Live Build para permitir a recepção de comandos e o envio de metadados da seleção gerenciada ao domínio https://roforge.vercel.app. O Studio pode solicitar permissão HTTP para esse domínio. Pause no painel para interromper a consulta. A edição de objetos externos exige habilitação local explícita.
 
-Documentação completa: docs/roforge-studio.md.
+Build cria ScreenGui ou painéis SurfaceGui em Parts para mundo e HUD. Multi Edit aplica patches e Multi Task é organizado pelo backend em comandos serializados. A seleção e as referências são sincronizadas. Alterações locais de propriedades e hierarquia ainda não são enviadas ao editor web. Motion, regras responsivas e interações do editor web ainda não são compilados por esta ponte.
 
-## Publicação de assets
+## OAuth e assets
 
-O Open Cloud funciona no backend Roforge, não no plugin local. Após autorizar a conta Roblox com studio_asset_connect, use studio_asset_publish com bindings para preencher ImageLabels, Sounds, Animations e outros objetos quando aprovados. A configuração exige credenciais OAuth Roblox e uma origem HTTPS. Os uploads são limitados a custo esperado de zero Robux.
+O conector OAuth do Roforge realiza o consentimento Roblox e o backend publica assets autorizados pelo Open Cloud. O plugin recebe comandos de vínculo de IDs após o processamento. Tokens OAuth e segredos ficam no backend. O token local da ponte pode ser removido pelo painel; para revogação no servidor use `studio_disconnect`.
 
-## Seleção nativa
+Sound e Animation usam IDs existentes. Modelos devem ser inseridos pelo fluxo nativo do Creator Store. A ponte não carrega modelos remotos por InsertService e não executa código recebido da rede. O template HUD local é visível no pacote e só é clonado quando necessário para HUD 3D.
 
-`studio_get_selection` acompanha a seleção atual do Studio (até 50 instâncias); `studio_select` seleciona nós administrados pelo Roforge e `studio_edit_selection` aplica alterações de propriedades permitidas usando uma revisão validada. Por padrão, nenhuma edição externa é autorizada: ative "Edição externa: Permitida" no plugin somente quando quiser manipular objetos selecionados que não foram criados pelo Roforge.
-
-## Uso no VS Code
-
-O Roforge Studio executa no **Roblox Studio**, mesmo quando a LLM é utilizada no VS Code. Basta conectar a IA ao MCP Roforge e instalar o plugin no Studio: **não é preciso Rojo**. Rojo é uma opção **separada** para quem também quer sincronizar arquivos locais Luau do VS Code para o Studio. Confira `docs/roforge-studio.md`.
-
-Para sincronizar **somente scripts do jogo** no VS Code, o Roblox Studio também inclui a Sincronização de Script nativa, sem Rojo. Para sincronizar hierarquias mais amplas a partir de arquivos, Rojo continua sendo uma ferramenta opcional independente.
-
-## HUD 3D x painéis no mundo
-
-Com `spatialTarget:"hud"`, o plugin cria o rig de Parts identificado pelo documento, SurfaceGuis ativas em StarterGui (replicadas em PlayerGui) com Adornee e um LocalScript local de runtime confiável que posiciona cada Part relativamente à câmera do jogador. Animadores podem alterar o CFrameValue `RoforgeHudPose` em cada Part, sem limitar a orientação durante órbitas. Com `spatialTarget:"world"` o rig permanece no Workspace nas coordenadas configuradas. Não se usa ViewportFrame para renderizar o conteúdo de SurfaceGui; ViewportFrame continua disponível para modelos 3D separados.
+Consulte `docs/roforge-studio.md` para os contratos do backend. A disponibilidade depende da API, das migrações, das permissões e da revisão do Roblox.
