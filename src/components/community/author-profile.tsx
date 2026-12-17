@@ -5,10 +5,11 @@ import Image from "next/image";
 import {supabaseBrowser} from "@/lib/supabase/client";
 import {useAuthUser} from "@/lib/supabase/use-auth";
 import {CommunityFollow} from "@/components/community/community-social-ui";
+import {ProfilePublicationCarousels,type ProfilePublication} from "@/components/community/profile-publication-carousels";
 import {ReputationCard} from "@/components/security/security-center-ui";
-type Publication={id:string;kind:string;slug:string;title:string;description:string;href:string;status:string;created_at:string|null};
+
 type Profile={id:string|null;username:string;display_name:string;avatar_url:string|null;banner_url:string|null;bio:string;links:Array<{label:string;url:string}>;institutional:boolean;can_manage:boolean;roforge_owner_only:boolean;can_assign_admin:boolean;assigned_admin_id:string|null;assigned_admin_can_transfer:boolean;can_transfer:boolean};
-type Payload={profile:Profile;publications:Publication[];admin_options:Array<{id:string;label:string}>};
+type Payload={profile:Profile;publications:ProfilePublication[];admin_options:Array<{id:string;label:string}>};
 function messageOf(value:unknown){return value instanceof Error?value.message:"Não foi possível carregar o perfil.";}
 async function request(path:string,method="GET",body?:Record<string,unknown>){
  const {data:{session}}=await supabaseBrowser().auth.getSession();
@@ -61,7 +62,7 @@ export function AuthorProfile({username}:{username:string}){
     <button className="community-primary" disabled={busy}>{busy?"Salvando...":"Salvar alterações"}</button>
    </form></details>}
    <h2>Publicações e recursos</h2>
-   {payload.publications.length?<div className="community-grid">{payload.publications.map(item=><article className="community-card" key={item.id}><span className="community-kind">{item.kind}</span><h3><Link href={item.href}>{item.title}</Link></h3><p>{item.description}</p></article>)}</div>:<div className="catalog-empty"><strong>Este perfil ainda não possui recursos catalogados.</strong><p>Quando o autor publicar recursos ou entrar na comunidade, eles aparecerão aqui.</p><Link className="community-primary" href="/catalogo/comunidade/enviar">Enviar uma publicação</Link></div>}
+   {payload.publications.length?<ProfilePublicationCarousels publications={payload.publications}/>:<div className="catalog-empty"><strong>Este perfil ainda não possui recursos catalogados.</strong><p>Quando o autor publicar recursos ou entrar na comunidade, eles aparecerão aqui.</p><Link className="community-primary" href="/catalogo/comunidade/enviar">Enviar uma publicação</Link></div>}
   </>}
  </section>;
 }
