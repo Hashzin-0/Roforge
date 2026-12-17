@@ -41,7 +41,7 @@ O lote `archives/pixel-atlas/` contém 100.000 sprites PNG sintéticos únicos p
 
 ### Novos lotes de catálogo
 
-O índice de cada coleção registra partes, tamanho e SHA-256. Extraia todos os ZIPs da coleção de modelos no mesmo diretório para recuperar os recursos glTF compartilhados. As licenças e os autores constam dos manifestos ou dos arquivos de licença da coleção.
+O índice de cada coleção registra partes, tamanho e SHA-256. Extraia todos os ZIPs da coleção de modelos no mesmo diretório para recuperar os recursos glTF compartilhados. Para uma parte com segmentos, concatene os arquivos `.part001`, `.part002` e seguintes na ordem indicada antes de extrair o ZIP. As licenças e os autores constam dos manifestos ou dos arquivos de licença da coleção.
 
 | Coleção | Conteúdo importado |
 | --- | --- |
@@ -49,7 +49,9 @@ O índice de cada coleção registra partes, tamanho e SHA-256. Extraia todos os
 | `archives/quaternius-props` | 482 modelos glTF de Quaternius, com dependências locais. Modelos com recursos ausentes foram omitidos. |
 | `archives/oga-audio` | 2.700 arquivos de áudio CC0, sem duplicatas byte a byte. Formatos alternativos com o mesmo nome foram priorizados. |
 | `archives/iconify-svg` | 100.000 desenhos SVG de coleções abertas. Estilos e coleções podem representar o mesmo símbolo. |
+| `archives/cmu-motion` | 594 clipes BVH de movimentos cotidianos do CMU Graphics Lab. A redistribuição é permitida pelos termos do CMU, sem revenda direta dos dados. |
+| `archives/oga-ui-vfx` | 1.671 componentes de interface, 52 imagens VFX e 18 variações de banners. Consulte a autoria de cada arquivo. |
 
-O endpoint `/api/v3/vaults/doom/assets` fornece os índices e links das partes quando o vault estiver disponível. A meta de 100 mil por categoria ainda não foi atingida. Animações, VFX, UI/UX e banners não têm novos lotes independentes nesta atualização.
+O endpoint `/api/v3/vaults/doom/assets` fornece os índices e links das partes quando o vault estiver disponível. A meta de 100 mil por categoria ainda não foi atingida. Os clipes BVH exigem adaptação ao rig do jogo. Os arquivos de interface são componentes de kits e os banners incluem variações de uma mesma arte.
 
 Execute `python3 scripts/audit-doom-catalog-batches.py` para verificar hashes e dependências glTF. Os importadores em `scripts/` usam fontes fixadas por checksum. Nenhum código dos acervos é executado.

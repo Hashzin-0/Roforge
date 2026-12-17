@@ -1,0 +1,370 @@
+{
+  "assetCount": 594,
+  "sourceRepository": "una-dinosauria/cmu-mocap",
+  "revision": "09a07f54f3bbb58797325f009282d0b2048a2871",
+  "sourceZipSha256": "7db8a0f0d36ea1062422278d2f70083e882828bb266d20d1c1ff0c4cf70ccd07",
+  "license": "CMU-MOCAP-TERMS",
+  "terms": "https://mocap.cs.cmu.edu/faqs.php",
+  "parts": [
+    {
+      "file": "motion-001.zip",
+      "bytes": 4907909,
+      "sha256": "d3f8992a55a9e776d1ddaed4e1d67a934939432f5fa99c441eccb81be2feaf7d",
+      "clips": 15
+    },
+    {
+      "file": "motion-002.zip",
+      "bytes": 5006724,
+      "sha256": "98709e167de3ba9ee625ec15f208d8f3d0e26c06fbc8aa81fdd6e87f7fed265b",
+      "clips": 30
+    },
+    {
+      "file": "motion-003.zip",
+      "bytes": 3771508,
+      "sha256": "c32511834ec28cb34e5da109ffe43291908874d13cf812ac6ae097d99f35ecee",
+      "clips": 20
+    },
+    {
+      "file": "motion-004.zip",
+      "bytes": 4333460,
+      "sha256": "c87de026ad54f87ffc959b2c0e190e6d86c994f5e2bb7c35b135630b2751b824",
+      "clips": 4
+    },
+    {
+      "file": "motion-005.zip",
+      "bytes": 4815753,
+      "sha256": "992b9d86c8f03fda6f5a8d9af9caaf227944bdb8ae6b7f9abfc5a8141d7b1640",
+      "clips": 7
+    },
+    {
+      "file": "motion-006.zip",
+      "bytes": 4301564,
+      "sha256": "1cc7dfb75b7af57fe6c3639642382a267388d704fcd6409cd8ee61e90a8cd36a",
+      "clips": 10
+    },
+    {
+      "file": "motion-007.zip",
+      "bytes": 5030079,
+      "sha256": "47c52e9e23c9e45ccc2fd83c8d272eca6f129092069c2665ba03747bbc5e5799",
+      "clips": 7
+    },
+    {
+      "file": "motion-008.zip",
+      "bytes": 5022557,
+      "sha256": "b9620f4d1d87022213c03fefd39261684377ff62fb6ed4e69c2324f3d5f3c9eb",
+      "clips": 9
+    },
+    {
+      "file": "motion-009.zip",
+      "bytes": 1510081,
+      "sha256": "19a89c242560d373b29c4e0d5a124a4373f67cf14eb19ac4450a50e4b61ecfbe",
+      "clips": 1
+    },
+    {
+      "file": "motion-010.zip",
+      "bytes": 5980082,
+      "sha256": "421218ffabe172f397aa230c964ffd5eb0fa84350d4325e42536399737c8655b",
+      "clips": 1
+    },
+    {
+      "file": "motion-011.zip",
+      "bytes": 3412383,
+      "sha256": "8fd773a34753c3774e6518564dd842877bd5533f58d0a0e94c68c33dbab9c355",
+      "clips": 1
+    },
+    {
+      "file": "motion-012.zip",
+      "bytes": 2896652,
+      "sha256": "66b005b7f11ff5094b92d9073fec820cc59f883bd0728fe1fcd4f174ef32fd91",
+      "clips": 2
+    },
+    {
+      "file": "motion-013.zip",
+      "bytes": 4940179,
+      "sha256": "fb3f2cc41c39c4244ca36fb5a2a82a313bda34d100e1cd1fa26a2a911d3e9291",
+      "clips": 25
+    },
+    {
+      "file": "motion-014.zip",
+      "bytes": 4951467,
+      "sha256": "4c4054975f3b32ae6b106704b9f2dbcbb86132559cfec40ef779f80fd1cfb305",
+      "clips": 27
+    },
+    {
+      "file": "motion-015.zip",
+      "bytes": 3519813,
+      "sha256": "f69028405f599e2382790a770818e847d4b9bf9222609d29aeb41adcf68bbfbc",
+      "clips": 2
+    },
+    {
+      "file": "motion-016.zip",
+      "bytes": 4954402,
+      "sha256": "df4bfc37140190f22649de8951d1d572baaaf5c8322f0e59d9b0cbaa4b181269",
+      "clips": 26
+    },
+    {
+      "file": "motion-017.zip",
+      "bytes": 4039911,
+      "sha256": "5b677740cda718a155ae201cb04596e669a231d45e8a5729467b0511f598e809",
+      "clips": 24
+    },
+    {
+      "file": "motion-018.zip",
+      "bytes": 4099429,
+      "sha256": "0e5f6fa5603a0fe723d6824320d8b81adfd1fe71a9c9717639501128cd932cf9",
+      "clips": 4
+    },
+    {
+      "file": "motion-019.zip",
+      "bytes": 4636432,
+      "sha256": "beb9e2538b6d58c127293838fa69a990d4a7bc6031590e7b0cfef8b6a237cec0",
+      "clips": 4
+    },
+    {
+      "file": "motion-020.zip",
+      "bytes": 4658251,
+      "sha256": "e01c71a48493746fcfcc1aa6e22db36e841cb4375efa88451fbbdf5653d7456f",
+      "clips": 4
+    },
+    {
+      "file": "motion-021.zip",
+      "bytes": 4512685,
+      "sha256": "ff5a355c7baac28acba083f3efaed8a30dccc9471edfe80483fa84da0a1436e5",
+      "clips": 4
+    },
+    {
+      "file": "motion-022.zip",
+      "bytes": 4748400,
+      "sha256": "275d9e766b0d1659a70538adb6778c5674de78d9279802382c9ec0788eb1436c",
+      "clips": 4
+    },
+    {
+      "file": "motion-023.zip",
+      "bytes": 4202309,
+      "sha256": "f49253b0989244763f47c9b46155d71fec799cf83906c7204d04402c6350f3af",
+      "clips": 4
+    },
+    {
+      "file": "motion-024.zip",
+      "bytes": 4557078,
+      "sha256": "ca6f0c262f72f5d74bb9ca704e90aabf5bacb40d7de925f05e62d5a465279dad",
+      "clips": 4
+    },
+    {
+      "file": "motion-025.zip",
+      "bytes": 4095478,
+      "sha256": "5c4dd864ca65d58be9ff4d4f18e607b42f5d30738b3ec85ab2b2b9c7f112d34b",
+      "clips": 6
+    },
+    {
+      "file": "motion-026.zip",
+      "bytes": 3774454,
+      "sha256": "4d63c9943ae028f0cf5d42cf9e12c908f292302157189277d3580e32a3bc4cbb",
+      "clips": 14
+    },
+    {
+      "file": "motion-027.zip",
+      "bytes": 3672655,
+      "sha256": "b8b4aa796fc2e144579c2905047427e632468f827b71cb8986093c0f22beb93c",
+      "clips": 2
+    },
+    {
+      "file": "motion-028.zip",
+      "bytes": 3306213,
+      "sha256": "845a14ec983b1c35dfb006379b76fa827905496a9d11a9e01f1c15a821200427",
+      "clips": 2
+    },
+    {
+      "file": "motion-029.zip",
+      "bytes": 4198365,
+      "sha256": "a3f884813d2b8a7d58568613c121f7ce4d14484ae6eed4e5e00b57315ba49ec8",
+      "clips": 2
+    },
+    {
+      "file": "motion-030.zip",
+      "bytes": 4977177,
+      "sha256": "d1d62abb0a3d90582a4d83c3b73dda159f9f89a8639d7f8b0443e288ec2086c9",
+      "clips": 12
+    },
+    {
+      "file": "motion-031.zip",
+      "bytes": 3916546,
+      "sha256": "9075ec33f0f9c0909618ab5c10c02ef6394ab88dc4d6ac9ab841b396f2c84793",
+      "clips": 6
+    },
+    {
+      "file": "motion-032.zip",
+      "bytes": 4247893,
+      "sha256": "5844da0a2241b9a6e08b09d333b2d24d539c42f693230a446a5b7f300d53366f",
+      "clips": 3
+    },
+    {
+      "file": "motion-033.zip",
+      "bytes": 4260710,
+      "sha256": "c1718b65c1083b58696e00964de2cc77e08fd180ef19b6aec1f7f0136587b94f",
+      "clips": 3
+    },
+    {
+      "file": "motion-034.zip",
+      "bytes": 3906396,
+      "sha256": "a77bd0be6dd93638af1a75dd6eb23e1908264d00da2c6c20c90226ce776dcfad",
+      "clips": 3
+    },
+    {
+      "file": "motion-035.zip",
+      "bytes": 3722531,
+      "sha256": "4b5791ac03f5d208a5712e694daf05189a407ccc9bd96e1bc4caf5e684ed2898",
+      "clips": 6
+    },
+    {
+      "file": "motion-036.zip",
+      "bytes": 4130592,
+      "sha256": "d0a21b1ddc1955e8e4d5abd6b1a6aa51f67f1b09680b1477e315ff43db064a81",
+      "clips": 3
+    },
+    {
+      "file": "motion-037.zip",
+      "bytes": 4307369,
+      "sha256": "e658ede33cb51d98266b3154ee6f741b14949b830823f6566d2944d4b22d6fe2",
+      "clips": 3
+    },
+    {
+      "file": "motion-038.zip",
+      "bytes": 4896184,
+      "sha256": "128751a52019fd82cffcb960fd46e69e4ffaf2ccf9db94e687e74d2a123d5029",
+      "clips": 17
+    },
+    {
+      "file": "motion-039.zip",
+      "bytes": 4899871,
+      "sha256": "1dc7e1fedc8c1fd39e1b15765f20f78c7a731f0d06ac5ff1762240c144d34bf2",
+      "clips": 17
+    },
+    {
+      "file": "motion-040.zip",
+      "bytes": 3855009,
+      "sha256": "2392586b5e0b8ffc0f413127f562e381f835e9225c74a5ac570c60c474a35cec",
+      "clips": 2
+    },
+    {
+      "file": "motion-041.zip",
+      "bytes": 4894000,
+      "sha256": "39e22deaedb039982955a06f3ca2ef0549b81b2159f6f91e696fc481888815f1",
+      "clips": 3
+    },
+    {
+      "file": "motion-042.zip",
+      "bytes": 4132648,
+      "sha256": "8beef14358ac0579b041b1bf65c98bc327ada798899f86f98ca2079e459a00eb",
+      "clips": 2
+    },
+    {
+      "file": "motion-043.zip",
+      "bytes": 4718391,
+      "sha256": "7dd1c37a1d251b0d51b94d4fae3f9d33817ef4ae4e549d1a183a4dbe90600a89",
+      "clips": 12
+    },
+    {
+      "file": "motion-044.zip",
+      "bytes": 4727462,
+      "sha256": "83c2010996959c3c8b65a60cbd7568dec7cd23ac9e73dca95bb5dd9e111265e5",
+      "clips": 13
+    },
+    {
+      "file": "motion-045.zip",
+      "bytes": 4991010,
+      "sha256": "b5f996acb045602fa61a63b06c1197b06f42ce9cc250c4bed2dc5de3a2e1198b",
+      "clips": 13
+    },
+    {
+      "file": "motion-046.zip",
+      "bytes": 4787518,
+      "sha256": "6a1170c6506b5652ef84dab625756a3d7205b9ca65c177d89f75ea234d4812cc",
+      "clips": 7
+    },
+    {
+      "file": "motion-047.zip",
+      "bytes": 4955846,
+      "sha256": "1c15b14884f721afa087269fcf111fa500ad27c80759dbd06a4e36f6db08619d",
+      "clips": 14
+    },
+    {
+      "file": "motion-048.zip",
+      "bytes": 3436974,
+      "sha256": "6c2c1601f39d5e5a60946b4478ffae47b6c8749e1aacf0d223b99a286238749f",
+      "clips": 20
+    },
+    {
+      "file": "motion-049.zip",
+      "bytes": 3308407,
+      "sha256": "12aed7d808415c04763167cb8c2e617c03267b1387d4368ac42433b156759884",
+      "clips": 1
+    },
+    {
+      "file": "motion-050.zip",
+      "bytes": 4906387,
+      "sha256": "7916e5e1bc4c4332f46ac0a97a0a140cc326306b77667311783c8e0e2a8cd574",
+      "clips": 29
+    },
+    {
+      "file": "motion-051.zip",
+      "bytes": 4841544,
+      "sha256": "277dadc6d940c88f3a39e785cb2834cb0228909cfd102dba1165fca0f7ace917",
+      "clips": 29
+    },
+    {
+      "file": "motion-052.zip",
+      "bytes": 4815019,
+      "sha256": "e866a0a3b8d8c17450a5599a1f1a4ca36cfd5e54dc50a66999912ba1702914ed",
+      "clips": 5
+    },
+    {
+      "file": "motion-053.zip",
+      "bytes": 4645531,
+      "sha256": "b18c90e86c00e3f58146fc3e324fd76e64188085043950ea8204575a38821e8c",
+      "clips": 10
+    },
+    {
+      "file": "motion-054.zip",
+      "bytes": 4597174,
+      "sha256": "072965d42231e1b8b750a024a9ed4db5a560a7c2574a16fad631a8a9b23f96c4",
+      "clips": 7
+    },
+    {
+      "file": "motion-055.zip",
+      "bytes": 4820987,
+      "sha256": "876f12bc8f89580d5860286c4c10c5214468761b811685fc589c3aa9eed82733",
+      "clips": 5
+    },
+    {
+      "file": "motion-056.zip",
+      "bytes": 4828796,
+      "sha256": "ed2c02331a0e52036e9be2d159345a63e3ba7e4136501919bbea30825e03c27f",
+      "clips": 9
+    },
+    {
+      "file": "motion-057.zip",
+      "bytes": 4665441,
+      "sha256": "121297350418c260f587f7a19af6ad4484df87fca8e1c1a4e0023394ed183e69",
+      "clips": 18
+    },
+    {
+      "file": "motion-058.zip",
+      "bytes": 4284275,
+      "sha256": "61ef1f7b7b936a8eedd0570f74984b77546e44cd56dc63a23a6c32b432cf6fe7",
+      "clips": 14
+    },
+    {
+      "file": "motion-059.zip",
+      "bytes": 4785344,
+      "sha256": "ebc0bd3e182840015d93a6f288b105f5199839cbf6f21bc3e0ac88d42ed26995",
+      "clips": 22
+    },
+    {
+      "file": "motion-060.zip",
+      "bytes": 5030391,
+      "sha256": "e8d2cd850a2248bffbaf12aed30c305a6e650746391b0029c9f0bab3fb87e491",
+      "clips": 21
+    }
+  ]
+}

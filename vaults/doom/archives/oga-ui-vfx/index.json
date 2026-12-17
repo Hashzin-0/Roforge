@@ -1,0 +1,78 @@
+{
+  "assetCount": 1741,
+  "categories": {
+    "ui": 1671,
+    "banners": 18,
+    "vfx": 52
+  },
+  "packCount": 34,
+  "license": "CC0-1.0",
+  "parts": [
+    {
+      "file": "ui-vfx-001.zip",
+      "bytes": 3393091,
+      "sha256": "9ff102cc509985187ee57f71807748b422159ed7d011db4e653a00d76645f5bc",
+      "images": 323
+    },
+    {
+      "file": "ui-vfx-002.zip",
+      "bytes": 3928861,
+      "sha256": "65279f2315c771570593680fa0bb513faf1f52cf578c480e7cf04ec2e759bbaa",
+      "images": 24
+    },
+    {
+      "file": "ui-vfx-003.zip",
+      "bytes": 2542544,
+      "sha256": "e9ff276a921ecdd19db49c623d3932bda4b0ea4702ba25ec9edc22dd1a503dfa",
+      "images": 33
+    },
+    {
+      "file": "ui-vfx-004.zip",
+      "bytes": 4282953,
+      "sha256": "81378b982b1ba37247f5bb7c9818e1d43b24aa31a2de76bd8c759d1c6bb70f85",
+      "images": 197
+    },
+    {
+      "file": "ui-vfx-005.zip",
+      "bytes": 4119532,
+      "sha256": "ade62d92371819bad29c661fc270eccbbd0d5e0c36b35cb3f90ea192519a00ee",
+      "images": 74
+    },
+    {
+      "file": "ui-vfx-006.zip",
+      "bytes": 1866457,
+      "sha256": "cba3bdaea2b27fbb0481c047b028c659ad18d9a2b206b641324efe66d81443cd",
+      "images": 22
+    },
+    {
+      "file": "ui-vfx-007.zip",
+      "bytes": 4274200,
+      "sha256": "62c209abde4b712547a23ce635ddbb3881053074ce4757f63d23d1a925cd95be",
+      "images": 291
+    },
+    {
+      "file": "ui-vfx-008.zip",
+      "bytes": 3074902,
+      "sha256": "dffa4b343560bf745d860048a65d8b53a8f0f9a46c39211d02d372d8c8d32556",
+      "images": 687
+    },
+    {
+      "file": "ui-vfx-009.zip",
+      "bytes": 3487768,
+      "sha256": "fa1f676c9166e4764b7a1f84299840ea6c09f995d9d3f2dcf25ee37f7982f71e",
+      "images": 3
+    },
+    {
+      "file": "ui-vfx-010.zip",
+      "bytes": 4099253,
+      "sha256": "9d5f375d37a6b3c6ca1a4e5351d3c4337fd0cc5b8a2049f71ab094e1be91602f",
+      "images": 21
+    },
+    {
+      "file": "ui-vfx-011.zip",
+      "bytes": 4397252,
+      "sha256": "2e74926f48a353187f4babf5d922dadb4e098c1cec460faec1fa4eac10710206",
+      "images": 66
+    }
+  ]
+}

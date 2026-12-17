@@ -8,6 +8,8 @@ const collections = [
   ["quaternius-props", "models"],
   ["oga-audio", "audio"],
   ["iconify-svg", "icons"],
+  ["cmu-motion", "animations"],
+  ["oga-ui-vfx", "interface-effects-banners"],
 ] as const;
 
 export async function GET() {

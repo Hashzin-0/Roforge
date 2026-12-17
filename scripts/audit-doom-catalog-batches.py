@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path('vaults/doom/archives')
 def sha(b):return hashlib.sha256(b).hexdigest()
 def main():
- for name in ('oga-human-sprites','quaternius-props','oga-audio','iconify-svg'):
+ for name in ('oga-human-sprites','quaternius-props','oga-audio','iconify-svg','cmu-motion','oga-ui-vfx'):
   root=ROOT/name;index=json.loads((root/'index.json').read_text())
   manifest=root/('manifest.jsonl.gz' if name=='iconify-svg' else 'manifest.jsonl')
   opener=gzip.open if manifest.suffix=='.gz' else open
