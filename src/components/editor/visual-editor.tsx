@@ -2001,7 +2001,7 @@ export default function VisualEditor() {
     };
     window.addEventListener("roforge:voice-editor",onVoiceEditor);
     return () => window.removeEventListener("roforge:voice-editor",onVoiceEditor);
-  }, [document,selectedId,selectedPartId,activeEngine,cloud,past,undo]);
+  }, [document,selectedId,selectedPartId,activeEngine,cloud,past,undo,commit]);
   useEffect(() => {
     const onVoiceEditor = (event: Event) => {
       const detail = (event as CustomEvent<{action?: string; operations?: unknown[]; respond?: (value: unknown) => void}>).detail;
