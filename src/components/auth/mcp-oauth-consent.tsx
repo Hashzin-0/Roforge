@@ -68,6 +68,8 @@ export function McpOAuthConsent(){
  const [redirectUrl,setRedirectUrl]=useState<string|null>(null);
  const rail=useRef<HTMLDivElement>(null);
  const dragging=useRef<number|null>(null);
+ const grabOffset=useRef(0);
+ const [isDragging,setIsDragging]=useState(false);
  const triggered=useRef(false);
  const redirectRef=useRef<number|null>(null);
  const requestRef=useRef(0);
@@ -147,14 +149,18 @@ export function McpOAuthConsent(){
  function updatePointer(clientX:number){
   const bounds=rail.current?.getBoundingClientRect();
   if(!bounds)return 0;
-  const available=Math.max(1,bounds.width-68);
-  const percent=Math.min(100,Math.max(0,(clientX-bounds.left-34)/available*100));
+  const element=rail.current!;
+  const available=Math.max(1,element.clientWidth-72);
+  const percent=Math.min(100,Math.max(0,(clientX-bounds.left-element.clientLeft-36-grabOffset.current)/available*100));
   setProgress(percent);
   return percent;
  }
  function onPointerDown(e:PointerEvent<HTMLDivElement>){
   if(!details||busy||!user)return;
   dragging.current=e.pointerId;
+  const thumb=e.currentTarget.querySelector(".mcp-slide-thumb")?.getBoundingClientRect();
+  grabOffset.current=thumb&&e.clientX>=thumb.left&&e.clientX<=thumb.right?e.clientX-(thumb.left+thumb.width/2):0;
+  setIsDragging(true);
   e.currentTarget.setPointerCapture(e.pointerId);
   updatePointer(e.clientX);
  }
@@ -167,12 +173,14 @@ export function McpOAuthConsent(){
   dragging.current=null;
   if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
   const value=updatePointer(e.clientX);
+  setIsDragging(false);grabOffset.current=0;
   if(value>=92&&!triggered.current){triggered.current=true;setProgress(100);void decide(true);}
   else setProgress(0);
  }
  function onSliderKey(e:KeyboardEvent<HTMLDivElement>){
   if(e.key==="ArrowRight"){e.preventDefault();setProgress(p=>Math.min(100,p+20));}
-  if(e.key==="ArrowLeft"||e.key==="Home"){e.preventDefault();setProgress(0);}
+  if(e.key==="ArrowLeft"){e.preventDefault();setProgress(p=>Math.max(0,p-20));}
+  if(e.key==="Home"){e.preventDefault();setProgress(0);}
   if(e.key==="End"){e.preventDefault();setProgress(100);}
   if((e.key==="Enter"||e.key===" ")&&!triggered.current){
    e.preventDefault();triggered.current=true;setProgress(100);void decide(true);
@@ -204,7 +212,7 @@ export function McpOAuthConsent(){
     details?<div className="mcp-consent-grant mcp-exit">
      <div className="mcp-consent-account"><OAuthAvatar src={avatar} name={displayName}/><div><small>CONTA ROFORGE</small><strong>{displayName}</strong><span>{user.email}</span></div><Check size={18}/></div>
      <div className="mcp-consent-permission"><div><LockKeyhole size={17}/><strong>Permissões solicitadas</strong></div><ul>{scopes.length?scopes.map(scope=><li key={scope}>{scope}</li>):<li>Escopos padrão da conexão MCP</li>}</ul>{details.redirect_uri&&<p>Retorno ao aplicativo: <span>{(()=>{try{return new URL(details.redirect_uri).host||"Aplicativo local";}catch{return "Cliente registrado";}})()}</span></p>}</div>
-     <div className={"mcp-slide-rail"+(busy?" is-busy":"")} ref={rail} role="slider" aria-label="Deslize o avatar para autorizar a conexão" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)} aria-valuetext={progress>=92?"Pronto para conectar":"Deslize para conectar"} tabIndex={canConnect?0:-1} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={()=>{dragging.current=null;setProgress(0);}} onKeyDown={onSliderKey} style={{"--slide-progress":progress+"%"} as CSSProperties}>
+     <div className={"mcp-slide-rail"+(busy?" is-busy":"")+(isDragging?" is-dragging":"")} ref={rail} role="slider" aria-label="Deslize o avatar para autorizar a conexão" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)} aria-valuetext={progress>=92?"Pronto para conectar":"Deslize para conectar"} tabIndex={canConnect?0:-1} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={()=>{dragging.current=null;grabOffset.current=0;setIsDragging(false);setProgress(0);}} onKeyDown={onSliderKey} style={{"--slide-ratio":progress/100,"--slide-angle":progress*3.6+"deg"} as CSSProperties}>
       <div className="mcp-slide-fill" aria-hidden="true"/>
       <OAuthAvatar src={avatar} name={displayName} className="mcp-slide-thumb"/>
       <span className="mcp-slide-caption">{busy?"Autorizando...":"Deslize para conectar"} <ChevronRight size={16}/></span>

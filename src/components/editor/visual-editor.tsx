@@ -47,6 +47,7 @@ import { previewGraphicAppearance, nativeGraphicBackground } from "@/lib/ui/grap
 import { browserPreviewSupports } from "@/lib/ui/property-preview-coverage";
 import { VectorShapeOverlay, VectorShapeToolbar, type VectorShapeBounds, type VectorShapeTool } from "./vector-shape-tools";
 import { UiDocumentSchema } from "@/lib/ui/schema";
+import { applyApiOperations } from "@/lib/ui/api-operations";
 import { useCloudProjects } from "@/lib/cloud/use-cloud-projects";
 import { useMcpEditorBridge } from "@/lib/cloud/use-mcp-editor-bridge";
 import type { UploadedImageAsset, UiDocument, UiNode, UiMotionAction, UiInteractionAction, VectorShape, GraphicStroke } from "@/lib/ui/schema";
@@ -1937,6 +1938,7 @@ export default function VisualEditor() {
     setFuture([]);
   };
 
+  const visitTree = (node: UiNode): UiNode[] => [node, ...node.children.flatMap(visitTree)];
   const mcp = useMcpEditorBridge({
     user:cloud.user,projectId:cloud.projectId,document,selectedIds,
     dimension:activeEngine==="editor3d"?"3d":"2d",
@@ -1948,6 +1950,112 @@ export default function VisualEditor() {
     },
     saveProject:(doc)=>cloud.saveNow(doc)
   });
+  useEffect(() => {
+    const onVoiceEditor = (event: Event) => {
+      const detail = (event as CustomEvent<{action?: string; operations?: unknown[]; respond?: (value: unknown) => void}>).detail;
+      if (!detail || typeof detail.respond !== "function") return;
+      const respond = detail.respond;
+      try {
+        if (detail.action === "inspect") {
+          const roots = selectedPartId === "main" ? [document.root] : document.spatialParts?.find((part) => part.id === selectedPartId)?.nodes ?? [];
+          respond({ok:true,dimension:activeEngine === "editor3d" ? "3d" : "2d",selectedId,selectedPartId,
+            selected:roots.flatMap(visitTree).find((node) => node.id === selectedId) ? (({id,name,className}) => ({id,name,className}))(roots.flatMap(visitTree).find((node) => node.id === selectedId)!) : null,
+            nodes:roots.flatMap(visitTree).slice(0,100).map(({id,name,className}) => ({id,name,className})),
+            components:components.filter((item) => item.className !== "ScreenGui").map((item) => item.className)}); return;
+        }
+        if (detail.action === "undo") { if (!past.length) { respond({error:"Não há alterações para desfazer."}); return; } undo(); respond({ok:true}); return; }
+        if (detail.action === "save") { void cloud.saveNow(document).then((saved) => respond(saved ? {ok:true} : {error:"Não foi possível salvar o projeto na nuvem."})); return; }
+        if (detail.action !== "apply" || !Array.isArray(detail.operations) || !detail.operations.length) { respond({error:"Comando do editor inválido."}); return; }
+        const operations = detail.operations.map((raw) => {
+          if (!raw || typeof raw !== "object" || !("op" in raw)) throw new Error("Operação inválida.");
+          const operation = {...raw} as Record<string, unknown>;
+          if (operation.op === "addNode") {
+            const className = typeof operation.className === "string" ? operation.className : "";
+            if (!components.some((item) => item.className === className) || className === "ScreenGui") throw new Error("Classe de elemento desconhecida.");
+            operation.id = "voice-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36));
+            const part = selectedPartId === "main" ? undefined : document.spatialParts?.find((item) => item.id === selectedPartId);
+            if (selectedPartId !== "main" && !part) throw new Error("Parte 3D selecionada não encontrada.");
+            const roots = part?.nodes ?? [document.root];
+            const allNodes = roots.flatMap(visitTree);
+            const explicitParent = typeof operation.parentId === "string" ? operation.parentId : undefined;
+            const candidate = explicitParent ? allNodes.find((node) => node.id === explicitParent) : allNodes.find((node) => node.id === selectedId);
+            const targetId = candidate && canContainNodeClass(candidate,className) ? candidate.id :
+              !explicitParent && !part ? findInsertionParentId(document,selectedId,[className]) : undefined;
+            if (explicitParent && !targetId) throw new Error("O elemento selecionado não aceita essa classe.");
+            if (targetId) operation.parentId = targetId;
+            else if (part && !getComponentProperties(className).some((property) => property.name === "Size")) throw new Error("Selecione um GuiObject compatível antes de adicionar esse elemento.");
+            else if (!part) throw new Error("Selecione um contêiner compatível antes de adicionar esse elemento.");
+            if (part) operation.partId = part.id;
+            return operation;
+          }
+          if (operation.op === "setProperty") { if (selectedPartId !== "main") operation.partId = selectedPartId; return operation; }
+          if (operation.op === "addMotionPreset") return operation;
+          throw new Error("Operação não permitida pelo agente de voz.");
+        });
+        const next = applyApiOperations(document,operations as never,activeEngine === "editor3d" ? "3d" : "2d");
+        commit(next);
+        const added = operations.find((operation) => operation.op === "addNode");
+        if (added && typeof added.id === "string") { setSelectedId(added.id); setSelectedIds([added.id]); setActiveLeftTab("layers"); }
+        respond({ok:true,selectedId:added?.id ?? selectedId});
+      } catch (error) { respond({error:error instanceof Error ? error.message : "Não foi possível executar o comando no editor."}); }
+    };
+    window.addEventListener("roforge:voice-editor",onVoiceEditor);
+    return () => window.removeEventListener("roforge:voice-editor",onVoiceEditor);
+  }, [document,selectedId,selectedPartId,activeEngine,cloud,past,undo,commit]);
+  useEffect(() => {
+    const onVoiceEditor = (event: Event) => {
+      const detail = (event as CustomEvent<{action?: string; operations?: unknown[]; respond?: (value: unknown) => void}>).detail;
+      if (!detail || typeof detail.respond !== "function") return;
+      const respond = detail.respond;
+      try {
+        if (detail.action === "inspect") {
+          const roots = selectedPartId === "main" ? [document.root] : document.spatialParts?.find((part) => part.id === selectedPartId)?.nodes ?? [];
+          const nodes = roots.flatMap(visitTree);
+          const selectedNode = nodes.find((node) => node.id === selectedId);
+          respond({ok:true,dimension:activeEngine === "editor3d" ? "3d" : "2d",selectedId,selectedPartId,
+            selected:selectedNode ? {id:selectedNode.id,name:selectedNode.name,className:selectedNode.className} : null,
+            nodes:nodes.slice(0,100).map(({id,name,className}) => ({id,name,className})),
+            components:components.filter((item) => item.className !== "ScreenGui").map((item) => item.className)}); return;
+        }
+        if (detail.action === "undo") { if (!past.length) { respond({error:"Não há alterações para desfazer."}); return; } undo(); respond({ok:true}); return; }
+        if (detail.action === "save") { void cloud.saveNow(document).then((saved) => respond(saved ? {ok:true} : {error:"Não foi possível salvar o projeto na nuvem."})); return; }
+        if (detail.action !== "apply" || !Array.isArray(detail.operations) || !detail.operations.length) { respond({error:"Comando do editor inválido."}); return; }
+        const operations = detail.operations.map((raw) => {
+          if (!raw || typeof raw !== "object" || !("op" in raw)) throw new Error("Operação inválida.");
+          const operation = {...raw} as Record<string, unknown>;
+          if (operation.op === "addNode") {
+            const className = typeof operation.className === "string" ? operation.className : "";
+            if (!components.some((item) => item.className === className) || className === "ScreenGui") throw new Error("Classe de elemento desconhecida.");
+            operation.id = "voice-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36));
+            const part = selectedPartId === "main" ? undefined : document.spatialParts?.find((item) => item.id === selectedPartId);
+            if (selectedPartId !== "main" && !part) throw new Error("Parte 3D selecionada não encontrada.");
+            const roots = part?.nodes ?? [document.root];
+            const allNodes = roots.flatMap(visitTree);
+            const explicitParent = typeof operation.parentId === "string" ? operation.parentId : undefined;
+            const candidate = explicitParent ? allNodes.find((node) => node.id === explicitParent) : allNodes.find((node) => node.id === selectedId);
+            const targetId = candidate && canContainNodeClass(candidate,className) ? candidate.id :
+              !explicitParent && !part ? findInsertionParentId(document,selectedId,[className]) : undefined;
+            if (explicitParent && !targetId) throw new Error("O elemento selecionado não aceita essa classe.");
+            if (targetId) operation.parentId = targetId;
+            else if (part && !getComponentProperties(className).some((property) => property.name === "Size")) throw new Error("Selecione um GuiObject compatível antes de adicionar esse elemento.");
+            else if (!part) throw new Error("Selecione um contêiner compatível antes de adicionar esse elemento.");
+            if (part) operation.partId = part.id;
+            return operation;
+          }
+          if (operation.op === "setProperty") { if (selectedPartId !== "main") operation.partId = selectedPartId; return operation; }
+          if (operation.op === "addMotionPreset") throw new Error("Adição de preset por voz ainda não está disponível.");
+          throw new Error("Operação não permitida pelo agente de voz.");
+        });
+        const next = applyApiOperations(document,operations as never,activeEngine === "editor3d" ? "3d" : "2d");
+        commit(next);
+        const added = operations.find((operation) => operation.op === "addNode");
+        if (added && typeof added.id === "string") { setSelectedId(added.id); setSelectedIds([added.id]); setActiveLeftTab("layers"); }
+        respond({ok:true,selectedId:added?.id ?? selectedId});
+      } catch (error) { respond({error:error instanceof Error ? error.message : "Não foi possível executar o comando no editor."}); }
+    };
+    window.addEventListener("roforge:voice-editor",onVoiceEditor);
+    return () => window.removeEventListener("roforge:voice-editor",onVoiceEditor);
+  }, [document,selectedId,selectedPartId,activeEngine,cloud,past]);
   const changeGraphicStroke = (patch: Partial<GraphicStroke>) => {
     if (!selected || !selected.properties.Position || !selected.properties.Size) return;
     const defaults: GraphicStroke = { style: "solid", color: "#d8edc1", width: 2, dash: 12, gap: 6 };

@@ -1,5 +1,5 @@
 /* Audio-only assistant. A single floating robot, without chat, transcript or text input. */
-.roforge-voice-agent{position:fixed;right:clamp(12px,2vw,28px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:100;display:flex;align-items:center;gap:7px;filter:drop-shadow(0 6px 18px #0009)}
+.roforge-voice-agent{position:fixed;right:clamp(12px,2vw,28px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:2147483000;isolation:isolate;display:flex;align-items:center;gap:7px;filter:drop-shadow(0 6px 18px #0009)}
 .roforge-voice-trigger{position:relative;width:76px;height:84px;border:0;background:none;padding:0;cursor:pointer;color:inherit;transition:transform .25s ease,filter .25s ease;touch-action:manipulation}
 .roforge-voice-trigger:hover,.roforge-voice-trigger:focus-visible{transform:translateY(-4px) scale(1.045);filter:brightness(1.1)}
 .roforge-voice-trigger:focus-visible,.roforge-voice-mute:focus-visible{outline:2px solid #a4f28c;outline-offset:3px}
