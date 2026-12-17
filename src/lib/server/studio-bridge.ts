@@ -5,7 +5,7 @@ import { z } from "zod";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 import { checkRateLimit } from "./rate-limit";
 import { getRateLimitKey, readBoundedJson } from "./request-guard";
-import { prepareStudioBind, prepareStudioBuild, prepareStudioPatch, StudioPatchOperationSchema, StudioSelectSchema, StudioEditSelectionSchema, StudioSelectionReportSchema } from "@/lib/studio/protocol";
+import { prepareStudioBind, prepareStudioBuild, prepareStudioPatch, StudioPatchOperationSchema, StudioSelectSchema, StudioEditSelectionSchema, StudioSelectionReportSchema, StudioInsertAssetTypeSchema } from "@/lib/studio/protocol";
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import { liveIdentity } from "./mcp-live";
 import { assetUploadStatus, advanceStudioAssets, createRobloxAuthorizeUrl, disconnectRoblox, publishAsset, robloxAccountStatus, PublishSchema, AssetError } from "./studio-assets";
@@ -48,7 +48,7 @@ const inputs:Record<string,z.ZodTypeAny>={
   studio_select:z.object({session_id:uuid}).extend(StudioSelectSchema.shape).strict(),
   studio_edit_selection:z.object({session_id:uuid}).extend(StudioEditSelectionSchema.shape).strict(),
   studio_multi_task:z.object({session_id:uuid,tasks:z.array(studioTask).min(2).max(8)}).strict(),
-  studio_insert_asset:z.object({session_id:uuid,assetId:z.string().regex(/^[1-9]\d{0,19}$/),assetType:z.enum(["Model","Sound","Animation"]),target:z.enum(["Workspace","ReplicatedStorage","ServerStorage","SoundService"]),name:z.string().trim().min(1).max(100).optional(),requestId:uuid.optional()}).strict(),
+  studio_insert_asset:z.object({session_id:uuid,assetId:z.string().regex(/^[1-9]\d{0,19}$/),assetType:StudioInsertAssetTypeSchema,target:z.enum(["Workspace","ReplicatedStorage","ServerStorage","SoundService"]),name:z.string().trim().min(1).max(100).optional(),requestId:uuid.optional()}).strict(),
   studio_pause_command:z.object({command_id:uuid}).strict(),
   studio_resume_command:z.object({command_id:uuid}).strict(),
   studio_cancel_command:z.object({command_id:uuid}).strict(),
@@ -72,7 +72,7 @@ const descriptions:Record<string,string>={
   studio_pause_command:"Pausar comando ainda em fila sem afetar comandos irmãos.",
   studio_resume_command:"Retomar comando pausado na mesma sessão.",
   studio_cancel_command:"Cancelar comando ainda em fila; execução já iniciada não é interrompível.",
-  studio_insert_asset:"Inserir Modelo (sem Scripts), Sound ou Animation no serviço Roblox autorizado usando Asset ID já publicado.",
+  studio_insert_asset:"Inserir Sound ou Animation por ID existente. Insira modelos pelo Creator Store do Studio.",
   studio_get_selection:"Inspecionar metadados da seleção atual no Roblox Studio, incluindo objetos não gerenciados; indica snapshot desatualizado.",
   studio_select:"Selecionar de 1 a 50 instâncias gerenciadas pelo Roforge, identificadas por documentId, nodeId e partId opcional.",
   studio_edit_selection:"Modificar propriedades visuais/ físicas da seleção corrente no Studio, sem scripts e com revisão obrigatória. Objetos externos exigem liberação local explícita."
@@ -83,7 +83,7 @@ export const studioToolDefinitions=STUDIO_MCP_TOOLS.map(name=>({name,description
     name==="studio_asset_status"?{upload_id:{type:"string",format:"uuid"}}:
     ["studio_pause_command","studio_resume_command","studio_cancel_command"].includes(name)?{command_id:{type:"string",format:"uuid"}}:
     name==="studio_multi_task"?{session_id:{type:"string",format:"uuid"},tasks:{type:"array",minItems:2,maxItems:8,items:{type:"object"}}}:
-    name==="studio_insert_asset"?{session_id:{type:"string",format:"uuid"},assetId:{type:"string"},assetType:{type:"string",enum:["Model","Sound","Animation"]},target:{type:"string",enum:["Workspace","ReplicatedStorage","ServerStorage","SoundService"]},name:{type:"string"},requestId:{type:"string",format:"uuid"}}:
+    name==="studio_insert_asset"?{session_id:{type:"string",format:"uuid"},assetId:{type:"string"},assetType:{type:"string",enum:["Sound","Animation"]},target:{type:"string",enum:["Workspace","ReplicatedStorage","ServerStorage","SoundService"]},name:{type:"string"},requestId:{type:"string",format:"uuid"}}:
     name==="studio_get_selection"?{session_id:{type:"string",format:"uuid"}}:
     name==="studio_select"?{session_id:{type:"string",format:"uuid"},targets:{type:"array",minItems:1,maxItems:50,items:{type:"object",properties:{documentId:{type:"string",format:"uuid"},nodeId:{type:"string"},partId:{type:"string"}},required:["documentId","nodeId"],additionalProperties:false}},requestId:{type:"string",format:"uuid"}}:
     name==="studio_edit_selection"?{session_id:{type:"string",format:"uuid"},revision:{type:"string",format:"uuid"},changes:{type:"array",minItems:1,maxItems:20,items:{type:"object",properties:{property:{type:"string"},value:{}},required:["property","value"],additionalProperties:false}},requestId:{type:"string",format:"uuid"}}:
@@ -197,8 +197,7 @@ export async function callStudioTool(request:NextRequest,name:string,raw:unknown
     }
     if(name==="studio_insert_asset"){
       const assetType=String(a.assetType),target=String(a.target);
-      const allowed:Record<string,string[]>={Model:["Workspace","ReplicatedStorage","ServerStorage"],
-        Sound:["Workspace","ReplicatedStorage","SoundService"],Animation:["ReplicatedStorage","ServerStorage"]};
+      const allowed:Record<string,string[]>={Sound:["Workspace","ReplicatedStorage","SoundService"],Animation:["ReplicatedStorage","ServerStorage"]};
       if(!allowed[assetType]?.includes(target))return toolResult({error:"INVALID_DESTINATION"},true);
       const requestId=typeof a.requestId==="string"?a.requestId:randomUUID();
       const {data,error}=await db.from("studio_commands").insert({

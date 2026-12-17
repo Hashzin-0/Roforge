@@ -102,3 +102,5 @@ export function prepareStudioBind(raw:unknown) {
   return {documentId:parsed.documentId,operations:[{op:"setProperty",nodeId:parsed.nodeId,property:parsed.property,
     value:"rbxassetid://"+parsed.assetId,...(parsed.partId?{partId:parsed.partId}:{})}],requestId:parsed.requestId};
 }
+
+export const StudioInsertAssetTypeSchema = z.enum(["Sound","Animation"]);
