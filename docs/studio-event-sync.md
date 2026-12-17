@@ -15,4 +15,4 @@ Não há consulta periódica de sincronização em repouso. Processamentos de as
 
 Os canais do plugin usam identificadores derivados de segredos aleatórios e transportam somente sinais sem dados. Leituras e gravações permanecem protegidas pelo token da sessão. Os canais da conta no navegador são privados e protegidos por RLS. Não publique URLs de conexão ou tokens de sessão em logs.
 
-A migração `20261217120000_studio_event_sync.sql` instala os gatilhos e a política de acesso. O plugin exige acesso de rede aos domínios do Roforge e do Supabase conforme os avisos do Roblox Studio. Atualize o plugin local para usar o protocolo por eventos.
+A migração `20261217141057_studio_event_sync.sql` instala os gatilhos e a política de acesso. O plugin exige acesso de rede aos domínios do Roforge e do Supabase conforme os avisos do Roblox Studio. Atualize o plugin local para usar o protocolo por eventos.
