@@ -95,7 +95,10 @@ export function RoforgeVoiceAgent() {
   const router=useRouter();
   const pathname=usePathname()??"/";
   const [status,setStatus]=useState<VoiceState>("idle");
-  const [muted,setMuted]=useState(false);\n  const [assistantMuted,setAssistantMuted]=useState(false);\n  const [controlsOpen,setControlsOpen]=useState(false);\n  const [volumeOpen,setVolumeOpen]=useState(false);
+  const [muted,setMuted]=useState(false);
+  const [assistantMuted,setAssistantMuted]=useState(false);
+  const [controlsOpen,setControlsOpen]=useState(false);
+  const [volumeOpen,setVolumeOpen]=useState(false);
   const [message,setMessage]=useState("");
   const wsRef=useRef<WebSocket|null>(null);
   const micRef=useRef<MediaStream|null>(null);
@@ -112,7 +115,10 @@ export function RoforgeVoiceAgent() {
   const tokenRef=useRef<LiveCredentials|null>(null);
   const resumeHandleRef=useRef<string|undefined>(undefined);
   const endSessionTimerRef=useRef<number|null>(null);
-  const outputGainRef=useRef<GainNode|null>(null);\n  const assistantMutedRef=useRef(false);\n  const voiceTriggerRef=useRef<HTMLButtonElement|null>(null);\n  const volumeClickTimerRef=useRef<number|null>(null);
+  const outputGainRef=useRef<GainNode|null>(null);
+  const assistantMutedRef=useRef(false);
+  const voiceTriggerRef=useRef<HTMLButtonElement|null>(null);
+  const volumeClickTimerRef=useRef<number|null>(null);
   const [outputVolume,setOutputVolume]=useState(0.22);
 
   useEffect(()=>{
@@ -290,7 +296,19 @@ export function RoforgeVoiceAgent() {
         try{return askEditor("apply",[{op:"setProperty",nodeId:args.node_id,property:args.property,value:JSON.parse(args.value_json)}]);}
         catch{return {error:"value_json inválido."};}
       }
-      case "editor_remove_node":{\n        if(typeof args.node_id!=="string"||!args.node_id)return {error:"Informe o ID do elemento."};\n        return askEditor("apply",[{op:"removeNode",nodeId:args.node_id}]);\n      }\n      case "editor_resize_node":{\n        if(typeof args.node_id!=="string"||typeof args.width!=="number"||typeof args.height!=="number"||!Number.isFinite(args.width)||!Number.isFinite(args.height)||args.width<=0||args.height<=0||!["pixels","scale"].includes(String(args.unit)))return {error:"Dimensões inválidas."};\n        return askEditor("apply",[{op:"resizeNode",nodeId:args.node_id,width:args.width,height:args.height,unit:args.unit}]);\n      }\n      case "set_voice_volume":{\n        if(typeof args.level!=="number"||!Number.isFinite(args.level)||args.level<0||args.level>10)return {error:"Informe um volume de 0 a 10."};\n        changeOutputVolume(args.level/10*0.6);return {ok:true,level:args.level};\n      }\n      case "editor_add_motion":{
+      case "editor_remove_node":{
+        if(typeof args.node_id!=="string"||!args.node_id)return {error:"Informe o ID do elemento."};
+        return askEditor("apply",[{op:"removeNode",nodeId:args.node_id}]);
+      }
+      case "editor_resize_node":{
+        if(typeof args.node_id!=="string"||typeof args.width!=="number"||typeof args.height!=="number"||!Number.isFinite(args.width)||!Number.isFinite(args.height)||args.width<=0||args.height<=0||!["pixels","scale"].includes(String(args.unit)))return {error:"Dimensões inválidas."};
+        return askEditor("apply",[{op:"resizeNode",nodeId:args.node_id,width:args.width,height:args.height,unit:args.unit}]);
+      }
+      case "set_voice_volume":{
+        if(typeof args.level!=="number"||!Number.isFinite(args.level)||args.level<0||args.level>10)return {error:"Informe um volume de 0 a 10."};
+        changeOutputVolume(args.level/10*0.6);return {ok:true,level:args.level};
+      }
+      case "editor_add_motion":{
         if(typeof args.node_id!=="string"||typeof args.preset_id!=="string")return {error:"Parâmetros inválidos."};
         return askEditor("apply",[{op:"addMotionPreset",nodeId:args.node_id,presetId:args.preset_id}]);
       }
@@ -443,7 +461,12 @@ export function RoforgeVoiceAgent() {
     }
   },[clearPlayback,executeTool,play,requestToken,stop,outputVolume]);
 
-  const toggleAssistantMute=()=>{\n    assistantMutedRef.current=!assistantMutedRef.current;\n    setAssistantMuted(assistantMutedRef.current);\n    if(outputGainRef.current&&outputContextRef.current)outputGainRef.current.gain.setTargetAtTime(assistantMutedRef.current?0:outputVolume,outputContextRef.current.currentTime,0.03);\n  };\n  const toggleMute=()=>{
+  const toggleAssistantMute=()=>{
+    assistantMutedRef.current=!assistantMutedRef.current;
+    setAssistantMuted(assistantMutedRef.current);
+    if(outputGainRef.current&&outputContextRef.current)outputGainRef.current.gain.setTargetAtTime(assistantMutedRef.current?0:outputVolume,outputContextRef.current.currentTime,0.03);
+  };
+  const toggleMute=()=>{
     mutedRef.current=!mutedRef.current;
     setMuted(mutedRef.current);
   };
