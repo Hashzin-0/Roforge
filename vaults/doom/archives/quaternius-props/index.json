@@ -1,0 +1,541 @@
+{
+  "assetCount": 482,
+  "sourceRepository": "zuujis-cc0/opengameart-quaternius-3d-art",
+  "revision": "dda1b40070b1a3a40711713a373caf404405108d",
+  "license": "CC0-1.0",
+  "missingDependencies": [
+    "modular-sci-fi-megakit/modular_scifi_megakitstandard/Modular SciFi MegaKit[Standard]/glTF/Decals/Decal_Line_90.gltf"
+  ],
+  "parts": [
+    {
+      "file": "props-001.zip",
+      "bytes": 6871468,
+      "sha256": "43be052e42db071db04b529db54a0e78c785433683162142a114e842864c7dd7",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-001.zip.part001",
+          "bytes": 5000000,
+          "sha256": "baa67fed639035d8170eafaf72e75fe87c3b1d550aa0c2a211d381bead06e927"
+        },
+        {
+          "file": "props-001.zip.part002",
+          "bytes": 1871468,
+          "sha256": "c46c5ce688cd465246d39bd58b82c967534d4343faca8d942c4da61694f4f9c5"
+        }
+      ]
+    },
+    {
+      "file": "props-002.zip",
+      "bytes": 17574298,
+      "sha256": "717b742acdd722004e8c2a3b45637e899a702b61d836622285533a2d644c78f1",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-002.zip.part001",
+          "bytes": 5000000,
+          "sha256": "3238b5016fca577fd46adf4286090394a718a51a281d0c11509780ccfcf1c7c8"
+        },
+        {
+          "file": "props-002.zip.part002",
+          "bytes": 5000000,
+          "sha256": "b534b8a53f65157826795581b81da4aa8f4ac267f30d7d8439d5efab7bba5d0a"
+        },
+        {
+          "file": "props-002.zip.part003",
+          "bytes": 5000000,
+          "sha256": "7e0f06a122ec2ac6d7bfbf263cba2603347e7293ce092536eb3a0f8f93fd2c6f"
+        },
+        {
+          "file": "props-002.zip.part004",
+          "bytes": 2574298,
+          "sha256": "f80c61b23ffd615f577f71a49eaed2a5fe5a1cec4713913313a962b25580badb"
+        }
+      ]
+    },
+    {
+      "file": "props-003.zip",
+      "bytes": 6477551,
+      "sha256": "a9c9734d8dc4e5293f9e75e5331f147fc35562ba7c139b46beab55a89878d0e5",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-003.zip.part001",
+          "bytes": 5000000,
+          "sha256": "658c4c6b645ccbe11a3468607f162281c7d83f32c71828aab0d024287943737c"
+        },
+        {
+          "file": "props-003.zip.part002",
+          "bytes": 1477551,
+          "sha256": "48fbe3710c5cb471945cab7808a546fe0b80a52407201becf8396bb3a25131e7"
+        }
+      ]
+    },
+    {
+      "file": "props-004.zip",
+      "bytes": 1392725,
+      "sha256": "8ff88d3c8d578723c9d8aa5667b65973159cf393660f6f21745abc405708c3c3",
+      "models": 64
+    },
+    {
+      "file": "props-005.zip",
+      "bytes": 7446314,
+      "sha256": "3acee1374e2ce3b764b213aad09b80a01745b4de92ec7258a2b76f532056c82c",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-005.zip.part001",
+          "bytes": 5000000,
+          "sha256": "789af789dc58a070640b4c215c5557db2188825ba4957adb3586451eaf9b8d9e"
+        },
+        {
+          "file": "props-005.zip.part002",
+          "bytes": 2446314,
+          "sha256": "8ec48124ae6dfd8c8328ac087750997363b4fffe9e74a3c507066accf3cefc93"
+        }
+      ]
+    },
+    {
+      "file": "props-006.zip",
+      "bytes": 368455,
+      "sha256": "db66fbd68c4fff94f3bb092b8c6183cf4fb5543cf22672691c5d7aa101206ecc",
+      "models": 21
+    },
+    {
+      "file": "props-007.zip",
+      "bytes": 7377198,
+      "sha256": "ac9ea07f1aa982619ac40b774ea443871783210af56d360ec788250c96c6c3e1",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-007.zip.part001",
+          "bytes": 5000000,
+          "sha256": "f6da15b42899e1900afe00f331c129c6bc0c815c0e9cdc7765c15e6c70ab5e17"
+        },
+        {
+          "file": "props-007.zip.part002",
+          "bytes": 2377198,
+          "sha256": "d51da794fe743b7bb7611f4af04a607046af1de05e1ec0002b35f30d786b6f43"
+        }
+      ]
+    },
+    {
+      "file": "props-008.zip",
+      "bytes": 39952,
+      "sha256": "4c4f31a0fd4d0c19cf5d183eed5cb4c0babe524f1ff866acd27ac71618dd76bd",
+      "models": 3
+    },
+    {
+      "file": "props-009.zip",
+      "bytes": 7511829,
+      "sha256": "7fcfb822b46574942f815bac4f048cbaa101d7c2c1c7e298dc9214e6a16fba02",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-009.zip.part001",
+          "bytes": 5000000,
+          "sha256": "a6bba682f1a89bcc4534bc39bbad252f0120e10de627db3d9d60631163517321"
+        },
+        {
+          "file": "props-009.zip.part002",
+          "bytes": 2511829,
+          "sha256": "1b8bec94d640106d97798f8d2aec531ba08726c9a3b54322f1126cf66a48a73c"
+        }
+      ]
+    },
+    {
+      "file": "props-010.zip",
+      "bytes": 1144666,
+      "sha256": "3bc8d7222cae53663232dd9b22f390e0599049b6afb7277adad09feb6ef6102f",
+      "models": 19
+    },
+    {
+      "file": "props-011.zip",
+      "bytes": 7610092,
+      "sha256": "4f72f1486b432c68196606936a8d2da52cac403d58cc90c902e504e1d9b6de5d",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-011.zip.part001",
+          "bytes": 5000000,
+          "sha256": "408b7d216fc8f0d3c09c383438e28a0f4d135cd439a36d2f94e524eb7fa7d9d3"
+        },
+        {
+          "file": "props-011.zip.part002",
+          "bytes": 2610092,
+          "sha256": "9f9727a2709b4fcab9a2fa5c3a3aab9403723c92291fdb2b89547132d279a463"
+        }
+      ]
+    },
+    {
+      "file": "props-012.zip",
+      "bytes": 2528152,
+      "sha256": "db496002eb9e689757424278f820b8898c6c202c4853da853c787daa6d99a82b",
+      "models": 1
+    },
+    {
+      "file": "props-013.zip",
+      "bytes": 8054185,
+      "sha256": "c0dc2fdeb2cda56f464afa258296239078b3359528a1ac687599eea28845f93a",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-013.zip.part001",
+          "bytes": 5000000,
+          "sha256": "d10a6cd58a2012c81f89c2cf7cd9a53914e933a3ba5d749e9fe5f27b42c3fd3a"
+        },
+        {
+          "file": "props-013.zip.part002",
+          "bytes": 3054185,
+          "sha256": "e79c69d8915c17c49f4cfb3a9da5f807623d605b559c6983349f8dedd746060a"
+        }
+      ]
+    },
+    {
+      "file": "props-014.zip",
+      "bytes": 22791,
+      "sha256": "9f5fc92d6e5d54cf6642932b121571f9fd7ddee0ad47d8b40722ea9a2213c912",
+      "models": 14
+    },
+    {
+      "file": "props-015.zip",
+      "bytes": 10317977,
+      "sha256": "e859191c2020ed4823de40b5d4d0bb84590ac0b0e8e4a5d0ee6e05ab69b83b45",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-015.zip.part001",
+          "bytes": 5000000,
+          "sha256": "d048056302c4f9974614c47d30724722b73c3cfaee72967eef869ebdc7f64a1c"
+        },
+        {
+          "file": "props-015.zip.part002",
+          "bytes": 5000000,
+          "sha256": "9f0deadb27bb3cce5cf753a4d9a54b448e610c59d4e65c7497fdf07b8e3d4d3c"
+        },
+        {
+          "file": "props-015.zip.part003",
+          "bytes": 317977,
+          "sha256": "7889c5ce1f38988e9c71b3c507c0e9615322625b4c5cbddf98ffdcf30e3d93c6"
+        }
+      ]
+    },
+    {
+      "file": "props-016.zip",
+      "bytes": 432203,
+      "sha256": "7a3e8b3f64f07aae4bd8e67b455eaf60bcb1c68674942e7dfb6538e3e5a7f61d",
+      "models": 42
+    },
+    {
+      "file": "props-017.zip",
+      "bytes": 9790745,
+      "sha256": "5d0836da0ff74fa4dbc776924882f4bd546d854bd14ceedcd3520b7b60b2f9ad",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-017.zip.part001",
+          "bytes": 5000000,
+          "sha256": "80a0752143b6994f5806372cd66391394f7c36861333e6f3badd16b75a1ad11d"
+        },
+        {
+          "file": "props-017.zip.part002",
+          "bytes": 4790745,
+          "sha256": "09dab1a6339c9784e30df7f463a0e62e65f35c22fb70fb30bb00b1962a6378a4"
+        }
+      ]
+    },
+    {
+      "file": "props-018.zip",
+      "bytes": 1523381,
+      "sha256": "ecaeccf85b6c83e7c80393a7b5524a9b42a28f9e54e0262672bb9fbf5b2817ad",
+      "models": 94
+    },
+    {
+      "file": "props-019.zip",
+      "bytes": 15405794,
+      "sha256": "6cfb80ea1c51c1792c05021cecec3676d285a666feb0ab46a4d0a45c8e45560a",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-019.zip.part001",
+          "bytes": 5000000,
+          "sha256": "873644616a6eab9fee963251020b9e678d63c607f336dfec850cc6ce0baffdcb"
+        },
+        {
+          "file": "props-019.zip.part002",
+          "bytes": 5000000,
+          "sha256": "66be90cfbfb97262381864f243872351e9ba72245d901ef5eb56a5526a34275f"
+        },
+        {
+          "file": "props-019.zip.part003",
+          "bytes": 5000000,
+          "sha256": "d87ab58a849857a3bf037ccac6a01070c8adfba87086b17997489949a44f201b"
+        },
+        {
+          "file": "props-019.zip.part004",
+          "bytes": 405794,
+          "sha256": "219d5630a50939f613e1d594c2362c36dcc38340b3a0a42fb56b1c9b867b268b"
+        }
+      ]
+    },
+    {
+      "file": "props-020.zip",
+      "bytes": 811106,
+      "sha256": "a33d03715f3c6f20229068d004e109a22aebc89b01e46aed53cb9b900c60a97c",
+      "models": 2
+    },
+    {
+      "file": "props-021.zip",
+      "bytes": 8479471,
+      "sha256": "97752ead38481a071b2d95aca039873f5b72f8fe9e5a2a21cb30d38bc3f4c9ad",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-021.zip.part001",
+          "bytes": 5000000,
+          "sha256": "4a5ceda836373780f610f85ba6d02c85dc93d13122096f8cff15fc0f37835737"
+        },
+        {
+          "file": "props-021.zip.part002",
+          "bytes": 3479471,
+          "sha256": "fea5360e177d7f3dac5b0c56de775e040ecbddad0de33eb68627d4002c6b8eea"
+        }
+      ]
+    },
+    {
+      "file": "props-022.zip",
+      "bytes": 5171177,
+      "sha256": "66246cc72890be62228e9a29e9db4e086f1c9e6c03daea9efad5d12e1ff74419",
+      "models": 33
+    },
+    {
+      "file": "props-023.zip",
+      "bytes": 6028202,
+      "sha256": "58aae2297d4265ebcd12d7fec95fc38fa49b5b79e05136bd52905b128f823ef9",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-023.zip.part001",
+          "bytes": 5000000,
+          "sha256": "4e8566ec2e534b7d02a728542a580c6a3d13f85b000dd6313b01e4753ca4b686"
+        },
+        {
+          "file": "props-023.zip.part002",
+          "bytes": 1028202,
+          "sha256": "c3c3e1aa74f67dfdb0da6ce7ac356c4e2d96200b43da89eedda00aa22cc48254"
+        }
+      ]
+    },
+    {
+      "file": "props-024.zip",
+      "bytes": 5447087,
+      "sha256": "4a067f42e568e499f5502e703737c3614406901b078be3c8a0e0502064d4d902",
+      "models": 12
+    },
+    {
+      "file": "props-025.zip",
+      "bytes": 1269163,
+      "sha256": "b60e491a640b3c9a34308690903ced3f6044a4669467517dfdafa6073a8338e5",
+      "models": 24
+    },
+    {
+      "file": "props-026.zip",
+      "bytes": 5031262,
+      "sha256": "654516c585643ca02ad89d70aaac50e520a855ff82bacbd589bd0aec4a0a4c3f",
+      "models": 1
+    },
+    {
+      "file": "props-027.zip",
+      "bytes": 5888283,
+      "sha256": "57a84df6c16b4fc31c257c166bd0b9054c9de3e529a12c42885b92cc2c97d364",
+      "models": 1
+    },
+    {
+      "file": "props-028.zip",
+      "bytes": 4376518,
+      "sha256": "10bee67fdf9751b2a771be6e7ddd4dda1b81baf5d33cb63fdaebaff403f3f242",
+      "models": 14
+    },
+    {
+      "file": "props-029.zip",
+      "bytes": 8520281,
+      "sha256": "14fa981d00fff2ea487e65d246da11a7378651237c57f58d3fdb940e918db2ed",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-029.zip.part001",
+          "bytes": 5000000,
+          "sha256": "984939fb82f85b7ac1d35e6934b9348c451a0ea8d9388029ce4d3323dc8ccdbf"
+        },
+        {
+          "file": "props-029.zip.part002",
+          "bytes": 3520281,
+          "sha256": "2841f85f46309307b82361e65267dd0cd8f8b20cc1fa3bd5ac31798035cc85af"
+        }
+      ]
+    },
+    {
+      "file": "props-030.zip",
+      "bytes": 172048,
+      "sha256": "9cf0e575fa7a79448129fd274aa52f29cd28979779041f5eab719bec1767a1ba",
+      "models": 12
+    },
+    {
+      "file": "props-031.zip",
+      "bytes": 10758422,
+      "sha256": "3375e49e54168bc93dcfe8b6780c60c5b9339415406c79a52e664d19eadfad07",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-031.zip.part001",
+          "bytes": 5000000,
+          "sha256": "3ed193e9ec9c07e969a18340d75f11919be106a32f0a6fd257e45973bba1caf7"
+        },
+        {
+          "file": "props-031.zip.part002",
+          "bytes": 5000000,
+          "sha256": "a87bd22c115935861b673e2dcdfcb2e226a9da7de6caf6bf1b2a53128885a575"
+        },
+        {
+          "file": "props-031.zip.part003",
+          "bytes": 758422,
+          "sha256": "4dbb10ec6acd67f3c1bb4d715c2e2ee588c2c4a6dd73cc74d4fd810f30a57538"
+        }
+      ]
+    },
+    {
+      "file": "props-032.zip",
+      "bytes": 5731147,
+      "sha256": "d7880d05c517f5d092e3117cbd59523ca72050b878f1aece32e4c30a96e3764d",
+      "models": 45
+    },
+    {
+      "file": "props-033.zip",
+      "bytes": 297187,
+      "sha256": "04d1a4f7fe2c53f78ded139b4f48bf6b435cacba321a42987de18e725785bc76",
+      "models": 12
+    },
+    {
+      "file": "props-034.zip",
+      "bytes": 8487942,
+      "sha256": "8045b4950008e8571421a5a33524c613aff8cea82531207b8d6167e88575b30d",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-034.zip.part001",
+          "bytes": 5000000,
+          "sha256": "099279b1ec298114a42444a8f4797239719d62b3e23431fb5d1097aecbc8556e"
+        },
+        {
+          "file": "props-034.zip.part002",
+          "bytes": 3487942,
+          "sha256": "a3293fe63d3ed280c99c1334e0731f8efcb259f8da66a0e6f6e44bc3bfccb8d0"
+        }
+      ]
+    },
+    {
+      "file": "props-035.zip",
+      "bytes": 4838212,
+      "sha256": "35f482cfe2cddec14034612ca372488d09824a07daada85ee1a2457c230e65f2",
+      "models": 26
+    },
+    {
+      "file": "props-036.zip",
+      "bytes": 171705,
+      "sha256": "d22e04678f58795ef3ec4c6cdf98ac560130ae0ddf0f2c91a249140f6539c9d3",
+      "models": 1
+    },
+    {
+      "file": "props-037.zip",
+      "bytes": 8524670,
+      "sha256": "9858dcd17f9c5dcf67d72f975c43486838573698e706e28094aa3e75077b7d3f",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-037.zip.part001",
+          "bytes": 5000000,
+          "sha256": "fb13a68da847be714a90b1c5ee9ee9938f136b2b3c567287dceeb4201544e909"
+        },
+        {
+          "file": "props-037.zip.part002",
+          "bytes": 3524670,
+          "sha256": "5d9a7a008196f4e16e9c5b639a265eddfc387154474b7dc01dd6316c3188ba73"
+        }
+      ]
+    },
+    {
+      "file": "props-038.zip",
+      "bytes": 2128189,
+      "sha256": "ac818a97961ed5a8dec789b38a0180e42eab352fb298ce9fb2c0f2b8ccb5fa23",
+      "models": 3
+    },
+    {
+      "file": "props-039.zip",
+      "bytes": 5435386,
+      "sha256": "3668f495c2e710ce8ae6f0df8e24d81d6ffb95397a061588cea5b044620f4b30",
+      "models": 1
+    },
+    {
+      "file": "props-040.zip",
+      "bytes": 2216474,
+      "sha256": "de6aa3f702fe4cfc11281991b8ecec90e788c69d22afc1c8c27309e6ef6fc0f1",
+      "models": 1
+    },
+    {
+      "file": "props-041.zip",
+      "bytes": 28799153,
+      "sha256": "91a705c008b9bb08f0931b8063ff8e0fae4184fce867a5678e56f3fe9305afc4",
+      "models": 1,
+      "segments": [
+        {
+          "file": "props-041.zip.part001",
+          "bytes": 5000000,
+          "sha256": "34eab86c8cf583c257503222fbc3bfc2b65e2b788fda9ef0619f18e39f0bb1be"
+        },
+        {
+          "file": "props-041.zip.part002",
+          "bytes": 5000000,
+          "sha256": "37b6b3b15d9aa41142958515f5339d69b7096ffc1ab42c537b417dd8f8d74a1f"
+        },
+        {
+          "file": "props-041.zip.part003",
+          "bytes": 5000000,
+          "sha256": "7e19bfb750d21c64f2e3de912a5d48ca74f0c9f4525099fa97eb12a38a068e8c"
+        },
+        {
+          "file": "props-041.zip.part004",
+          "bytes": 5000000,
+          "sha256": "63215040b05f26ed18a792bb6be5d77d512ba3564ac1cb4618c2aace5165b795"
+        },
+        {
+          "file": "props-041.zip.part005",
+          "bytes": 5000000,
+          "sha256": "8d7af70ab2a06f7d962be478d98fb5227f63b04db46f87a2e1ec9f5720782333"
+        },
+        {
+          "file": "props-041.zip.part006",
+          "bytes": 3799153,
+          "sha256": "b089985923cb44f5dc05d4a89c8a8c8cc00565c4474fcb84925173c0e8e8356f"
+        }
+      ]
+    },
+    {
+      "file": "props-042.zip",
+      "bytes": 5121665,
+      "sha256": "38395447031533aec290fbbcfb818176150d02fa90a630fc4e45d7d2c59660f7",
+      "models": 9
+    },
+    {
+      "file": "props-043.zip",
+      "bytes": 5859892,
+      "sha256": "5e31b26f7a523ab32d91506e14826c06a02eefc0e9e1a36dbc51da7ddad52960",
+      "models": 1
+    },
+    {
+      "file": "props-044.zip",
+      "bytes": 1362437,
+      "sha256": "2e18159ea7d6ed822f2a104a0eac1ef5beeb07de260e4d57b42bed8748c55802",
+      "models": 8
+    }
+  ]
+}
