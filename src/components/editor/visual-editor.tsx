@@ -1598,8 +1598,14 @@ export default function VisualEditor() {
         });
         next = updateNodeProperty(next, id, "Size", {
           type: "UDim2",
-          x: { scale: parentDimensions.width ? nextSizeX / parentDimensions.width : size.x.scale, offset: 0 },
-          y: { scale: parentDimensions.height ? nextSizeY / parentDimensions.height : size.y.scale, offset: 0 }
+          x: {
+            scale: parentDimensions.width ? (nextSizeX - size.x.offset) / parentDimensions.width : size.x.scale,
+            offset: size.x.offset
+          },
+          y: {
+            scale: parentDimensions.height ? (nextSizeY - size.y.offset) / parentDimensions.height : size.y.scale,
+            offset: size.y.offset
+          }
         });
       }
       return next;
