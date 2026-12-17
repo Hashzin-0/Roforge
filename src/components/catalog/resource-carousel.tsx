@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import React,{useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {ArrowUpRight,ChevronLeft,ChevronRight} from "lucide-react";
 import {CinematicResourceCard} from "./cinematic-resource-card";
@@ -31,7 +31,7 @@ export function ResourceCarousel({title,description,viewAllHref,items,onLoadMore
    </div>
   </div>
   <div className="resource-filter"><label>Origem <select value={origin} onChange={e=>setOrigin(e.target.value)}><option value="all">Todas</option><option value="own">Próprias</option><option value="partner">Parceiros</option><option value="external">Externas</option></select></label><small>Itens carregados · {items.length}</small></div>
-  <div className="cinematic-track" ref={track} tabIndex={0} role="group" aria-label={"Itens de "+title}>
+  <div className="cinematic-track resource-carousel-track" ref={track} tabIndex={0} role="group" aria-label={"Itens de "+title}>
    {items.filter(item=>origin==="all"||item.origin===origin).map((item,i)=><CinematicResourceCard key={item.href} item={item} index={i} title={title}/>)}
    {onLoadMore&&<button type="button" className="cinematic-more" disabled={loading} onClick={()=>void onLoadMore()}>{loading?"Carregando…":loadError?"Tentar novamente":"Carregar mais"}</button>}
   </div>

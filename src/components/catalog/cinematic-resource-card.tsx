@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useEffect,useState} from "react";
+import React,{useEffect,useState} from "react";
 import {ArrowUpRight,Star,Share2,UserRound,Layers3,Activity,Check,Box,Bot,Braces,Cable,Archive,ScrollText,ShieldAlert} from "lucide-react";
 import type {ShelfPreview} from "@/lib/catalog-shelf-pagination";
 
