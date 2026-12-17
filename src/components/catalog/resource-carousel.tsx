@@ -4,10 +4,15 @@ import Link from "next/link";
 import {useRef} from "react";
 import {ArrowUpRight,ChevronLeft,ChevronRight} from "lucide-react";
 export type ResourcePreview={href:string;title:string;description?:string;category?:string;origin?:string};
-export function ResourceCarousel({title,description,viewAllHref,items}:{title:string;description?:string;viewAllHref?:string;items:ResourcePreview[]}){
+export function ResourceCarousel({title,description,viewAllHref,items,onLoadMore,loading=false,loadError=false}:{title:string;description?:string;viewAllHref?:string;items:ResourcePreview[];onLoadMore?:()=>Promise<void>;loading?:boolean;loadError?:boolean}){
  const track=useRef<HTMLDivElement>(null);
- function scroll(direction:number){
+ async function scroll(direction:number){
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const element=track.current;
+  if(direction>0&&element&&onLoadMore&&!loading&&element.scrollLeft+element.clientWidth>=element.scrollWidth-64){
+   await onLoadMore();
+   await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+  }
   track.current?.scrollBy({left:direction*340,behavior:reduced?"instant":"smooth"});
  }
  if(!items.length)return null;
@@ -18,6 +23,8 @@ export function ResourceCarousel({title,description,viewAllHref,items}:{title:st
   <div className="resource-carousel-track" ref={track} tabIndex={0} role="group" aria-label={"Itens de "+title}>{items.map((item,i)=><Link href={item.href} key={item.href} className={"resource-carousel-item resource-carousel-item-"+i%5}>
    <span className="resource-carousel-category">{item.category??title}{item.origin&&<small> · {item.origin==="own"?"Própria":item.origin==="partner"?"Parceiro":"Externa"}</small>}</span>
    <h3>{item.title}</h3>{item.description&&<p>{item.description}</p>}<span className="resource-carousel-open">Explorar <ArrowUpRight size={17}/></span>
-  </Link>)}</div>
+  </Link>)}{onLoadMore&&<button type="button" className="resource-carousel-item" disabled={loading} onClick={()=>void onLoadMore()}>{loading?"Carregando…":loadError?"Tentar novamente":"Carregar mais"}</button>}</div>
+  {loadError&&<p role="alert">Não foi possível carregar mais itens. Tente novamente.</p>}
  </section>;
 }
+
