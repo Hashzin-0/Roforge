@@ -1,0 +1,40 @@
+{
+  "assetCount": 644,
+  "unit": "unique PNG images, including sheets",
+  "license": "CC0-1.0",
+  "sources": [
+    {
+      "repo": "opengameart-2d-art-20",
+      "revision": "ad4b7d4f7c0d9c70033fb4ccbc542aac1741ce26",
+      "sha256": "464d9cc0599f1d56c0ca8f8737515298a998170f0fd32ef5178e33fda9cf95b7"
+    },
+    {
+      "repo": "opengameart-2d-art-22",
+      "revision": "cd46f64316fe4fe140ef4b33c303d546ec3754b9",
+      "sha256": "410c50152f7b66386e21169129a2e6e37e42435fe2f76a85f87ee61572ffa175"
+    },
+    {
+      "repo": "opengameart-2d-art-25",
+      "revision": "39f573e805346e0bd56b79bfa4f64482d8f17410",
+      "sha256": "cdeea862cac4b134afd2b9968724b81009483202c1e1be2cdf0fa799684bcea2"
+    },
+    {
+      "repo": "opengameart-2d-art-8",
+      "revision": "027f7b772db11219ef5df26be0c5468291ce2326",
+      "sha256": "255c0943e7c966e190aa0cfd3100a79d4d87af8e51df6c13224993f70608dcb4"
+    },
+    {
+      "repo": "opengameart-2d-art-9",
+      "revision": "eda672b48d641e4ba1009fd8cbeaac98fcf053cb",
+      "sha256": "d0d4319d6cbf3874ff9b3d39facc0911885084f7b30aceeb59c328dac4703876"
+    }
+  ],
+  "parts": [
+    {
+      "file": "sprites-001.zip",
+      "bytes": 1709734,
+      "sha256": "9caffa3ad6ec0edf5592314c4abc654918cee1b2dd676e149a4768b3a281aac6",
+      "images": 644
+    }
+  ]
+}

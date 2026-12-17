@@ -1,0 +1,16 @@
+{
+  "verifiedAssets": 100000,
+  "subjects": 2988,
+  "groups": {
+    "technology": 7567,
+    "nature": 19927,
+    "food": 17858,
+    "inventory": 27223,
+    "interface": 10823,
+    "creatures": 12939,
+    "architecture": 3663
+  },
+  "maxVariantsPerSubject": 34,
+  "scope": "Distinct pixel hashes; variants share subjects. Visual distance is enforced within each subject.",
+  "limitations": "Automated subject labels and visual checks require human review. Commercial use is subject to Krea terms."
+}

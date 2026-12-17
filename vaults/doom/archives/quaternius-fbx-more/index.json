@@ -1,0 +1,44 @@
+{
+  "assetCount": 303,
+  "license": "CC0-1.0",
+  "sourceRepository": "zuujis-cc0/opengameart-quaternius-3d-art",
+  "revision": "dda1b40070b1a3a40711713a373caf404405108d",
+  "sourceZipSha256": "5f9b817f74ea7f20bfd8c3e28406aee6435c82593f9af7618c5a617a2f6fefe9",
+  "parts": [
+    {
+      "file": "models-001.zip",
+      "bytes": 2313208,
+      "sha256": "563629a72210a042c1304b066a97d513b341759928d9e9aa60c1775d71790a62"
+    },
+    {
+      "file": "models-002.zip",
+      "bytes": 2733342,
+      "sha256": "871ef86fb4b1397f067904724a9e3a76dc0d4b6e298f2399300c3f7fba41d990"
+    },
+    {
+      "file": "models-003.zip",
+      "bytes": 2311510,
+      "sha256": "3fc756ff1a64d6373f816aa44aaf830b2d96ccae80091a88ad80cf9533172c18"
+    },
+    {
+      "file": "models-004.zip",
+      "bytes": 1154114,
+      "sha256": "1fb48541148f731ef815966d7814e3948004d92542640c333e2998c08123eccc"
+    },
+    {
+      "file": "models-005.zip",
+      "bytes": 999582,
+      "sha256": "d2066a8e00f4e9420141300f6da2cb9e375800b7d889de3ca6b85d08acf15647"
+    },
+    {
+      "file": "models-006.zip",
+      "bytes": 1237756,
+      "sha256": "25b6fefa72d39a20ac229bd7179a066509b8dbc247c201ff39d8ca90521f7809"
+    },
+    {
+      "file": "models-007.zip",
+      "bytes": 537362,
+      "sha256": "c886cb742762f35a1b551f58dbd0bf915de21d9f0feb2c73d931907d89a5bcb1"
+    }
+  ]
+}

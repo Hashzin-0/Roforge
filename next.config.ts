@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
     "/*": [
       "./vaults/catalog.json",
       "./assets/catalog.json",
+      "./assets/objaverse/*.json",
+      "./assets/source-pages.json",
+      "./assets/kim-library.json",
+      "./assets/roblox/*.json",
+      "./assets/open-models/*.json",
       "./vaults/vanta-v2-5/index.json",
       "./vaults/doom/index.json",
       "./skills/**/*",
@@ -20,6 +25,13 @@ const nextConfig: NextConfig = {
     ],
     "/api/[...path]": [
       "./vaults/doom/archives/kenney-cc0/index.json",
+      "./vaults/doom/archives/oga-human-sprites/index.json",
+      "./vaults/doom/archives/quaternius-props/index.json",
+      "./vaults/doom/archives/oga-audio/index.json",
+      "./vaults/doom/archives/iconify-svg/index.json",
+      "./vaults/doom/archives/cmu-motion/index.json",
+      "./vaults/doom/archives/oga-ui-vfx/index.json",
+      "./public/assets/files/skyrally/*.glb",
     ],
   },
   // Habilita a View Transitions API nativa para a navegação do App Router.
@@ -45,3 +57,4 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+

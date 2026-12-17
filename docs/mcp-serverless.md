@@ -103,3 +103,7 @@ V2 = Editor2D (`/api/v2`); V2.2 = Editor3D (`/api/v2.2`); V2.5 = EditorJogo (`/a
 
 
 **Autor gráfico 2D:** o MCP mantém os recursos existentes `ui.edit.2d` e `ui.edit.3d`, sem ferramentas redundantes. Passe pelo contrato `operations` as operações `setGraphicAppearance`, `removeGraphicAppearance` e `booleanVector` além de `setGraphicStroke`; as schemas JSON são publicadas por `ui.schema.2d`/`ui.schema.3d`. Renderizações no Studio dependem dos assets importados e da disponibilidade das classes nativas no runtime.
+
+## Downloads de assets externos
+
+Consulte `discover(domain="assets")` e `describe` para `asset.download` e `asset.fetch`. O primeiro retorna links e requisitos de acesso. O segundo retorna arquivos públicos Kim Library ou GLB convertido Objaverse em trechos base64 de até 128 KiB. Repita com `nextOffset` até null e concatene os bytes decodificados. Para o arquivo original Sketchfab, use o endpoint oficial com sua credencial na própria plataforma. Consulte [proveniência](external-assets.md).

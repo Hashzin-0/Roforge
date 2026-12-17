@@ -1,0 +1,937 @@
+{
+  "source": "https://github.com/zuujis-cc0/free-game-assets-effects",
+  "revision": "88e94d3c7cc3f2193571ceb69735b62b7d1996f9",
+  "sourceZipSha256": "796d066c09351db4146862a9a2cfb0f737c203198b5174ef6f2d18772e563e57",
+  "archiveSha256": "5d8541af88d610db3fe9fcc506e4aea373314ddf7bfc571a36808c1be3309eaf",
+  "assetCount": 10,
+  "effects": [
+    {
+      "id": "earth_heave",
+      "path": "earth_heave/spritesheet.png",
+      "sha256": "0425de5e7c1bda445949db24147e9b80289ed855ff0de8f592cc7813d5cbb050",
+      "metadataPath": "earth_heave/spritesheet.txt",
+      "metadataSha256": "03af0ec6d02d0368cce6ce95f797d62972ceea7454c8c64c866a7a7758c761da",
+      "width": 896,
+      "height": 64,
+      "frames": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          256,
+          0,
+          64,
+          64
+        ],
+        [
+          320,
+          0,
+          64,
+          64
+        ],
+        [
+          384,
+          0,
+          64,
+          64
+        ],
+        [
+          448,
+          0,
+          64,
+          64
+        ],
+        [
+          512,
+          0,
+          64,
+          64
+        ],
+        [
+          576,
+          0,
+          64,
+          64
+        ],
+        [
+          640,
+          0,
+          64,
+          64
+        ],
+        [
+          704,
+          0,
+          64,
+          64
+        ],
+        [
+          768,
+          0,
+          64,
+          64
+        ],
+        [
+          832,
+          0,
+          64,
+          64
+        ]
+      ],
+      "license": "CC0-1.0",
+      "sourcePath": "elements/earth_heave"
+    },
+    {
+      "id": "energy_ring",
+      "path": "energy_ring/spritesheet.png",
+      "sha256": "987f30f1707ac7e412e37c72048c63bfb6d4cbba442ad5f14398964363c9b274",
+      "metadataPath": "energy_ring/spritesheet.txt",
+      "metadataSha256": "ed52d471c2fe9f7d5cff8752eb2cf425919c4df3195a78085473ae257e2b8d5a",
+      "width": 832,
+      "height": 64,
+      "frames": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          256,
+          0,
+          64,
+          64
+        ],
+        [
+          320,
+          0,
+          64,
+          64
+        ],
+        [
+          384,
+          0,
+          64,
+          64
+        ],
+        [
+          448,
+          0,
+          64,
+          64
+        ],
+        [
+          512,
+          0,
+          64,
+          64
+        ],
+        [
+          576,
+          0,
+          64,
+          64
+        ],
+        [
+          640,
+          0,
+          64,
+          64
+        ],
+        [
+          704,
+          0,
+          64,
+          64
+        ],
+        [
+          768,
+          0,
+          64,
+          64
+        ]
+      ],
+      "license": "CC0-1.0",
+      "sourcePath": "sci_fi/energy_ring"
+    },
+    {
+      "id": "fairy_sparkles",
+      "path": "fairy_sparkles/spritesheet.png",
+      "sha256": "317f481f03c7cdf5668d436d3cbcb254c5422fd4ec5fd6528710d1a3f912488f",
+      "metadataPath": "fairy_sparkles/spritesheet.txt",
+      "metadataSha256": "a05c32f62c072060265b12de07fff2920f3345d6409ce99c24cd4a3cc8d07845",
+      "width": 384,
+      "height": 32,
+      "frames": [
+        [
+          0,
+          0,
+          32,
+          32
+        ],
+        [
+          32,
+          0,
+          32,
+          32
+        ],
+        [
+          64,
+          0,
+          32,
+          32
+        ],
+        [
+          96,
+          0,
+          32,
+          32
+        ],
+        [
+          128,
+          0,
+          32,
+          32
+        ],
+        [
+          160,
+          0,
+          32,
+          32
+        ],
+        [
+          192,
+          0,
+          32,
+          32
+        ],
+        [
+          224,
+          0,
+          32,
+          32
+        ],
+        [
+          256,
+          0,
+          32,
+          32
+        ],
+        [
+          288,
+          0,
+          32,
+          32
+        ],
+        [
+          320,
+          0,
+          32,
+          32
+        ],
+        [
+          352,
+          0,
+          32,
+          32
+        ]
+      ],
+      "license": "CC0-1.0",
+      "sourcePath": "magic/fairy_sparkles"
+    },
+    {
+      "id": "fire_pillar",
+      "path": "fire_pillar/spritesheet.png",
+      "sha256": "0b1e6ac0f2106115a843088fec8cdbb86b1f5fee470f3bd46151b6956dcf52e5",
+      "metadataPath": "fire_pillar/spritesheet.txt",
+      "metadataSha256": "ed52d471c2fe9f7d5cff8752eb2cf425919c4df3195a78085473ae257e2b8d5a",
+      "width": 832,
+      "height": 64,
+      "frames": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          256,
+          0,
+          64,
+          64
+        ],
+        [
+          320,
+          0,
+          64,
+          64
+        ],
+        [
+          384,
+          0,
+          64,
+          64
+        ],
+        [
+          448,
+          0,
+          64,
+          64
+        ],
+        [
+          512,
+          0,
+          64,
+          64
+        ],
+        [
+          576,
+          0,
+          64,
+          64
+        ],
+        [
+          640,
+          0,
+          64,
+          64
+        ],
+        [
+          704,
+          0,
+          64,
+          64
+        ],
+        [
+          768,
+          0,
+          64,
+          64
+        ]
+      ],
+      "license": "CC0-1.0",
+      "sourcePath": "elements/fire_pillar"
+    },
+    {
+      "id": "healing_crosses",
+      "path": "healing_crosses/spritesheet.png",
+      "sha256": "269ab32133c21f25c53692c32c8d1aeea152d4729745de4afb634013b70e713e",
+      "metadataPath": "healing_crosses/spritesheet.txt",
+      "metadataSha256": "03af0ec6d02d0368cce6ce95f797d62972ceea7454c8c64c866a7a7758c761da",
+      "width": 896,
+      "height": 64,
+      "frames": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          256,
+          0,
+          64,
+          64
+        ],
+        [
+          320,
+          0,
+          64,
+          64
+        ],
+        [
+          384,
+          0,
+          64,
+          64
+        ],
+        [
+          448,
+          0,
+          64,
+          64
+        ],
+        [
+          512,
+          0,
+          64,
+          64
+        ],
+        [
+          576,
+          0,
+          64,
+          64
+        ],
+        [
+          640,
+          0,
+          64,
+          64
+        ],
+        [
+          704,
+          0,
+          64,
+          64
+        ],
+        [
+          768,
+          0,
+          64,
+          64
+        ],
+        [
+          832,
+          0,
+          64,
+          64
+        ]
+      ],
+      "license": "CC0-1.0",
+      "sourcePath": "magic/healing_crosses"
+    },
+    {
+      "id": "ice_spikes",
+      "path": "ice_spikes/spritesheet.png",
+      "sha256": "5581f83e5432402ec84ebb21889fc361c9d4c58d5ca5d8ca9a3b2713a53f0e2c",
+      "metadataPath": "ice_spikes/spritesheet.txt",
+      "metadataSha256": "03af0ec6d02d0368cce6ce95f797d62972ceea7454c8c64c866a7a7758c761da",
+      "width": 896,
+      "height": 64,
+      "frames": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          256,
+          0,
+          64,
+          64
+        ],
+        [
+          320,
+          0,
+          64,
+          64
+        ],
+        [
+          384,
+          0,
+          64,
+          64
+        ],
+        [
+          448,
+          0,
+          64,
+          64
+        ],
+        [
+          512,
+          0,
+          64,
+          64
+        ],
+        [
+          576,
+          0,
+          64,
+          64
+        ],
+        [
+          640,
+          0,
+          64,
+          64
+        ],
+        [
+          704,
+          0,
+          64,
+          64
+        ],
+        [
+          768,
+          0,
+          64,
+          64
+        ],
+        [
+          832,
+          0,
+          64,
+          64
+        ]
+      ],
+      "license": "CC0-1.0",
+      "sourcePath": "elements/ice_spikes"
+    },
+    {
+      "id": "smoke_ring",
+      "path": "smoke_ring/spritesheet.png",
+      "sha256": "c2b92691433b4442659c062a5c675a3e2bf62eaafc673ba92d0229f859b51897",
+      "metadataPath": "smoke_ring/spritesheet.txt",
+      "metadataSha256": "03af0ec6d02d0368cce6ce95f797d62972ceea7454c8c64c866a7a7758c761da",
+      "width": 896,
+      "height": 64,
+      "frames": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          256,
+          0,
+          64,
+          64
+        ],
+        [
+          320,
+          0,
+          64,
+          64
+        ],
+        [
+          384,
+          0,
+          64,
+          64
+        ],
+        [
+          448,
+          0,
+          64,
+          64
+        ],
+        [
+          512,
+          0,
+          64,
+          64
+        ],
+        [
+          576,
+          0,
+          64,
+          64
+        ],
+        [
+          640,
+          0,
+          64,
+          64
+        ],
+        [
+          704,
+          0,
+          64,
+          64
+        ],
+        [
+          768,
+          0,
+          64,
+          64
+        ],
+        [
+          832,
+          0,
+          64,
+          64
+        ]
+      ],
+      "license": "CC0-1.0",
+      "sourcePath": "smoke/smoke_ring"
+    },
+    {
+      "id": "water_splash",
+      "path": "water_splash/spritesheet.png",
+      "sha256": "fe47934c9fbea9bec9dc5499dc5f265207325e9e3b61d62ef5900bbe48e5455c",
+      "metadataPath": "water_splash/spritesheet.txt",
+      "metadataSha256": "ae55497318b317fe3810a908bc5e596b22934ce91c74ebef8e994e1363c0ee97",
+      "width": 768,
+      "height": 64,
+      "frames": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          256,
+          0,
+          64,
+          64
+        ],
+        [
+          320,
+          0,
+          64,
+          64
+        ],
+        [
+          384,
+          0,
+          64,
+          64
+        ],
+        [
+          448,
+          0,
+          64,
+          64
+        ],
+        [
+          512,
+          0,
+          64,
+          64
+        ],
+        [
+          576,
+          0,
+          64,
+          64
+        ],
+        [
+          640,
+          0,
+          64,
+          64
+        ],
+        [
+          704,
+          0,
+          64,
+          64
+        ]
+      ],
+      "license": "CC0-1.0",
+      "sourcePath": "splatters/water_splash"
+    },
+    {
+      "id": "water_wave",
+      "path": "water_wave/spritesheet.png",
+      "sha256": "b529b8b3a795060a5926586990ee0e60118a03c5deac79c264e776f803559715",
+      "metadataPath": "water_wave/spritesheet.txt",
+      "metadataSha256": "ed52d471c2fe9f7d5cff8752eb2cf425919c4df3195a78085473ae257e2b8d5a",
+      "width": 832,
+      "height": 64,
+      "frames": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          256,
+          0,
+          64,
+          64
+        ],
+        [
+          320,
+          0,
+          64,
+          64
+        ],
+        [
+          384,
+          0,
+          64,
+          64
+        ],
+        [
+          448,
+          0,
+          64,
+          64
+        ],
+        [
+          512,
+          0,
+          64,
+          64
+        ],
+        [
+          576,
+          0,
+          64,
+          64
+        ],
+        [
+          640,
+          0,
+          64,
+          64
+        ],
+        [
+          704,
+          0,
+          64,
+          64
+        ],
+        [
+          768,
+          0,
+          64,
+          64
+        ]
+      ],
+      "license": "CC0-1.0",
+      "sourcePath": "elements/water_wave"
+    },
+    {
+      "id": "wind_twister",
+      "path": "wind_twister/spritesheet.png",
+      "sha256": "f96f505daf738553845d45194923598cac95d4e84834e676889259ec4988d31d",
+      "metadataPath": "wind_twister/spritesheet.txt",
+      "metadataSha256": "03af0ec6d02d0368cce6ce95f797d62972ceea7454c8c64c866a7a7758c761da",
+      "width": 896,
+      "height": 64,
+      "frames": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          256,
+          0,
+          64,
+          64
+        ],
+        [
+          320,
+          0,
+          64,
+          64
+        ],
+        [
+          384,
+          0,
+          64,
+          64
+        ],
+        [
+          448,
+          0,
+          64,
+          64
+        ],
+        [
+          512,
+          0,
+          64,
+          64
+        ],
+        [
+          576,
+          0,
+          64,
+          64
+        ],
+        [
+          640,
+          0,
+          64,
+          64
+        ],
+        [
+          704,
+          0,
+          64,
+          64
+        ],
+        [
+          768,
+          0,
+          64,
+          64
+        ],
+        [
+          832,
+          0,
+          64,
+          64
+        ]
+      ],
+      "license": "CC0-1.0",
+      "sourcePath": "elements/wind_twister"
+    }
+  ]
+}

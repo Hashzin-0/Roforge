@@ -20,3 +20,38 @@ O catálogo oferece ZIPs em partes pequenas para importar a árvore em uma IDE o
 O catálogo `content/14 Reference Library/DOOM_CATALOGS.json` também lista referências e links que não equivalem a importações de bytes. Os ~55 GB anunciados pelo Top G não estão integralmente disponíveis em uma fonte pública verificada.
 
 **Kenney CC0:** 53.097 arquivos originais do espelho público, 264.533.204 bytes, em sete ZIPs independentes em `archives/kenney-cc0/`, com `index.json` e `manifest.jsonl.gz` de hashes. O espelho não representa todos os pacotes oficiais Kenney. API de descoberta: `/api/v3/vaults/doom/kenney`.
+
+### Curadoria de arte para jogos
+
+O lote adicional está em `archives/curated-game-art/`. O índice contém arquivos SVG e GLB individuais, com origem fixada, licença, SHA-256, grupo, caminho interno e ZIP. Os avisos originais de modelos e as licenças das fontes acompanham o acervo. Os guias e receitas estão em `content/16 Curadoria Tecnica/`.
+
+A meta de 100.000 assets únicos ainda não foi atingida. O número de arquivos do Kenney inclui formatos e arquivos auxiliares e não deve ser somado como se fosse uma contagem de assets únicos. Consulte o relatório de curadoria para os números verificáveis deste lote.
+
+Para verificar os arquivos, execute `python3 scripts/audit-doom-curated.py`. Para reconstruir o lote, execute `python3 scripts/import-doom-curated.py --cache /tmp/doom-cache` em ambiente com acesso às fontes. A reconstrução não executa código dos acervos.
+
+O lote complementar `archives/curated-audio/` contém efeitos WAV derivados do espelho SparkStream de pacotes Kenney CC0. Consulte o manifesto para a origem e os avisos de licença. Verifique com `python3 scripts/audit-doom-audio.py`. O importador recebe o ZIP do commit fixado em `scripts/import-doom-audio.py`.
+
+### Pixel Art Atlas
+
+O lote `archives/pixel-atlas/` contém 100.000 sprites PNG sintéticos únicos por hash de pixels, agrupados em 2.988 assuntos com variantes. Consulte os manifestos por parte e a documentação de licença no README do lote. A licença CC0 declarada pelo autor convive com condições comerciais do Krea 2. A seleção visual foi automatizada e revisada por amostra.
+
+### Modelos, movimento e efeitos ambientais
+
+`archives/quaternius-cc0/` contém 68 modelos de natureza e 18 clipes com rig. Os modelos glTF precisam dos buffers e texturas compartilhados. `archives/zuujis-effects/` contém 10 folhas animadas com coordenadas. Consulte os READMEs dos lotes para reconstrução e auditoria.
+
+### Novos lotes de catálogo
+
+O índice de cada coleção registra partes, tamanho e SHA-256. Extraia todos os ZIPs da coleção de modelos no mesmo diretório para recuperar os recursos glTF compartilhados. Para uma parte com segmentos, concatene os arquivos `.part001`, `.part002` e seguintes na ordem indicada antes de extrair o ZIP. As licenças e os autores constam dos manifestos ou dos arquivos de licença da coleção.
+
+| Coleção | Conteúdo importado |
+| --- | --- |
+| `archives/oga-human-sprites` | 644 PNGs de obras históricas do OpenGameArt, incluindo folhas e cenários. Não são contagens de quadros ou de personagens únicos. |
+| `archives/quaternius-props` | 482 modelos glTF de Quaternius, com dependências locais. Modelos com recursos ausentes foram omitidos. |
+| `archives/oga-audio` | 2.700 arquivos de áudio CC0, sem duplicatas byte a byte. Formatos alternativos com o mesmo nome foram priorizados. |
+| `archives/iconify-svg` | 100.000 desenhos SVG de coleções abertas. Estilos e coleções podem representar o mesmo símbolo. |
+| `archives/cmu-motion` | 594 clipes BVH de movimentos cotidianos do CMU Graphics Lab. A redistribuição é permitida pelos termos do CMU, sem revenda direta dos dados. |
+| `archives/oga-ui-vfx` | 1.671 componentes de interface, 52 imagens VFX e 18 variações de banners. Consulte a autoria de cada arquivo. |
+
+O endpoint `/api/v3/vaults/doom/assets` fornece os índices e links das partes quando o vault estiver disponível. A meta de 100 mil por categoria ainda não foi atingida. Os clipes BVH exigem adaptação ao rig do jogo. Os arquivos de interface são componentes de kits e os banners incluem variações de uma mesma arte.
+
+Execute `python3 scripts/audit-doom-catalog-batches.py` para verificar hashes e dependências glTF. Os importadores em `scripts/` usam fontes fixadas por checksum. Nenhum código dos acervos é executado.

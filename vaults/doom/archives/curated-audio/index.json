@@ -1,0 +1,43 @@
+{
+  "source": "https://github.com/Daarko/sparkstream-sounds",
+  "commit": "a7a3ee178d2ec48f4354782f244ab777a0e238df",
+  "assetCount": 519,
+  "parts": [
+    {
+      "file": "audio-001.zip",
+      "bytes": 5942623,
+      "sha256": "c0efac68c647adc1396facb424707eb0312179b0d76ec03ab4ec2bb058567dc7"
+    },
+    {
+      "file": "audio-002.zip",
+      "bytes": 4068890,
+      "sha256": "c39bf7101fbc8d2077e47922fe5514fef32739f9388363c8bb550636e30cd170"
+    },
+    {
+      "file": "audio-003.zip",
+      "bytes": 3710070,
+      "sha256": "c740c364f846228b9956970621201a27000de1e3fd086e844ccc66996da24ecf"
+    },
+    {
+      "file": "audio-004.zip",
+      "bytes": 6675629,
+      "sha256": "936782cad49a21a2e1848864eceb26973c20bd51beaf38c802b2d897938a37ce"
+    },
+    {
+      "file": "audio-005.zip",
+      "bytes": 6756014,
+      "sha256": "77730c5e2541ac390497fd21ef06b938936a4cb0135928d625496cc83ffc0d40"
+    },
+    {
+      "file": "audio-006.zip",
+      "bytes": 6441685,
+      "sha256": "f9ad61955d0feb3c82606f415bc2b268a4e704705d6ea211e419191c02ddc3d7"
+    },
+    {
+      "file": "audio-007.zip",
+      "bytes": 1601832,
+      "sha256": "2fdf83fb709c0180d594ce5915d0241e833cdc780774f0423de242d380c4b663"
+    }
+  ],
+  "license": "CC0-1.0"
+}

@@ -1,0 +1,19 @@
+{
+  "assetCount": 244,
+  "license": "CC0-1.0",
+  "sourceRepository": "zuujis-cc0/opengameart-quaternius-3d-art",
+  "revision": "dda1b40070b1a3a40711713a373caf404405108d",
+  "sourceZipSha256": "5f9b817f74ea7f20bfd8c3e28406aee6435c82593f9af7618c5a617a2f6fefe9",
+  "parts": [
+    {
+      "file": "models-001.zip",
+      "bytes": 1539439,
+      "sha256": "ef0a1067042445b0edda52edd027eaa40263483115cc47d4f0a6bb3920f420fd"
+    },
+    {
+      "file": "models-002.zip",
+      "bytes": 2834890,
+      "sha256": "67e7733506fdd3e6bdc6a155d9233a59a0d3469d2bd31a92bfe78874eaae4293"
+    }
+  ]
+}
