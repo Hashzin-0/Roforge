@@ -28,3 +28,5 @@ O lote adicional está em `archives/curated-game-art/`. O índice contém arquiv
 A meta de 100.000 assets únicos ainda não foi atingida. O número de arquivos do Kenney inclui formatos e arquivos auxiliares e não deve ser somado como se fosse uma contagem de assets únicos. Consulte o relatório de curadoria para os números verificáveis deste lote.
 
 Para verificar os arquivos, execute `python3 scripts/audit-doom-curated.py`. Para reconstruir o lote, execute `python3 scripts/import-doom-curated.py --cache /tmp/doom-cache` em ambiente com acesso às fontes. A reconstrução não executa código dos acervos.
+
+O lote complementar `archives/curated-audio/` contém efeitos WAV derivados do espelho SparkStream de pacotes Kenney CC0. Consulte o manifesto para a origem e os avisos de licença. Verifique com `python3 scripts/audit-doom-audio.py`. O importador recebe o ZIP do commit fixado em `scripts/import-doom-audio.py`.

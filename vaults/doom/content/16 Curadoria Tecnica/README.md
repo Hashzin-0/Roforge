@@ -26,3 +26,5 @@ Execute `python3 scripts/audit-doom-curated.py` na raiz do repositório. Para at
 ## ZIPs divididos
 
 Quando `index.json` indicar `volumes`, baixe as partes na ordem indicada e execute `python3 scripts/reassemble-doom-curated.py part-004.zip /tmp/part-004.zip`, substituindo o nome pelo arquivo desejado. O script verifica o SHA-256 das partes e do ZIP antes de gravar. Extraia o ZIP reconstruído com uma ferramenta atualizada.
+
+Para áudio, consulte `vaults/doom/archives/curated-audio/manifest.jsonl`. Os WAVs foram convertidos no espelho SparkStream dos pacotes Kenney. Preserve a origem e verifique o ZIP com `python3 scripts/audit-doom-audio.py`.
