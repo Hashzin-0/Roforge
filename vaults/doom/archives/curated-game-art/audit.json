@@ -1,0 +1,91 @@
+{
+  "scope": "curated-game-art only; prior vault not globally deduplicated against this batch",
+  "goal": 100000,
+  "verifiedUniqueFiles": 3865,
+  "goalReached": false,
+  "categories": {
+    "2d": 3844,
+    "3d": 21
+  },
+  "groups": {
+    "interface": 1714,
+    "creatures": 133,
+    "food": 199,
+    "vehicles": 162,
+    "architecture": 280,
+    "inventory": 753,
+    "nature": 395,
+    "laboratory": 208,
+    "models": 21
+  },
+  "licenses": {
+    "CC-BY-3.0": 1195,
+    "CC0-1.0": 12,
+    "CC-BY-4.0": 11,
+    "MIT": 2647
+  },
+  "archiveCount": 20,
+  "rejected": [
+    {
+      "source": "AntiqueCamera",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "BoxTextured",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "CesiumMilkTruck",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "Fox",
+      "reason": "License requires individual review"
+    },
+    {
+      "source": "SunglassesKhronos",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "ChronographWatch",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "CommercialRefrigerator",
+      "reason": "License requires individual review"
+    },
+    {
+      "source": "DiffuseTransmissionPlant",
+      "reason": "License requires individual review"
+    },
+    {
+      "source": "GlassHurricaneCandleHolder",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "PotOfCoals",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "ScatterPlant",
+      "reason": "License requires individual review"
+    },
+    {
+      "source": "SheenWoodLeatherSofa",
+      "reason": "License requires individual review"
+    },
+    {
+      "source": "TrafficCone",
+      "reason": "License requires individual review"
+    },
+    {
+      "source": "VirtualCity",
+      "reason": "License requires individual review"
+    }
+  ],
+  "limitations": [
+    "The count is unique by SHA-256 within this batch. Cross-vault semantic deduplication remains pending.",
+    "No claim of 100,000 unique assets or complete coverage of audio, VFX, rigs and animations.",
+    "Static format checks do not establish absence of malware. No Roblox Studio runtime validation performed."
+  ]
+}

@@ -1,0 +1,309 @@
+{
+  "assetCount": 3865,
+  "uniqueSha256": 3865,
+  "parts": [
+    {
+      "file": "part-001.zip",
+      "bytes": 491581,
+      "sha256": "c3cc0fcb333e27a5d73214e7ea6bb7f0a15ad0b2f3f6d86d8f31b52c5dfbd69e",
+      "entries": 500,
+      "volumes": []
+    },
+    {
+      "file": "part-002.zip",
+      "bytes": 486632,
+      "sha256": "348f1d8f99ad3add6002678c6c1e6118628736e530da181a286de1abd6b36ad5",
+      "entries": 500,
+      "volumes": []
+    },
+    {
+      "file": "part-003.zip",
+      "bytes": 182185,
+      "sha256": "7be42fd82195e9a58ee6674f9ee29d4538bdfc1e2e9c18f5b086094777d924ea",
+      "entries": 197,
+      "volumes": []
+    },
+    {
+      "file": "part-004.zip",
+      "bytes": 30663699,
+      "sha256": "6eccca6d8daedb696e5dee9025730a7193bc65bc9e653a6b6fe9cf4bc0af5d3f",
+      "entries": 2,
+      "volumes": [
+        {
+          "file": "part-004.zip.part001",
+          "bytes": 9000000,
+          "sha256": "2e242ea1027bfc6ee084e79475aaffce4c0dc48ff999ba6e212d51551f66eb86"
+        },
+        {
+          "file": "part-004.zip.part002",
+          "bytes": 9000000,
+          "sha256": "387d7f335f69f1318fbb76b2ab38dbbf0cf3a8dfc9b671cff058d5bb499d40f1"
+        },
+        {
+          "file": "part-004.zip.part003",
+          "bytes": 9000000,
+          "sha256": "1f13ba1912f18492f72c24f801527a694e414d67ed8dbe29a50870c017b94900"
+        },
+        {
+          "file": "part-004.zip.part004",
+          "bytes": 3663699,
+          "sha256": "54138b1c1f01bf1d337aa9a0224d4d2084cd542979ea4cbc3ea3a5ce56c75a10"
+        }
+      ]
+    },
+    {
+      "file": "part-005.zip",
+      "bytes": 7688441,
+      "sha256": "12ebb73a10ddf58c652bd042bfe8f947e1bc29203d769102d00a332411513ffd",
+      "entries": 2,
+      "volumes": []
+    },
+    {
+      "file": "part-006.zip",
+      "bytes": 8074815,
+      "sha256": "0add0e28ea6f417fb69bd9ef65322375346ac2de7dd710186875a4edaa7d673d",
+      "entries": 2,
+      "volumes": []
+    },
+    {
+      "file": "part-007.zip",
+      "bytes": 12415418,
+      "sha256": "274b2e11bd52e8271abe4198092f3c7a9fafba3fcc5e555dcbf8aab16b01fe0c",
+      "entries": 2,
+      "volumes": [
+        {
+          "file": "part-007.zip.part001",
+          "bytes": 9000000,
+          "sha256": "cf2b51be330b5bb8087ae56097841a894aae1e451b901f18cd8972c7160748ab"
+        },
+        {
+          "file": "part-007.zip.part002",
+          "bytes": 3415418,
+          "sha256": "3d2ee419ce537e66d6c086c3a29036dab1ad8a165afb57bc8594c99c9e75a9c2"
+        }
+      ]
+    },
+    {
+      "file": "part-008.zip",
+      "bytes": 13693698,
+      "sha256": "d319404b0909d7cdbc098d6a5d58fdfe14bb6940d3c19bf53b9b1a2ff358cb4e",
+      "entries": 6,
+      "volumes": [
+        {
+          "file": "part-008.zip.part001",
+          "bytes": 9000000,
+          "sha256": "237cb473b0dcc6cdd6583aa66d05634fe23d4f1ace93ae3d8e675f39df0c2680"
+        },
+        {
+          "file": "part-008.zip.part002",
+          "bytes": 4693698,
+          "sha256": "ed7c013c22d97d5da0360a1a0226cb8c6588c222f69be07beab5811e01c69613"
+        }
+      ]
+    },
+    {
+      "file": "part-009.zip",
+      "bytes": 7403032,
+      "sha256": "90895e120a71d4431827261db1778f90591173f5567dc47e90fddd66da8fc8e1",
+      "entries": 6,
+      "volumes": []
+    },
+    {
+      "file": "part-010.zip",
+      "bytes": 13106506,
+      "sha256": "1e7e11e29b1b03fef4a2e38b6a45e95f5543ab19c474a420518d2c7591dac738",
+      "entries": 4,
+      "volumes": [
+        {
+          "file": "part-010.zip.part001",
+          "bytes": 9000000,
+          "sha256": "4baeb4e22e8430c0ca6a352ab6e65c81ad4e07672f96b01380ce26dfc0303aee"
+        },
+        {
+          "file": "part-010.zip.part002",
+          "bytes": 4106506,
+          "sha256": "688016574465f3e878e7e5191c6651c152d3d8c601e894fe93151125997d8c4b"
+        }
+      ]
+    },
+    {
+      "file": "part-011.zip",
+      "bytes": 5237708,
+      "sha256": "aa1ac9bc1f5a2a13d77708662b0ade3d497a3ffa4a04e1788532e04dd043dcb9",
+      "entries": 2,
+      "volumes": []
+    },
+    {
+      "file": "part-012.zip",
+      "bytes": 13453671,
+      "sha256": "2243b811c6092e0aeac3b6fd0690bbb2bef5059a7e3a4d7a3f67ba5622aedd8d",
+      "entries": 4,
+      "volumes": [
+        {
+          "file": "part-012.zip.part001",
+          "bytes": 9000000,
+          "sha256": "e0ee27f9178189b15450492f68d77e34da4e422196fa55c4ebeca39bfda28ce5"
+        },
+        {
+          "file": "part-012.zip.part002",
+          "bytes": 4453671,
+          "sha256": "5eec2fd284f1e617562f500c113ac008aef53501ddf8e34f764cb631a592ca70"
+        }
+      ]
+    },
+    {
+      "file": "part-013.zip",
+      "bytes": 12897225,
+      "sha256": "cf64daa56f1db04c43a5b4fd814059d78ffd6e4eb8fcfae3277eb5856549f603",
+      "entries": 4,
+      "volumes": [
+        {
+          "file": "part-013.zip.part001",
+          "bytes": 9000000,
+          "sha256": "73d036838165917abea2dbf9c09cbcadf589a72e7164f82fc90d57bbd96e4176"
+        },
+        {
+          "file": "part-013.zip.part002",
+          "bytes": 3897225,
+          "sha256": "80a5908322cd8f1ea7f99ed7ff9595128e18d1db66dda878602857cc7f5c3737"
+        }
+      ]
+    },
+    {
+      "file": "part-014.zip",
+      "bytes": 11956839,
+      "sha256": "fac662b7da3b24f3042172a18588b8cb23fe63805d8ea4802126c770174ca0c2",
+      "entries": 6,
+      "volumes": [
+        {
+          "file": "part-014.zip.part001",
+          "bytes": 9000000,
+          "sha256": "3a9e14937ac33a5c4e4b88104538f2b1e6fbcce5d59ed625c2132b2e32c82a75"
+        },
+        {
+          "file": "part-014.zip.part002",
+          "bytes": 2956839,
+          "sha256": "0b7eb49f15e0455206d78b8ad404946a6a7dbc8ba4743ffab3cafa7a169022a5"
+        }
+      ]
+    },
+    {
+      "file": "part-015.zip",
+      "bytes": 9035618,
+      "sha256": "8141cc92cce4ad80620e1a3012b04f9e5152785a34b37806a527f086f63257a6",
+      "entries": 501,
+      "volumes": [
+        {
+          "file": "part-015.zip.part001",
+          "bytes": 9000000,
+          "sha256": "84620112beeef3d30888de3b8108fdcc82aa8b13a30adad2274b4b91ee60b92e"
+        },
+        {
+          "file": "part-015.zip.part002",
+          "bytes": 35618,
+          "sha256": "f8a5df37408dc35eaa877fe816c9e9a0d2f798e454fb2b6a9fb1c557a160924e"
+        }
+      ]
+    },
+    {
+      "file": "part-016.zip",
+      "bytes": 246525,
+      "sha256": "60a36d71fde7afd8c77c1105ac672d2000af01cc225e3c2f27fbc788c6be75f0",
+      "entries": 500,
+      "volumes": []
+    },
+    {
+      "file": "part-017.zip",
+      "bytes": 242874,
+      "sha256": "f15aeda0fdff850cab15c3e16047634c12c8bf4a0765e2283a4f51106aaea2bd",
+      "entries": 500,
+      "volumes": []
+    },
+    {
+      "file": "part-018.zip",
+      "bytes": 245717,
+      "sha256": "5ef0b8522a13439b486c94ce5634b27910d70fc85d77b80b3122abb59250bc9d",
+      "entries": 500,
+      "volumes": []
+    },
+    {
+      "file": "part-019.zip",
+      "bytes": 246573,
+      "sha256": "a260aad6b1ba4406fb002e145aace204877f26c2a693091179ef9bfca59941a4",
+      "entries": 500,
+      "volumes": []
+    },
+    {
+      "file": "part-020.zip",
+      "bytes": 72256,
+      "sha256": "4aa292eb89804e575a9a3efab1858874afde5b3afb7f985c6fec54ac0337939e",
+      "entries": 148,
+      "volumes": []
+    }
+  ],
+  "sources": {
+    "game-icons": "82d948812bfe3f269ef8f731dcdb07b08160edc4",
+    "tabler": "e38c1c2c9bce814509e68e0da4c02e1438d9231c",
+    "phosphor": "2b75f3ad12b420c9504ef05df8d2564a28f8500e",
+    "khronos": "6927e3f720516e33929f0361d564a2c075f4b3d2"
+  },
+  "rejected": [
+    {
+      "source": "AntiqueCamera",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "BoxTextured",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "CesiumMilkTruck",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "Fox",
+      "reason": "License requires individual review"
+    },
+    {
+      "source": "SunglassesKhronos",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "ChronographWatch",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "CommercialRefrigerator",
+      "reason": "License requires individual review"
+    },
+    {
+      "source": "DiffuseTransmissionPlant",
+      "reason": "License requires individual review"
+    },
+    {
+      "source": "GlassHurricaneCandleHolder",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "PotOfCoals",
+      "reason": "Additional rights require review"
+    },
+    {
+      "source": "ScatterPlant",
+      "reason": "License requires individual review"
+    },
+    {
+      "source": "SheenWoodLeatherSofa",
+      "reason": "License requires individual review"
+    },
+    {
+      "source": "TrafficCone",
+      "reason": "License requires individual review"
+    },
+    {
+      "source": "VirtualCity",
+      "reason": "License requires individual review"
+    }
+  ],
+  "scope": "Curated standalone SVG and GLB files; no aliases counted."
+}

@@ -20,3 +20,11 @@ O catálogo oferece ZIPs em partes pequenas para importar a árvore em uma IDE o
 O catálogo `content/14 Reference Library/DOOM_CATALOGS.json` também lista referências e links que não equivalem a importações de bytes. Os ~55 GB anunciados pelo Top G não estão integralmente disponíveis em uma fonte pública verificada.
 
 **Kenney CC0:** 53.097 arquivos originais do espelho público, 264.533.204 bytes, em sete ZIPs independentes em `archives/kenney-cc0/`, com `index.json` e `manifest.jsonl.gz` de hashes. O espelho não representa todos os pacotes oficiais Kenney. API de descoberta: `/api/v3/vaults/doom/kenney`.
+
+### Curadoria de arte para jogos
+
+O lote adicional está em `archives/curated-game-art/`. O índice contém arquivos SVG e GLB individuais, com origem fixada, licença, SHA-256, grupo, caminho interno e ZIP. Os avisos originais de modelos e as licenças das fontes acompanham o acervo. Os guias e receitas estão em `content/16 Curadoria Tecnica/`.
+
+A meta de 100.000 assets únicos ainda não foi atingida. O número de arquivos do Kenney inclui formatos e arquivos auxiliares e não deve ser somado como se fosse uma contagem de assets únicos. Consulte o relatório de curadoria para os números verificáveis deste lote.
+
+Para verificar os arquivos, execute `python3 scripts/audit-doom-curated.py`. Para reconstruir o lote, execute `python3 scripts/import-doom-curated.py --cache /tmp/doom-cache` em ambiente com acesso às fontes. A reconstrução não executa código dos acervos.
