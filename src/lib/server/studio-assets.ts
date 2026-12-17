@@ -128,7 +128,7 @@ async function getAccount(db:DB,ownerId:string){
 }
 export async function robloxAccountStatus(db:DB,ownerId:string){
   const account=await getAccount(db,ownerId);
-  if (!account) return {connected:false};
+  if (!account) return {connected:false as const};
   let names = {roblox_display_name:account.roblox_display_name ?? null,roblox_username:account.roblox_username ?? null};
   if (!names.roblox_display_name && !names.roblox_username) {
     // Older connections are enriched lazily using the already authorized profile scope.
@@ -146,7 +146,7 @@ export async function robloxAccountStatus(db:DB,ownerId:string){
       }
     } catch { /* The connection remains valid if the profile is temporarily unavailable. */ }
   }
-  return {connected:true,roblox_user_id:account.roblox_user_id,...names,scopes:account.scopes};
+  return {connected:true as const,roblox_user_id:account.roblox_user_id,...names,scopes:account.scopes};
 }
 async function accessToken(db:DB,ownerId:string){
   const account=await getAccount(db,ownerId);
