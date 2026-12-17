@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("./obsidian-doom", () => ({ readDoomNote: vi.fn(async () => ({ content: "Canvas: #101010\nPanel: #202020\nRaised: #303030\nPrimary text: #ffffff\nMuted text: #aaaaaa\nAccent: #22ffaa\nDanger: #ff0000" })) }));
 import { createDoomStudioDesign, DOOM_UI_REFERENCE } from "./studio-doom-design";
 import { prepareStudioBuild } from "@/lib/studio/protocol";
 

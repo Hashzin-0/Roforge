@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 import { prepareStudioBind } from "@/lib/studio/protocol";
+import { robloxProfileNames } from "./roblox-profile";
 type DB = SupabaseClient;
 const assetEndpoint="https://apis.roblox.com/assets/v1/";
 const oauthEndpoint="https://apis.roblox.com/oauth/v1/";
@@ -109,23 +110,43 @@ export async function completeRobloxAuth(db:DB,code:string,state:string){
   }));
   const profile=await fetch(oauthEndpoint+"userinfo",{headers:{Authorization:"Bearer "+token.access},cache:"no-store",signal:AbortSignal.timeout(15000)});
   if(!profile.ok)throw new AssetError("ROBLOX_USERINFO_FAILED","Não foi possível identificar a conta Roblox.");
-  const user=await profile.json() as {sub?:unknown};
+  const user=await profile.json() as {sub?:unknown;name?:unknown;nickname?:unknown;preferred_username?:unknown};
   if(typeof user.sub!=="string"||!/^[1-9]\d{0,19}$/.test(user.sub))throw new AssetError("INVALID_ROBLOX_USER","Usuário Roblox inválido.");
   const {error:storeError}=await db.from("studio_roblox_accounts").upsert({
-    owner_id:claim.owner_id,roblox_user_id:user.sub,access_cipher:encrypt(token.access),
+    owner_id:claim.owner_id,roblox_user_id:user.sub,...robloxProfileNames(user),access_cipher:encrypt(token.access),
     refresh_cipher:encrypt(token.refresh),expires_at:token.expires,scopes:token.scope,updated_at:new Date().toISOString()
   },{onConflict:"owner_id"});
   if(storeError)throw new AssetError("OAUTH_STORAGE_FAILED","Falha ao salvar autorização.");
-  return {roblox_user_id:user.sub};
+  const {error:completionError}=await db.from("studio_roblox_oauth_states").update({completed_at:new Date().toISOString()}).eq("state_hash",stateHash).eq("owner_id",claim.owner_id);
+  if(completionError)throw new AssetError("OAUTH_STORAGE_FAILED","Falha ao confirmar autorização.");
+  return {roblox_user_id:user.sub,...robloxProfileNames(user)};
 }
 async function getAccount(db:DB,ownerId:string){
   const {data,error}=await db.from("studio_roblox_accounts").select("*").eq("owner_id",ownerId).maybeSingle();
   if(error)throw new AssetError("ASSET_STORAGE_FAILED","Falha ao consultar autorização.");
-  return data as {owner_id:string;roblox_user_id:string;access_cipher:string;refresh_cipher:string;expires_at:string;scopes:string}|null;
+  return data as {owner_id:string;roblox_user_id:string;roblox_display_name:string|null;roblox_username:string|null;access_cipher:string;refresh_cipher:string;expires_at:string;scopes:string}|null;
 }
 export async function robloxAccountStatus(db:DB,ownerId:string){
   const account=await getAccount(db,ownerId);
-  return account?{connected:true,roblox_user_id:account.roblox_user_id,scopes:account.scopes}: {connected:false};
+  if (!account) return {connected:false};
+  let names = {roblox_display_name:account.roblox_display_name ?? null,roblox_username:account.roblox_username ?? null};
+  if (!names.roblox_display_name && !names.roblox_username) {
+    // Older connections are enriched lazily using the already authorized profile scope.
+    try {
+      const {token} = await accessToken(db,ownerId);
+      const response = await fetch(oauthEndpoint+"userinfo",{headers:{Authorization:"Bearer "+token},cache:"no-store",signal:AbortSignal.timeout(15000)});
+      if (response.ok) {
+        const user = await response.json() as {sub?:unknown;name?:unknown;nickname?:unknown;preferred_username?:unknown};
+        if (user.sub === account.roblox_user_id) {
+          names = robloxProfileNames(user);
+          if (names.roblox_display_name || names.roblox_username) {
+            await db.from("studio_roblox_accounts").update(names).eq("owner_id",ownerId).eq("roblox_user_id",account.roblox_user_id);
+          }
+        }
+      }
+    } catch { /* The connection remains valid if the profile is temporarily unavailable. */ }
+  }
+  return {connected:true,roblox_user_id:account.roblox_user_id,...names,scopes:account.scopes};
 }
 async function accessToken(db:DB,ownerId:string){
   const account=await getAccount(db,ownerId);

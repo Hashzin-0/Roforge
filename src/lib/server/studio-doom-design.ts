@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readDoomNote } from "./obsidian-doom";
 import { createDefaultDocument } from "@/lib/ui/editor-document";
 import { DEFAULT_SPATIAL3D } from "@/lib/ui/editor3d";
 import { UiDocumentSchema, type UiNode } from "@/lib/ui/schema";
@@ -15,7 +14,7 @@ function color(hex: string): RobloxPropertyValue {
     g: parseInt(hex.slice(3, 5), 16) / 255, b: parseInt(hex.slice(5, 7), 16) / 255 };
 }
 export async function createDoomStudioDesign(dimension: "2d" | "3d") {
-  const source = await readFile(join(process.cwd(), "vaults", "doom", "content", DOOM_UI_REFERENCE), "utf8");
+  const { content: source } = await readDoomNote(DOOM_UI_REFERENCE);
   function token(name: string) {
     const match = source.match(new RegExp("^" + name + ":\\s*(#[0-9a-fA-F]{6})", "m"));
     if (!match) throw new Error("DOOM_RECIPE_TOKEN_MISSING");
@@ -68,5 +67,5 @@ export async function createDoomStudioDesign(dimension: "2d" | "3d") {
     document.spatial3d = { ...DEFAULT_SPATIAL3D, partName: "DoomOperations", size: { x: 10, y: 5.5, z: 0.4 } };
     document.spatialTarget = "world";
   }
-  return { document: UiDocumentSchema.parse(document), reference: { vault: "doom", path: DOOM_UI_REFERENCE } };
+  return { document: UiDocumentSchema.parse(document), reference: { vault: "doom", path: DOOM_UI_REFERENCE, source: "obsidian-mcp" } };
 }

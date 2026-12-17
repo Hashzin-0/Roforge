@@ -79,7 +79,8 @@ linkBox.TextEditable=false
 local connect=button("Conectar conta Roforge")
 local accountLabel=button("Conta Roforge: não vinculada")
 accountLabel.Active=false
-local robloxAccount=button("Gerenciar OAuth Roblox")
+local robloxAccount=button("Vincular conta Roblox")
+local refreshAccounts=button("Atualizar contas")
 local disconnect=button("Desconectar conta")
 local live=button("Iniciar Live Build")
 local externalPermission=button(allowExternalSelection and "Edição externa: Permitida" or "Edição externa: Bloqueada")
@@ -108,14 +109,6 @@ local function endpoint()
     assert(base:match("^https://[%w%.%-]+$"),"Origem HTTPS inválida.")
     return base.."/api/studio",base
 end
-robloxAccount.MouseButton1Click:Connect(function()
-    local ok=pcall(function()
-        local _,origin=endpoint()
-        linkBox.Text=origin.."/catalogo/plugin"
-        plugin:OpenWikiPage(linkBox.Text)
-    end)
-    if not ok then say("Abra o link exibido para gerenciar a conta Roblox.") end
-end)
 local function rpc(data,authenticated)
     local dest=endpoint()
     local headers={["Content-Type"]="application/json"}
@@ -842,21 +835,53 @@ local function stop()
     say("Live Build pausado.")
 end
 local connecting=false
-local function refreshAccount()
+local function refreshAccount(silent)
     local ok,account=pcall(function() return rpc({action="account"},true) end)
     if ok then
         accountLabel.Text="Roforge: "..tostring(account.display_name)
-        if account.roblox_user_id then
-            say("Conta Roblox OAuth: "..tostring(account.roblox_user_id))
+        if account.roblox_connected then
+            local label=account.roblox_display_name or account.roblox_username
+            robloxAccount.Text=label and ("Roblox: "..label) or "Roblox vinculada"
+            if not silent then say("Conta Roblox vinculada.") end
         else
-            say("Conta Roforge vinculada. Roblox OAuth não conectado.")
+            robloxAccount.Text="Vincular conta Roblox"
+            if not silent then say("Conta Roforge vinculada. Roblox OAuth não conectado.") end
         end
     else
         accountLabel.Text="Conta Roforge: indisponível"
-        say("Não foi possível validar a sessão. Reconecte se necessário.")
+        if not silent then say("Não foi possível validar a sessão. Reconecte se necessário.") end
     end
     return ok
 end
+refreshAccounts.MouseButton1Click:Connect(function()
+    if sessionToken then refreshAccount() else say("Conecte primeiro a conta Roforge.") end
+end)
+robloxAccount.MouseButton1Click:Connect(function()
+    if not sessionToken then say("Conecte primeiro a conta Roforge.") return end
+    task.spawn(function()
+        local ok,err=pcall(function()
+            local reply=rpc({action="roblox_connect"},true)
+            local url=reply.authorization_url
+            assert(type(url)=="string" and url:match("^https://apis%.roblox%.com/oauth/v1/authorize%?"),"Link OAuth inválido.")
+            linkBox.Text=url
+            say("Autorize a conta no site oficial da Roblox.")
+            pcall(function() plugin:OpenWikiPage(url) end)
+            for _=1,24 do
+                task.wait(5)
+                if not sessionToken then return end
+                local state=rpc({action="roblox_oauth_status",flow_id=reply.flow_id},true)
+                if state.status=="complete" then
+                    linkBox.Text=""
+                    refreshAccount()
+                    return
+                end
+                if state.status=="expired" then break end
+            end
+            say("Se autorizou, clique em Atualizar contas.")
+        end)
+        if not ok then say("Falha no OAuth Roblox: "..tostring(err):sub(1,100)) end
+    end)
+end)
 connect.MouseButton1Click:Connect(function()
     if connecting then return end
     connecting=true
@@ -898,10 +923,18 @@ disconnect.MouseButton1Click:Connect(function()
     sessionToken=nil
     plugin:SetSetting(SETTINGS.."token",false)
     accountLabel.Text="Conta Roforge: não vinculada"
+    robloxAccount.Text="Vincular conta Roblox"
     linkBox.Text=""
     say("Conta desconectada.")
 end)
 live.MouseButton1Click:Connect(function() if running then stop() else start() end end)
 toggle.Click:Connect(function() dock.Enabled=not dock.Enabled end)
-plugin.Unloading:Connect(stop)
+local accountSyncActive=true
+task.spawn(function()
+    while accountSyncActive do
+        task.wait(15)
+        if accountSyncActive and sessionToken then refreshAccount(true) end
+    end
+end)
+plugin.Unloading:Connect(function() accountSyncActive=false; stop() end)
 if sessionToken then task.spawn(refreshAccount) end

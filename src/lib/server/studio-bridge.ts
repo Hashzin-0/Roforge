@@ -9,6 +9,7 @@ import { prepareStudioBind, prepareStudioBuild, prepareStudioPatch, StudioPatchO
 import { UiDocumentSchema } from "@/lib/ui/schema";
 import { liveIdentity } from "./mcp-live";
 import { createDoomStudioDesign } from "./studio-doom-design";
+import { DoomVaultError } from "./obsidian-doom";
 import { assetUploadStatus, advanceStudioAssets, createRobloxAuthorizeUrl, disconnectRoblox, publishAsset, robloxAccountStatus, robloxPublicOrigin, PublishSchema, AssetError } from "./studio-assets";
 
 type Json = Record<string,unknown>;
@@ -61,7 +62,7 @@ const inputs:Record<string,z.ZodTypeAny>={
   studio_asset_publish:PublishSchema.extend({base64:z.string().min(1).max(900_000).regex(/^[A-Za-z0-9+/]*={0,2}$/)})
 };
 const descriptions:Record<string,string>={
-  studio_doom_design:"Criar documento de interface com a receita Dark Minimal FPS do Doom. Retorna documento e referência; use studio_live_build para salvar e sincronizar.",
+  studio_doom_design:"Criar documento de interface com a receita Dark Minimal FPS do Doom, obrigatoriamente lida pelo MCP do Obsidian. Retorna documento e referência; use studio_live_build para salvar e sincronizar.",
   studio_pair:"Gerar código de uso único, válido por cinco minutos, para conectar o plugin Roforge Studio à conta autenticada.",
   studio_sessions:"Listar sessões conectadas do Roforge Studio sem expor tokens.",
   studio_live_projects:"Listar projetos salvos para a LLM escolher qual sincronizar com o Studio.",
@@ -315,7 +316,7 @@ export async function callStudioTool(request:NextRequest,name:string,raw:unknown
     const message=error instanceof AssetError?error.message:error instanceof z.ZodError?error.issues.slice(0,6).map(i=>i.path.join(".")+": "+i.message).join("; "):
       error instanceof Error&&error.message==="STUDIO_BRIDGE_UNCONFIGURED"?"Bridge precisa de SUPABASE_SECRET_KEY.":
       error instanceof Error&&error.message.startsWith("Imagem")?error.message:"Não foi possível concluir operação do Studio.";
-    return toolResult({error:error instanceof AssetError?error.code:"STUDIO_OPERATION_FAILED",message},true);
+    return toolResult({error:error instanceof DoomVaultError?error.code:error instanceof AssetError?error.code:"STUDIO_OPERATION_FAILED",message},true);
   }
 }
 const redeem=z.object({action:z.literal("redeem"),code:z.string().regex(/^[0-9A-Fa-f]{12}$/),studio_name:z.string().trim().min(1).max(80)}).strict();
@@ -377,13 +378,32 @@ export async function handleStudioBridge(request:NextRequest){
     }
     const session=await studioSession(db,request);
     if(!session)return response({error:"STUDIO_AUTH_REQUIRED"},401);
+    if(body.action==="roblox_connect"){
+      if(!z.object({action:z.literal("roblox_connect")}).strict().safeParse(body).success)
+        return response({error:"INVALID_INPUT"},400);
+      if(!checkRateLimit("studio-roblox-oauth:"+session.owner_id,5,60000).allowed)
+        return response({error:"RATE_LIMITED"},429);
+      const authorizationUrl=await createRobloxAuthorizeUrl(db,session.owner_id);
+      return response({authorization_url:authorizationUrl,flow_id:new URL(authorizationUrl).searchParams.get("state"),expires_in_seconds:600});
+    }
+    if(body.action==="roblox_oauth_status"){
+      const parsed=z.object({action:z.literal("roblox_oauth_status"),flow_id:z.string().regex(/^[A-Za-z0-9_-]{43}$/)}).strict().safeParse(body);
+      if(!parsed.success)return response({error:"INVALID_INPUT"},400);
+      const {data,error}=await db.from("studio_roblox_oauth_states").select("completed_at,expires_at")
+        .eq("owner_id",session.owner_id).eq("state_hash",hash(parsed.data.flow_id)).maybeSingle();
+      if(error)throw error;
+      if(!data)return response({error:"OAUTH_FLOW_NOT_FOUND"},404);
+      return response({status:data.completed_at?"complete":Date.parse(data.expires_at)<=Date.now()?"expired":"pending"});
+    }
     if(body.action==="account"){
+      await db.from("studio_sessions").update({last_seen_at:new Date().toISOString()}).eq("id",session.id).eq("enabled",true);
       const {data,error}=await db.auth.admin.getUserById(session.owner_id);
       if(error||!data.user)return response({error:"ACCOUNT_LOOKUP_FAILED"},503);
       const roblox=await robloxAccountStatus(db,session.owner_id);
       return response({session_id:session.id,roforge_user_id:session.owner_id,
-        display_name:String(data.user.user_metadata?.full_name||data.user.user_metadata?.name||data.user.email||session.owner_id).slice(0,120),
-        roblox_user_id:roblox.connected?roblox.roblox_user_id:null});
+        display_name:String(data.user.user_metadata?.full_name||data.user.user_metadata?.name||data.user.email||"Conta Roforge").slice(0,120),
+        roblox_connected:roblox.connected,roblox_display_name:roblox.connected?roblox.roblox_display_name:null,
+        roblox_username:roblox.connected?roblox.roblox_username:null});
     }
     if(body.action==="disconnect"){
       if(session.project_id){

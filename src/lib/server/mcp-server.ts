@@ -1,5 +1,6 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { STUDIO_MCP_TOOLS, studioToolDefinitions, callStudioTool } from "./studio-bridge";
+import { DOOM_TOOL_NAMES, doomToolDefinitions, callDoomTool } from "./doom-vault-tools";
 import {getJailbreakBySlug,getJailbreakIndex} from "@/lib/jailbreaks";
 import { liveToolDefinitions, LIVE_TOOL_NAMES, callLiveTool, liveIdentity } from "./mcp-live";
 import { communityToolDefinitions, COMMUNITY_TOOL_NAMES, COMMUNITY_WRITE_TOOLS, callCommunityTool } from "./community-mcp";
@@ -72,6 +73,7 @@ const toolDefinitions = [
   {name:"wishlist_remove",description:"Remover recurso dos desejos.",inputSchema:{type:"object",properties:{resource_key:{type:"string"}},required:["resource_key"],additionalProperties:false}},
   ...liveToolDefinitions,
   ...studioToolDefinitions,
+  ...doomToolDefinitions,
   ...communityToolDefinitions
 ];
 
@@ -237,6 +239,7 @@ async function callTool(request: NextRequest, name: string, args: unknown): Prom
   if (!object(args)) return toolText({ error: "INVALID_ARGUMENTS", message: "Envie argumentos como objeto." }, true);
   if ((LIVE_TOOL_NAMES as readonly string[]).includes(name)) return callLiveTool(request, name, args);
   if ((STUDIO_MCP_TOOLS as readonly string[]).includes(name)) return callStudioTool(request,name,args);
+  if ((DOOM_TOOL_NAMES as readonly string[]).includes(name)) return callDoomTool(name,args);
   if ((COMMUNITY_TOOL_NAMES as readonly string[]).includes(name)) return callCommunityTool(request,name,args);
   if(name==="game_editor"||name==="generate_3d"){
    const slug=name==="game_editor"?"editor-jogo":"geracao-3d",engine=enginePreview(slug)!;
@@ -295,13 +298,13 @@ async function dispatch(request: NextRequest, method: string, params: unknown, i
     return rpc(id, { protocolVersion: selected, capabilities: {
       tools: { listChanged: false }, resources: { listChanged: false }, prompts: { listChanged: false }
     }, serverInfo: { name: "roforge-serverless", version: "1.0.0" },
-    instructions: "Use discover -> describe -> execute. UI é stateless: preserve e reenvie o documento entre operações. Exportações não substituem teste no Roblox Studio." });
+    instructions: "Para usar o Vault Doom, conecte obrigatoriamente o MCP do Obsidian e consulte doom_vault_search/list/read antes de aplicar referências. Se indisponível, solicite ao usuário executar o preparo documentado em docs/doom-obsidian.md. Use discover -> describe -> execute para motores. UI é stateless; valide no Studio." });
   }
   if (method === "ping") return rpc(id, {});
   if (method === "tools/list") return rpc(id, { tools: toolDefinitions });
   if (method === "tools/call") {
     if (!object(params) || typeof params.name !== "string" || !toolDefinitions.some(tool => tool.name === params.name)) return rpcError(id, -32602, "Ferramenta desconhecida.");
-    if (((LIVE_TOOL_NAMES as readonly string[]).includes(params.name) || (STUDIO_MCP_TOOLS as readonly string[]).includes(params.name) || (COMMUNITY_WRITE_TOOLS as readonly string[]).includes(params.name) || ["wishlist","wishlist_add","wishlist_remove"].includes(params.name)) && !await liveIdentity(request)) {
+    if (((DOOM_TOOL_NAMES as readonly string[]).includes(params.name) || (LIVE_TOOL_NAMES as readonly string[]).includes(params.name) || (STUDIO_MCP_TOOLS as readonly string[]).includes(params.name) || (COMMUNITY_WRITE_TOOLS as readonly string[]).includes(params.name) || ["wishlist","wishlist_add","wishlist_remove"].includes(params.name)) && !await liveIdentity(request)) {
       return new NextResponse(JSON.stringify({jsonrpc:"2.0",id,error:{code:-32001,message:"OAuth Supabase necessário. Autentique a conta Roforge no cliente MCP."}}),{
         status:401,headers:{...responseHeaders,"Content-Type":"application/json", "WWW-Authenticate":`Bearer resource_metadata="${request.nextUrl.origin}/.well-known/oauth-protected-resource/api/mcp"`}
       });
