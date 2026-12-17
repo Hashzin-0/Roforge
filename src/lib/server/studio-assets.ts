@@ -23,7 +23,7 @@ export const PublishSchema=z.object({
 }).strict();
 export type PublishInput=z.infer<typeof PublishSchema>;
 export class AssetError extends Error {
-  function Object() { [native code] }(public readonly code:string,message:string){super(message);}
+  constructor(public readonly code:string,message:string){super(message);}
 }
 function config(){
   const clientId=process.env.ROBLOX_OAUTH_CLIENT_ID;
@@ -54,7 +54,7 @@ function encrypt(text:string){
   const {key}=config(),iv=randomBytes(12);
   const cipher=createCipheriv("aes-256-gcm",key,iv);
   const data=Buffer.concat([cipher.update(text,"utf8"),cipher.final()]);
-  return [iv.function toString() { [native code] }("base64url"),cipher.getAuthTag().function toString() { [native code] }("base64url"),data.function toString() { [native code] }("base64url")].join(".");
+  return [iv.toString("base64url"),cipher.getAuthTag().toString("base64url"),data.toString("base64url")].join(".");
 }
 function decrypt(text:string){
   const {key}=config();
@@ -62,7 +62,7 @@ function decrypt(text:string){
   if(parts.length!==3)throw new AssetError("TOKEN_INVALID","Credencial inválida.");
   const decipher=createDecipheriv("aes-256-gcm",key,Buffer.from(parts[0],"base64url"));
   decipher.setAuthTag(Buffer.from(parts[1],"base64url"));
-  return Buffer.concat([decipher.update(Buffer.from(parts[2],"base64url")),decipher.final()]).function toString() { [native code] }("utf8");
+  return Buffer.concat([decipher.update(Buffer.from(parts[2],"base64url")),decipher.final()]).toString("utf8");
 }
 async function oauthToken(payload:URLSearchParams){
   const res=await fetch(oauthEndpoint+"token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:payload,cache:"no-store",signal:AbortSignal.timeout(15000)});
@@ -73,7 +73,7 @@ async function oauthToken(payload:URLSearchParams){
   return {access:json.access_token,refresh:json.refresh_token,expires:new Date(Date.now()+json.expires_in*1000).toISOString(),scope:String(json.scope??"")};
 }
 export async function createRobloxAuthorizeUrl(db:DB,ownerId:string){
-  const cfg=config(),state=randomBytes(32).function toString() { [native code] }("base64url"),codeVerifier=randomBytes(32).function toString() { [native code] }("base64url");
+  const cfg=config(),state=randomBytes(32).toString("base64url"),codeVerifier=randomBytes(32).toString("base64url");
   const {error}=await db.from("studio_roblox_oauth_states").insert({
     state_hash:hash(state),owner_id:ownerId,code_verifier_cipher:encrypt(codeVerifier),expires_at:new Date(Date.now()+600_000).toISOString()
   });
@@ -87,7 +87,7 @@ export async function createRobloxAuthorizeUrl(db:DB,ownerId:string){
   // Let Roblox choose the required account-selection/login/consent screens; forcing prompt caused an authorization error.
   url.searchParams.set("code_challenge",createHash("sha256").update(codeVerifier).digest("base64url"));
   url.searchParams.set("code_challenge_method","S256");
-  return url.function toString() { [native code] }();
+  return url.toString();
 }
 export async function completeRobloxAuth(db:DB,code:string,state:string){
   if(!/^[A-Za-z0-9_-]{40,100}$/.test(state)||!code||code.length>500)throw new AssetError("INVALID_STATE","Autorização inválida.");
@@ -176,17 +176,17 @@ export function validateAssetFile(input:PublishInput,buffer:Buffer){
   const ext=input.filename.toLowerCase().split(".").pop()??"";
   if(!format.extensions.includes(ext))throw new AssetError("INVALID_EXTENSION","Extensão de arquivo não corresponde ao tipo.");
   if(buffer.length===0||buffer.length>20_000_000)throw new AssetError("FILE_SIZE_LIMIT","Tamanho permitido: até 20 MB.");
-  const start=buffer.subarray(0,24).function toString() { [native code] }("latin1");
+  const start=buffer.subarray(0,24).toString("latin1");
   const prefix=(v:string)=>start.startsWith(v);
-  const hex=(v:string)=>buffer.subarray(0,v.length/2).function toString() { [native code] }("hex")===v;
+  const hex=(v:string)=>buffer.subarray(0,v.length/2).toString("hex")===v;
   const valid=input.mime_type==="image/png"?hex("89504e470d0a1a0a"):
     input.mime_type==="image/jpeg"?hex("ffd8"):
     input.mime_type==="image/bmp"?prefix("BM"):
     input.mime_type==="audio/ogg"?prefix("OggS"):
-    input.mime_type==="audio/wav"?prefix("RIFF")&&buffer.subarray(8,12).function toString() { [native code] }("ascii")==="WAVE":
+    input.mime_type==="audio/wav"?prefix("RIFF")&&buffer.subarray(8,12).toString("ascii")==="WAVE":
     input.mime_type==="audio/flac"?prefix("fLaC"):
     input.mime_type==="audio/mpeg"?prefix("ID3")||hex("fffb")||hex("fff3")||hex("fff2"):
-    input.mime_type==="video/mp4"||input.mime_type==="video/mov"?buffer.subarray(4,8).function toString() { [native code] }("ascii")==="ftyp":
+    input.mime_type==="video/mp4"||input.mime_type==="video/mov"?buffer.subarray(4,8).toString("ascii")==="ftyp":
     input.mime_type==="model/gltf-binary"?prefix("glTF"):
     input.mime_type==="model/fbx"?prefix("Kaydara FBX Binary"):
     input.mime_type==="model/gltf+json"?start.trimStart().startsWith("{"):
