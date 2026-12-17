@@ -223,7 +223,7 @@ O editor também inclui máscaras vetoriais editáveis (âncoras arrastáveis, c
 
 ## Agente de voz Gemini Live
 
-O robô flutuante do Roforge oferece **conversa exclusivamente por áudio**, sem painel de chat, campo de texto nem transcrições. A interface reutiliza integralmente o componente original `RobotHeadAvatar.tsx` do Obra-Engep, com `robot-heads@0.3.0`, suas cores, geometria retangular, antena, expressões e animações nativas. O pipeline de sessão e captura de áudio tem como referência o N-simple. Clique no robô para iniciar/encerrar; durante a sessão, use o botão adjacente para silenciar o microfone.
+O robô flutuante do Roforge oferece **conversa exclusivamente por áudio**, sem painel de chat, campo de texto nem transcrições. A identidade visual deriva da cabeça retangular azul-acinzentada e antena do componente `RobotHeadAvatar` do Obra-Engep; a animação SVG é independente de pacotes externos. O pipeline de sessão e captura de áudio tem como referência o N-simple. Clique no robô para iniciar/encerrar; durante a sessão, use o botão adjacente para silenciar o microfone.
 
 A API de emissão de token é `POST /api/v1/voice/live-token`, roteada pelo dispatcher único existente e restrita a usuário autenticado com Supabase, mesmo Origin e variável privada `GEMINI_API_KEY`. O navegador recebe apenas um token Gemini efêmero, nunca a chave permanente. O modelo é `gemini-4-live`, a voz padrão é `Puck`. A integração reutiliza as operações validadas pela Engine (inspeção, adição de nós, propriedades, animações, undo e salvamento) e pesquisa de catálogos. Editores não disponíveis não são simulados.
 

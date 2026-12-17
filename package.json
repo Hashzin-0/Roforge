@@ -28,8 +28,7 @@
     "lucide-react": "0.468.0",
     "@vercel/sandbox": "5.2.0",
     "@google/model-viewer": "4.4.0",
-    "yaml": "2.9.1",
-    "robot-heads": "0.3.0"
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@types/node": "22.15.30",

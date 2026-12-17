@@ -5,7 +5,7 @@
 - Código-fonte N-simple: `hooks/useGeminiLiveAgent.ts`, `lib/liveSession.ts`, `lib/audioStreamer.ts` e o fluxo de tokens em `app/api/gemini/live-token/route.ts`.
 - Código-fonte Obra-Engep: `src/components/RobotHeadAvatar.tsx` (usa `robot-heads` com cabeça retangular, antena, paleta cinza-azulada) e `src/components/VoiceAgentOrbModal.tsx`.
 - Roforge atual: rotas por `src/app/api/[...path]/route.ts` + `src/lib/server/api-router/registry.generated.ts`; sessão OAuth Supabase; `useMcpEditorBridge` usa `UiApiOperationSchema` e `applyApiOperations`; Engine em `/engines?tab=interfaces|editor|geracao`. A API 2D/3D é funcional, Game Editor e Geração3D não devem ser descritos como executáveis.
-- O arquivo `src/components/voice/RobotHeadAvatar.tsx` é o [componente original do Obra-Engep](https://github.com/Hashzin-0/Obra-Engep/blob/1558e9054e6afd4240a919e01d8a0345f9121df0/src/components/RobotHeadAvatar.tsx), reutilizado sem mudanças e com a mesma versão resolvida da biblioteca `robot-heads` (0.3.0). Não há SVG substituto nem animações CSS sobrepostas à cabeça. A camada `robot-avatar-state.ts` mapeia os estados da sessão: inativo → sleeping; conectando → thinking; ouvindo → listening (idle quando mute); processando → thinking; falando → speaking; falha → error. A interface de chat do projeto de origem não foi importada.
+- Para não importar a UI de chat do Obra-Engep nem adicionar dependências visuais, o robô foi refeito em SVG usando as formas e cores documentadas no componente de origem. Não é uma cópia binária do pacote `robot-heads`.
 
 ## Arquitetura
 

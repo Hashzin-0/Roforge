@@ -5,8 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Mic, MicOff } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { LIVE_MODEL, LIVE_VOICE, LIVE_WS_ENDPOINT, voiceRoute, voiceStatusLabel, type VoiceState } from "@/lib/voice/live-config";
-import { RobotHeadAvatar } from "./RobotHeadAvatar";
-import { robotAvatarState } from "./robot-avatar-state";
+import { RobotHead } from "./robot-head";
 
 type LiveCredentials = {token:string;model:string;voice:string;expiresAt:string};
 type FunctionCall = {id?:string;name:string;args?:Record<string,unknown>};
@@ -365,7 +364,7 @@ export function RoforgeVoiceAgent() {
     <button type="button" className="roforge-voice-trigger" data-state={status}
       aria-label={runningRef.current?"Encerrar conversa por voz. "+label:label} title={label}
       aria-pressed={runningRef.current} onClick={()=>void start()}>
-      <RobotHeadAvatar state={robotAvatarState(status, muted)} size={64} label={label}/>
+      <RobotHead state={status} muted={muted}/>
     </button>
     <span className="sr-only" aria-live="polite">{label}</span>
   </aside>;
