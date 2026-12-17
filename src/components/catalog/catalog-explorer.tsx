@@ -9,7 +9,7 @@ import type {CatalogItem,CatalogKind,CatalogOrigin} from "@/lib/catalog";
 import {UsageIndicator} from "@/components/security/usage-indicator";
 import {availabilityLabel} from "@/lib/resource-lifecycle";
 import {WishButton} from "@/components/catalog/wishlist-ui";
-import {Star,Heart,ArrowUpRight} from "lucide-react";
+import {Star,Heart} from "lucide-react";
 
 const origins:{id:"all"|"community"|CatalogOrigin;label:string}[]=[{id:"all",label:"Todas"},{id:"own",label:"Próprias"},{id:"external",label:"Externas"},{id:"partner",label:"Parceiros"},{id:"community",label:"Comunidade"}];
 const iconFor=(item:CatalogItem)=>item.kind==="agent"?Bot:item.kind==="mcp"?Cable:item.kind==="api"?Code2:item.origin==="own"?Sparkles:BookOpen;

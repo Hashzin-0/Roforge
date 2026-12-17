@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Mic, MicOff } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { LIVE_MODEL, LIVE_VOICE, LIVE_WS_ENDPOINT, voiceRoute, voiceStatusLabel, type VoiceState } from "@/lib/voice/live-config";
+import { normalizeVoiceCatalogKind } from "@/lib/voice/catalog-search";
 import { RobotHead } from "./robot-head";
 
 type LiveCredentials = {token:string;model:string;voice:string;expiresAt:string};
@@ -42,6 +43,7 @@ function askEditor(action:VoiceEditorAction, operations?:unknown):Promise<unknow
     }));
   });
 }
+
 
 const toolDeclarations=[
   {name:"navigate_roforge",description:"Navegue por seções oficiais do site. Use apenas uma das seções permitidas.",
@@ -180,9 +182,10 @@ export function RoforgeVoiceAgent() {
       case "search_resources":{
         const kind=typeof args.kind==="string"?args.kind:"";
         const query=typeof args.query==="string"?args.query.trim().slice(0,100):"";
-        if(!["skill","agent","mcp","api","vault","assets","diretriz"].includes(kind)||!query)return {error:"Categoria ou consulta inválida."};
-        const endpoint=kind==="vault"?"/api/v3/vaults":kind==="assets"?"/api/v3.5/assets":kind==="diretriz"?"/api/v3/directives":"/api/v3/catalog/"+encodeURIComponent(kind);
-        const suffix=kind==="diretriz"?"":"&limit=8";
+        const normalizedKind=normalizeVoiceCatalogKind(kind);
+        if(!normalizedKind||!query)return {error:"Categoria ou consulta inválida."};
+        const endpoint=normalizedKind==="vault"?"/api/v3/vaults":normalizedKind==="assets"?"/api/v3.5/assets":normalizedKind==="diretriz"?"/api/v3/directives":"/api/v3/catalog/"+encodeURIComponent(normalizedKind);
+        const suffix=normalizedKind==="diretriz"?"":"&limit=8";
         const result=await fetch(endpoint+"?q="+encodeURIComponent(query.slice(0,80))+suffix,{cache:"no-store"});
         if(!result.ok)return {error:"Catálogo indisponível.",status:result.status};
         const payload:unknown=await result.json();
