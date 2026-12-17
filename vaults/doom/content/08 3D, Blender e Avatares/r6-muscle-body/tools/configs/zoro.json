@@ -1,0 +1,148 @@
+{
+  "_about": "Time-skip Zoro, same settings as run_zoro_example.sh (v3). Used by fast_build.py.",
+  "lab": "~/Downloads/r6-muscle-lab/zoro",
+  "builder": "make_zoro.py",
+  "skin": {
+    "paint_env": {
+      "SKIN_BASE": "224,170,124",
+      "SKIN_SHADOW": "184,120,88",
+      "SKIN_DEEP": "138,80,62",
+      "SKIN_BAND": "234,186,138",
+      "SKIN_HI": "246,212,170",
+      "SKIN_HAND_LIFT": "0.6",
+      "SKIN_SCAR": "zoro"
+    },
+    "bake_env": {
+      "SKIN_BASE": "224,170,124",
+      "SKIN_SHADOW": "184,120,88",
+      "SKIN_DEEP": "138,80,62",
+      "SKIN_BAND": "234,186,138",
+      "SKIN_HI": "246,212,170",
+      "SKIN_HAND_LIFT": "0.6",
+      "SCAR_CORE": "236,190,160",
+      "SCAR_RIM": "150,88,78",
+      "SCAR_HI": "214,160,134"
+    }
+  },
+  "cloth_env": {
+    "SKIN_CREASE_W": "0",
+    "SKIN_OCCL_W": "0",
+    "SKIN_NSMOOTH": "400",
+    "SKIN_TERM": "-0.2"
+  },
+  "paint_env": {
+    "SKIN_FOLD_SHADE": "1.5"
+  },
+  "colours": {
+    "green": {
+      "SKIN_BASE": "52,92,66",
+      "SKIN_SHADOW": "32,62,48",
+      "SKIN_DEEP": "20,42,34",
+      "SKIN_BAND": "64,108,76",
+      "SKIN_HI": "104,150,108"
+    },
+    "dgreen": {
+      "SKIN_BASE": "38,72,54",
+      "SKIN_SHADOW": "24,50,38",
+      "SKIN_DEEP": "14,32,26",
+      "SKIN_BAND": "48,86,62",
+      "SKIN_HI": "84,124,92"
+    },
+    "lgreen": {
+      "SKIN_BASE": "124,172,82",
+      "SKIN_SHADOW": "86,128,60",
+      "SKIN_DEEP": "60,94,44",
+      "SKIN_BAND": "140,186,94",
+      "SKIN_HI": "182,216,132"
+    },
+    "maroon": {
+      "SKIN_BASE": "152,46,66",
+      "SKIN_SHADOW": "106,26,46",
+      "SKIN_DEEP": "72,14,32",
+      "SKIN_BAND": "172,62,80",
+      "SKIN_HI": "216,112,122"
+    },
+    "black": {
+      "SKIN_BASE": "46,46,58",
+      "SKIN_SHADOW": "26,26,36",
+      "SKIN_DEEP": "16,16,24",
+      "SKIN_BAND": "60,60,76",
+      "SKIN_HI": "112,116,140",
+      "SKIN_HI_MIX": "0.75",
+      "SKIN_DEEP_MIX": "0.75"
+    }
+  },
+  "paint_groups": [
+    {
+      "colour": "green",
+      "folds": "vest",
+      "parts": "Cloth_Coat"
+    },
+    {
+      "colour": "green",
+      "folds": "sleeve",
+      "parts": "Cloth_SleeveR,Cloth_SleeveL"
+    },
+    {
+      "colour": "green",
+      "folds": "hakama",
+      "parts": "Cloth_SkirtR,Cloth_SkirtL"
+    },
+    {
+      "colour": "dgreen",
+      "folds": "",
+      "parts": "Cloth_Lapel"
+    },
+    {
+      "colour": "lgreen",
+      "folds": "",
+      "parts": "Cloth_Haramaki"
+    },
+    {
+      "colour": "maroon",
+      "folds": "",
+      "parts": "Cloth_Sash,Cloth_SashTail"
+    },
+    {
+      "colour": "black",
+      "folds": "",
+      "parts": "Cloth_BootR,Cloth_BootL"
+    }
+  ],
+  "bake_groups": [
+    {
+      "colour": "green",
+      "parts": "Cloth_Coat,Cloth_SleeveR,Cloth_SleeveL,Cloth_SkirtR,Cloth_SkirtL"
+    },
+    {
+      "colour": "dgreen",
+      "parts": "Cloth_Lapel"
+    },
+    {
+      "colour": "lgreen",
+      "parts": "Cloth_Haramaki"
+    },
+    {
+      "colour": "maroon",
+      "parts": "Cloth_Sash,Cloth_SashTail"
+    },
+    {
+      "colour": "black",
+      "parts": "Cloth_BootR,Cloth_BootL"
+    }
+  ],
+  "name": "zoro",
+  "head": {
+    "face": "head/face_user_src.png",
+    "skin": "224,170,124",
+    "env": {
+      "HAIR_OBJ": "{lab}/head/studio_export/zoro_place.obj",
+      "HAIR_DROP_STUDS": "0.3",
+      "HAIR_BACK_STUDS": "0.12",
+      "HAIR_SCALE": "1.06",
+      "FACE_FIT": "0",
+      "HEAD_BLUSH": "1"
+    }
+  },
+  "export": true
+}

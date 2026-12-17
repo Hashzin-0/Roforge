@@ -1,0 +1,10 @@
+{
+  "theme": "obsidian",
+  "accentColor": "#006eff",
+  "cssTheme": "Minimal",
+  "baseFontSize": 16,
+  "enabledCssSnippets": [
+    "vanta"
+  ],
+  "showRibbon": true
+}

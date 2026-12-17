@@ -1,0 +1,111 @@
+{
+  "batch": "0041-0042",
+  "integrity": "Source and destination Git blob SHA identical",
+  "sourcePinnedGitTreeShas": {
+    "Taneelkins/claude-brain-starter": "d2fc9ecb99845199b0643d5233c5182b95e14941"
+  },
+  "bytes": 26611,
+  "fileCount": 10,
+  "files": [
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "CLAUDE.md",
+      "destination": "18 Skills and Agents/Taneelkins/CLAUDE.md",
+      "sourceGitBlobSha": "f4a22644a7f0768be55aee778378dcb108da849b",
+      "destinationGitBlobSha": "f4a22644a7f0768be55aee778378dcb108da849b",
+      "bytes": 7356,
+      "license": "MIT (original content; third-party licenses separate)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "LICENSE",
+      "destination": "18 Skills and Agents/Taneelkins/LICENSE",
+      "sourceGitBlobSha": "ad28d68482023de22701bc3d9e462e0eb0ff3fc6",
+      "destinationGitBlobSha": "ad28d68482023de22701bc3d9e462e0eb0ff3fc6",
+      "bytes": 1200,
+      "license": "MIT (original content; third-party licenses separate)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "README.md",
+      "destination": "18 Skills and Agents/Taneelkins/README.md",
+      "sourceGitBlobSha": "2c99ecb5bdf2b80790cecb2f85a1f03e8a212af5",
+      "destinationGitBlobSha": "2c99ecb5bdf2b80790cecb2f85a1f03e8a212af5",
+      "bytes": 7763,
+      "license": "MIT (original content; third-party licenses separate)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "claude/commands/brain-audit.md",
+      "destination": "18 Skills and Agents/Taneelkins/claude/commands/brain-audit.md",
+      "sourceGitBlobSha": "f481e53ca492cbcbeb2acb3335ccd0dac8704390",
+      "destinationGitBlobSha": "f481e53ca492cbcbeb2acb3335ccd0dac8704390",
+      "bytes": 1142,
+      "license": "MIT (original content; third-party licenses separate)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "claude/commands/brain.md",
+      "destination": "18 Skills and Agents/Taneelkins/claude/commands/brain.md",
+      "sourceGitBlobSha": "76818c102a1c0f71834eca1e3fa2e23e6d0d291f",
+      "destinationGitBlobSha": "76818c102a1c0f71834eca1e3fa2e23e6d0d291f",
+      "bytes": 375,
+      "license": "MIT (original content; third-party licenses separate)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "claude/commands/new-game.md",
+      "destination": "18 Skills and Agents/Taneelkins/claude/commands/new-game.md",
+      "sourceGitBlobSha": "8abbb030676cdc8b8437ac93914b7fc405141e70",
+      "destinationGitBlobSha": "8abbb030676cdc8b8437ac93914b7fc405141e70",
+      "bytes": 1374,
+      "license": "MIT (original content; third-party licenses separate)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "claude/commands/new-project.md",
+      "destination": "18 Skills and Agents/Taneelkins/claude/commands/new-project.md",
+      "sourceGitBlobSha": "4e0903b43678a6cc243eadc5e15589a5711bc23c",
+      "destinationGitBlobSha": "4e0903b43678a6cc243eadc5e15589a5711bc23c",
+      "bytes": 1177,
+      "license": "MIT (original content; third-party licenses separate)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "claude/commands/save.md",
+      "destination": "18 Skills and Agents/Taneelkins/claude/commands/save.md",
+      "sourceGitBlobSha": "83d923e0412995139e9598f83cacb97c556548ed",
+      "destinationGitBlobSha": "83d923e0412995139e9598f83cacb97c556548ed",
+      "bytes": 1308,
+      "license": "MIT (original content; third-party licenses separate)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "roblox-template/README.md",
+      "destination": "18 Skills and Agents/Taneelkins/roblox-template/README.md",
+      "sourceGitBlobSha": "a0c9929854a88e6aed61c182df60211330057a13",
+      "destinationGitBlobSha": "a0c9929854a88e6aed61c182df60211330057a13",
+      "bytes": 4468,
+      "license": "MIT (original content; third-party licenses separate)",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Taneelkins/claude-brain-starter",
+      "sourcePath": "roblox-template/src/shared/Vendor/README.md",
+      "destination": "18 Skills and Agents/Taneelkins/roblox-template/src/shared/Vendor/README.md",
+      "sourceGitBlobSha": "3991e469cda1e908981d7f72f84ffb9f2262cb3a",
+      "destinationGitBlobSha": "3991e469cda1e908981d7f72f84ffb9f2262cb3a",
+      "bytes": 448,
+      "license": "MIT (original content; third-party licenses separate)",
+      "executed": false
+    }
+  ]
+}

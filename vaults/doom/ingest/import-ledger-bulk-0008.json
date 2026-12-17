@@ -1,0 +1,1012 @@
+{
+  "batch": "bulk-0008",
+  "integrity": "byte count and original Git blob SHA verified",
+  "sourcePinnedGitTreeShas": {
+    "Frxctured/roblox-vfxmith": "4c21a57273bd04ea91d8f333d0c3f2e6aec3b1f7"
+  },
+  "fileCount": 100,
+  "bytes": 782752,
+  "files": [
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/7852333c0c94.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/7852333c0c94.md",
+      "sourceGitBlobSha": "34c740464259ea45a5d2dbed368c56e1f023c2e2",
+      "destinationGitBlobSha": "34c740464259ea45a5d2dbed368c56e1f023c2e2",
+      "bytes": 2387,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/7e9edd54e882.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/7e9edd54e882.md",
+      "sourceGitBlobSha": "54ba10dec7ddc942b38f159821baf049c101793a",
+      "destinationGitBlobSha": "54ba10dec7ddc942b38f159821baf049c101793a",
+      "bytes": 3838,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/84645df4e61e.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/84645df4e61e.md",
+      "sourceGitBlobSha": "048e56843302a54d0331553ddb402865b080d335",
+      "destinationGitBlobSha": "048e56843302a54d0331553ddb402865b080d335",
+      "bytes": 7901,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/855e29a52dff.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/855e29a52dff.md",
+      "sourceGitBlobSha": "d1ce6d9ae59178f6dc847595216eed400a849251",
+      "destinationGitBlobSha": "d1ce6d9ae59178f6dc847595216eed400a849251",
+      "bytes": 21890,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/89d5d42fb822.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/89d5d42fb822.md",
+      "sourceGitBlobSha": "cc1a315d2c5bf09db9f7b8d3a38aa0459ca6113b",
+      "destinationGitBlobSha": "cc1a315d2c5bf09db9f7b8d3a38aa0459ca6113b",
+      "bytes": 2402,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/8cb326c03736.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/8cb326c03736.md",
+      "sourceGitBlobSha": "3545d6b1a71cc3052e9c3fe9c7ed431d29494e6d",
+      "destinationGitBlobSha": "3545d6b1a71cc3052e9c3fe9c7ed431d29494e6d",
+      "bytes": 2255,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/8e7cd9fc76b3.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/8e7cd9fc76b3.md",
+      "sourceGitBlobSha": "86d4199f687010dc6c54e8a30cca292f5374e473",
+      "destinationGitBlobSha": "86d4199f687010dc6c54e8a30cca292f5374e473",
+      "bytes": 6815,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/8f90f5dbd8c3.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/8f90f5dbd8c3.md",
+      "sourceGitBlobSha": "31e81e5080a84407e2d073fa432c4a9e9a5880f8",
+      "destinationGitBlobSha": "31e81e5080a84407e2d073fa432c4a9e9a5880f8",
+      "bytes": 4245,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/90094d579d04.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/90094d579d04.md",
+      "sourceGitBlobSha": "73c5d817e398b6cc0ff777c8df42546b588f9c7c",
+      "destinationGitBlobSha": "73c5d817e398b6cc0ff777c8df42546b588f9c7c",
+      "bytes": 20112,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/9194b2b6a477.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/9194b2b6a477.md",
+      "sourceGitBlobSha": "8212b5980b37e46d6541c97e389e96fdb3243908",
+      "destinationGitBlobSha": "8212b5980b37e46d6541c97e389e96fdb3243908",
+      "bytes": 2776,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/919f83d08837.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/919f83d08837.md",
+      "sourceGitBlobSha": "a4bc62d97d87b690ec7ebf3bd3a840f3fa13cc03",
+      "destinationGitBlobSha": "a4bc62d97d87b690ec7ebf3bd3a840f3fa13cc03",
+      "bytes": 5754,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/96a4af651aed.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/96a4af651aed.md",
+      "sourceGitBlobSha": "fc7124a03a2d5f0693c6e5cd576ad836dc59cd90",
+      "destinationGitBlobSha": "fc7124a03a2d5f0693c6e5cd576ad836dc59cd90",
+      "bytes": 4595,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/975a8ec875db.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/975a8ec875db.md",
+      "sourceGitBlobSha": "72280bfb1ce6e6e686b722beac715e9a2a940935",
+      "destinationGitBlobSha": "72280bfb1ce6e6e686b722beac715e9a2a940935",
+      "bytes": 1919,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/9ad82c7ce910.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/9ad82c7ce910.md",
+      "sourceGitBlobSha": "5f84fbb440599d3fb33f3ff547b30468bf0765a1",
+      "destinationGitBlobSha": "5f84fbb440599d3fb33f3ff547b30468bf0765a1",
+      "bytes": 11208,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/9c5ed9c39bb4.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/9c5ed9c39bb4.md",
+      "sourceGitBlobSha": "f821154a903d98de4fa1b65a0c0ed18058cc449b",
+      "destinationGitBlobSha": "f821154a903d98de4fa1b65a0c0ed18058cc449b",
+      "bytes": 1868,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/9c99a0d84cd5.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/9c99a0d84cd5.md",
+      "sourceGitBlobSha": "c2d65b718cee7b27b5ae925e13517a0cc55cb0a4",
+      "destinationGitBlobSha": "c2d65b718cee7b27b5ae925e13517a0cc55cb0a4",
+      "bytes": 4014,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/9cebe5638f17.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/9cebe5638f17.md",
+      "sourceGitBlobSha": "64d48020e08318a681a8e25483bb5cc0bf3971ce",
+      "destinationGitBlobSha": "64d48020e08318a681a8e25483bb5cc0bf3971ce",
+      "bytes": 5927,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/a1635b72d929.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/a1635b72d929.md",
+      "sourceGitBlobSha": "b03b9ece3a2a514de7bf171014ece6248cbc4f61",
+      "destinationGitBlobSha": "b03b9ece3a2a514de7bf171014ece6248cbc4f61",
+      "bytes": 2123,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/a1e8197dabdf.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/a1e8197dabdf.md",
+      "sourceGitBlobSha": "2fa9026e94792ca922ea9e2ce554e489e8d4a1aa",
+      "destinationGitBlobSha": "2fa9026e94792ca922ea9e2ce554e489e8d4a1aa",
+      "bytes": 8036,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/a2915a3ed5eb.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/a2915a3ed5eb.md",
+      "sourceGitBlobSha": "9302e6da28cc7469d6968a622405d5bfe6419bed",
+      "destinationGitBlobSha": "9302e6da28cc7469d6968a622405d5bfe6419bed",
+      "bytes": 6314,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/a4b54abf4e54.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/a4b54abf4e54.md",
+      "sourceGitBlobSha": "46049a8b3452c8906211e31ee110298a34ef3ad7",
+      "destinationGitBlobSha": "46049a8b3452c8906211e31ee110298a34ef3ad7",
+      "bytes": 11199,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/a4c27a93e86a.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/a4c27a93e86a.md",
+      "sourceGitBlobSha": "837c147d5e624617d278f62e48adfb2df33d9b36",
+      "destinationGitBlobSha": "837c147d5e624617d278f62e48adfb2df33d9b36",
+      "bytes": 2263,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/a5d2b5fba719.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/a5d2b5fba719.md",
+      "sourceGitBlobSha": "18a7208bd1b85527ef49d0f9ed342675e357b1e9",
+      "destinationGitBlobSha": "18a7208bd1b85527ef49d0f9ed342675e357b1e9",
+      "bytes": 1266,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/a67d37d3514f.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/a67d37d3514f.md",
+      "sourceGitBlobSha": "a30c95eca0a6182a1392931a8c6c947ed4ce5945",
+      "destinationGitBlobSha": "a30c95eca0a6182a1392931a8c6c947ed4ce5945",
+      "bytes": 5363,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/a706d0a8bc9a.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/a706d0a8bc9a.md",
+      "sourceGitBlobSha": "14a828db2b79737bfed6caf4e5a12f2186712b02",
+      "destinationGitBlobSha": "14a828db2b79737bfed6caf4e5a12f2186712b02",
+      "bytes": 5050,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/a86f581e310a.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/a86f581e310a.md",
+      "sourceGitBlobSha": "c1064b52ea687727428452118ccaddf5cda42142",
+      "destinationGitBlobSha": "c1064b52ea687727428452118ccaddf5cda42142",
+      "bytes": 4549,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/acc91e49c7ea.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/acc91e49c7ea.md",
+      "sourceGitBlobSha": "7408a3e71867c169a5567a8e8b8ce240a76199f4",
+      "destinationGitBlobSha": "7408a3e71867c169a5567a8e8b8ce240a76199f4",
+      "bytes": 3925,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/aff199dac08d.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/aff199dac08d.md",
+      "sourceGitBlobSha": "39fe7e995c28e4e3d603d55e4e156cfbf57a8251",
+      "destinationGitBlobSha": "39fe7e995c28e4e3d603d55e4e156cfbf57a8251",
+      "bytes": 4781,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/b0a9f2cc90b3.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/b0a9f2cc90b3.md",
+      "sourceGitBlobSha": "20e21f3fd7ae6d66bd4315f80bc383971762f976",
+      "destinationGitBlobSha": "20e21f3fd7ae6d66bd4315f80bc383971762f976",
+      "bytes": 1530,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/b2112356e08b.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/b2112356e08b.md",
+      "sourceGitBlobSha": "bcfcab9895532d5ef17b30e9b7e1d363061dd2cb",
+      "destinationGitBlobSha": "bcfcab9895532d5ef17b30e9b7e1d363061dd2cb",
+      "bytes": 13031,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/b3b05cf5036e.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/b3b05cf5036e.md",
+      "sourceGitBlobSha": "acfd48384dc7167d6c2e1f83986120b17ca51df4",
+      "destinationGitBlobSha": "acfd48384dc7167d6c2e1f83986120b17ca51df4",
+      "bytes": 33802,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/b56b628d4be5.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/b56b628d4be5.md",
+      "sourceGitBlobSha": "e24735fe1da52940e77393340ddeac87cf18de64",
+      "destinationGitBlobSha": "e24735fe1da52940e77393340ddeac87cf18de64",
+      "bytes": 5237,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/b6d46ba270dd.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/b6d46ba270dd.md",
+      "sourceGitBlobSha": "1fe9a76282628931bf55af67c6c539bf7564b475",
+      "destinationGitBlobSha": "1fe9a76282628931bf55af67c6c539bf7564b475",
+      "bytes": 1698,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/b7fa6f5bdf22.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/b7fa6f5bdf22.md",
+      "sourceGitBlobSha": "b470795c70e66e7acfa986f838ddf8a4dc9861bc",
+      "destinationGitBlobSha": "b470795c70e66e7acfa986f838ddf8a4dc9861bc",
+      "bytes": 33108,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/b87f082a2281.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/b87f082a2281.md",
+      "sourceGitBlobSha": "8349967e8eccf3ab54c4cec7efe83d183d85d9b8",
+      "destinationGitBlobSha": "8349967e8eccf3ab54c4cec7efe83d183d85d9b8",
+      "bytes": 1678,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/bade45468794.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/bade45468794.md",
+      "sourceGitBlobSha": "23388d0bcf56c267411a48ef6a6f67709fdc2da4",
+      "destinationGitBlobSha": "23388d0bcf56c267411a48ef6a6f67709fdc2da4",
+      "bytes": 7818,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/bb7203819830.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/bb7203819830.md",
+      "sourceGitBlobSha": "e91c46aea5954f4a02ff0a1aa35b2f4f66ebb094",
+      "destinationGitBlobSha": "e91c46aea5954f4a02ff0a1aa35b2f4f66ebb094",
+      "bytes": 17176,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/bd1a2be485d9.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/bd1a2be485d9.md",
+      "sourceGitBlobSha": "6f4578cf2291cf2a633cabc999a64e02d7b0086a",
+      "destinationGitBlobSha": "6f4578cf2291cf2a633cabc999a64e02d7b0086a",
+      "bytes": 3453,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/bd6e17e2d083.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/bd6e17e2d083.md",
+      "sourceGitBlobSha": "78d009eeb1a9d27b80a7e7182ed0f939be63bc78",
+      "destinationGitBlobSha": "78d009eeb1a9d27b80a7e7182ed0f939be63bc78",
+      "bytes": 5329,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/beaf12da07cf.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/beaf12da07cf.md",
+      "sourceGitBlobSha": "d655d1d159efdf4feb943484909ad8b59e9b2156",
+      "destinationGitBlobSha": "d655d1d159efdf4feb943484909ad8b59e9b2156",
+      "bytes": 4649,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/bff366013b44.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/bff366013b44.md",
+      "sourceGitBlobSha": "0d03a435558dd867b77c09ee897ce22c94c0d77e",
+      "destinationGitBlobSha": "0d03a435558dd867b77c09ee897ce22c94c0d77e",
+      "bytes": 4792,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/c3bbec159413.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/c3bbec159413.md",
+      "sourceGitBlobSha": "0e740ed735f2073e78f237246be4eb28fe65fb73",
+      "destinationGitBlobSha": "0e740ed735f2073e78f237246be4eb28fe65fb73",
+      "bytes": 1970,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/c712e367204e.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/c712e367204e.md",
+      "sourceGitBlobSha": "334e8fd4bbeb3258c72c8f2ca2dcef3b3c3006e8",
+      "destinationGitBlobSha": "334e8fd4bbeb3258c72c8f2ca2dcef3b3c3006e8",
+      "bytes": 2902,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/c9c7be69eb8d.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/c9c7be69eb8d.md",
+      "sourceGitBlobSha": "da66379704c7a90ce755cc42a2ee49ea356e519a",
+      "destinationGitBlobSha": "da66379704c7a90ce755cc42a2ee49ea356e519a",
+      "bytes": 5038,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/c9f039058d7c.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/c9f039058d7c.md",
+      "sourceGitBlobSha": "1ed76d22abb5c3111e7c54ea3274c59160706b33",
+      "destinationGitBlobSha": "1ed76d22abb5c3111e7c54ea3274c59160706b33",
+      "bytes": 16643,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/ca9fd44a37ba.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/ca9fd44a37ba.md",
+      "sourceGitBlobSha": "a193eed4e57cebc0617b55762b8c2ae15b77f36d",
+      "destinationGitBlobSha": "a193eed4e57cebc0617b55762b8c2ae15b77f36d",
+      "bytes": 3674,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/cbb15f861a69.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/cbb15f861a69.md",
+      "sourceGitBlobSha": "bb5db984f44f19b9d0e21a62454e55b160db0618",
+      "destinationGitBlobSha": "bb5db984f44f19b9d0e21a62454e55b160db0618",
+      "bytes": 6494,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/cc48ab50c59a.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/cc48ab50c59a.md",
+      "sourceGitBlobSha": "fca185a33aef69d821704186503cbbb04240c95f",
+      "destinationGitBlobSha": "fca185a33aef69d821704186503cbbb04240c95f",
+      "bytes": 2481,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/cd029421af3f.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/cd029421af3f.md",
+      "sourceGitBlobSha": "22bb59f60786a19bf60738c7f26d839692107ef4",
+      "destinationGitBlobSha": "22bb59f60786a19bf60738c7f26d839692107ef4",
+      "bytes": 1285,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/cd451fd3c8fd.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/cd451fd3c8fd.md",
+      "sourceGitBlobSha": "39fb395b99ae48557d2862f921695ec0b18cb852",
+      "destinationGitBlobSha": "39fb395b99ae48557d2862f921695ec0b18cb852",
+      "bytes": 3398,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/d007b9e1bb78.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/d007b9e1bb78.md",
+      "sourceGitBlobSha": "376401b4d30c3037c62229707898d88d286cd264",
+      "destinationGitBlobSha": "376401b4d30c3037c62229707898d88d286cd264",
+      "bytes": 4266,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/d0dc06cfae05.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/d0dc06cfae05.md",
+      "sourceGitBlobSha": "57f9060829480673ef7ff6f432af6788e9b31c53",
+      "destinationGitBlobSha": "57f9060829480673ef7ff6f432af6788e9b31c53",
+      "bytes": 5071,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/d1437ffd6686.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/d1437ffd6686.md",
+      "sourceGitBlobSha": "8b93b849c7941ff815a8214eb65241f54da33a01",
+      "destinationGitBlobSha": "8b93b849c7941ff815a8214eb65241f54da33a01",
+      "bytes": 6551,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/d269c33f2a0a.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/d269c33f2a0a.md",
+      "sourceGitBlobSha": "5a7db647434ba9fed25e3f8d95a92070615a3bf0",
+      "destinationGitBlobSha": "5a7db647434ba9fed25e3f8d95a92070615a3bf0",
+      "bytes": 22509,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/d423db32ac2c.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/d423db32ac2c.md",
+      "sourceGitBlobSha": "279be52ec73953c33d370fe42a913bb3b242abb4",
+      "destinationGitBlobSha": "279be52ec73953c33d370fe42a913bb3b242abb4",
+      "bytes": 33810,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/d8a3cb000791.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/d8a3cb000791.md",
+      "sourceGitBlobSha": "be2b934633ac5ea4813e2eb6a81da59ad8c5fae3",
+      "destinationGitBlobSha": "be2b934633ac5ea4813e2eb6a81da59ad8c5fae3",
+      "bytes": 6360,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/daeb6a580e96.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/daeb6a580e96.md",
+      "sourceGitBlobSha": "eb45614b214b79f1b7c5829be62c36d857734eb2",
+      "destinationGitBlobSha": "eb45614b214b79f1b7c5829be62c36d857734eb2",
+      "bytes": 1232,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/dbabf5952aba.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/dbabf5952aba.md",
+      "sourceGitBlobSha": "6ad2877660adac57a5ccab6dd70377d545f8d10d",
+      "destinationGitBlobSha": "6ad2877660adac57a5ccab6dd70377d545f8d10d",
+      "bytes": 1931,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/dc21f3388f1f.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/dc21f3388f1f.md",
+      "sourceGitBlobSha": "43727469ec7d56c0b12117b8660dc69ae0e6eedd",
+      "destinationGitBlobSha": "43727469ec7d56c0b12117b8660dc69ae0e6eedd",
+      "bytes": 7867,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/dee66df85a0a.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/dee66df85a0a.md",
+      "sourceGitBlobSha": "635ca5e99831dcb396224f2fdfab2a5c0b032497",
+      "destinationGitBlobSha": "635ca5e99831dcb396224f2fdfab2a5c0b032497",
+      "bytes": 4887,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/df862766af52.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/df862766af52.md",
+      "sourceGitBlobSha": "eec23280dde601b6959ff31310de96d74249e7e3",
+      "destinationGitBlobSha": "eec23280dde601b6959ff31310de96d74249e7e3",
+      "bytes": 15254,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/e0081bb3bcdf.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/e0081bb3bcdf.md",
+      "sourceGitBlobSha": "a7ead4226fa253409b70e806aafda7242800e03b",
+      "destinationGitBlobSha": "a7ead4226fa253409b70e806aafda7242800e03b",
+      "bytes": 5006,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/e016853c63cf.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/e016853c63cf.md",
+      "sourceGitBlobSha": "28d84bca992b7bf2eb2bca377f2225e66778221b",
+      "destinationGitBlobSha": "28d84bca992b7bf2eb2bca377f2225e66778221b",
+      "bytes": 5358,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/e509ed920751.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/e509ed920751.md",
+      "sourceGitBlobSha": "249119f03c452d87e8f745f5da75bb5c147ed613",
+      "destinationGitBlobSha": "249119f03c452d87e8f745f5da75bb5c147ed613",
+      "bytes": 3275,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/e7667a58058a.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/e7667a58058a.md",
+      "sourceGitBlobSha": "84f2b8f4c456e5b1326aac97d98804cfa88fb2ef",
+      "destinationGitBlobSha": "84f2b8f4c456e5b1326aac97d98804cfa88fb2ef",
+      "bytes": 2621,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/e937fd217dcc.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/e937fd217dcc.md",
+      "sourceGitBlobSha": "11dc105f7127bbe110fcb8aa27f66f89b72bcba1",
+      "destinationGitBlobSha": "11dc105f7127bbe110fcb8aa27f66f89b72bcba1",
+      "bytes": 3355,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/e981f5d9339c.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/e981f5d9339c.md",
+      "sourceGitBlobSha": "54e3c2d219f667f4b1f573336722f85fe626bfef",
+      "destinationGitBlobSha": "54e3c2d219f667f4b1f573336722f85fe626bfef",
+      "bytes": 30987,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/ea2342503619.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/ea2342503619.md",
+      "sourceGitBlobSha": "25a5af54b0a6dbfaac72c390c4b429996ef724f4",
+      "destinationGitBlobSha": "25a5af54b0a6dbfaac72c390c4b429996ef724f4",
+      "bytes": 18160,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/eac64970efc3.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/eac64970efc3.md",
+      "sourceGitBlobSha": "39b0329887d217f72a34865e8ba5c03481022165",
+      "destinationGitBlobSha": "39b0329887d217f72a34865e8ba5c03481022165",
+      "bytes": 12175,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/ed361eea2f6e.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/ed361eea2f6e.md",
+      "sourceGitBlobSha": "9b59b95ab99d8c7fea3f0ba2a9cec8308b8c4a3e",
+      "destinationGitBlobSha": "9b59b95ab99d8c7fea3f0ba2a9cec8308b8c4a3e",
+      "bytes": 1732,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/edf596b6b388.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/edf596b6b388.md",
+      "sourceGitBlobSha": "e3c9034677048797cdf18d29291fce9e44edc6f7",
+      "destinationGitBlobSha": "e3c9034677048797cdf18d29291fce9e44edc6f7",
+      "bytes": 7399,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/ee4ee27e1c8d.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/ee4ee27e1c8d.md",
+      "sourceGitBlobSha": "22845e7ab9cecd21e866182a69d7a2a1f4745111",
+      "destinationGitBlobSha": "22845e7ab9cecd21e866182a69d7a2a1f4745111",
+      "bytes": 1753,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/f03d849fe97c.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/f03d849fe97c.md",
+      "sourceGitBlobSha": "1aa023a637ee6867768cd1b326edbc9c25704dee",
+      "destinationGitBlobSha": "1aa023a637ee6867768cd1b326edbc9c25704dee",
+      "bytes": 3263,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/f0a17a933ec4.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/f0a17a933ec4.md",
+      "sourceGitBlobSha": "5a3c0d2fda8799edcaa638ef7a2d10fa16155676",
+      "destinationGitBlobSha": "5a3c0d2fda8799edcaa638ef7a2d10fa16155676",
+      "bytes": 11623,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/f179743ad3c1.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/f179743ad3c1.md",
+      "sourceGitBlobSha": "462f07b218cffae56c4b16da8af12f4f6e1ae9cd",
+      "destinationGitBlobSha": "462f07b218cffae56c4b16da8af12f4f6e1ae9cd",
+      "bytes": 7698,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/f1fe43cbad17.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/f1fe43cbad17.md",
+      "sourceGitBlobSha": "f2a49f92ddacb9ebe293d13e8e06ddf684a04eba",
+      "destinationGitBlobSha": "f2a49f92ddacb9ebe293d13e8e06ddf684a04eba",
+      "bytes": 21629,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/f394c17bfad9.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/f394c17bfad9.md",
+      "sourceGitBlobSha": "f81d341ccfe2b4e45e12338cd698b6736ea84fa5",
+      "destinationGitBlobSha": "f81d341ccfe2b4e45e12338cd698b6736ea84fa5",
+      "bytes": 5581,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/f6c8322a9e11.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/f6c8322a9e11.md",
+      "sourceGitBlobSha": "fde79423bacd73ca0c184368a4d9804a1ba9e5d2",
+      "destinationGitBlobSha": "fde79423bacd73ca0c184368a4d9804a1ba9e5d2",
+      "bytes": 4474,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/f9d23f78d806.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/f9d23f78d806.md",
+      "sourceGitBlobSha": "18d4e28251873d5e7e853863bad718e26ee98f9c",
+      "destinationGitBlobSha": "18d4e28251873d5e7e853863bad718e26ee98f9c",
+      "bytes": 5005,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/fb8cabedd3e6.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/fb8cabedd3e6.md",
+      "sourceGitBlobSha": "ce3109da12aba95e0c50b05f14b762b24e70d1f3",
+      "destinationGitBlobSha": "ce3109da12aba95e0c50b05f14b762b24e70d1f3",
+      "bytes": 17701,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/fcb1ae0f164b.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/fcb1ae0f164b.md",
+      "sourceGitBlobSha": "b11fd4896f94fb4539304c0beb39577ae15fdb5a",
+      "destinationGitBlobSha": "b11fd4896f94fb4539304c0beb39577ae15fdb5a",
+      "bytes": 7630,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/impact/fd8c2cee113e.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/impact/fd8c2cee113e.md",
+      "sourceGitBlobSha": "8b6ed683652b84a7f6ebeec5b5d942cec9d74f1a",
+      "destinationGitBlobSha": "8b6ed683652b84a7f6ebeec5b5d942cec9d74f1a",
+      "bytes": 1464,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/020813c3ffa3.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/020813c3ffa3.md",
+      "sourceGitBlobSha": "a872848e1dc8c2236d18234d6c7bbbcd545c0f4c",
+      "destinationGitBlobSha": "a872848e1dc8c2236d18234d6c7bbbcd545c0f4c",
+      "bytes": 4294,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/039b4b69cd90.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/039b4b69cd90.md",
+      "sourceGitBlobSha": "5c2187db1145249128530b46cda7765451714de5",
+      "destinationGitBlobSha": "5c2187db1145249128530b46cda7765451714de5",
+      "bytes": 2616,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/08e842789344.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/08e842789344.md",
+      "sourceGitBlobSha": "b09f2cff503b42a86d3d45fb9f156c54b1a8a8b9",
+      "destinationGitBlobSha": "b09f2cff503b42a86d3d45fb9f156c54b1a8a8b9",
+      "bytes": 1372,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/0aca755e8f88.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/0aca755e8f88.md",
+      "sourceGitBlobSha": "fe2c0206f4d201270c7292a0be45ddf6da626faa",
+      "destinationGitBlobSha": "fe2c0206f4d201270c7292a0be45ddf6da626faa",
+      "bytes": 10008,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/10ddd88fb067.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/10ddd88fb067.md",
+      "sourceGitBlobSha": "932211a231371063c7629cb92f0496e682fd688d",
+      "destinationGitBlobSha": "932211a231371063c7629cb92f0496e682fd688d",
+      "bytes": 22187,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/25d551eab892.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/25d551eab892.md",
+      "sourceGitBlobSha": "739ed9d14b053274d1c0e2c4d28d259f7b4fc89a",
+      "destinationGitBlobSha": "739ed9d14b053274d1c0e2c4d28d259f7b4fc89a",
+      "bytes": 2898,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/288977e54391.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/288977e54391.md",
+      "sourceGitBlobSha": "069c5ef5cf4714951dcdf9e62e1a77bc44632893",
+      "destinationGitBlobSha": "069c5ef5cf4714951dcdf9e62e1a77bc44632893",
+      "bytes": 31146,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/2c77f9ff9d35.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/2c77f9ff9d35.md",
+      "sourceGitBlobSha": "5f8b1c7ec854efccac897477f6c24efa4fa9cfe9",
+      "destinationGitBlobSha": "5f8b1c7ec854efccac897477f6c24efa4fa9cfe9",
+      "bytes": 8696,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/2e91b7e166ce.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/2e91b7e166ce.md",
+      "sourceGitBlobSha": "7ae4f31d267d60b9b2ef21c37705ec81befe0c58",
+      "destinationGitBlobSha": "7ae4f31d267d60b9b2ef21c37705ec81befe0c58",
+      "bytes": 15340,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/347b69e33a4e.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/347b69e33a4e.md",
+      "sourceGitBlobSha": "20a844d16f3bacd5416fdfcb7d9722a51baef2be",
+      "destinationGitBlobSha": "20a844d16f3bacd5416fdfcb7d9722a51baef2be",
+      "bytes": 1303,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/38cf7f60585a.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/38cf7f60585a.md",
+      "sourceGitBlobSha": "d7c7d39161dad30edb5a0820c171123dec4142b6",
+      "destinationGitBlobSha": "d7c7d39161dad30edb5a0820c171123dec4142b6",
+      "bytes": 4777,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/3956dd285364.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/3956dd285364.md",
+      "sourceGitBlobSha": "444d01e112d8cfccc479e94b184babb498bfac1d",
+      "destinationGitBlobSha": "444d01e112d8cfccc479e94b184babb498bfac1d",
+      "bytes": 4150,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/3a9c2424c6d2.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/3a9c2424c6d2.md",
+      "sourceGitBlobSha": "a183323e8de03ea48487b013bfae4f58067061c5",
+      "destinationGitBlobSha": "a183323e8de03ea48487b013bfae4f58067061c5",
+      "bytes": 4187,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/3ad601beb266.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/3ad601beb266.md",
+      "sourceGitBlobSha": "e2a0a3cad78a8fbeb5a807ab74f2fcd98ca7b634",
+      "destinationGitBlobSha": "e2a0a3cad78a8fbeb5a807ab74f2fcd98ca7b634",
+      "bytes": 11396,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/3d838d62d0b2.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/3d838d62d0b2.md",
+      "sourceGitBlobSha": "052313fea3fd1497a5f891fa1ba2161be9b4d36b",
+      "destinationGitBlobSha": "052313fea3fd1497a5f891fa1ba2161be9b4d36b",
+      "bytes": 3035,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/41e1af4fb278.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/41e1af4fb278.md",
+      "sourceGitBlobSha": "60fa8c4732670efa09866937efdae1787e166c74",
+      "destinationGitBlobSha": "60fa8c4732670efa09866937efdae1787e166c74",
+      "bytes": 17707,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/42ba721507ce.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/42ba721507ce.md",
+      "sourceGitBlobSha": "d527c5d7cf1667a69f668a8af8b22c5ae35e778a",
+      "destinationGitBlobSha": "d527c5d7cf1667a69f668a8af8b22c5ae35e778a",
+      "bytes": 6541,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    },
+    {
+      "sourceRepository": "Frxctured/roblox-vfxmith",
+      "sourcePath": "library/cards/lightning/44a2b9882575.md",
+      "destination": "18 Skills and Agents/VFXmith/library/cards/lightning/44a2b9882575.md",
+      "sourceGitBlobSha": "07266234efe0f602e47649478b49689d115c7e47",
+      "destinationGitBlobSha": "07266234efe0f602e47649478b49689d115c7e47",
+      "bytes": 1511,
+      "license": "MIT original source; separate rights for third-party material",
+      "executed": false
+    }
+  ],
+  "executedImportedContent": false
+}

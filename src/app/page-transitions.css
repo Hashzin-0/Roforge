@@ -1,0 +1,42 @@
+/* Transições de páginas: View Transitions API nativa (Next.js App Router).
+   O Header compartilhado permanece estável, enquanto o conteúdo muda.
+   Navegadores sem suporte simplesmente navegam sem animação. */
+@supports (view-transition-name: none) {
+  :root {
+    view-transition-name: none;
+  }
+
+  .site-shell > main,
+  main.site-shell,
+  .editor-route,
+  .roforge-auth-error {
+    view-transition-name: none;
+  }
+
+  ::view-transition-old(root) {
+    animation: roforge-page-out 130ms cubic-bezier(.4, 0, 1, 1) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: roforge-page-in 210ms cubic-bezier(.2, .7, .2, 1) both;
+  }
+
+  @keyframes roforge-page-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @keyframes roforge-page-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Acessibilidade e compatibilidade: sem animação para movimento reduzido. */
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Projetos e testes oficiais Roblox
+
+O repositório https://github.com/Roblox/resources contém exemplos de código e places sob licença MIT. Referências: https://github.com/Roblox/resources/tree/main/experiences/weather-island (clima e cobertura), https://github.com/Roblox/resources/tree/main/experiences/procedural-models (geração procedural), https://github.com/Roblox/resources/tree/main/experiences/high-fidelity-motion-obstacle-course (movimento contextual), https://github.com/Roblox/resources/tree/main/experiences/dialog-system (diálogos), https://github.com/Roblox/resources/tree/main/experiences/npc-state-machine (NPC AI), https://github.com/Roblox/resources/tree/main/experiences/rounded-corners (UI) e https://github.com/Roblox/resources/tree/main/packages/lighting-presets (iluminação).
+
+Para testar conversão de formato sem assets complexos, https://github.com/Roblox/rbx-test-files oferece pequenas amostras RBXM/RBXL. Nenhum projeto foi executado nesta importação; conferir licença por arquivo antes de copiar.

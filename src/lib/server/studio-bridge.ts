@@ -1,0 +1,342 @@
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { SUPABASE_URL } from "@/lib/supabase/config";
+import { checkRateLimit } from "./rate-limit";
+import { getRateLimitKey, readBoundedJson } from "./request-guard";
+import { prepareStudioBind, prepareStudioBuild, prepareStudioPatch, StudioPatchOperationSchema, StudioSelectSchema, StudioEditSelectionSchema, StudioSelectionReportSchema } from "@/lib/studio/protocol";
+import { UiDocumentSchema } from "@/lib/ui/schema";
+import { liveIdentity } from "./mcp-live";
+import { assetUploadStatus, advanceStudioAssets, createRobloxAuthorizeUrl, disconnectRoblox, publishAsset, robloxAccountStatus, PublishSchema, AssetError } from "./studio-assets";
+
+type Json = Record<string,unknown>;
+type AdminDb = SupabaseClient;
+const noCache = {"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
+const hash=(s:string)=>createHash("sha256").update(s).digest("hex");
+function response(body:unknown,status=200){return NextResponse.json(body,{status,headers:noCache});}
+function adminDb():AdminDb{
+  const secret=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if(!secret)throw new Error("STUDIO_BRIDGE_UNCONFIGURED");
+  return createClient(SUPABASE_URL,secret,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+}
+type Identity={userId:string; db:AdminDb};
+async function owner(request:NextRequest):Promise<Identity|null> {
+  const auth=await liveIdentity(request);
+  return auth?{userId:auth.userId,db:adminDb()}:null;
+}
+export const STUDIO_MCP_TOOLS=["studio_pair","studio_sessions","studio_build","studio_live_build","studio_multi_edit","studio_bind_asset","studio_command_status","studio_disconnect","studio_asset_connect","studio_asset_account","studio_asset_publish","studio_asset_status","studio_asset_disconnect","studio_multi_task","studio_pause_command","studio_resume_command","studio_cancel_command","studio_insert_asset","studio_get_selection","studio_select","studio_edit_selection"] as const;
+const uuid=z.string().uuid();
+const studioTask=z.discriminatedUnion("kind",[
+  z.object({kind:z.literal("build"),documentId:uuid,document:UiDocumentSchema,requestId:uuid.optional()}).strict(),
+  z.object({kind:z.literal("patch"),documentId:uuid,operations:z.array(StudioPatchOperationSchema).min(1).max(100),requestId:uuid.optional()}).strict()
+]);
+const inputs:Record<string,z.ZodTypeAny>={
+  studio_pair:z.object({}).strict(),
+  studio_sessions:z.object({}).strict(),
+  studio_build:z.object({session_id:uuid,documentId:uuid,document:z.unknown(),requestId:uuid.optional()}).strict(),
+  studio_live_build:z.object({session_id:uuid,documentId:uuid,document:z.unknown(),requestId:uuid.optional()}).strict(),
+  studio_multi_edit:z.object({session_id:uuid,documentId:uuid,operations:z.unknown(),requestId:uuid.optional()}).strict(),
+  studio_bind_asset:z.object({session_id:uuid,documentId:uuid,nodeId:z.string(),property:z.string(),assetId:z.string(),partId:z.string().optional(),requestId:uuid.optional()}).strict(),
+  studio_command_status:z.object({command_id:uuid}).strict(),
+  studio_disconnect:z.object({session_id:uuid}).strict(),
+  studio_asset_connect:z.object({}).strict(),
+  studio_asset_account:z.object({}).strict(),
+  studio_asset_status:z.object({upload_id:uuid}).strict(),
+  studio_asset_disconnect:z.object({}).strict(),
+  studio_get_selection:z.object({session_id:uuid}).strict(),
+  studio_select:z.object({session_id:uuid}).extend(StudioSelectSchema.shape).strict(),
+  studio_edit_selection:z.object({session_id:uuid}).extend(StudioEditSelectionSchema.shape).strict(),
+  studio_multi_task:z.object({session_id:uuid,tasks:z.array(studioTask).min(2).max(8)}).strict(),
+  studio_insert_asset:z.object({session_id:uuid,assetId:z.string().regex(/^[1-9]\d{0,19}$/),assetType:z.enum(["Model","Sound","Animation"]),target:z.enum(["Workspace","ReplicatedStorage","ServerStorage","SoundService"]),name:z.string().trim().min(1).max(100).optional(),requestId:uuid.optional()}).strict(),
+  studio_pause_command:z.object({command_id:uuid}).strict(),
+  studio_resume_command:z.object({command_id:uuid}).strict(),
+  studio_cancel_command:z.object({command_id:uuid}).strict(),
+  studio_asset_publish:PublishSchema.extend({base64:z.string().min(1).max(900_000).regex(/^[A-Za-z0-9+/]*={0,2}$/)})
+};
+const descriptions:Record<string,string>={
+  studio_pair:"Gerar código de uso único, válido por cinco minutos, para conectar o plugin Roforge Studio à conta autenticada.",
+  studio_sessions:"Listar sessões conectadas do Roforge Studio sem expor tokens.",
+  studio_build:"Construir documento 2D/3D diretamente no Roblox Studio; substitui somente o documento gerenciado pelo mesmo documentId.",
+  studio_live_build:"Construção direta sincronizável, em sessão Studio já pareada.",
+  studio_multi_edit:"Enfileirar lote de até 100 alterações em instâncias Roforge existentes no Studio.",
+  studio_bind_asset:"Vincular Asset ID Roblox já publicado e autorizado a ImageLabel, Animation, Sound, VideoFrame etc.",
+  studio_command_status:"Consultar confirmação de um comando executado no Studio.",
+  studio_disconnect:"Revogar a sessão do plugin Studio.",
+  studio_asset_connect:"Gerar link OAuth Roblox para autorizar uploads privados na conta do próprio usuário.",
+  studio_asset_account:"Verificar vínculo OAuth Roblox sem expor tokens.",
+  studio_asset_publish:"Publicar imagem, áudio, vídeo, modelo ou animação no Open Cloud e registrar vínculos automáticos para o Studio. Base64 até 900 mil caracteres; use REST multipart para arquivos maiores.",
+  studio_asset_status:"Consultar processamento/moderação de upload e enfileirar a vinculação de Asset ID quando pronto.",
+  studio_asset_disconnect:"Revogar a autorização Roblox e apagar credenciais armazenadas.",
+  studio_multi_task:"Enfileirar 2 a 8 builds/patches independentes na mesma sessão Studio; execução serializada, status separado.",
+  studio_pause_command:"Pausar comando ainda em fila sem afetar comandos irmãos.",
+  studio_resume_command:"Retomar comando pausado na mesma sessão.",
+  studio_cancel_command:"Cancelar comando ainda em fila; execução já iniciada não é interrompível.",
+  studio_insert_asset:"Inserir Modelo (sem Scripts), Sound ou Animation no serviço Roblox autorizado usando Asset ID já publicado.",
+  studio_get_selection:"Inspecionar metadados da seleção atual no Roblox Studio, incluindo objetos não gerenciados; indica snapshot desatualizado.",
+  studio_select:"Selecionar de 1 a 50 instâncias gerenciadas pelo Roforge, identificadas por documentId, nodeId e partId opcional.",
+  studio_edit_selection:"Modificar propriedades visuais/ físicas da seleção corrente no Studio, sem scripts e com revisão obrigatória. Objetos externos exigem liberação local explícita."
+};
+export const studioToolDefinitions=STUDIO_MCP_TOOLS.map(name=>({name,description:descriptions[name],
+  inputSchema:{type:"object",properties:
+    ["studio_pair","studio_sessions","studio_asset_connect","studio_asset_account","studio_asset_disconnect"].includes(name)?{}:
+    name==="studio_asset_status"?{upload_id:{type:"string",format:"uuid"}}:
+    ["studio_pause_command","studio_resume_command","studio_cancel_command"].includes(name)?{command_id:{type:"string",format:"uuid"}}:
+    name==="studio_multi_task"?{session_id:{type:"string",format:"uuid"},tasks:{type:"array",minItems:2,maxItems:8,items:{type:"object"}}}:
+    name==="studio_insert_asset"?{session_id:{type:"string",format:"uuid"},assetId:{type:"string"},assetType:{type:"string",enum:["Model","Sound","Animation"]},target:{type:"string",enum:["Workspace","ReplicatedStorage","ServerStorage","SoundService"]},name:{type:"string"},requestId:{type:"string",format:"uuid"}}:
+    name==="studio_get_selection"?{session_id:{type:"string",format:"uuid"}}:
+    name==="studio_select"?{session_id:{type:"string",format:"uuid"},targets:{type:"array",minItems:1,maxItems:50,items:{type:"object",properties:{documentId:{type:"string",format:"uuid"},nodeId:{type:"string"},partId:{type:"string"}},required:["documentId","nodeId"],additionalProperties:false}},requestId:{type:"string",format:"uuid"}}:
+    name==="studio_edit_selection"?{session_id:{type:"string",format:"uuid"},revision:{type:"string",format:"uuid"},changes:{type:"array",minItems:1,maxItems:20,items:{type:"object",properties:{property:{type:"string"},value:{}},required:["property","value"],additionalProperties:false}},requestId:{type:"string",format:"uuid"}}:
+    name==="studio_asset_publish"?{asset_type:{type:"string",enum:["Image","Audio","Video","Animation","Model"]},mime_type:{type:"string"},filename:{type:"string"},name:{type:"string"},description:{type:"string"},base64:{type:"string"},bindings:{type:"array",items:{type:"object"}}}:
+    name==="studio_command_status"?{command_id:{type:"string",format:"uuid"}}:
+    name==="studio_disconnect"?{session_id:{type:"string",format:"uuid"}}:
+    name==="studio_bind_asset"?{session_id:{type:"string",format:"uuid"},documentId:{type:"string",format:"uuid"},nodeId:{type:"string"},property:{type:"string"},assetId:{type:"string"},partId:{type:"string"},requestId:{type:"string",format:"uuid"}}:
+    name==="studio_multi_edit"?{session_id:{type:"string",format:"uuid"},documentId:{type:"string",format:"uuid"},operations:{type:"array",minItems:1,maxItems:100,items:{type:"object"}},requestId:{type:"string",format:"uuid"}}:
+    {session_id:{type:"string",format:"uuid"},documentId:{type:"string",format:"uuid"},document:{type:"object"},requestId:{type:"string",format:"uuid"}},
+    required:["studio_pair","studio_sessions","studio_asset_connect","studio_asset_account","studio_asset_disconnect"].includes(name)?[]:name==="studio_asset_status"?["upload_id"]:
+    ["studio_pause_command","studio_resume_command","studio_cancel_command"].includes(name)?["command_id"]:
+    name==="studio_multi_task"?["session_id","tasks"]:name==="studio_insert_asset"?["session_id","assetId","assetType","target"]:name==="studio_get_selection"?["session_id"]:name==="studio_select"?["session_id","targets"]:name==="studio_edit_selection"?["session_id","revision","changes"]:name==="studio_asset_publish"?["asset_type","mime_type","filename","name","base64"]:name==="studio_command_status"?["command_id"]:name==="studio_disconnect"?["session_id"]:name==="studio_bind_asset"?["session_id","documentId","nodeId","property","assetId"]:name==="studio_multi_edit"?["session_id","documentId","operations"]:["session_id","documentId","document"],
+    additionalProperties:false}}));
+function toolResult(body:unknown,failed=false){
+  const value=JSON.stringify(body);
+  return {content:[{type:"text" as const,text:value}],structuredContent:body as Json,...(failed?{isError:true}:{})};
+}
+async function ownedSession(db:AdminDb,userId:string,id:string){
+  const {data,error}=await db.from("studio_sessions").select("id,owner_id,enabled,last_seen_at,studio_name").eq("id",id).eq("owner_id",userId).eq("enabled",true).maybeSingle();
+  if(error)throw error;
+  return data;
+}
+export async function callStudioTool(request:NextRequest,name:string,raw:unknown){
+  try{
+    const parsed=inputs[name]?.safeParse(raw);
+    if(!parsed?.success)return toolResult({error:"INVALID_INPUT",issues:parsed?.error.issues.slice(0,6).map(i=>i.path.join(".")+": "+i.message)},true);
+    const identity=await owner(request);
+    if(!identity)return toolResult({error:"AUTH_REQUIRED"},true);
+    const {db,userId}=identity,a=parsed.data as Json;
+    if(name==="studio_asset_connect"){
+      if(!checkRateLimit("studio-oauth:"+userId,5,60000).allowed)return toolResult({error:"RATE_LIMITED"},true);
+      return toolResult({authorization_url:await createRobloxAuthorizeUrl(db,userId),expires_in_seconds:600});
+    }
+    if(name==="studio_asset_account")return toolResult(await robloxAccountStatus(db,userId));
+    if(name==="studio_asset_disconnect")return toolResult(await disconnectRoblox(db,userId));
+    if(name==="studio_asset_status")return toolResult(await assetUploadStatus(db,userId,String(a.upload_id)));
+    if(name==="studio_asset_publish"){
+      if(!checkRateLimit("studio-publish:"+userId,5,60000).allowed)return toolResult({error:"RATE_LIMITED"},true);
+      const {base64,...metadata}=a;
+      const bytes=Buffer.from(String(base64),"base64");
+      if(bytes.toString("base64")!==base64)return toolResult({error:"INVALID_BASE64"},true);
+      return toolResult(await publishAsset(db,userId,PublishSchema.parse(metadata),bytes));
+    }
+    if(name==="studio_pair"){
+      const code=randomBytes(6).toString("hex").toUpperCase();
+      const {error}=await db.from("studio_pair_codes").insert({code_hash:hash(code),owner_id:userId,expires_at:new Date(Date.now()+300_000).toISOString()});
+      if(error)throw error;
+      return toolResult({code,expires_in_seconds:300,next:"Cole o código na janela do plugin Roforge Studio. Nunca compartilhe o token de sessão."});
+    }
+    if(name==="studio_sessions"){
+      const {data,error}=await db.from("studio_sessions").select("id,studio_name,enabled,last_seen_at,created_at").eq("owner_id",userId).order("last_seen_at",{ascending:false}).limit(30);
+      if(error)throw error;return toolResult({sessions:data});
+    }
+    if(["studio_pause_command","studio_resume_command","studio_cancel_command"].includes(name)){
+      const id=String(a.command_id);
+      const {data:command,error:lookup}=await db.from("studio_commands").select("id,status").eq("id",id).eq("owner_id",userId).maybeSingle();
+      if(lookup)throw lookup;
+      if(!command)return toolResult({error:"COMMAND_NOT_FOUND"},true);
+      if(command.status==="running")return toolResult({error:"RUNNING_NOT_INTERRUPTIBLE",message:"Esta operação já começou. Aguarde o ACK; não afeta tarefas irmãs."},true);
+      const next=name==="studio_pause_command"?"paused":name==="studio_resume_command"?"queued":"cancelled";
+      const valid=name==="studio_pause_command"?command.status==="queued":
+        name==="studio_resume_command"?command.status==="paused":["queued","paused"].includes(command.status);
+      if(!valid)return toolResult({error:"INVALID_STATUS",status:command.status},true);
+      const {data:updated,error}=await db.from("studio_commands").update({
+        status:next,...(next==="cancelled"?{completed_at:new Date().toISOString()}:{})
+      }).eq("id",id).eq("owner_id",userId).eq("status",command.status).select("id,status").maybeSingle();
+      if(error)throw error;
+      return updated?toolResult({command:updated}):toolResult({error:"COMMAND_CHANGED"},true);
+    }
+    if(name==="studio_command_status"){
+      const {data,error}=await db.from("studio_commands").select("id,kind,status,result_json,error_message,created_at,completed_at").eq("id",a.command_id).eq("owner_id",userId).maybeSingle();
+      if(error)throw error;return data?toolResult({command:data}):toolResult({error:"NOT_FOUND"},true);
+    }
+    if(name==="studio_disconnect"){
+      const {data,error}=await db.from("studio_sessions").update({enabled:false}).eq("id",a.session_id).eq("owner_id",userId).select("id").maybeSingle();
+      if(error)throw error;return data?toolResult({disconnected:true,session_id:data.id}):toolResult({error:"NOT_FOUND"},true);
+    }
+    const session=await ownedSession(db,userId,String(a.session_id));
+    if(!session)return toolResult({error:"SESSION_NOT_FOUND"},true);
+    if(name==="studio_get_selection"){
+      const {data,error}=await db.from("studio_selection_snapshots").select("revision,objects,truncated,updated_at")
+        .eq("session_id",session.id).eq("owner_id",userId).maybeSingle();
+      if(error)throw error;
+      const stale=!data||Date.now()-Date.parse(data.updated_at)>30_000;
+      return toolResult({session_id:session.id,revision:data?.revision??null,
+        objects:data?.objects??[],truncated:data?.truncated??false,updated_at:data?.updated_at??null,
+        stale,studio_online:Date.now()-Date.parse(session.last_seen_at)<60_000});
+    }
+    if(name==="studio_select"||name==="studio_edit_selection"){
+      if(name==="studio_edit_selection"){
+        const {data:selection,error:selectionError}=await db.from("studio_selection_snapshots")
+          .select("revision,updated_at").eq("session_id",session.id).eq("owner_id",userId).maybeSingle();
+        if(selectionError)throw selectionError;
+        if(!selection||selection.revision!==a.revision||Date.now()-Date.parse(selection.updated_at)>30_000)
+          return toolResult({error:"STALE_SELECTION",message:"Consulte studio_get_selection e repita com a revisão atual."},true);
+      }
+      const payload=name==="studio_select"?StudioSelectSchema.parse({targets:a.targets,requestId:a.requestId}):
+        StudioEditSelectionSchema.parse({revision:a.revision,changes:a.changes,requestId:a.requestId});
+      const requestId=typeof a.requestId==="string"?a.requestId:randomUUID();
+      const {data,error}=await db.from("studio_commands").insert({
+        owner_id:userId,session_id:session.id,request_id:requestId,
+        kind:name==="studio_select"?"select":"edit_selection",payload
+      }).select("id,kind,status,request_id").maybeSingle();
+      if(error?.code==="23505"){
+        const {data:existing}=await db.from("studio_commands").select("id,kind,status,request_id")
+          .eq("owner_id",userId).eq("request_id",requestId).maybeSingle();
+        if(existing)return toolResult({command:existing,deduplicated:true});
+      }
+      if(error)throw error;
+      return toolResult({command:data,queued:true});
+    }
+    if(name==="studio_insert_asset"){
+      const assetType=String(a.assetType),target=String(a.target);
+      const allowed:Record<string,string[]>={Model:["Workspace","ReplicatedStorage","ServerStorage"],
+        Sound:["Workspace","ReplicatedStorage","SoundService"],Animation:["ReplicatedStorage","ServerStorage"]};
+      if(!allowed[assetType]?.includes(target))return toolResult({error:"INVALID_DESTINATION"},true);
+      const requestId=typeof a.requestId==="string"?a.requestId:randomUUID();
+      const {data,error}=await db.from("studio_commands").insert({
+        owner_id:userId,session_id:session.id,kind:"insert_asset",request_id:requestId,
+        payload:{assetType,target,assetId:a.assetId,...(a.name?{name:a.name}:{})}
+      }).select("id,kind,status,request_id").maybeSingle();
+      if(error&&error.code==="23505"){
+        const existing=await db.from("studio_commands").select("id,kind,status,request_id").eq("owner_id",userId).eq("request_id",requestId).maybeSingle();
+        if(existing.data)return toolResult({command:existing.data,deduplicated:true});
+      }
+      if(error)throw error;
+      return toolResult({command:data,queued:true});
+    }
+    if(name==="studio_multi_task"){
+      const tasks=a.tasks as Array<z.infer<typeof studioTask>>;
+      const rows=tasks.map(task=>({
+        owner_id:userId,session_id:session.id,request_id:task.requestId??randomUUID(),kind:task.kind,
+        payload:task.kind==="build"?prepareStudioBuild(task):prepareStudioPatch(task)
+      }));
+      if(new Set(rows.map(row=>row.request_id)).size!==rows.length)
+        return toolResult({error:"DUPLICATE_REQUEST_ID"},true);
+      const {data,error}=await db.from("studio_commands").insert(rows).select("id,kind,status,request_id");
+      if(error)throw error;
+      return toolResult({tasks:data,queued:true,session_id:session.id,execution:"serialized"});
+    }
+    let payload:Json;let kind:"build"|"patch";
+    if(name==="studio_build"||name==="studio_live_build"){
+      kind="build";payload=prepareStudioBuild({documentId:a.documentId,document:a.document,requestId:a.requestId});
+    }else if(name==="studio_multi_edit"){
+      kind="patch";payload=prepareStudioPatch({documentId:a.documentId,operations:a.operations,requestId:a.requestId});
+    }else if(name==="studio_bind_asset"){
+      kind="patch";payload=prepareStudioBind({documentId:a.documentId,nodeId:a.nodeId,property:a.property,assetId:a.assetId,partId:a.partId,requestId:a.requestId});
+    }else return toolResult({error:"UNKNOWN_TOOL"},true);
+    const requestId=(a.requestId as string|undefined)??randomUUID();
+    const {data,error}=await db.from("studio_commands").insert({owner_id:userId,session_id:session.id,kind,payload,request_id:requestId})
+      .select("id,status,request_id").single();
+    if(error){
+      if(error.code==="23505"){
+        const existing=await db.from("studio_commands").select("id,status,request_id").eq("owner_id",userId).eq("request_id",requestId).maybeSingle();
+        if(existing.data)return toolResult({command:existing.data,deduplicated:true});
+      }
+      throw error;
+    }
+    return toolResult({command:data,queued:true,studio_online:Date.now()-Date.parse(session.last_seen_at)<60_000,
+      note:"Comando persistido; confira studio_command_status. O Roblox Studio aberto executará o comando."});
+  }catch(error){
+    const message=error instanceof AssetError?error.message:error instanceof z.ZodError?error.issues.slice(0,6).map(i=>i.path.join(".")+": "+i.message).join("; "):
+      error instanceof Error&&error.message==="STUDIO_BRIDGE_UNCONFIGURED"?"Bridge precisa de SUPABASE_SECRET_KEY.":
+      error instanceof Error&&error.message.startsWith("Imagem")?error.message:"Não foi possível concluir operação do Studio.";
+    return toolResult({error:error instanceof AssetError?error.code:"STUDIO_OPERATION_FAILED",message},true);
+  }
+}
+const redeem=z.object({action:z.literal("redeem"),code:z.string().regex(/^[0-9A-Fa-f]{12}$/),studio_name:z.string().trim().min(1).max(80)}).strict();
+const acknowledge=z.object({action:z.literal("ack"),command_id:uuid,status:z.enum(["completed","failed"]),result:z.object({
+  applied:z.number().int().min(0).max(100000).optional(),message:z.string().max(300).optional()
+}).strict().optional()}).strict();
+const pull=z.object({action:z.literal("pull")}).strict();
+async function studioSession(db:AdminDb,request:NextRequest){
+  const bearer=(request.headers.get("authorization")||"").match(/^Bearer ([A-Za-z0-9_-]{40,200})$/)?.[1];
+  if(!bearer)return null;
+  const {data}=await db.from("studio_sessions").select("id,owner_id,enabled").eq("token_hash",hash(bearer)).eq("enabled",true).maybeSingle();
+  return data??null;
+}
+export async function handleStudioBridge(request:NextRequest){
+  const rate=checkRateLimit("studio-bridge:"+getRateLimitKey(request),60,60_000);
+  if(!rate.allowed)return response({error:"RATE_LIMITED"},429);
+  const input=await readBoundedJson(request,30000);
+  if(!input.ok)return input.response;
+  const raw=input.data;
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return response({error:"INVALID_BODY"},400);
+  const body=raw as Json;
+  try{
+    const db=adminDb();
+    if(body.action==="redeem"){
+      const parsed=redeem.safeParse(body);
+      if(!parsed.success)return response({error:"INVALID_CODE"},400);
+      const codeHash=hash(parsed.data.code.toUpperCase());
+      const {data:code}=await db.from("studio_pair_codes").select("owner_id,expires_at,redeemed_at").eq("code_hash",codeHash).maybeSingle();
+      if(!code||code.redeemed_at||Date.parse(code.expires_at)<=Date.now())return response({error:"CODE_EXPIRED_OR_INVALID"},403);
+      const {data:claimed,error:claimError}=await db.from("studio_pair_codes").update({redeemed_at:new Date().toISOString()}).eq("code_hash",codeHash).is("redeemed_at",null)
+        .gt("expires_at",new Date().toISOString()).select("owner_id").maybeSingle();
+      if(claimError)throw claimError;
+      if(!claimed)return response({error:"CODE_ALREADY_USED"},409);
+      const token=randomBytes(32).toString("base64url");
+      const {data:session,error}=await db.from("studio_sessions").insert({
+        owner_id:claimed.owner_id,studio_name:parsed.data.studio_name,token_hash:hash(token)
+      }).select("id").single();
+      if(error)throw error;
+      return response({session_id:session.id,token});
+    }
+    const session=await studioSession(db,request);
+    if(!session)return response({error:"STUDIO_AUTH_REQUIRED"},401);
+    if(body.action==="selection"){
+      const parsed=StudioSelectionReportSchema.safeParse(body);
+      if(!parsed.success)return response({error:"INVALID_SELECTION"},400);
+      const {data:current}=await db.from("studio_selection_snapshots")
+        .select("revision").eq("session_id",session.id).maybeSingle();
+      if(current?.revision===parsed.data.revision)return response({accepted:true,unchanged:true});
+      const {error}=await db.from("studio_selection_snapshots").upsert({
+        session_id:session.id,owner_id:session.owner_id,revision:parsed.data.revision,
+        objects:parsed.data.objects,truncated:parsed.data.truncated,updated_at:new Date().toISOString()
+      },{onConflict:"session_id"});
+      if(error)throw error;
+      return response({accepted:true});
+    }
+    if(body.action==="pull"){
+      if(!pull.safeParse(body).success)return response({error:"INVALID_INPUT"},400);
+      const now=new Date().toISOString();
+      try {await advanceStudioAssets(db,session.owner_id,session.id);} catch { /* Isolar falhas externas de upload; edição do Studio continua. */ }
+      await db.from("studio_sessions").update({last_seen_at:now}).eq("id",session.id).eq("enabled",true);
+      // Comandos interrompidos podem ser retomados; o plugin mantém recibos locais por ID.
+      await db.from("studio_commands").update({status:"queued",started_at:null}).eq("session_id",session.id)
+        .eq("status","running").lt("started_at",new Date(Date.now()-180_000).toISOString());
+      const {data:items,error}=await db.from("studio_commands").select("id,kind,payload").eq("session_id",session.id)
+        .eq("status","queued").order("created_at",{ascending:true}).limit(1);
+      if(error)throw error;
+      const candidate=items?.[0];if(!candidate)return response({commands:[]});
+      const {data:claimed,error:lockError}=await db.from("studio_commands").update({status:"running",started_at:now})
+        .eq("id",candidate.id).eq("status","queued").select("id").maybeSingle();
+      if(lockError)throw lockError;
+      return response({commands:claimed?[candidate]:[]});
+    }
+    if(body.action==="ack"){
+      const parsed=acknowledge.safeParse(body);if(!parsed.success)return response({error:"INVALID_INPUT"},400);
+      const {data,error}=await db.from("studio_commands").update({
+        status:parsed.data.status,completed_at:new Date().toISOString(),result_json:parsed.data.result??{},
+        error_message:parsed.data.status==="failed"?(parsed.data.result?.message??"Falha no plugin"):null
+      }).eq("session_id",session.id).eq("id",parsed.data.command_id).eq("status","running").select("id,status").maybeSingle();
+      if(error)throw error;
+      if(!data){
+        const previous=await db.from("studio_commands").select("id,status").eq("id",parsed.data.command_id).eq("session_id",session.id).maybeSingle();
+        if(previous.data?.status===parsed.data.status)return response({acknowledged:true,deduplicated:true});
+        return response({error:"COMMAND_NOT_RUNNING"},409);
+      }
+      return response({acknowledged:true});
+    }
+    return response({error:"UNKNOWN_ACTION"},400);
+  }catch(error){
+    return response({error:error instanceof Error&&error.message==="STUDIO_BRIDGE_UNCONFIGURED"?"STUDIO_BRIDGE_UNCONFIGURED":"STUDIO_INTERNAL_ERROR"},503);
+  }
+}

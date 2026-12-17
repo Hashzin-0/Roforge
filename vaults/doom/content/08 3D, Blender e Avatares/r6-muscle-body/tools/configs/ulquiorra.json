@@ -1,0 +1,140 @@
+{
+  "_about": "Ulquiorra Cifer test (2026-12-01): Hollow hole through the body (prep_hole.py + jacket hole), '4' tattoo on the left chest, Arrancar top with a front V + open collar, hip length, subtle shadows.",
+  "name": "ulquiorra",
+  "lab": "~/Downloads/r6-muscle-lab/ulquiorra",
+  "builder": "make_ulquiorra.py",
+  "skin": {
+    "paint_env": {
+      "SKIN_BASE": "238,238,240",
+      "SKIN_SHADOW": "214,215,222",
+      "SKIN_DEEP": "176,178,190",
+      "SKIN_BAND": "238,238,240",
+      "SKIN_HI": "246,246,248",
+      "SKIN_HAND_LIFT": "0.6"
+    },
+    "bake_env": {
+      "SKIN_BASE": "238,238,240",
+      "SKIN_SHADOW": "214,215,222",
+      "SKIN_DEEP": "176,178,190",
+      "SKIN_BAND": "238,238,240",
+      "SKIN_HI": "246,246,248",
+      "SKIN_HAND_LIFT": "0.6",
+      "HOLE_BLACK": "0,1.58,0.22,0.30",
+      "DECAL": "ulquiorra_4.png|0.50,1.30,0.62"
+    }
+  },
+  "cloth_env": {
+    "SKIN_CREASE_W": "0",
+    "SKIN_OCCL_W": "0",
+    "SKIN_NSMOOTH": "400",
+    "SKIN_TERM": "-0.2"
+  },
+  "paint_env": {
+    "SKIN_FOLD_SHADE": "1.5"
+  },
+  "fit_env": {
+    "loose": {
+      "SKIN_AO": "1",
+      "SKIN_AO_K": "0.5",
+      "SKIN_TERM": "-0.11",
+      "SKIN_SOFT": "0.14",
+      "SKIN_JACKET_SHADE": "0",
+      "SKIN_FOLD_W": "2.5",
+      "SKIN_FOLD_A": "0.03",
+      "SKIN_FOLD_HI": "0",
+      "SKIN_FOLD_DARK": "0.45",
+      "SKIN_FOLD_WSCALE": "0.6",
+      "SKIN_FOLD_NSCALE": "1.0"
+    },
+    "fitted": {
+      "SKIN_AO": "1",
+      "SKIN_AO_K": "0.5",
+      "SKIN_TERM": "-0.11",
+      "SKIN_SOFT": "0.14",
+      "SKIN_JACKET_SHADE": "0",
+      "SKIN_FOLD_W": "2.5",
+      "SKIN_FOLD_A": "0.03",
+      "SKIN_FOLD_HI": "0",
+      "SKIN_FOLD_DARK": "0.45",
+      "SKIN_FOLD_WSCALE": "0.6",
+      "SKIN_FOLD_NSCALE": "0.8",
+      "SKIN_CREASE_W": "0.22",
+      "SKIN_OCCL_W": "0.22",
+      "SKIN_NSMOOTH": "130"
+    }
+  },
+  "colours": {
+    "white": {
+      "SKIN_BASE": "228,228,234",
+      "SKIN_SHADOW": "216,217,226",
+      "SKIN_DEEP": "202,204,215",
+      "SKIN_BAND": "228,228,234",
+      "SKIN_HI": "228,228,234"
+    },
+    "black": {
+      "SKIN_BASE": "32,32,38",
+      "SKIN_SHADOW": "26,26,32",
+      "SKIN_DEEP": "21,21,27",
+      "SKIN_BAND": "32,32,38",
+      "SKIN_HI": "32,32,38"
+    }
+  },
+  "paint_groups": [
+    {
+      "colour": "white",
+      "folds": "jacket",
+      "fit": "fitted",
+      "parts": "Cloth_Jacket"
+    },
+    {
+      "colour": "white",
+      "folds": "sleeve",
+      "fit": "loose",
+      "parts": "Cloth_SleeveR,Cloth_SleeveL"
+    },
+    {
+      "colour": "white",
+      "folds": "hakama",
+      "fit": "loose",
+      "parts": "Cloth_PantsR,Cloth_PantsL"
+    },
+    {
+      "colour": "white",
+      "folds": "",
+      "fit": "loose",
+      "parts": "Cloth_Collar"
+    },
+    {
+      "colour": "black",
+      "folds": "",
+      "fit": "loose",
+      "parts": "Cloth_Sash,Cloth_ShoeR,Cloth_ShoeL"
+    }
+  ],
+  "check": {
+    "HANDS_Z": "0.32",
+    "HEAD_HIDE_BELOW": "0",
+    "MIN_PX": "25",
+    "ALLOW": "-0.65,-1,0.95,0.65,0.0,2.0;-0.25,-1,1.34,0.25,1,1.82"
+  },
+  "export": true,
+  "body_prep": "prep_hole.py",
+  "body_prep_env": {
+    "HOLE": "0,1.58,0.22",
+    "HOLE_END": "0.30"
+  },
+  "head": {
+    "face": "head/face_src.png",
+    "skin": "238,238,240",
+    "env": {
+      "SKIN_SHADOW": "214,215,222",
+      "HAIR_OBJ": "{lab}/head/studio_export/ulquiorra_hair.obj",
+      "DUMMY_PREFIX": "Ulquiorraheadfinal",
+      "HAIR_GROUP": "Handle1",
+      "HAIR_KEEP_DARK": "1",
+      "HAIR_STYLE_COLS": "196,204,222;232,236,244;252,252,255",
+      "FACE_W_DEG": "92",
+      "FACE_TOP": "0.66"
+    }
+  }
+}
