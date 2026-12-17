@@ -61,7 +61,7 @@ studio_multi_task enfileira de 2 a 8 tarefas com kind=build/patch na mesma sess�
 
 ## Inserção direta de assets
 
-studio_insert_asset recebe session_id, assetId, assetType (Model, Sound ou Animation), target (serviço do Roblox previamente permitido), name opcional e requestId opcional. O plugin cria instâncias Sound/Animation com os IDs e usa InsertService:LoadAsset para modelos próprios/autorizados. Modelos com LuaSourceContainer são rejeitados antes de serem colocados na experiência. A operação só finaliza após ACK e está sujeita às permissões do Roblox. Não instala scripts vindos de assets externos. Migração adicional: 20261214014000_roforge_studio_insert_assets.sql.
+studio_insert_asset recebe session_id, assetId, assetType (Sound ou Animation), target, name opcional e requestId opcional. O plugin cria instâncias com IDs existentes e a operação finaliza após ACK. Modelos devem ser inseridos pelo Creator Store do Studio. A ponte não carrega modelos remotos por InsertService. A publicação de modelos autorizados pelo conector OAuth permanece disponível conforme as regras do Open Cloud. Migração adicional: 20261214014000_roforge_studio_insert_assets.sql.
 
 ## Seleção nativa do Roblox Studio
 
@@ -69,7 +69,7 @@ A integração utiliza `Selection:Get()`, `Selection:Set()` e `Selection.Selecti
 
 `studio_select` seleciona 1 a 50 objetos administrados pelo Roforge por `documentId`, `nodeId`, `partId?`. Também seleciona automaticamente a raiz em Direct Build e o novo objeto em adições/importações. `studio_edit_selection` aplica até 20 propriedades permitidas a no máximo 50 objetos **atualmente selecionados**. A revisão `revision` obtida em `studio_get_selection` é obrigatória e deve coincidir com a seleção no momento da execução para evitar edições depois de mudanças manuais.
 
-Por padrão, o plugin **bloqueia edição de objetos externos ao Roforge**; a pessoa pode ativar temporariamente o botão local "Edição externa: Permitida", assumindo que a seleção é intencional. O código fonte, propriedades Parent/Source e a execução de scripts permanecem proibidos. O comando não permite remoção ou execução arbitrária nos objetos externos. Edições do Studio respeitam a gravação pelo ChangeHistoryService para Ctrl+Z quando o Studio habilita gravação. Migração: `20261214015000_roforge_studio_selection.sql`.
+Por padrão, o plugin **bloqueia edição de objetos externos ao Roforge**; a pessoa pode ativar temporariamente o botão local "Seleção externa: Permitida", assumindo que a seleção é intencional. A habilitação também permite enviar os metadados dos objetos externos selecionados. O código fonte, propriedades Parent/Source e a execução de scripts permanecem proibidos. O comando não permite remoção ou execução arbitrária nos objetos externos. Edições do Studio respeitam a gravação pelo ChangeHistoryService para Ctrl+Z quando o Studio habilita gravação. Migração: `20261214015000_roforge_studio_selection.sql`.
 
 ## VS Code, LLM e Rojo
 
@@ -94,3 +94,7 @@ A LLM pode transformar documentos pelo MCP (`ui.convert.*`, `ui.style.*`, `ui.mo
 `spatialTarget: "hud" | "world"` controla o local onde a geometria 3D aparece. `hudDistance` controla a distância do HUD à câmera (2–60 studs). No HUD, a orientação inicial frontal é configurável, mas o movimento individual é livre: cada Part possui `RoforgeHudPose` (CFrameValue) para TweenService animar o ângulo local sem travar a orientação. O sistema não altera CameraType nem depende de ViewportFrame. HUD normal usa uma Part; avançado várias; híbrido preserva a ScreenGui 2D e cria apenas os elementos selecionados em 3D.
 
 Os controles renderizados por SurfaceGui devem estar em PlayerGui e referenciar uma Part com `Adornee`. Um ViewportFrame não suporta GuiObjects aninhados; é opcional para modelos 3D. A opção de destino aparece no Editor3D e é respeitada em `studio_build`, nos exports estático/scriptado e nas conversões. No Studio, o plugin instala um LocalScript gerado de fonte local confiável, não executa Luau remoto fornecido por LLM. Os rigs de HUD precisam de validação de animações e input em sessão real de Roblox Studio.
+
+## Limites da versão 1.1 do plugin
+
+O Live Build precisa ser iniciado explicitamente. Por padrão, apenas a seleção gerenciada é enviada. As mudanças locais de propriedades e hierarquia ainda não são enviadas como patches ao site. Motion, regras responsivas e interações do editor web ainda não são compilados por esta ponte. O template HUD local desabilitado acompanha o Script raiz e é clonado para o projeto quando necessário. Consulte `plugins/roforge-studio/README.md` para a montagem.

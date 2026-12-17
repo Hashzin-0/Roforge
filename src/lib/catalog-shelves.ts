@@ -25,21 +25,21 @@ export async function getCatalogShelfPage(kind:CatalogShelfKind,offset:number) {
       const records = await getCatalogIndex(type[kind]);
       return sliceCatalogShelf(records,offset,x=>({
         href:catalogShelfInfo[kind].href + (kind==="agents"||kind==="mcps" ? "?item=" : "/") + encodeURIComponent(x.slug),
-        title:x.title,description:x.description,category:x.category,origin:x.origin
+        title:x.title,description:x.description,category:x.category,origin:x.origin,author:x.author,authorUrl:x.authorUrl,availability:x.availability??"available"
       }));
     }
     case "directives":
-      return sliceCatalogShelf(await getDirectiveIndex(),offset,x=>({href:"/catalogo/diretriz/"+encodeURIComponent(x.slug),title:x.title,description:x.description,category:x.scope,origin:x.origin}));
+      return sliceCatalogShelf(await getDirectiveIndex(),offset,x=>({href:"/catalogo/diretriz/"+encodeURIComponent(x.slug),title:x.title,description:x.description,category:x.scope,origin:x.origin,author:x.author,authorUrl:x.authorUrl,availability:"available"}));
     case "vaults":
-      return sliceCatalogShelf(await getVaultIndex(),offset,x=>({href:"/catalogo/vault/"+encodeURIComponent(x.slug),title:x.title,description:x.description,category:x.version,origin:x.origin}));
+      return sliceCatalogShelf(await getVaultIndex(),offset,x=>({href:"/catalogo/vault/"+encodeURIComponent(x.slug),title:x.title,description:x.description,category:x.version,origin:x.origin,author:x.author,authorUrl:x.authorUrl,availability:x.availability??"available"}));
     case "assets": {
       const {items,total}=await getAssetIndexPage(offset,CATALOG_SHELF_PAGE_SIZE);
       if(offset>total)throw new RangeError("Offset inválido");
-      const page=sliceCatalogShelf(items,0,x=>({href:"/catalogo/assets/"+encodeURIComponent(x.categories[0])+"/"+encodeURIComponent(x.slug),title:x.title,description:x.description,category:x.format,origin:x.origin}));
+      const page=sliceCatalogShelf(items,0,x=>({href:"/catalogo/assets/"+encodeURIComponent(x.categories[0])+"/"+encodeURIComponent(x.slug),title:x.title,description:x.description,category:x.format,origin:x.origin,author:x.author,authorUrl:x.authorUrl,availability:x.availability??"available"}));
       const end=offset+items.length;
       return {...page,total,nextOffset:end<total?end:null};
     }
     case "jailbreaks":
-      return sliceCatalogShelf(getJailbreakIndex(),offset,x=>({href:"/catalogo/jailbreak/"+encodeURIComponent(x.slug),title:x.title,description:x.description,category:x.category,origin:x.origin}));
+      return sliceCatalogShelf(getJailbreakIndex(),offset,x=>({href:"/catalogo/jailbreak/"+encodeURIComponent(x.slug),title:x.title,description:x.description,category:x.category,origin:x.origin,author:x.author,availability:"available"}));
   }
 }

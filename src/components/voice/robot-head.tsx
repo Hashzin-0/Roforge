@@ -12,14 +12,14 @@ const stateMap: Record<VoiceState, RobotHeadState> = {
   error: "error"
 };
 
-export function RobotHead({state,size=116}:{state:VoiceState;size?:number}) {
+export function RobotHead({state,size=92}:{state:VoiceState;size?:number}) {
   return <RobotHeadCanvas
     shape="rectangle"
     state={stateMap[state]}
     size={size}
-    color="#8da6b7"
-    trimColor="#d3dfdf"
-    screenColor="#dceee9"
+    color="#b66026"
+    trimColor="#efb17b"
+    screenColor="#ffe0b5"
     speed={1}
     interactive={false}
     floorShadow={false}

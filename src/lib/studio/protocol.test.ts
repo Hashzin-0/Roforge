@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {prepareStudioBuild,prepareStudioPatch,prepareStudioBind} from "./protocol";
+import {prepareStudioBuild,prepareStudioPatch,prepareStudioBind,StudioInsertAssetTypeSchema} from "./protocol";
 import {DEFAULT_SPATIAL3D} from "@/lib/ui/editor3d";
 const documentId="22222222-2222-4222-8222-222222222222";
 const doc={schemaVersion:"1.0",name:"Inventory",root:{id:"screen",className:"ScreenGui",name:"InventoryUI",
@@ -48,5 +48,13 @@ describe("Roforge Studio spatial destination contract",()=>{
     expect(prepareStudioBuild({documentId,document:world}).document.spatialTarget).toBeUndefined();
     expect(()=>prepareStudioBuild({documentId,document:{...doc,spatialTarget:"hud"}})).toThrow();
     expect(()=>prepareStudioBuild({documentId,document:{...world,spatialTarget:"hud",hudDistance:100}})).toThrow();
+  });
+});
+
+describe("Inserção de assets no Studio",()=>{
+  it("aceita referências de áudio e animação e reserva modelos ao fluxo nativo",()=>{
+    expect(StudioInsertAssetTypeSchema.safeParse("Sound").success).toBe(true);
+    expect(StudioInsertAssetTypeSchema.safeParse("Animation").success).toBe(true);
+    expect(StudioInsertAssetTypeSchema.safeParse("Model").success).toBe(false);
   });
 });
