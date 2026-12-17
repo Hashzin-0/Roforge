@@ -5,6 +5,7 @@ import {z} from "zod";
 import {assetCategories,type AssetCategory} from "./asset-categories";
 import {Availability} from "./resource-lifecycle";
 import {loadObjaverseAssets} from "./objaverse-assets";
+import {loadRobloxAssets} from "./roblox-assets";
 import {releaseOverrides} from "./server/resource-lifecycle";
 export {assetCategories} from "./asset-categories";
 export type {AssetCategory} from "./asset-categories";
@@ -35,6 +36,8 @@ export const assetSchema=z.object({
    format:z.enum(["glb","rbxmx"]),url:z.string().url().refine(v=>v.startsWith("https://nextz0123.github.io/catalogo-3d/")),
    sha256:z.string().regex(/^[a-f0-9]{64}$/),bytes:z.number().int().positive()
   }).strict()).min(1)}).strict(),
+  z.object({provider:z.literal("skyrally"),path:z.string().regex(/^assets\/models\/[A-Za-z0-9_\/-]+\.glb$/),sha256:z.string().regex(/^[a-f0-9]{64}$/),bytes:z.number().int().positive().max(99000000)}).strict(),
+  z.object({provider:z.literal("roblox-store"),assetId:z.number().int().positive().safe()}).strict(),
   z.object({provider:z.enum(["free3d","cgtrader","pixabay","itch"])}).strict()
  ]).optional(),
  remotePreviewUrl:url.optional(),
@@ -66,7 +69,7 @@ const loadVaults=cache(()=>readCatalog("vaults/catalog.json",z.array(vaultSchema
 let assetRecords:Promise<Map<string,AssetItem>>|undefined;
 function assetRecordsBySlug(){
  if(!assetRecords)assetRecords=(async()=>{
-  const data=[...await loadAssets(),...await loadObjaverseAssets(),...await loadSourcePageAssets()];
+  const data=[...await loadAssets(),...await loadObjaverseAssets(),...await loadSourcePageAssets(),...await loadRobloxAssets()];
   const records=new Map<string,AssetItem>();
   for(const item of data){if(records.has(item.slug))throw new Error("Asset duplicado: "+item.slug);records.set(item.slug,item);}
   return records;

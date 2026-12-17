@@ -1,8 +1,14 @@
 import type {AssetItem} from "./resource-catalog";
+import {skyUrl} from "./roblox-assets";
 import {sketchfabDownloadInfo} from "./objaverse-assets";
 
 export function assetDownloadInfo(item:AssetItem){
  const remote=item.remote;
+ if(remote?.provider==="skyrally")return {slug:item.slug,license:item.license,author:item.author,sourceUrl:item.sourceUrl,
+  downloads:[{format:"glb",url:"/api/v3.5/assets/"+item.slug+"/download",method:"GET",sha256:remote.sha256,bytes:remote.bytes}],
+  originalUrl:skyUrl(remote.path)};
+ if(remote?.provider==="roblox-store")return {slug:item.slug,license:item.license,author:item.author,sourceUrl:item.sourceUrl,
+  instructions:"Referência do Creator Store. A disponibilidade gratuita no Studio não concede redistribuição externa. Consulte a página original e as permissões do autor."};
  if(remote?.provider==="sketchfab")return {slug:item.slug,license:item.license,author:item.author,...sketchfabDownloadInfo(remote)};
  if(remote?.provider==="kim")return {slug:item.slug,license:item.license,author:item.author,sourceUrl:item.sourceUrl,
   downloads:remote.downloads.map(d=>({...d,method:"GET"}))};

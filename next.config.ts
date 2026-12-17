@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
       "./assets/objaverse/*.json",
       "./assets/source-pages.json",
       "./assets/kim-library.json",
+      "./assets/roblox/*.json",
       "./vaults/vanta-v2-5/index.json",
       "./vaults/doom/index.json",
       "./skills/**/*",

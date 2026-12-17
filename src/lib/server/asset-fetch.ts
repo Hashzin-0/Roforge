@@ -1,18 +1,20 @@
 import type {AssetItem} from "../resource-catalog";
+import {skyUrl} from "../roblox-assets";
 import {sketchfabDownloadInfo} from "../objaverse-assets";
 
 export const ASSET_CHUNK_BYTES=131072;
 function allowed(url:URL){
  const host=url.hostname;
  return url.protocol==="https:"&&!url.username&&!url.password&&!url.port&&
-  (host==="nextz0123.github.io"||host==="huggingface.co"||host.endsWith(".hf.co")||host.endsWith(".huggingface.co"));
+  (host==="raw.githubusercontent.com"||host==="nextz0123.github.io"||host==="huggingface.co"||host.endsWith(".hf.co")||host.endsWith(".huggingface.co"));
 }
 export async function fetchAssetChunk(item:AssetItem,offset:number,part=1,fetcher:typeof fetch=fetch){
  if(!Number.isSafeInteger(offset)||offset<0||offset>2_000_000_000||!Number.isSafeInteger(part)||part<1)throw new Error("INVALID_INPUT");
  const remote=item.remote;
  let target:string;
  let sha256:string|undefined;
- if(remote?.provider==="sketchfab"&&part===1)target=sketchfabDownloadInfo(remote).mirrorDownload.url;
+ if(remote?.provider==="skyrally"&&part===1){target=skyUrl(remote.path);sha256=remote.sha256;}
+ else if(remote?.provider==="sketchfab"&&part===1)target=sketchfabDownloadInfo(remote).mirrorDownload.url;
  else if(remote?.provider==="kim"&&remote.downloads[part-1]){
   target=remote.downloads[part-1].url;sha256=remote.downloads[part-1].sha256;
  }else throw new Error("DOWNLOAD_UNAVAILABLE");
