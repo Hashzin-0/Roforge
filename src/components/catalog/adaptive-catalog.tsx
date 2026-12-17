@@ -94,8 +94,8 @@ export function AdaptiveCatalog({kind,items,initialSlug}:{kind:AdaptiveKind;item
  return <div className="adaptive-catalog" data-mode={mode}>
   {initialSlug&&<div className="detail-back"><Link href={root}><ArrowLeft size={15}/>Todos os {labels[kind].title.toLowerCase()}</Link></div>}
   {!initialSlug&&<header className="adaptive-catalog-header"><div><span className="eyebrow">BIBLIOTECA / {kind.toUpperCase()}</span><h1>{labels[kind].title}</h1><p>{labels[kind].description}</p></div>
-   <Link className="community-primary adaptive-publish" href={"/catalogo/comunidade/enviar?kind="+kind}><Plug size={16}/>Publicar {labels[kind].singular.toLowerCase()}</Link></header>
-  {loading?<div className="adaptive-loading" role="status">Consultando publicações aprovadas…</div>:<>
+   <Link className="community-primary adaptive-publish" href={"/catalogo/comunidade/enviar?kind="+kind}><Plug size={16}/>Publicar {labels[kind].singular.toLowerCase()}</Link></header>}
+  {loading&&!selected?<div className="adaptive-loading" role="status">Consultando publicações aprovadas…</div>:<>
   {error&&<p className="community-error" role="alert">{error} Os registros do Roforge continuam disponíveis.</p>}
   {initialSlug?<>{selected?<ResourceDetail item={selected} kind={kind}/>:<p className="catalog-empty">Recurso não encontrado ou não publicado.</p>}</>
   :mode==="empty"?<section className="adaptive-empty"><Plug size={28}/><h2>Ainda não há {labels[kind].title.toLowerCase()} publicados.</h2><p>Publicações passam por auditoria de segurança antes de entrar no catálogo.</p>{kind==="plugin"&&<p>Roforge Studio permanece em desenvolvimento e ainda não está publicado na Creator Store. <a href="https://github.com/Hashzin-0/Roforge/tree/main/plugins/roforge-studio" target="_blank" rel="noopener noreferrer">Código-fonte do plugin</a>.</p>}</section>
