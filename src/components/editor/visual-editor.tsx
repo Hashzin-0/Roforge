@@ -2019,8 +2019,9 @@ export default function VisualEditor() {
         const removedId = removed && typeof removed.nodeId === "string" ? removed.nodeId : null;
         commit(next);
         if (removedId) {
-          const remaining = part?.nodes ?? [next.root];
-          const fallback = remaining.flatMap(visitTree).find((node) => node.id === selectedId) ?? remaining[0] ?? next.root;
+          const remaining = selectedPartId === "main" ? [next.root] : next.spatialParts?.find((item) => item.id === selectedPartId)?.nodes ?? [];
+          const remainingNodes: UiNode[] = remaining.flatMap(visitTree);
+          const fallback = remainingNodes.find((node) => node.id === selectedId) ?? remaining[0] ?? next.root;
           setSelectedId(fallback.id); setSelectedIds([fallback.id]); setActiveLeftTab("layers");
         }
         const added = operations.find((operation) => operation.op === "addNode");
