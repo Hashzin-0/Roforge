@@ -41,3 +41,6 @@ Outras Skills especializadas a comparar contra Vanta: https://github.com/MSayib/
 **Importacao Kenney validada:** 53.097 arquivos, 264.533.204 bytes originais e 7 partes ZIP armazenadas com SHA-256 e manifesto Git SHA por arquivo em `vaults/doom/archives/kenney-cc0/`. Arquivos do espelho sao CC0; ele nao inclui todos os pacotes originais do autor.
 
 | Ropilot / Pinevex | https://github.com/whutdev/pinevex-renderer | Código Pinevex Apache 2.0 com avisos; mídia Ropilot e cliente sem licença confirmada apenas por links. Consulte a pasta Ropilot no Doom. |
+
+
+| Magnus Vault Free | https://aimaxing.netlify.app/vault/free/ | Referência ao canal oficial. A licença proíbe cópia, reescrita e redistribuição das notas. Os guias de produção são originais e baseados na documentação pública do Roblox. |
