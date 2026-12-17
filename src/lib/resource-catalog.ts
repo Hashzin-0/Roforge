@@ -6,6 +6,7 @@ import {assetCategories,type AssetCategory} from "./asset-categories";
 import {Availability} from "./resource-lifecycle";
 import {loadObjaverseAssets} from "./objaverse-assets";
 import {loadRobloxAssets} from "./roblox-assets";
+import {loadOpenModels} from "./open-models";
 import {releaseOverrides} from "./server/resource-lifecycle";
 export {assetCategories} from "./asset-categories";
 export type {AssetCategory} from "./asset-categories";
@@ -37,6 +38,7 @@ export const assetSchema=z.object({
    sha256:z.string().regex(/^[a-f0-9]{64}$/),bytes:z.number().int().positive()
   }).strict()).min(1)}).strict(),
   z.object({provider:z.literal("skyrally"),path:z.string().regex(/^assets\/models\/[A-Za-z0-9_\/-]+\.glb$/),sha256:z.string().regex(/^[a-f0-9]{64}$/),bytes:z.number().int().positive().max(99000000)}).strict(),
+  z.object({provider:z.literal("open-library"),source:z.enum(["papy","mint"]),path:z.string().min(1).max(300),id:z.string().regex(/^[a-f0-9]{40,64}$/),bytes:z.number().int().positive().max(20000000)}).strict(),
   z.object({provider:z.literal("roblox-store"),assetId:z.number().int().positive().safe()}).strict(),
   z.object({provider:z.enum(["free3d","cgtrader","pixabay","itch"])}).strict()
  ]).optional(),
@@ -69,7 +71,7 @@ const loadVaults=cache(()=>readCatalog("vaults/catalog.json",z.array(vaultSchema
 let assetRecords:Promise<Map<string,AssetItem>>|undefined;
 function assetRecordsBySlug(){
  if(!assetRecords)assetRecords=(async()=>{
-  const data=[...await loadAssets(),...await loadObjaverseAssets(),...await loadSourcePageAssets(),...await loadRobloxAssets()];
+  const data=[...await loadAssets(),...await loadObjaverseAssets(),...await loadSourcePageAssets(),...await loadRobloxAssets(),...await loadOpenModels()];
   const records=new Map<string,AssetItem>();
   for(const item of data){if(records.has(item.slug))throw new Error("Asset duplicado: "+item.slug);records.set(item.slug,item);}
   return records;

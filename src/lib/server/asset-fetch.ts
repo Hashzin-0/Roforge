@@ -1,13 +1,14 @@
 import type {AssetItem} from "../resource-catalog";
 import {open} from "node:fs/promises";
 import {join} from "node:path";
+import {openModelUrl} from "../open-models";
 import {sketchfabDownloadInfo} from "../objaverse-assets";
 
 export const ASSET_CHUNK_BYTES=131072;
 function allowed(url:URL){
  const host=url.hostname;
  return url.protocol==="https:"&&!url.username&&!url.password&&!url.port&&
-  (host==="raw.githubusercontent.com"||host==="nextz0123.github.io"||host==="huggingface.co"||host.endsWith(".hf.co")||host.endsWith(".huggingface.co"));
+  (host==="cdn.mint.gg"||host==="raw.githubusercontent.com"||host==="nextz0123.github.io"||host==="huggingface.co"||host.endsWith(".hf.co")||host.endsWith(".huggingface.co"));
 }
 export async function fetchAssetChunk(item:AssetItem,offset:number,part=1,fetcher:typeof fetch=fetch){
  if(!Number.isSafeInteger(offset)||offset<0||offset>2_000_000_000||!Number.isSafeInteger(part)||part<1)throw new Error("INVALID_INPUT");
@@ -27,7 +28,10 @@ export async function fetchAssetChunk(item:AssetItem,offset:number,part=1,fetche
     nextOffset:offset+bytesRead<stat.size?offset+bytesRead:null,sha256:remote.sha256};
   } finally {await file.close();}
  }
- if(remote?.provider==="sketchfab"&&part===1)target=sketchfabDownloadInfo(remote).mirrorDownload.url;
+ if(remote?.provider==="open-library"&&part===1){
+  if(offset>=remote.bytes)throw new Error("INVALID_INPUT");
+  target=openModelUrl(remote);
+ }else if(remote?.provider==="sketchfab"&&part===1)target=sketchfabDownloadInfo(remote).mirrorDownload.url;
  else if(remote?.provider==="kim"&&remote.downloads[part-1]){
   target=remote.downloads[part-1].url;sha256=remote.downloads[part-1].sha256;
  }else throw new Error("DOWNLOAD_UNAVAILABLE");
@@ -57,6 +61,7 @@ export async function fetchAssetChunk(item:AssetItem,offset:number,part=1,fetche
  }finally{await reader.cancel().catch(()=>undefined);}
  if(size!==Number(range[2])-offset+1)throw new Error("INCOMPLETE_CHUNK");
  const total=Number(range[3]);
+ if(remote?.provider==="open-library"&&total!==remote.bytes)throw new Error("SOURCE_MISMATCH");
  return {encoding:"base64",data:Buffer.concat(chunks).toString("base64"),offset,bytes:size,totalBytes:total,
-  nextOffset:offset+size<total?offset+size:null,sha256};
+  nextOffset:offset+size<total?offset+size:null,sha256,gitBlobSha1:remote?.provider==="open-library"&&remote.source==="papy"?remote.id:undefined};
 }

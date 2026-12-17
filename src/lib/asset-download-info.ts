@@ -1,9 +1,13 @@
 import type {AssetItem} from "./resource-catalog";
+import {openModelUrl} from "./open-models";
 import {skyUrl} from "./roblox-assets";
 import {sketchfabDownloadInfo} from "./objaverse-assets";
 
 export function assetDownloadInfo(item:AssetItem){
  const remote=item.remote;
+ if(remote?.provider==="open-library")return {slug:item.slug,license:item.license,author:item.author,sourceUrl:item.sourceUrl,
+  originalUrl:openModelUrl(remote),downloads:[{format:"glb",url:"/api/v3.5/assets/"+item.slug+"/download",method:"GET",bytes:remote.bytes}],
+  ...(remote.source==="papy"?{gitBlobSha1:remote.id}:{sourceArtifactId:remote.id})};
  if(remote?.provider==="skyrally")return {slug:item.slug,license:item.license,author:item.author,sourceUrl:item.sourceUrl,
   downloads:[{format:"glb",url:"/api/v3.5/assets/"+item.slug+"/download",method:"GET",sha256:remote.sha256,bytes:remote.bytes}],
   originalUrl:skyUrl(remote.path)};

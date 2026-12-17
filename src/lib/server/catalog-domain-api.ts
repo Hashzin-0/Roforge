@@ -1,3 +1,4 @@
+import {downloadOpenModel} from "./open-model-download";
 import { NextRequest, NextResponse } from "next/server";
 import { lstat } from "node:fs/promises";
 import { createReadStream } from "node:fs";
@@ -101,7 +102,7 @@ export async function assetList(request: NextRequest) {
     (!origin || item.origin === origin) && (!f.q ||
       [item.title, item.description, item.author, ...item.tags].join(" ").toLocaleLowerCase("pt-BR").includes(f.q)));
   return NextResponse.json(paged(entries.map(item => ({
-    ...item, apiDownloadUrl: item.availability==="available" && (item.downloadUrl || item.remote?.provider==="sketchfab" || item.remote?.provider==="kim" || item.remote?.provider==="skyrally") ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined,
+    ...item, apiDownloadUrl: item.availability==="available" && (item.downloadUrl || item.remote?.provider==="sketchfab" || item.remote?.provider==="kim" || item.remote?.provider==="skyrally" || item.remote?.provider==="open-library") ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined,
     apiDownloadParts: item.availability==="available" ? item.downloadParts?.map((part,index)=>({label:part.label,sizeBytes:part.sizeBytes,url:"/api/v3.5/assets/"+encodeURIComponent(item.slug)+"/download?part="+(index+1)})) : undefined
   })), f.page, f.limit), { headers });
 }
@@ -111,7 +112,7 @@ export async function assetDetail(request: NextRequest, entrySlug: string) {
   if (!slug.test(entrySlug)) return fail(404, "NOT_FOUND", "Asset inexistente.");
   const item = await getAssetEntry(entrySlug);
   return item ? NextResponse.json({ data: { ...item,
-    apiDownloadUrl: item.availability==="available" && (item.downloadUrl || item.remote?.provider==="sketchfab" || item.remote?.provider==="kim" || item.remote?.provider==="skyrally") ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined,
+    apiDownloadUrl: item.availability==="available" && (item.downloadUrl || item.remote?.provider==="sketchfab" || item.remote?.provider==="kim" || item.remote?.provider==="skyrally" || item.remote?.provider==="open-library") ? "/api/v3.5/assets/" + encodeURIComponent(item.slug) + "/download" : undefined,
     apiDownloadParts: item.availability==="available" ? item.downloadParts?.map((part,index)=>({label:part.label,sizeBytes:part.sizeBytes,url:"/api/v3.5/assets/"+encodeURIComponent(item.slug)+"/download?part="+(index+1)})) : undefined
   } }, { headers }) : fail(404, "NOT_FOUND", "Asset inexistente.");
 }
@@ -129,6 +130,15 @@ export async function assetDownload(request: NextRequest, entrySlug: string) {
   const params = request.nextUrl.searchParams;
   if ([...params.keys()].some(key => key !== "part") || params.getAll("part").length > 1)
     return fail(400, "INVALID_PART", "Parâmetros de download inválidos.");
+  if(item?.remote?.provider==="open-library"){
+    if(params.has("part"))return fail(400,"INVALID_PART","Parte inexistente.");
+    try {
+      const data=await downloadOpenModel(item.remote);
+      return new NextResponse(new Uint8Array(data),{headers:{...headers,"Content-Type":"model/gltf-binary",
+        "Content-Disposition":'attachment; filename="'+entrySlug+'.glb"',"Content-Length":String(data.length),
+        "Content-Security-Policy":"sandbox"}});
+    } catch {return fail(502,"SOURCE_UNAVAILABLE","O arquivo original está indisponível ou não corresponde ao catálogo.");}
+  }
   if(item?.remote?.provider==="skyrally"){
     if(params.has("part"))return fail(400,"INVALID_PART","Parte inexistente.");
     return NextResponse.redirect(new URL("/assets/files/skyrally/"+item.remote.sha256+".glb",request.url),{status:307,headers});
