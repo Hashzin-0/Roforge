@@ -34,3 +34,7 @@ O lote complementar `archives/curated-audio/` contém efeitos WAV derivados do e
 ### Pixel Art Atlas
 
 O lote `archives/pixel-atlas/` contém 100.000 sprites PNG sintéticos únicos por hash de pixels, agrupados em 2.988 assuntos com variantes. Consulte os manifestos por parte e a documentação de licença no README do lote. A licença CC0 declarada pelo autor convive com condições comerciais do Krea 2. A seleção visual foi automatizada e revisada por amostra.
+
+### Modelos, movimento e efeitos ambientais
+
+`archives/quaternius-cc0/` contém 68 modelos de natureza e 18 clipes com rig. Os modelos glTF precisam dos buffers e texturas compartilhados. `archives/zuujis-effects/` contém 10 folhas animadas com coordenadas. Consulte os READMEs dos lotes para reconstrução e auditoria.

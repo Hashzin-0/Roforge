@@ -1,0 +1,65 @@
+{
+  "source": "https://github.com/zuujis-cc0/opengameart-quaternius-3d-art-2",
+  "revision": "79e0142705db797521f535a6e927f72ef9fadeca",
+  "sourceZipSha256": "8e02002f88ccfad358a33b3d7e546d35cca7206c23667edc376117c9fb9b29ce",
+  "author": "Quaternius",
+  "license": "CC0-1.0",
+  "assetCount": 86,
+  "parts": [
+    {
+      "file": "quaternius-001.zip",
+      "bytes": 4292309,
+      "sha256": "7bf8847fbc80286b14b7422c9b57f0b4cf4f68fa6e03fdba1351c7c0b683f66d"
+    },
+    {
+      "file": "quaternius-002.zip",
+      "bytes": 5730104,
+      "sha256": "23e5a24e3ecacabd4986836ba26dcd17b64cc0e4b0672f1115210f3da1667eca"
+    },
+    {
+      "file": "quaternius-003.zip",
+      "bytes": 3896123,
+      "sha256": "2f29c73a65bd1bbd5b870d662d43c785b3266dc1bab7f57b8b7815606bf90a4b"
+    },
+    {
+      "file": "quaternius-004.zip",
+      "bytes": 4386000,
+      "sha256": "880b21985b7b9615d28d44d0a19786c20d8fda5689297a25a8b6888b7628752a"
+    },
+    {
+      "file": "quaternius-005.zip",
+      "bytes": 4632362,
+      "sha256": "02b626d896ced14d0a238c39f62d24fc6131ab6e303176cbac7479b6c50b423f"
+    },
+    {
+      "file": "quaternius-006.zip",
+      "bytes": 6247087,
+      "sha256": "4eb18b33868c3f93372a3a345fc21616014daed36e01be035fa1adfedf1f03e4"
+    },
+    {
+      "file": "quaternius-007.zip",
+      "bytes": 4731841,
+      "sha256": "c6c5a15b3b70f0072c521a3b7eb9837682aac21659588f22cbf2082897a64c45"
+    },
+    {
+      "file": "quaternius-008.zip",
+      "bytes": 2920679,
+      "sha256": "6fef1952114e52f5e48cfde604b00622e80ca4769c295cee0ffaca7ceaf14be6"
+    },
+    {
+      "file": "quaternius-009.zip",
+      "bytes": 4071393,
+      "sha256": "5166bf8028848e0ae28739416c7eef3168d06faa5695ff354bb99506a8e26cbe"
+    },
+    {
+      "file": "quaternius-010.zip",
+      "bytes": 2307473,
+      "sha256": "bdc279ad0049c0f3c627757a5e7bb2d1ef43e09dc856a42e2596a068bcf98b68"
+    },
+    {
+      "file": "quaternius-011.zip",
+      "bytes": 2231661,
+      "sha256": "b01828c75d20865f85b2ed356ad8ef7e506f411f968e95c5c31a900e3c541c8e"
+    }
+  ]
+}
