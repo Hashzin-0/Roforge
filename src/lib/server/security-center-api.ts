@@ -1,3 +1,4 @@
+import {canApproveAudit} from "@/lib/capabilities/audit-approval";
 import {NextRequest,NextResponse} from "next/server";
 import {z} from "zod";
 import {ResourceKey,resolveResource} from "@/lib/community/resource-keys";
@@ -136,8 +137,8 @@ export async function handleSecurityCenter(req:NextRequest,ns:Namespace,path:str
    if(found.accused_id&&!await canActOnAccount(db,actor.id,activeRole,found.accused_id))return denied("FORBIDDEN",403);
    const {decision,notes}=parsed.data;
    if(found.submission_id){
-    const {data:entry}=await db.from("community_submissions").select("status,audit_summary").eq("id",found.submission_id).maybeSingle();
-    if(decision==="approved"&&entry?.audit_summary?.antivirus?.status!=="clean")return denied("AUDIT_NOT_CLEAN",422);
+    const {data:entry}=await db.from("community_submissions").select("status,audit_status,audit_summary").eq("id",found.submission_id).maybeSingle();
+    if(decision==="approved"&&!canApproveAudit(entry?.audit_status,entry?.audit_summary))return denied("AUDIT_NOT_CLEAN",422);
     // Close with a clear public state: approved only after clean audit; otherwise removed from catalog.
     const status=decision==="approved"?"approved":"blocked";
     const {error}=await db.from("community_submissions").update({status,published_at:status==="approved"?new Date().toISOString():null}).eq("id",found.submission_id);

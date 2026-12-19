@@ -3,20 +3,21 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, ExternalLink, LoaderCircle, ShieldCheck, Unlink } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { useStudioEvents } from "@/lib/supabase/use-studio-events";
 import { useAuthUser } from "@/lib/supabase/use-auth";
 
-type Account = { connected: true; roblox_user_id: string; scopes: string } | { connected: false };
+type Account = { connected: true; roblox_user_id: string; roblox_display_name?: string | null; roblox_username?: string | null; scopes: string } | { connected: false };
 type ApiError = { error?: string; message?: string };
 
 const errors: Record<string, string> = {
   AUTH_REQUIRED: "Entre na sua conta Roforge para continuar.",
-  OAUTH_UNCONFIGURED: "A conex�o Roblox ainda n�o est� configurada no servidor.",
-  STUDIO_STORAGE_UNCONFIGURED: "O armazenamento seguro do servidor ainda n�o est� configurado.",
-  ORIGIN_MISMATCH: "A solicita��o veio de uma origem inesperada. Atualize a p�gina e tente novamente.",
-  RATE_LIMITED: "Muitas tentativas em sequ�ncia. Aguarde um minuto e tente novamente.",
-  ROBLOX_OAUTH_START_FAILED: "N�o foi poss�vel iniciar a autoriza��o Roblox.",
-  ROBLOX_ACCOUNT_STATUS_FAILED: "N�o foi poss�vel consultar a conta Roblox conectada.",
-  ROBLOX_DISCONNECT_FAILED: "N�o foi poss�vel desconectar a conta Roblox. Tente novamente.",
+  OAUTH_UNCONFIGURED: "A conexão Roblox ainda não está configurada no servidor.",
+  STUDIO_STORAGE_UNCONFIGURED: "O armazenamento seguro do servidor ainda não está configurado.",
+  ORIGIN_MISMATCH: "A solicitação veio de uma origem inesperada. Atualize a página e tente novamente.",
+  RATE_LIMITED: "Muitas tentativas em sequência. Aguarde um minuto e tente novamente.",
+  ROBLOX_OAUTH_START_FAILED: "Não foi possível iniciar a autorização Roblox.",
+  ROBLOX_ACCOUNT_STATUS_FAILED: "Não foi possível consultar a conta Roblox conectada.",
+  ROBLOX_DISCONNECT_FAILED: "Não foi possível desconectar a conta Roblox. Tente novamente.",
 };
 
 async function accessToken() {
@@ -48,7 +49,7 @@ function playFeedbackTone(success: boolean) {
 
 async function apiError(response: Response) {
   const body = await response.json().catch(() => ({})) as ApiError;
-  return new Error(errors[body.error ?? ""] ?? body.message ?? "A opera��o n�o foi conclu�da. Tente novamente.");
+  return new Error(errors[body.error ?? ""] ?? body.message ?? "A operação não foi concluída. Tente novamente.");
 }
 
 export function RobloxAccountConnect() {
@@ -72,22 +73,23 @@ export function RobloxAccountConnect() {
     } catch (error) {
       setAccount(null);
       setIsError(true);
-      setMessage(error instanceof Error ? error.message : "N�o foi poss�vel consultar a conex�o.");
+      setMessage(error instanceof Error ? error.message : "Não foi possível consultar a conexão.");
     } finally {
       setLoading(false);
     }
   }, [user]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useStudioEvents(user?.id, () => { void refresh(); });
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const result = params.get("roblox");
     if (!result) return;
     const feedback: Record<string, { text: string; error: boolean }> = {
-      connected: { text: "Conta Roblox conectada. O Roforge j� pode solicitar uploads autorizados.", error: false },
-      denied: { text: "A autoriza��o foi cancelada na Roblox. Nenhuma conta foi conectada.", error: true },
-      error: { text: "N�o foi poss�vel concluir a autoriza��o. Confira a configura��o e tente novamente.", error: true },
+      connected: { text: "Conta Roblox conectada. O Roforge já pode solicitar uploads autorizados.", error: false },
+      denied: { text: "A autorização foi cancelada na Roblox. Nenhuma conta foi conectada.", error: true },
+      error: { text: "Não foi possível concluir a autorização. Confira a configuração e tente novamente.", error: true },
     };
     const resultMessage = feedback[result];
     if (resultMessage) {
@@ -113,13 +115,13 @@ export function RobloxAccountConnect() {
       const body = await response.json() as { authorization_url?: string };
       const destination = new URL(body.authorization_url ?? "");
       if (destination.origin !== "https://apis.roblox.com" || destination.pathname !== "/oauth/v1/authorize")
-        throw new Error("O servidor retornou um destino de autoriza��o inv�lido.");
+        throw new Error("O servidor retornou um destino de autorização inválido.");
       playFeedbackTone(true);
       window.location.assign(destination.toString());
     } catch (error) {
       playFeedbackTone(false);
       setIsError(true);
-      setMessage(error instanceof Error ? error.message : "N�o foi poss�vel iniciar a autoriza��o.");
+      setMessage(error instanceof Error ? error.message : "Não foi possível iniciar a autorização.");
       setBusy(false);
     }
   }
@@ -139,7 +141,7 @@ export function RobloxAccountConnect() {
       playFeedbackTone(true);
     } catch (error) {
       setIsError(true);
-      setMessage(error instanceof Error ? error.message : "N�o foi poss�vel desconectar a conta.");
+      setMessage(error instanceof Error ? error.message : "Não foi possível desconectar a conta.");
       playFeedbackTone(false);
     } finally {
       setBusy(false);
@@ -159,11 +161,11 @@ export function RobloxAccountConnect() {
           {waiting ? "Verificando" : connected ? "Conectada" : user ? "Desconectada" : "Entre primeiro"}
         </span>
       </div>
-      <p>Autorize o Roforge a consultar seus ativos e publicar imagens na sua pr�pria conta Roblox para us�-las nas interfaces do Studio. Sua senha Roblox n�o � compartilhada com o Roforge.</p>
+      <p>Autorize o Roforge a consultar seus ativos e publicar imagens na sua própria conta Roblox para usá-las nas interfaces do Studio. Sua senha Roblox não é compartilhada com o Roforge.</p>
       {connected ? <a className="roblox-oauth-profile" href={`https://www.roblox.com/users/${account.roblox_user_id}/profile`} target="_blank" rel="noopener noreferrer">
-        Conta Roblox vinculada � {account.roblox_user_id} <ExternalLink size={13} />
+        Conta Roblox vinculada{account.roblox_display_name || account.roblox_username ? ` · ${account.roblox_display_name || account.roblox_username}` : ""} <ExternalLink size={13} />
       </a> : null}
-      {!user && !authLoading ? <p className="roblox-oauth-hint">Entre no Roforge usando o bot�o de conta no cabe�alho para vincular sua Roblox.</p> : null}
+      {!user && !authLoading ? <p className="roblox-oauth-hint">Entre no Roforge usando o botão de conta no cabeçalho para vincular sua Roblox.</p> : null}
       {message ? <p className={`roblox-oauth-message${isError ? " is-error" : ""}`} role={isError ? "alert" : "status"} aria-live="polite">{message}</p> : null}
     </div>
     <div className="roblox-oauth-actions">

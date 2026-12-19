@@ -1,5 +1,6 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { STUDIO_MCP_TOOLS, studioToolDefinitions, callStudioTool } from "./studio-bridge";
+import { DOOM_TOOL_NAMES, doomToolDefinitions, callDoomTool } from "./doom-vault-tools";
 import {getJailbreakBySlug,getJailbreakIndex} from "@/lib/jailbreaks";
 import { liveToolDefinitions, LIVE_TOOL_NAMES, callLiveTool, liveIdentity } from "./mcp-live";
 import { communityToolDefinitions, COMMUNITY_TOOL_NAMES, COMMUNITY_WRITE_TOOLS, callCommunityTool } from "./community-mcp";
@@ -72,6 +73,7 @@ const toolDefinitions = [
   {name:"wishlist_remove",description:"Remover recurso dos desejos.",inputSchema:{type:"object",properties:{resource_key:{type:"string"}},required:["resource_key"],additionalProperties:false}},
   ...liveToolDefinitions,
   ...studioToolDefinitions,
+  ...doomToolDefinitions,
   ...communityToolDefinitions
 ];
 
@@ -111,11 +113,11 @@ function toolErrorClass(output: ToolOutput): string {
 function rpc(id: Id, result: unknown, status = 200): NextResponse {
   return NextResponse.json({ jsonrpc: "2.0", id, result }, { status, headers: responseHeaders });
 }
-function rpcError(id: Id, code: number, message: string, status = 400): NextResponse {
-  return NextResponse.json({ jsonrpc: "2.0", id, error: { code, message } }, { status, headers: responseHeaders });
+function rpcError(id: Id, code: number, message: string, status = 400, reason?: string): NextResponse {
+  return NextResponse.json({ jsonrpc: "2.0", id, error: { code, message, ...(reason ? { data: { reason } } : {}) } }, { status, headers: responseHeaders });
 }
 function toolText(value: unknown, failed = false): ToolOutput {
-  let text = typeof value === "string" ? value : JSON.stringify(value);
+  let text = typeof value === "string" ? value : JSON.stringify(value, null, object(value) && (Array.isArray(value.findings) || object(value.audit)) ? 2 : undefined);
   if (text.length > MAX_RESULT_CHARS) {
     text = JSON.stringify({ error: "RESULT_TOO_LARGE", message: "Resultado ultrapassa limite do MCP. Use a rota REST indicada em describe para baixar o RBXMX ou reduzir o documento." });
     failed = true;
@@ -237,6 +239,7 @@ async function callTool(request: NextRequest, name: string, args: unknown): Prom
   if (!object(args)) return toolText({ error: "INVALID_ARGUMENTS", message: "Envie argumentos como objeto." }, true);
   if ((LIVE_TOOL_NAMES as readonly string[]).includes(name)) return callLiveTool(request, name, args);
   if ((STUDIO_MCP_TOOLS as readonly string[]).includes(name)) return callStudioTool(request,name,args);
+  if ((DOOM_TOOL_NAMES as readonly string[]).includes(name)) return callDoomTool(name,args);
   if ((COMMUNITY_TOOL_NAMES as readonly string[]).includes(name)) return callCommunityTool(request,name,args);
   if(name==="game_editor"||name==="generate_3d"){
    const slug=name==="game_editor"?"editor-jogo":"geracao-3d",engine=enginePreview(slug)!;
@@ -295,13 +298,13 @@ async function dispatch(request: NextRequest, method: string, params: unknown, i
     return rpc(id, { protocolVersion: selected, capabilities: {
       tools: { listChanged: false }, resources: { listChanged: false }, prompts: { listChanged: false }
     }, serverInfo: { name: "roforge-serverless", version: "1.0.0" },
-    instructions: "Use discover -> describe -> execute. UI é stateless: preserve e reenvie o documento entre operações. Exportações não substituem teste no Roblox Studio." });
+    instructions: "Para usar o Vault Doom, conecte obrigatoriamente o MCP do Obsidian e consulte doom_vault_search/list/read antes de aplicar referências. Se indisponível, solicite ao usuário executar o preparo documentado em docs/doom-obsidian.md. Use discover -> describe -> execute para motores. UI é stateless; valide no Studio." });
   }
   if (method === "ping") return rpc(id, {});
   if (method === "tools/list") return rpc(id, { tools: toolDefinitions });
   if (method === "tools/call") {
     if (!object(params) || typeof params.name !== "string" || !toolDefinitions.some(tool => tool.name === params.name)) return rpcError(id, -32602, "Ferramenta desconhecida.");
-    if (((LIVE_TOOL_NAMES as readonly string[]).includes(params.name) || (STUDIO_MCP_TOOLS as readonly string[]).includes(params.name) || (COMMUNITY_WRITE_TOOLS as readonly string[]).includes(params.name) || ["wishlist","wishlist_add","wishlist_remove"].includes(params.name)) && !await liveIdentity(request)) {
+    if (((DOOM_TOOL_NAMES as readonly string[]).includes(params.name) || (LIVE_TOOL_NAMES as readonly string[]).includes(params.name) || (STUDIO_MCP_TOOLS as readonly string[]).includes(params.name) || (COMMUNITY_WRITE_TOOLS as readonly string[]).includes(params.name) || ["wishlist","wishlist_add","wishlist_remove"].includes(params.name)) && !await liveIdentity(request)) {
       return new NextResponse(JSON.stringify({jsonrpc:"2.0",id,error:{code:-32001,message:"OAuth Supabase necessário. Autentique a conta Roforge no cliente MCP."}}),{
         status:401,headers:{...responseHeaders,"Content-Type":"application/json", "WWW-Authenticate":`Bearer resource_metadata="${request.nextUrl.origin}/.well-known/oauth-protected-resource/api/mcp"`}
       });
@@ -356,22 +359,24 @@ async function handleMcpPostInternal(request: NextRequest, requestId: string): P
   const denied = await authorize(request);
   if (denied) return denied;
   const accept = request.headers.get("accept");
-  if (accept && !accept.includes("application/json") && !accept.includes("*/*")) return rpcError(null, -32600, "Accept deve permitir application/json.", 406);
+  if (accept && !accept.includes("application/json") && !accept.includes("*/*")) return rpcError(null, -32600, "Accept deve permitir application/json.", 406, "INVALID_ACCEPT");
   const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
   if (!parsed.ok) return parsed.response;
   const value = parsed.data;
-  if (!object(value) || !inspectComplexity(value) || value.jsonrpc !== "2.0" ||
-    typeof value.method !== "string" || !/^[A-Za-z][A-Za-z0-9_./-]{0,79}$/.test(value.method) ||
-    (value.id !== undefined && !(typeof value.id === "string" || (typeof value.id === "number" && Number.isFinite(value.id))))) {
-    return rpcError(null, -32600, "Requisição JSON-RPC inválida.");
-  }
+  if (!object(value)) return rpcError(null, -32600, "Envie um objeto JSON-RPC individual.", 400, "INVALID_ENVELOPE");
+  if (!inspectComplexity(value)) return rpcError(null, -32600, "A requisição excede o limite de complexidade.", 400, "COMPLEXITY_LIMIT");
+  if (value.jsonrpc !== "2.0") return rpcError(null, -32600, 'O campo jsonrpc deve ser "2.0".', 400, "INVALID_JSONRPC_VERSION");
+  if (typeof value.method !== "string" || !/^[A-Za-z][A-Za-z0-9_./-]{0,79}$/.test(value.method))
+    return rpcError(null, -32600, "Método JSON-RPC inválido.", 400, "INVALID_METHOD");
+  if (value.id !== undefined && !(typeof value.id === "string" || (typeof value.id === "number" && Number.isFinite(value.id))))
+    return rpcError(null, -32600, "O identificador deve ser uma string ou um número.", 400, "INVALID_ID");
   const headerVersion = request.headers.get("mcp-protocol-version");
-  if (headerVersion && !supportedVersions.has(headerVersion)) return rpcError(value.id as Id ?? null, -32600, "Versão MCP não suportada.", 400);
+  if (headerVersion && !supportedVersions.has(headerVersion)) return rpcError(value.id as Id ?? null, -32600, "Versão MCP não suportada.", 400, "UNSUPPORTED_PROTOCOL_VERSION");
   if (value.id === undefined) {
     if (value.method === "notifications/initialized" || value.method === "notifications/cancelled") {
       return new NextResponse(null, { status: 202, headers: responseHeaders });
     }
-    return rpcError(null, -32600, "Notificação desconhecida.");
+    return rpcError(null, -32600, "Notificação desconhecida.", 400, "UNKNOWN_NOTIFICATION");
   }
   return dispatch(request, value.method, value.params, value.id as Id, requestId);
 }
@@ -387,13 +392,16 @@ export async function handleMcpPost(request: NextRequest): Promise<Response> {
   }
   let responseBytes = 0;
   let jsonRpcErrorCode: number | null = null;
+  let requestErrorReason: string | null = null;
   try {
     const responseBody = await response.clone().text();
     responseBytes = Buffer.byteLength(responseBody, "utf8");
     if (response.status >= 400 && response.headers.get("content-type")?.includes("json")) {
-      const payload = JSON.parse(responseBody) as {error?: {code?: unknown}};
+      const payload = JSON.parse(responseBody) as {error?: {code?: unknown; data?: {reason?: unknown}}};
       if (typeof payload?.error?.code === "number" && Number.isInteger(payload.error.code))
         jsonRpcErrorCode = payload.error.code;
+      const reason = payload?.error?.data?.reason;
+      if (typeof reason === "string" && ["INVALID_ENVELOPE","COMPLEXITY_LIMIT","INVALID_JSONRPC_VERSION","INVALID_METHOD","INVALID_ID","UNSUPPORTED_PROTOCOL_VERSION","INVALID_ACCEPT","UNKNOWN_NOTIFICATION"].includes(reason)) requestErrorReason = reason;
     }
   } catch { /* never log response content or credentials */ }
   const errorClass = response.status >= 500 ? "server_error" : response.status >= 400 ?
@@ -402,7 +410,7 @@ export async function handleMcpPost(request: NextRequest): Promise<Response> {
     jsonRpcErrorCode === -32602 ? "invalid_params" : "request_error" : "none";
   logMcp(response.status >= 500 ? "error" : response.status >= 400 ? "warn" : "info", "mcp.response", {
     requestId, status: response.status, outcome: response.status < 400 ? "success" : "error",
-    errorClass, jsonRpcErrorCode, durationMs: Math.round(performance.now() - startedAt), responseBytes
+    errorClass, jsonRpcErrorCode, ...(requestErrorReason ? { requestErrorReason } : {}), durationMs: Math.round(performance.now() - startedAt), responseBytes
   });
   response.headers.set("x-request-id", requestId);
   return response;

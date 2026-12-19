@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import {AuditReport} from "@/components/community/audit-report";
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {supabaseBrowser} from "@/lib/supabase/client";
 type Role="owner"|"admin"|"moderator"|"reviewer";
@@ -116,7 +117,7 @@ export function AdminDashboard({area,role}:{area:string;role:Role}){
       </div>
       {["body","description","reason","motivation","commentary","message","explanation","response"].filter(k=>row[k]!==undefined).map(k=><p key={k}>{str(row[k]).slice(0,900)}</p>)}
       {Boolean(row.gemini_triage)&&<details><summary>Parecer Gemini (consultivo)</summary><pre>{JSON.stringify(row.gemini_triage,null,2)}</pre></details>}
-      {Boolean(row.audit_summary)&&<details><summary>Auditoria técnica</summary><pre>{JSON.stringify(row.audit_summary,null,2).slice(0,3000)}</pre></details>}
+      {Boolean(row.audit_summary)&&<details><summary>Auditoria técnica</summary><AuditReport report={{...((row.audit_summary&&typeof row.audit_summary==="object")?row.audit_summary:{}),audit_status:row.audit_status}}/></details>}
       {area==="openings"&&<div className="admin-actions">
        <input aria-label={"Descrição para "+str(row.role)} value={recruitDraft[str(row.role)]??str(row.description)} onChange={e=>setRecruitDraft({...recruitDraft,[str(row.role)]:e.target.value})}/>
        {rank(role)>=(row.role==="admin"?4:3)&&<button disabled={busy} onClick={()=>void run({action:"opening",role:row.role,is_open:!row.is_open,description:recruitDraft[str(row.role)]??str(row.description)})}>{row.is_open?"Encerrar inscrições":"Abrir inscrições"}</button>}

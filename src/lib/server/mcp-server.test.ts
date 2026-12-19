@@ -150,6 +150,14 @@ describe("Roforge MCP Streamable HTTP stateless", () => {
       warn.mockRestore();
     }
   });
+  it("retorna um motivo estruturado para envelopes JSON-RPC inválidos", async () => {
+    const invalid = new NextRequest(url, {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"1.0",id:1,method:"ping"})});
+    const response = await handleMcpPost(invalid);
+    const body = await response.json();
+    expect(response.status).toBe(400);
+    expect(body.error.code).toBe(-32600);
+    expect(body.error.data.reason).toBe("INVALID_JSONRPC_VERSION");
+  });
   it("restringe complexidade e respostas excessivas", async () => {
     const large = new NextRequest(url, { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping", padding: "x".repeat(2_000_001) }) });

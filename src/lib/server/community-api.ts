@@ -1,3 +1,4 @@
+import {canApproveAudit} from "@/lib/capabilities/audit-approval";
 import {createHash} from "node:crypto";
 import {handleCommunitySocial} from "./community-social-api";
 import {handleCommunityPhase4} from "./community-phase4-api";
@@ -107,8 +108,17 @@ async function uploadSubmission(req:NextRequest,version:ApiVersion){
  try{audit=await auditCapabilityWithAntivirus(input.files);}
  catch{return fail("UNINSPECTABLE_PACKAGE",415);}
  const hash=fingerprint(input.files);
- const {data:duplicate}=await db.from("community_submissions").select("id").eq("owner_id",user.id).eq("content_sha256",hash).neq("status","removed").maybeSingle();
- if(duplicate)return ok({error:"DUPLICATE_CONTENT",existing_id:duplicate.id},409);
+ const {data:duplicate,error:duplicateError}=await db.from("community_submissions")
+  .select("id,status,audit_summary").eq("owner_id",user.id).eq("content_sha256",hash)
+  .neq("status","removed").order("created_at",{ascending:false}).limit(1).maybeSingle();
+ if(duplicateError)return fail("DUPLICATE_LOOKUP_FAILED",503);
+ // Permit the same original to be scanned again after the legacy unsupported-format block.
+ // Keep the previous submission and security case for the audit trail.
+ const previousFindings=duplicate?.audit_summary?.findings;
+ const legacyRetry=duplicate?.status==="blocked"&&Array.isArray(previousFindings)&&previousFindings.length>0&&
+  previousFindings.every((finding:{code?:string})=>finding.code==="BINARY_NOT_SCANNED")&&
+  audit.status!=="blocked"&&audit.antivirus.status==="clean";
+ if(duplicate&&!legacyRetry)return ok({error:"DUPLICATE_CONTENT",existing_id:duplicate.id},409);
  const baseSlug=slugFromTitle(input.title);
  const {data:occupiedSlugs,error:slugLookupError}=await db.from("community_submissions").select("slug").eq("kind",input.kind).like("slug",baseSlug+"%").limit(1000);
  if(slugLookupError)return fail("SLUG_LOOKUP_FAILED",503);
@@ -205,7 +215,10 @@ async function moderation(req:NextRequest){
  const {entity,id,decision}=parsed.data;
  if(entity==="submission"){
   const row=await submission(db,id);if(!row)return fail("NOT_FOUND",404);
-  if(decision==="approve"&&(row.audit_status==="blocked"||row.audit_summary?.antivirus?.status!=="clean"))return fail("AUDIT_NOT_CLEAN",422);
+  if(decision==="approve"&&!canApproveAudit(row.audit_status,row.audit_summary))
+   return ok({error:"AUDIT_NOT_CLEAN",message:"A aprovação exige triagem estática desbloqueada e antivírus concluído.",
+    audit_status:row.audit_status,antivirus_status:row.audit_summary?.antivirus?.status??"unknown",
+    next_action:"Corrija os achados e envie novamente o pacote."},422);
   const {error:err}=await db.from("community_submissions").update({status:decision==="approve"?"approved":"blocked",roforge_verified:decision==="approve",published_at:decision==="approve"?new Date().toISOString():null}).eq("id",id);
   if(err)return fail("MODERATION_FAILED",503);
  }else if(entity==="review"){

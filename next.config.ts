@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
       "./docs/api/*.md",
       "./docs/api/*.yaml",
       "./docs/mcp-serverless.md",
+      "./security/yara/roforge.yar",
     ],
     "/api/[...path]": [
       "./vaults/doom/archives/kenney-cc0/index.json",
@@ -57,4 +58,3 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-

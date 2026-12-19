@@ -1,3 +1,4 @@
+import {canApproveAudit} from "@/lib/capabilities/audit-approval";
 import {NextRequest} from "next/server";
 import {invalidateCommunityCatalog} from "@/lib/server/catalog-cache-invalidation";
 import {z} from "zod";
@@ -163,7 +164,7 @@ export async function handleTeamAdmin(req:NextRequest){
    if(entity==="submission"){
     const {data:entry}=await db.from("community_submissions").select("id,audit_status,audit_summary").eq("id",id).maybeSingle();
     if(!entry)return forbidden();
-    if(decision==="approve"&&(entry.audit_status==="blocked"||entry.audit_summary?.antivirus?.status!=="clean"))return denied("AUDIT_NOT_CLEAN",422);
+    if(decision==="approve"&&!canApproveAudit(entry.audit_status,entry.audit_summary))return denied("AUDIT_NOT_CLEAN",422);
     const update:{status:string;published_at:string|null;roforge_verified?:boolean}={
      status:decision==="approve"?"approved":"blocked",published_at:decision==="approve"?new Date().toISOString():null
     };
@@ -219,8 +220,8 @@ export async function handleTeamAdmin(req:NextRequest){
    if(!found||found.status!=="pending")return denied("CASE_NOT_PENDING",409);
    if(found.accused_id&&!await canActOnAccount(db,actor.id,role,found.accused_id))return forbidden();
    if(found.submission_id){
-    const {data:entry}=await db.from("community_submissions").select("audit_summary").eq("id",found.submission_id).maybeSingle();
-    if(p.data.decision==="approved"&&entry?.audit_summary?.antivirus?.status!=="clean")return denied("AUDIT_NOT_CLEAN",422);
+    const {data:entry}=await db.from("community_submissions").select("audit_status,audit_summary").eq("id",found.submission_id).maybeSingle();
+    if(p.data.decision==="approved"&&!canApproveAudit(entry?.audit_status,entry?.audit_summary))return denied("AUDIT_NOT_CLEAN",422);
     const {error}=await db.from("community_submissions").update({status:p.data.decision==="approved"?"approved":"blocked",published_at:p.data.decision==="approved"?new Date().toISOString():null}).eq("id",found.submission_id);
     if(error)return denied("CASE_FAILED",503);
    }
