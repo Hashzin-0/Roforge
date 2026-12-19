@@ -1,3 +1,4 @@
+import { inspectRbxmx } from "./rbxmx-inspection";
 import { getDestination, type ArtifactType, type PlatformId, type Scope } from "./platforms";
 export type PackageFile={path:string;content:string;encoding?:"base64";mediaType?:string};
 export type Finding={code:string;severity:"critical"|"high"|"medium";file:string;line:number;message:string;why:string;fix:string;excerpt?:string};
@@ -15,15 +16,16 @@ function safeFiles(files:PackageFile[],allowUninspectable=false){
   const path=f.path.replace(/\\/g,"/").replace(/^\.\//,"");
   if(!path||path.startsWith("/")||path.startsWith("//")||/^[A-Za-z]:/.test(path)||path.includes(":")||path.split("/").some(p=>!p||p==="."||p==="..")||path.split("/").some(p=>p.startsWith("." )&&p.length>255))throw new Error("Caminho de arquivo inválido.");
   if(seen.has(path.toLowerCase()))throw new Error("Caminho duplicado: "+path);seen.add(path.toLowerCase());
-  const binary=f.encoding==="base64"||!ALLOWED_TEXT_EXTENSIONS.test(path);
+  const rbxmx=allowUninspectable&&/\.rbxmx$/i.test(path);
+  const binary=!rbxmx&&(f.encoding==="base64"||!ALLOWED_TEXT_EXTENSIONS.test(path));
   if(binary&&!allowUninspectable)throw Object.assign(new Error("Tipo de arquivo não inspecionável: "+path+". A conversão aceita somente arquivos textuais; binários e ZIPs permanecem bloqueados."),{statusCode:415});
   if(f.encoding!==undefined&&f.encoding!=="base64")throw new Error("Encoding de arquivo inválido.");
-  if(f.mediaType!==undefined&&!["image/png","image/jpeg","application/zip","application/pdf","application/octet-stream"].includes(f.mediaType))throw new Error("MIME type não permitido para auditoria.");
+  if(f.mediaType!==undefined&&!(rbxmx&&["application/xml","text/xml","application/octet-stream"].includes(f.mediaType))&&!["image/png","image/jpeg","application/zip","application/pdf","application/octet-stream"].includes(f.mediaType))throw new Error("MIME type não permitido para auditoria.");
   if(binary&&f.encoding!=="base64")throw Object.assign(new Error("Arquivo binário deve ser enviado em base64 para auditoria; ele continuará bloqueado e não será extraído/executado."),{statusCode:415});
-  if(binary&&!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(f.content))throw new Error("Conteúdo base64 inválido.");
+  if((binary||rbxmx&&f.encoding==="base64")&&!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(f.content))throw new Error("Conteúdo base64 inválido.");
   if(f.mediaType&&((path.toLowerCase().endsWith(".png")&&f.mediaType!=="image/png")||((path.toLowerCase().endsWith(".jpg")||path.toLowerCase().endsWith(".jpeg"))&&f.mediaType!=="image/jpeg")||(path.toLowerCase().endsWith(".zip")&&f.mediaType!=="application/zip")))throw new Error("MIME type não corresponde à extensão do arquivo.");
   if(!binary&&/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(f.content))throw Object.assign(new Error("Conteúdo binário ou caracteres de controle não são aceitos em arquivos textuais."),{statusCode:415});
-  const size=new TextEncoder().encode(f.content).length;if(size>(binary?2_000_000:MAX_FILE_BYTES))throw new Error("Arquivo excede o limite permitido: "+path);total+=size;
+  const size=new TextEncoder().encode(f.content).length;if(size>(rbxmx?1_000_000:binary?2_000_000:MAX_FILE_BYTES))throw new Error("Arquivo excede o limite permitido: "+path);total+=size;
   return {path,content:f.content,...(f.encoding?{encoding:f.encoding}:{}),...(f.mediaType?{mediaType:f.mediaType}:{})};
  }).map(f=>{if(total>MAX_TOTAL_BYTES)throw new Error("Pacote excede 1,5 MB.");return f;});
 }
@@ -51,28 +53,44 @@ function safeExcerpt(line:string){return line.replace(/(?:api[_-]?key|secret|pas
 function binaryTypeFinding(file:PackageFile):Finding{
  const path=file.path.toLowerCase(),data=file.content;
  const signature=path.toLowerCase().endsWith(".png")?data.startsWith("iVBORw0KGgo"):path.toLowerCase().endsWith(".jpg")||path.toLowerCase().endsWith(".jpeg")?data.startsWith("/9j/"):path.toLowerCase().endsWith(".zip")?/^(?:UEsDB|UEsFBg|UEsH)/.test(data):true;
- return {code:signature?"BINARY_NOT_SCANNED":"FILE_SIGNATURE_MISMATCH",severity:"high",file:file.path,line:0,message:signature?"Arquivo binário/compactado recebido, mas não há scanner isolado habilitado para inspecionar seu conteúdo.":"A assinatura inicial não corresponde ao tipo indicado pelo nome do arquivo.",why:signature?"O conteúdo pode conter payloads, arquivos aninhados ou malware que a análise textual não alcança. O arquivo não pode receber aval de segurança.":"A extensão pode estar disfarçando outro formato, um arquivo poliglota ou conteúdo adulterado.",fix:signature?"Não extraia nem execute este arquivo. Envie os arquivos textuais já extraídos ou aguarde integração de antivírus/sandbox com inspeção recursiva e limites contra archive bombs.":"Confirme o formato real em ambiente isolado e reenvie apenas após identificar sua origem e tipo real."};
+ return {code:signature?"BINARY_NOT_SCANNED":"FILE_SIGNATURE_MISMATCH",severity:"high",file:file.path,line:0,message:signature?"Formato binário ou compactado sem inspeção estática compatível.":"A assinatura inicial não corresponde ao tipo indicado pelo nome do arquivo.",why:signature?"A análise estática não consegue verificar integralmente este formato, mesmo quando a varredura de assinaturas é limpa.":"A extensão pode estar disfarçando outro formato, um arquivo poliglota ou conteúdo adulterado.",fix:signature?"Não execute o arquivo. Envie fontes textuais inspecionáveis ou exporte para um formato XML suportado, como RBXMX.":"Confirme o formato real em ambiente isolado e reenvie apenas após identificar sua origem e tipo real."};
 }
 export function auditCapability(inputFiles:PackageFile[]):Audit{
  const files=safeFiles(inputFiles,true),findings:Finding[]=[];
  let incomplete=false;
  let scannedLines=0;
  scan: for(const file of files){
-  if(file.encoding==="base64"||!ALLOWED_TEXT_EXTENSIONS.test(file.path)){findings.push(binaryTypeFinding(file));continue;}
-  const lines=file.content.split(/\r?\n/);
+  let lines: {text:string;line:number}[];
+  if(/\.rbxmx$/i.test(file.path)){
+   try{
+    const xml=file.encoding==="base64"
+     ?new TextDecoder("utf-8",{fatal:true}).decode(Buffer.from(file.content,"base64"))
+     :file.content;
+    lines=inspectRbxmx(xml);
+   }catch{
+    findings.push({code:"RBXMX_INVALID_OR_UNSUPPORTED",severity:"critical",file:file.path,line:0,
+     message:"O modelo RBXMX é inválido ou contém estruturas que não podem ser inspecionadas.",
+     why:"XML malformado, entidades externas, conteúdo binário opaco ou limites excedidos impedem uma análise completa.",
+     fix:"Exporte novamente como RBXMX XML sem conteúdo binário opaco e reenvie para auditoria."});
+    continue;
+   }
+  }else{
+   if(file.encoding==="base64"||!ALLOWED_TEXT_EXTENSIONS.test(file.path)){findings.push(binaryTypeFinding(file));continue;}
+   lines=file.content.split(/\r?\n/).map((text,index)=>({text,line:index+1}));
+  }
   scannedLines+=lines.length;
-  if(scannedLines>10_000||lines.some(line=>line.length>8192)){
+  if(scannedLines>10_000||lines.some(line=>line.text.length>8192)){
    findings.push({code:"INPUT_RESOURCE_LIMIT",severity:"critical",file:file.path,line:0,
     message:"O arquivo excede limites de complexidade da análise estática.",
-    why:"Linhas enormes ou excessivamente numerosas podem consumir CPU e provocar indisponibilidade.",
-    fix:"Divida o arquivo em linhas menores e pacotes mais curtos, sem executar seu conteúdo."});
+    why:"Linhas enormes ou excessivamente numerosas podem consumir CPU ou provocar indisponibilidade.",
+    fix:"Divida o arquivo em unidades menores sem executar seu conteúdo."});
    break scan;
   }
-  for(const rule of RULES)for(let i=0;i<lines.length;i++){rule.re.lastIndex=0;if(rule.re.test(lines[i])){findings.push({code:rule.code,severity:rule.severity,file:file.path,line:i+1,message:rule.message,why:rule.why,fix:rule.fix,excerpt:rule.code==="POSSIBLE_CREDENTIAL"||rule.code==="POSSIBLE_SECRET_ASSIGNMENT"||rule.code==="PRIVATE_KEY"?"[REDACTED]":safeExcerpt(lines[i])});if(findings.length>=1000){incomplete=true;break scan;}}}
+  for(const rule of RULES)for(const line of lines){rule.re.lastIndex=0;if(rule.re.test(line.text)){findings.push({code:rule.code,severity:rule.severity,file:file.path,line:line.line,message:rule.message,why:rule.why,fix:rule.fix,excerpt:rule.code==="POSSIBLE_CREDENTIAL"||rule.code==="POSSIBLE_SECRET_ASSIGNMENT"||rule.code==="PRIVATE_KEY"?"[REDACTED]":safeExcerpt(line.text)});if(findings.length>=1000){incomplete=true;break scan;}}}
  }
  if(incomplete)findings.push({code:"INCOMPLETE_ANALYSIS",severity:"critical",file:"(package)",line:0,message:"A auditoria atingiu o limite de 1.000 achados e está incompleta.",why:"Cobertura parcial não permite concluir que o pacote é seguro.",fix:"Divida o pacote em unidades menores e audite todas as partes."});
- const blocked=findings.some(f=>f.severity==="critical"||f.code==="BINARY_NOT_SCANNED"||f.code==="FILE_SIGNATURE_MISMATCH");
- return {status:blocked?"blocked":findings.length?"review-required":"no-static-indicators",findings,disclaimer:"Triagem estática heurística. Nenhum arquivo foi executado. ZIPs e binários são identificados e bloqueados, não extraídos nem analisados por antivírus. Ausência de indicadores não comprova ausência de malware.",llmInstruction:"Se houver achados, mostre arquivo, linha (quando aplicável), evidência redigida, risco e correção. NÃO altere o conteúdo automaticamente. Pergunte ao usuário se deseja corrigir; antes de editar, explique precisamente o que será removido/alterado e como a mudança reduz o risco. Preserve o original e aguarde aprovação explícita."};
+ const blocked=findings.some(f=>f.severity==="critical"||f.code==="BINARY_NOT_SCANNED"||f.code==="FILE_SIGNATURE_MISMATCH"||f.code==="RBXMX_INVALID_OR_UNSUPPORTED");
+ return {status:blocked?"blocked":findings.length?"review-required":"no-static-indicators",findings,disclaimer:"Triagem estática heurística. Nenhum arquivo foi executado. RBXMX XML é inspecionado como texto; outros binários e ZIPs permanecem bloqueados. A análise estática não substitui o antivírus. Ausência de indicadores não comprova ausência de malware.",llmInstruction:"Se houver achados, mostre arquivo, linha (quando aplicável), evidência redigida, risco e correção. NÃO altere o conteúdo automaticamente. Pergunte ao usuário se deseja corrigir; antes de editar, explique precisamente o que será removido/alterado e como a mudança reduz o risco. Preserve o original e aguarde aprovação explícita."};
 }
 function findSourceMetadataKeys(markdown:string){const match=markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/);if(!match)return [];return match[1].split(/\r?\n/).map(line=>line.match(/^([A-Za-z0-9_-]+)\s*:/)?.[1]).filter((key):key is string=>Boolean(key)&&key!=="name"&&key!=="description");}
 function readFrontmatterValue(markdown:string,key:string){const match=markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/);if(!match)return undefined;const lines=match[1].split(/\r?\n/);const index=lines.findIndex(line=>new RegExp("^"+key+"\s*:").test(line));if(index<0)return undefined;const first=lines[index].slice(lines[index].indexOf(":")+1).trim();if(first===">"||first==="|"||first===">-"||first==="|-"){const collected:string[]=[];for(let i=index+1;i<lines.length&&/^\s+/.test(lines[i]);i++)collected.push(lines[i].trim());return collected.join(" ").trim()||undefined;}if(first.startsWith('"')){try{const parsed:unknown=JSON.parse(first);return typeof parsed==="string"?parsed:undefined;}catch{return undefined;}}if(first.startsWith("'")&&first.endsWith("'"))return first.slice(1,-1).replace(/''/g,"'");return first||undefined;}

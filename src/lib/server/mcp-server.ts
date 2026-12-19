@@ -113,11 +113,11 @@ function toolErrorClass(output: ToolOutput): string {
 function rpc(id: Id, result: unknown, status = 200): NextResponse {
   return NextResponse.json({ jsonrpc: "2.0", id, result }, { status, headers: responseHeaders });
 }
-function rpcError(id: Id, code: number, message: string, status = 400): NextResponse {
-  return NextResponse.json({ jsonrpc: "2.0", id, error: { code, message } }, { status, headers: responseHeaders });
+function rpcError(id: Id, code: number, message: string, status = 400, reason?: string): NextResponse {
+  return NextResponse.json({ jsonrpc: "2.0", id, error: { code, message, ...(reason ? { data: { reason } } : {}) } }, { status, headers: responseHeaders });
 }
 function toolText(value: unknown, failed = false): ToolOutput {
-  let text = typeof value === "string" ? value : JSON.stringify(value);
+  let text = typeof value === "string" ? value : JSON.stringify(value, null, object(value) && (Array.isArray(value.findings) || object(value.audit)) ? 2 : undefined);
   if (text.length > MAX_RESULT_CHARS) {
     text = JSON.stringify({ error: "RESULT_TOO_LARGE", message: "Resultado ultrapassa limite do MCP. Use a rota REST indicada em describe para baixar o RBXMX ou reduzir o documento." });
     failed = true;
@@ -359,22 +359,24 @@ async function handleMcpPostInternal(request: NextRequest, requestId: string): P
   const denied = await authorize(request);
   if (denied) return denied;
   const accept = request.headers.get("accept");
-  if (accept && !accept.includes("application/json") && !accept.includes("*/*")) return rpcError(null, -32600, "Accept deve permitir application/json.", 406);
+  if (accept && !accept.includes("application/json") && !accept.includes("*/*")) return rpcError(null, -32600, "Accept deve permitir application/json.", 406, "INVALID_ACCEPT");
   const parsed = await readBoundedJson(request, MAX_BODY_BYTES);
   if (!parsed.ok) return parsed.response;
   const value = parsed.data;
-  if (!object(value) || !inspectComplexity(value) || value.jsonrpc !== "2.0" ||
-    typeof value.method !== "string" || !/^[A-Za-z][A-Za-z0-9_./-]{0,79}$/.test(value.method) ||
-    (value.id !== undefined && !(typeof value.id === "string" || (typeof value.id === "number" && Number.isFinite(value.id))))) {
-    return rpcError(null, -32600, "Requisição JSON-RPC inválida.");
-  }
+  if (!object(value)) return rpcError(null, -32600, "Envie um objeto JSON-RPC individual.", 400, "INVALID_ENVELOPE");
+  if (!inspectComplexity(value)) return rpcError(null, -32600, "A requisição excede o limite de complexidade.", 400, "COMPLEXITY_LIMIT");
+  if (value.jsonrpc !== "2.0") return rpcError(null, -32600, 'O campo jsonrpc deve ser "2.0".', 400, "INVALID_JSONRPC_VERSION");
+  if (typeof value.method !== "string" || !/^[A-Za-z][A-Za-z0-9_./-]{0,79}$/.test(value.method))
+    return rpcError(null, -32600, "Método JSON-RPC inválido.", 400, "INVALID_METHOD");
+  if (value.id !== undefined && !(typeof value.id === "string" || (typeof value.id === "number" && Number.isFinite(value.id))))
+    return rpcError(null, -32600, "O identificador deve ser uma string ou um número.", 400, "INVALID_ID");
   const headerVersion = request.headers.get("mcp-protocol-version");
-  if (headerVersion && !supportedVersions.has(headerVersion)) return rpcError(value.id as Id ?? null, -32600, "Versão MCP não suportada.", 400);
+  if (headerVersion && !supportedVersions.has(headerVersion)) return rpcError(value.id as Id ?? null, -32600, "Versão MCP não suportada.", 400, "UNSUPPORTED_PROTOCOL_VERSION");
   if (value.id === undefined) {
     if (value.method === "notifications/initialized" || value.method === "notifications/cancelled") {
       return new NextResponse(null, { status: 202, headers: responseHeaders });
     }
-    return rpcError(null, -32600, "Notificação desconhecida.");
+    return rpcError(null, -32600, "Notificação desconhecida.", 400, "UNKNOWN_NOTIFICATION");
   }
   return dispatch(request, value.method, value.params, value.id as Id, requestId);
 }
@@ -390,13 +392,16 @@ export async function handleMcpPost(request: NextRequest): Promise<Response> {
   }
   let responseBytes = 0;
   let jsonRpcErrorCode: number | null = null;
+  let requestErrorReason: string | null = null;
   try {
     const responseBody = await response.clone().text();
     responseBytes = Buffer.byteLength(responseBody, "utf8");
     if (response.status >= 400 && response.headers.get("content-type")?.includes("json")) {
-      const payload = JSON.parse(responseBody) as {error?: {code?: unknown}};
+      const payload = JSON.parse(responseBody) as {error?: {code?: unknown; data?: {reason?: unknown}}};
       if (typeof payload?.error?.code === "number" && Number.isInteger(payload.error.code))
         jsonRpcErrorCode = payload.error.code;
+      const reason = payload?.error?.data?.reason;
+      if (typeof reason === "string" && ["INVALID_ENVELOPE","COMPLEXITY_LIMIT","INVALID_JSONRPC_VERSION","INVALID_METHOD","INVALID_ID","UNSUPPORTED_PROTOCOL_VERSION","INVALID_ACCEPT","UNKNOWN_NOTIFICATION"].includes(reason)) requestErrorReason = reason;
     }
   } catch { /* never log response content or credentials */ }
   const errorClass = response.status >= 500 ? "server_error" : response.status >= 400 ?
@@ -405,7 +410,7 @@ export async function handleMcpPost(request: NextRequest): Promise<Response> {
     jsonRpcErrorCode === -32602 ? "invalid_params" : "request_error" : "none";
   logMcp(response.status >= 500 ? "error" : response.status >= 400 ? "warn" : "info", "mcp.response", {
     requestId, status: response.status, outcome: response.status < 400 ? "success" : "error",
-    errorClass, jsonRpcErrorCode, durationMs: Math.round(performance.now() - startedAt), responseBytes
+    errorClass, jsonRpcErrorCode, ...(requestErrorReason ? { requestErrorReason } : {}), durationMs: Math.round(performance.now() - startedAt), responseBytes
   });
   response.headers.set("x-request-id", requestId);
   return response;
